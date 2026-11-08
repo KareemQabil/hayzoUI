@@ -1,0 +1,235 @@
+{
+  "tool": "Playwright (playwright-core 1.64.1)",
+  "environment": "Chromium 156.0.8078.80 headless · win32 · 1280×900 و390×844 · reduced motion",
+  "startedAt": "2026-11-08T03:09:15.878Z",
+  "results": [
+    {
+      "id": "BR-CI-01",
+      "name": "clear then blur stays empty",
+      "status": "passed",
+      "detail": "value=\"\" · «أدخل المبلغ.» ظاهرة"
+    },
+    {
+      "id": "BR-CI-02",
+      "name": "arabic digits display after blur",
+      "status": "passed",
+      "detail": "1,234.50"
+    },
+    {
+      "id": "BR-CI-03",
+      "name": "ambiguous comma rejected, suggestion applies",
+      "status": "passed",
+      "detail": "«1234,50» محفوظ ← «1234.50»"
+    },
+    {
+      "id": "BR-CI-04",
+      "name": "tab into a filled field and type replaces the amount",
+      "status": "passed",
+      "detail": "«1,234.50» ← Shift+Tab ← «77»"
+    },
+    {
+      "id": "BR-DLG-01",
+      "name": "focus enters dialog",
+      "status": "passed",
+      "detail": "activeElement داخل role=dialog"
+    },
+    {
+      "id": "BR-DLG-02",
+      "name": "tab is contained",
+      "status": "passed",
+      "detail": "١٢ ضغطة (Tab وShift+Tab) داخل الحوار"
+    },
+    {
+      "id": "BR-DLG-03",
+      "name": "escape closes and restores focus",
+      "status": "passed",
+      "detail": "مغلق · التركيز على زر البحث"
+    },
+    {
+      "id": "BR-APP-01",
+      "name": "double activation records once",
+      "status": "passed",
+      "detail": "الصفوف 2 ← 3"
+    },
+    {
+      "id": "BR-APP-02",
+      "name": "simulated failure preserves data, retry succeeds",
+      "status": "passed",
+      "detail": "فشل ← المبلغ 250.00 باقٍ ← إيصال"
+    },
+    {
+      "id": "BR-LAY-01",
+      "name": "no page-level horizontal overflow at 390px",
+      "status": "passed",
+      "detail": "17 شاشة بلا تجاوز"
+    },
+    {
+      "id": "BR-DLG-04",
+      "name": "nested dialogs: Escape closes only the inner one; focus and the background lock hold",
+      "status": "passed",
+      "detail": "الداخلي فقط أُغلق · التركيز على «تأكيد» · الخلفية مقفلة"
+    },
+    {
+      "id": "BR-CB-01",
+      "name": "combobox: tolerant matching with the match highlighted",
+      "status": "passed",
+      "detail": "احمد→أحمد Khaled · محمد→مُحَمَّد السيد · khaled→أحمد Khaled"
+    },
+    {
+      "id": "BR-CB-02",
+      "name": "combobox: phone search by digits in any numerals",
+      "status": "passed",
+      "detail": "«0101» و«٠١٠١» ← أحمد Khaled"
+    },
+    {
+      "id": "BR-CB-03",
+      "name": "combobox: Enter selects the value; clear and leave reports null",
+      "status": "passed",
+      "detail": "CUS-0001 ← null"
+    },
+    {
+      "id": "BR-CB-04",
+      "name": "combobox: popup aligned to the inline-start edge in RTL; Escape keeps focus",
+      "status": "passed",
+      "detail": "محاذاة 0.0px"
+    },
+    {
+      "id": "BR-DP-01",
+      "name": "date: Gregorian and Hijri show the same stored ISO date",
+      "status": "passed",
+      "detail": "5/11/2026 = 25/5/1448هـ ← 2026-11-05"
+    },
+    {
+      "id": "BR-DP-02",
+      "name": "date: segments accept the other numeral system",
+      "status": "passed",
+      "detail": "latn: «١٢» · arab: «12» ← 2026-11-12"
+    },
+    {
+      "id": "BR-DP-03",
+      "name": "date: ArrowLeft is the next day in RTL; selection stored as Gregorian ISO",
+      "status": "passed",
+      "detail": "هجري 25 ← 26 ← 2026-11-06"
+    },
+    {
+      "id": "BR-DP-04",
+      "name": "date: the Hijri calendar shows Hijri month names in Arabic",
+      "status": "passed",
+      "detail": "جمادى الأولى 1448 هـ"
+    },
+    {
+      "id": "BR-MIX-01",
+      "name": "Latin names in an Arabic list follow the alignment preference",
+      "status": "passed",
+      "detail": "مع الواجهة: حافة واحدة · مع النص: اللاتيني الخالص يسارًا، والعربي الغالب يمينًا"
+    },
+    {
+      "id": "BR-MIX-02",
+      "name": "a text field with a Latin name aligns by the preference",
+      "status": "passed",
+      "detail": "ui: right · content: start"
+    },
+    {
+      "id": "BR-MIX-03",
+      "name": "Latin-first names keep punctuation in place: «Dr.» reads Dr then the period",
+      "status": "passed",
+      "detail": "«Dr.» يمين الاسم · D ← r ← . داخله · الاتجاه rtl"
+    },
+    {
+      "id": "BR-MX-01",
+      "name": "every spec state × content variant has a rendered matrix cell",
+      "status": "passed",
+      "detail": "19 spec · 1336 خلية"
+    },
+    {
+      "id": "BR-AT-01",
+      "name": "proof: sizes come from the context only — same in every visual system and language",
+      "status": "passed",
+      "detail": "18 خلية · ERP 32 · SaaS 40 · POS 52 (الصغير ≥ 44)"
+    },
+    {
+      "id": "BR-AT-02",
+      "name": "proof: keyboard reaches the action with a visible focus ring; Enter twice saves once",
+      "status": "passed",
+      "detail": "Tab ← Tab ← Enter Enter = حفظ واحد · aria-busy · ثم Enter = الثاني"
+    },
+    {
+      "id": "BR-AT-03",
+      "name": "proof: the same component follows the scope direction; own-direction content aligns per policy",
+      "status": "passed",
+      "detail": "ar: يمين · en: يسار · البريد ltr ومحاذاته مع الواجهة"
+    },
+    {
+      "id": "BR-AT-04",
+      "name": "proof: no horizontal page scroll at 390px, no console errors",
+      "status": "passed",
+      "detail": "390 ≤ 390"
+    },
+    {
+      "id": "BR-AT-05",
+      "name": "proof: in RTL the first tab is on the right, ArrowLeft moves to the next tab and selects it",
+      "status": "passed",
+      "detail": "الأول يمين · ArrowLeft = التالي ويختار · المعطّل يُتخطّى"
+    },
+    {
+      "id": "BR-AT-06",
+      "name": "proof: native radios in RTL — ArrowLeft selects the next option; Space toggles the switch",
+      "status": "passed",
+      "detail": "ArrowLeft ← بطاقة · Space يقلب المفتاح"
+    },
+    {
+      "id": "BR-AT-07",
+      "name": "proof: POS hit areas — checkbox, radio, switch and tabs are at least 44px in every visual system",
+      "status": "passed",
+      "detail": "كل أهداف اللمس ≥ 44px في 6 خلايا POS"
+    },
+    {
+      "id": "BR-AT-08",
+      "name": "proof: dialog — focus lands on the safe action, Tab stays inside, Escape closes and returns focus, scroll restored",
+      "status": "passed",
+      "detail": "تركيز على «إلغاء» · 8 Tab داخله · Escape يغلق ويرجع للزر · التمرير رجع"
+    },
+    {
+      "id": "BR-AT-09",
+      "name": "proof: drawer opens on the inline-end edge — left in Arabic, right in English",
+      "status": "passed",
+      "detail": "ar: الحافة اليسرى · en: الحافة اليمنى"
+    },
+    {
+      "id": "BR-AT-10",
+      "name": "proof: popover aligns to the trigger start and returns focus on Escape; tooltip shows on keyboard focus",
+      "status": "passed",
+      "detail": "ar: محاذاة يمين · en: محاذاة يسار · Escape يرجع للزر · التلميح بالكيبورد"
+    },
+    {
+      "id": "BR-TB-01",
+      "name": "table: clicking a header sorts by Arabic collation with aria-sort; a second click reverses",
+      "status": "passed",
+      "detail": "ascending: أسوان … · descending: المنصورة …"
+    },
+    {
+      "id": "BR-TB-02",
+      "name": "table: pinned columns stay on their logical edge while the table scrolls sideways (RTL and LTR)",
+      "status": "passed",
+      "detail": "ar: ثابتة بعد تمرير 328px · en: ثابتة بعد تمرير 343px"
+    },
+    {
+      "id": "BR-TB-03",
+      "name": "table: Space on a row checkbox selects it; the header box selects the page and shows mixed when partial",
+      "status": "passed",
+      "detail": "Space يحدد · المربع العلوي mixed · تحديد الصفحة = ١٠"
+    },
+    {
+      "id": "BR-TB-04",
+      "name": "table: row height comes from the context (ERP 32 · SaaS 40 · POS 52) in every visual system",
+      "status": "passed",
+      "detail": "9 تركيبات · 32 / 40 / 52px"
+    },
+    {
+      "id": "BR-TB-05",
+      "name": "table: Arabic search filters (phone digits in any numerals); no page scroll at 390px",
+      "status": "passed",
+      "detail": "«١٠٢١٠٥» يلاقي «+٢٠ ١٠ ٢١٠٥ ٧٢٩٣» · ١–١ من ١ · 390px بلا تمرير"
+    }
+  ]
+}
