@@ -9,16 +9,19 @@
     "preview": "vite preview",
     "format": "oxfmt",
     "test": "vitest run",
-    "typecheck": "tsc -p packages/arabic --noEmit && tsc -p packages/headless --noEmit && tsc -p packages/tokens --noEmit && tsc -p packages/styles --noEmit && tsc -p packages/react --noEmit && tsc -p tsconfig.json --noEmit",
+    "typecheck": "node scripts/typecheck.mjs",
     "evidence:unit": "node scripts/record-unit.mjs",
     "evidence:browser": "node scripts/browser-checks.mjs",
     "check:bidi": "node scripts/bidi-scan.mjs",
     "spike:primitives": "node scripts/spike-primitives.mjs",
     "check:visual": "node scripts/matrix-baselines.mjs",
-    "baselines:update": "node scripts/matrix-baselines.mjs --update"
+    "baselines:update": "node scripts/matrix-baselines.mjs --update",
+    "gen": "node scripts/gen.mjs"
   },
   "dependencies": {
     "@hayzo/arabic": "workspace:*",
+    "@hayzo/audit": "workspace:*",
+    "@hayzo/experience": "workspace:*",
     "@hayzo/headless": "workspace:*",
     "@hayzo/react": "workspace:*",
     "@hayzo/styles": "workspace:*",

@@ -1,15 +1,22 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { Shell } from './app/Shell'
 import { useRoute } from './app/router'
-import { RootLocale, SettingsProvider, ToastProvider } from './system'
-import { ComponentsPage } from './pages/components/ComponentsPage'
-import { StudioPage } from './pages/StudioPage'
-import { PatternsPage } from './pages/PatternsPage'
-import { ReferenceApp } from './pages/reference/ReferenceApp'
-import { EvidencePage } from './pages/EvidencePage'
-import { ResourcesPage } from './pages/ResourcesPage'
-import { RulesPage } from './pages/RulesPage'
-import { EcosystemPage } from './pages/EcosystemPage'
+import { isSiteRoute } from './site/routes'
+
+// The public site is the default route. It and the workbench load on demand, so neither pays for the other.
+const SiteApp = lazy(() => import('./site/SiteApp').then((m) => ({ default: m.SiteApp })))
+
+const SettingsProvider = lazy(() => import('./system').then((m) => ({ default: m.SettingsProvider })))
+const RootLocale = lazy(() => import('./system').then((m) => ({ default: m.RootLocale })))
+const ToastProvider = lazy(() => import('./system').then((m) => ({ default: m.ToastProvider })))
+const Shell = lazy(() => import('./app/Shell').then((m) => ({ default: m.Shell })))
+const ComponentsPage = lazy(() => import('./pages/components/ComponentsPage').then((m) => ({ default: m.ComponentsPage })))
+const StudioPage = lazy(() => import('./pages/StudioPage').then((m) => ({ default: m.StudioPage })))
+const PatternsPage = lazy(() => import('./pages/PatternsPage').then((m) => ({ default: m.PatternsPage })))
+const ReferenceApp = lazy(() => import('./pages/reference/ReferenceApp').then((m) => ({ default: m.ReferenceApp })))
+const EvidencePage = lazy(() => import('./pages/EvidencePage').then((m) => ({ default: m.EvidencePage })))
+const ResourcesPage = lazy(() => import('./pages/ResourcesPage').then((m) => ({ default: m.ResourcesPage })))
+const RulesPage = lazy(() => import('./pages/RulesPage').then((m) => ({ default: m.RulesPage })))
+const EcosystemPage = lazy(() => import('./pages/EcosystemPage').then((m) => ({ default: m.EcosystemPage })))
 // The state matrix is a review tool: loaded on demand with its renderers and specs.
 const MatrixPage = lazy(() => import('./pages/MatrixPage').then((m) => ({ default: m.MatrixPage })))
 // The atomic first proof: loaded on demand with the token engine and the atomic slice.
@@ -18,8 +25,7 @@ const ParityPage = lazy(() => import('./pages/ParityPage').then((m) => ({ defaul
 const TableLabPage = lazy(() => import('./pages/TableLabPage').then((m) => ({ default: m.TableLabPage })))
 const ProgressPage = lazy(() => import('./pages/ProgressPage').then((m) => ({ default: m.ProgressPage })))
 
-function Routes() {
-  const route = useRoute()
+function Routes({ route }: { route: string[] }) {
   const [section = 'progress'] = route
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -69,10 +75,10 @@ function Routes() {
     default:
       page = <ComponentsPage id={route[1] ?? 'currency-input'} tab={route[2]} />
   }
-  return <Shell route={route}>{page}</Shell>
+  return <Shell route={route}><Suspense fallback={<p className="p-8 text-fg-2">جارٍ تحميل الصفحة…</p>}>{page}</Suspense></Shell>
 }
 
-export default function App() {
+function Workbench({ route }: { route: string[] }) {
   useEffect(() => {
     document.documentElement.lang = 'ar'
     document.documentElement.dir = 'rtl'
@@ -82,9 +88,14 @@ export default function App() {
     <SettingsProvider>
       <RootLocale>
         <ToastProvider>
-          <Routes />
+          <Routes route={route} />
         </ToastProvider>
       </RootLocale>
     </SettingsProvider>
   )
+}
+
+export default function App() {
+  const route = useRoute()
+  return <Suspense fallback={null}>{isSiteRoute(route) ? <SiteApp route={route} /> : <Workbench route={route} />}</Suspense>
 }

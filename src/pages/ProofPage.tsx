@@ -24,30 +24,30 @@ function Specimen({ language }: { language: LanguageId }) {
   const [filtering, setFiltering] = useState(false)
   return (
     <div className="grid gap-4" data-saves={saves}>
-      <TextField label={t.name} value={name} onValueChange={setName} description={t.hint} isRequired />
+      <TextField label={t.name} value={name} onValueChange={setName} description={t.hint} required />
       <TextField label={t.email} defaultValue={t.emailValue} error={t.emailError} contentDirection="ltr" type="email" />
       <div className="flex flex-wrap gap-2">
         <Button onPress={() => { setSaves((n) => n + 1); return new Promise((r) => setTimeout(r, 1200)) }}>{t.save}</Button>
-        <Button intent="neutral" emphasis="outline">{t.cancel}</Button>
-        <Button intent="danger" emphasis="ghost">{t.remove}</Button>
+        <Button tone="neutral" variant="outline">{t.cancel}</Button>
+        <Button tone="danger" variant="ghost">{t.remove}</Button>
       </div>
       <Switch label={t.notify} description={t.notifyHint} defaultChecked />
       <Checkbox label={t.terms} defaultChecked />
       <RadioGroup label={t.method} orientation="horizontal" defaultValue="cash" options={[{ value: 'cash', label: t.cash }, { value: 'card', label: t.card }, { value: 'transfer', label: t.transfer, disabled: true }]} />
       <Tabs label={t.tabs} items={[{ value: 'info', label: t.tabInfo, content: t.info }, { value: 'history', label: t.tabHistory, content: t.history }, { value: 'notes', label: t.tabNotes, content: t.notes, disabled: true }]} />
       <div className="flex flex-wrap gap-2" data-proof-overlays="">
-        <Tooltip content={t.helpTip}><Button intent="neutral" emphasis="ghost" size="sm">{t.help}</Button></Tooltip>
-        <Popover title={t.details} trigger={<Button intent="neutral" emphasis="outline" size="sm">{t.details}</Button>}>{t.balance}</Popover>
-        <Button intent="danger" emphasis="outline" size="sm" onPress={() => setConfirming(true)}>{t.remove2}</Button>
-        <Button intent="neutral" emphasis="outline" size="sm" onPress={() => setFiltering(true)}>{t.filters}</Button>
-        <Dialog open={confirming} onOpenChange={setConfirming} title={t.confirmTitle} description={t.confirmBody} size="sm" footer={<><Button intent="neutral" emphasis="outline" onPress={() => setConfirming(false)}>{t.cancel}</Button><Button intent="danger" onPress={() => setConfirming(false)}>{t.confirm}</Button></>}>{null}</Dialog>
+        <Tooltip content={t.helpTip}><Button tone="neutral" variant="ghost" size="sm">{t.help}</Button></Tooltip>
+        <Popover title={t.details} trigger={<Button tone="neutral" variant="outline" size="sm">{t.details}</Button>}>{t.balance}</Popover>
+        <Button tone="danger" variant="outline" size="sm" onPress={() => setConfirming(true)}>{t.remove2}</Button>
+        <Button tone="neutral" variant="outline" size="sm" onPress={() => setFiltering(true)}>{t.filters}</Button>
+        <Dialog open={confirming} onOpenChange={setConfirming} title={t.confirmTitle} description={t.confirmBody} size="sm" footer={<><Button tone="neutral" variant="outline" onPress={() => setConfirming(false)}>{t.cancel}</Button><Button tone="danger" onPress={() => setConfirming(false)}>{t.confirm}</Button></>}>{null}</Dialog>
         <Drawer open={filtering} onOpenChange={setFiltering} title={t.filtersTitle} description={t.filtersBody}>
           <Checkbox label={t.terms} />
         </Drawer>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button isPending size="sm">{t.pending}</Button>
-        <Button isDisabled size="sm" intent="neutral">{t.disabled}</Button>
+        <Button loading size="sm">{t.pending}</Button>
+        <Button disabled size="sm" tone="neutral">{t.disabled}</Button>
       </div>
     </div>
   )
