@@ -1,0 +1,58 @@
+name: مساهمة معرفية · Knowledge contribution
+description: A rule or regional fact, with its source. No code needed.
+labels: [knowledge]
+body:
+  - type: markdown
+    attributes:
+      value: Facts without a source cannot be merged. Quote only what you need to identify the source; do not paste copyrighted text.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: النوع · Kind
+      options:
+        - Regional fact (currency, calendar, phone, week, identifiers)
+        - Language rule (plurals, wording, punctuation, spelling)
+        - Interface rule (behaviour, layout, typography)
+        - Correction to something already in the corpus
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: المعلومة أو القاعدة · The claim
+      description: One claim, stated so that someone could check it.
+    validations:
+      required: true
+  - type: input
+    id: region
+    attributes:
+      label: البلد أو النطاق · Region or scope
+      placeholder: "EG, SA, all Arabic text…"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: المصدر · Source
+      description: A link or full reference. Prefer the primary source (standard, regulator, central bank).
+    validations:
+      required: true
+  - type: input
+    id: retrieved
+    attributes:
+      label: تاريخ الاطلاع · Date retrieved
+      placeholder: YYYY-MM-DD
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: رخصة المصدر · Source licence
+      description: As the source states it. Write "unknown" if it says nothing.
+    validations:
+      required: true
+  - type: textarea
+    id: cases
+    attributes:
+      label: أمثلة صحيحة وخاطئة · Correct and incorrect examples
+      description: These become test fixtures. Synthetic data only, never a real person's number or ID.

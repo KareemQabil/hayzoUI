@@ -1,0 +1,56 @@
+name: خلل في العربية أو الاتجاه · Arabic / RTL defect
+description: Something in hayzoUI reads, sorts, parses, displays or behaves wrongly.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: اكتب بالعربية أو الإنجليزية. Write in Arabic or English. One defect per issue, please.
+  - type: textarea
+    id: input
+    attributes:
+      label: أصغر مدخل يُظهر الخلل · Minimal input
+      description: The exact text, value or code. Paste text, not a screenshot. If invisible characters matter, name their code points (for example U+202F).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: المتوقع · Expected
+      description: What should happen, and why, if a rule or standard says so.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: ما حدث · Actual
+      description: What you saw. A screenshot helps for visual order.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: المجال · Area
+      options:
+        - Numbers and money
+        - Mixed-direction text
+        - Search and sorting
+        - Dates and calendars
+        - Phone and identifiers
+        - Typography
+        - Plurals and wording
+        - Tables
+        - Keyboard and focus
+        - Screen reader
+        - Printing
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: البيئة · Environment
+      description: Commit or branch, browser and version, operating system, and assistive technology if used. For pure functions, the Node version is enough.
+      placeholder: "main at 9b4eb32, Chrome 1xx on Windows 11, ar-EG, Arabic-Indic numerals"
+    validations:
+      required: true

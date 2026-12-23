@@ -1,0 +1,45 @@
+name: اقتراح مكوّن أو ميزة · Component or feature proposal
+description: Start with the problem. The solution comes second.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: المشكلة · Problem
+      description: Who hits it, doing what, and what goes wrong today. A real case is worth more than a general one.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: الاقتراح · Proposal
+      description: The behaviour you want. An API sketch is welcome but optional.
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: الطبقة · Layer
+      description: The lowest layer that can solve it. See ARCHITECTURE.md.
+      options:
+        - "@hayzo/arabic — language and data logic"
+        - "@hayzo/headless — behaviour engine"
+        - "@hayzo/tokens — token engine"
+        - "@hayzo/styles — recipes and visual systems"
+        - "@hayzo/react — hook or component"
+        - "@hayzo/experience — task composition (planned)"
+        - "@hayzo/audit — scanner CLI (planned)"
+        - Knowledge corpus
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: بدائل فكرت فيها · Alternatives
+      description: Including what you do today, and why an existing part of hayzoUI is not enough.
+  - type: textarea
+    id: cases
+    attributes:
+      label: حالات يجب أن تنجح · Cases that must work
+      description: Inputs and expected results, including at least one that should be rejected.
