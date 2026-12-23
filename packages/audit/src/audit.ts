@@ -14,7 +14,7 @@ import { analyzeJsWithAst, type TypeScriptModule } from './js/ast.ts'
 import { analyzeJsWithRegex } from './js/regex.ts'
 import { analyzeMarkup } from './markup/analyze.ts'
 import { expandRuleSelector, getRule, RULES } from './rules.ts'
-import { hash16, LineIndex, neutraliseBidi, toPosix, truncateForDisplay } from './text.ts'
+import { HASH_START, hashDigest, hashUpdate, LineIndex, neutraliseBidi, toPosix, truncateForDisplay, type HashState } from './text.ts'
 import type { AuditConfig, AuditOptions, AuditResult, AuditSummary, Confidence, Finding, JsMode, Severity } from './types.ts'
 import { parseSuppressions } from './suppress.ts'
 
@@ -119,6 +119,10 @@ function chooseRoot(paths: readonly string[], explicit: string | undefined): str
     return cwd
   }
 }
+
+const SNIPPET_MAX = 240
+/** Characters of context kept before the finding when a long line is quoted as a window. */
+const SNIPPET_LEAD = 60
 
 const SEVERITY_WEIGHT: Readonly<Record<Severity, number>> = { error: 5, warning: 2, info: 0.5 }
 const CONFIDENCE_WEIGHT: Readonly<Record<Confidence, number>> = { certain: 1, likely: 0.7, review: 0.4 }
@@ -272,7 +276,11 @@ export function audit(paths: string | readonly string[] = '.', options: AuditOpt
     const suppressions = parseSuppressions(text)
     raw.sort((a, b) => a.start - b.start || (a.ruleId < b.ruleId ? -1 : a.ruleId > b.ruleId ? 1 : 0))
     const seen = new Set<string>()
-    const occurrence = new Map<string, number>()
+    // A minified file is one long line with thousands of findings: the line is normalised and hashed once, not once
+    // per finding. The fingerprint is still hash16(rule \0 file \0 normalised line \0 occurrence).
+    const lineCache = new Map<number, { text: string; normalised: string; textId: number }>()
+    const textIds = new Map<string, number>()
+    const occurrence = new Map<string, { count: number; prefix: HashState }>()
     for (const r of raw) {
       const start = lines.position(r.start)
       const end = lines.position(Math.max(r.start, r.end))
@@ -287,12 +295,35 @@ export function audit(paths: string | readonly string[] = '.', options: AuditOpt
         continue
       }
       const rule = getRule(r.ruleId)
-      const lineText = lines.lineText(start.line)
-      const normalised = lineText.trim().replace(/\s+/g, ' ')
-      const occKey = `${r.ruleId}\u0000${normalised}`
-      const n = occurrence.get(occKey) ?? 0
-      occurrence.set(occKey, n + 1)
-      const fingerprint = hash16(`${r.ruleId}\u0000${file.rel}\u0000${normalised}\u0000${n}`)
+      let cached = lineCache.get(start.line)
+      if (!cached) {
+        const lineText = lines.lineText(start.line)
+        const normalised = lineText.trim().replace(/\s+/g, ' ')
+        let textId = textIds.get(normalised)
+        if (textId === undefined) {
+          textId = textIds.size
+          textIds.set(normalised, textId)
+        }
+        cached = { text: lineText, normalised, textId }
+        lineCache.set(start.line, cached)
+      }
+      const lineText = cached.text
+      const occKey = `${r.ruleId}\u0000${cached.textId}`
+      let occ = occurrence.get(occKey)
+      if (!occ) {
+        occ = { count: 0, prefix: hashUpdate(HASH_START, `${r.ruleId}\u0000${file.rel}\u0000${cached.normalised}\u0000`) }
+        occurrence.set(occKey, occ)
+      }
+      const n = occ.count++
+      const fingerprint = hashDigest(hashUpdate(occ.prefix, String(n)))
+      // On a long line the quote is a window that contains the finding, not the first 240 characters of the line.
+      let windowStart = 0
+      if (lineText.length > SNIPPET_MAX && start.column > SNIPPET_MAX - SNIPPET_LEAD) {
+        windowStart = start.column - 1 - SNIPPET_LEAD
+        // Never begin inside a surrogate pair or between a letter and its combining marks.
+        while (windowStart > 0 && /[\uDC00-\uDFFF]|\p{M}/u.test(lineText[windowStart] as string)) windowStart--
+      }
+      const quoted = neutraliseBidi(truncateForDisplay(windowStart > 0 ? lineText.slice(windowStart) : lineText, SNIPPET_MAX))
       const isBaselined = baselineSet?.has(fingerprint) ?? false
       const finding: Finding = {
         ruleId: r.ruleId,
@@ -305,9 +336,11 @@ export function audit(paths: string | readonly string[] = '.', options: AuditOpt
         endColumn: end.column,
         message: rule.title,
         match: neutraliseBidi(truncateForDisplay(r.match ?? text.slice(r.start, r.end), 160)),
-        ...(r.suggestion !== undefined ? { suggestion: r.suggestion } : {}),
-        ...(r.note !== undefined ? { note: r.note } : {}),
-        snippet: neutraliseBidi(truncateForDisplay(lineText, 240)),
+        // Suggestions and notes can quote the source (a class name, a lang value), so they are neutralised as well.
+        ...(r.suggestion !== undefined ? { suggestion: neutraliseBidi(r.suggestion) } : {}),
+        ...(r.note !== undefined ? { note: { ar: neutraliseBidi(r.note.ar), en: neutraliseBidi(r.note.en) } } : {}),
+        snippet: windowStart > 0 ? '\u2026' + quoted : quoted,
+        ...(windowStart > 0 ? { snippetStart: windowStart + 1 } : {}),
         ...(r.fix !== undefined && rule.fixable ? { fix: r.fix } : {}),
         fingerprint,
         baselined: isBaselined,

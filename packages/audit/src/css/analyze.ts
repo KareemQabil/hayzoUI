@@ -78,16 +78,20 @@ interface Scope {
   code: boolean
   fontFace: boolean
   keyframes: boolean
+  /** Inside `@page` (and its margin boxes): the sides are the sides of the paper. */
+  page: boolean
 }
 
 function scopeOf(block: CssBlock): Scope {
   const parts: string[] = []
   let fontFace = false
   let keyframes = false
+  let page = false
   for (let b: CssBlock | null = block; b; b = b.parent) {
     if (b.prelude === '') continue
     if (b.prelude.startsWith('@')) {
       if (/^@font-face\b/i.test(b.prelude)) fontFace = true
+      if (/^@page\b/i.test(b.prelude)) page = true
       if (/^@(?:-\w+-)?keyframes\b/i.test(b.prelude)) keyframes = true
       continue
     }
@@ -101,6 +105,7 @@ function scopeOf(block: CssBlock): Scope {
     code: CODE_SCOPE.test(selector),
     fontFace,
     keyframes,
+    page,
   }
 }
 
@@ -166,12 +171,16 @@ export function analyzeCss(ctx: FileContext, source: string, options: CssAnalyze
   const blocks = allBlocks(root)
   const scopes = new Map<CssBlock, Scope>()
   let fileHasDirScope = false
+  // `direction: rtl` in the sheet means part of it already renders right to left, with physical sides chosen for
+  // that. A physical → logical rename there mirrors what is on screen today, so nothing in the sheet is rewritten.
+  let sheetSetsRtl = false
   for (const b of blocks) {
     const s = scopeOf(b)
     scopes.set(b, s)
     if (s.rtl || s.ltr) fileHasDirScope = true
+    for (const d of b.decls) if (d.prop === 'direction' && d.value.trim().toLowerCase() === 'rtl') sheetSetsRtl = true
   }
-  const canFix = options.allowFix === true && !fileHasDirScope
+  const canFix = options.allowFix === true && !fileHasDirScope && !sheetSetsRtl
   // Properties that the sheet already overrides for RTL. Positions and transforms have no logical form, so a
   // [dir="rtl"] override is the fix; when it exists the base rule is not reported.
   const rtlOverridden = new Set<string>()
@@ -194,6 +203,10 @@ export function analyzeCss(ctx: FileContext, source: string, options: CssAnalyze
   for (const block of blocks) {
     if (block.decls.length === 0) continue
     const scope = scopes.get(block) as Scope
+    // @page margins are the paper's, and logical properties are not valid there in every browser.
+    if (scope.page) continue
+    // Sass nested properties (`margin: { left: 4px }`): the keys inside are not property names.
+    if (/^-?[a-z][\w-]*:(?:\s|$)/i.test(block.prelude)) continue
     const props = new Map<string, CssDecl>()
     for (const d of block.decls) props.set(d.prop, d)
     const dirScoped = scope.rtl || scope.ltr
@@ -241,7 +254,7 @@ export function analyzeCss(ctx: FileContext, source: string, options: CssAnalyze
       if (prop.startsWith('--')) continue
 
       // ── physical longhands with an exact logical twin ──
-      const phys = PHYSICAL_PROPS[prop]
+      const phys = Object.hasOwn(PHYSICAL_PROPS, prop) ? PHYSICAL_PROPS[prop] : undefined
       if (phys) {
         if (!dirScoped && !selectorNamesSide(scope.selector, sideOf(prop) as string)) {
           const fix = canFix && !props.has(phys.to) ? { start: base + d.propStart, end: base + d.propEnd, text: phys.to } : undefined

@@ -10,6 +10,11 @@ export interface SarifOptions {
   lang?: Lang
 }
 
+/** A relative URI reference: `#` and `?` in a file name must not start a fragment or a query. */
+function fileUri(file: string): string {
+  return encodeURI(file).replace(/#/g, '%23').replace(/\?/g, '%3F')
+}
+
 function resultOf(f: Finding, ruleIndex: Map<string, number>, lang: Lang, baselineState: 'new' | 'unchanged'): Record<string, unknown> {
   const parts = [f.message[lang]]
   if (f.suggestion) parts.push(`${f.match} → ${f.suggestion}`)
@@ -23,7 +28,7 @@ function resultOf(f: Finding, ruleIndex: Map<string, number>, lang: Lang, baseli
     locations: [
       {
         physicalLocation: {
-          artifactLocation: { uri: encodeURI(f.file), uriBaseId: '%SRCROOT%' },
+          artifactLocation: { uri: fileUri(f.file), uriBaseId: '%SRCROOT%' },
           region: {
             startLine: f.line,
             startColumn: f.column,
@@ -44,7 +49,7 @@ function resultOf(f: Finding, ruleIndex: Map<string, number>, lang: Lang, baseli
         description: { text: f.suggestion ?? 'logical property' },
         artifactChanges: [
           {
-            artifactLocation: { uri: encodeURI(f.file), uriBaseId: '%SRCROOT%' },
+            artifactLocation: { uri: fileUri(f.file), uriBaseId: '%SRCROOT%' },
             replacements: [
               {
                 deletedRegion: { charOffset: f.fix.start, charLength: f.fix.end - f.fix.start },

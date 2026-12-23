@@ -97,18 +97,38 @@ export function words(name: string): string[] {
     .map((w) => w.toLowerCase())
 }
 
-/** Simple deterministic hash (FNV-1a, 32-bit, two rounds → 16 hex chars). Not cryptographic; used for fingerprints. */
-export function hash16(s: string): string {
-  let h1 = 0x811c9dc5
-  let h2 = 0x01000193
+/** Running state of `hash16`, so a long shared prefix (a minified line) is hashed once and reused. */
+export interface HashState {
+  readonly h1: number
+  readonly h2: number
+  /** Number of UTF-16 code units consumed so far. */
+  readonly length: number
+}
+
+export const HASH_START: HashState = { h1: 0x811c9dc5, h2: 0x01000193, length: 0 }
+
+/** Feeds more text into a hash state. `hashUpdate(hashUpdate(HASH_START, a), b)` equals hashing `a + b`. */
+export function hashUpdate(state: HashState, s: string): HashState {
+  let h1 = state.h1
+  let h2 = state.h2
+  const base = state.length
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i)
     h1 ^= c
     h1 = Math.imul(h1, 0x01000193)
-    h2 ^= c + i
+    h2 ^= c + base + i
     h2 = Math.imul(h2, 0x85ebca6b)
   }
-  return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')
+  return { h1, h2, length: base + s.length }
+}
+
+export function hashDigest(state: HashState): string {
+  return (state.h1 >>> 0).toString(16).padStart(8, '0') + (state.h2 >>> 0).toString(16).padStart(8, '0')
+}
+
+/** Simple deterministic hash (FNV-1a, 32-bit, two rounds → 16 hex chars). Not cryptographic; used for fingerprints. */
+export function hash16(s: string): string {
+  return hashDigest(hashUpdate(HASH_START, s))
 }
 
 export function toPosix(p: string): string {

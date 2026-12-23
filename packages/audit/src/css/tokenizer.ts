@@ -152,8 +152,8 @@ export function parseCss(text: string, options: CssParseOptions = {}): CssBlock 
       i = skipString(text, i)
       continue
     }
-    // interpolation: #{…} (Sass) and ${…} (template literals)
-    if ((c === 35 || c === 36) && text.charCodeAt(i + 1) === 123) {
+    // interpolation: #{…} (Sass), ${…} (template literals) and @{…} (Less)
+    if ((c === 35 || c === 36 || c === 64) && text.charCodeAt(i + 1) === 123) {
       i = skipBraces(text, i + 1)
       continue
     }

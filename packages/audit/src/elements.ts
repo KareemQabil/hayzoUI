@@ -101,7 +101,8 @@ export function checkElement(ctx: FileContext, el: ElementFacts, env: ElementEnv
   }
 
   // HZ-DIR-002 / HZ-DIR-003: the document element
-  if (tag === 'html' || (env.kind === 'jsx' && tag === 'Html')) {
+  // HTML tag names are case-insensitive; in JSX `<Html>` is next/document's component and `<HTML>` is someone's own.
+  if (env.kind === 'html' ? lowerTag === 'html' : tag === 'html' || tag === 'Html') {
     const lang = attr('lang')
     if (!el.hasSpread) {
       if (!lang && ctx.enabled('HZ-DIR-002')) {
