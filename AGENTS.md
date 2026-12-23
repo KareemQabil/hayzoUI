@@ -7,7 +7,7 @@ hayzoUI is an Arabic-native interface system. Arabic is treated as a language in
 
 Product promise: *Build once. Compose many experiences. Arabic by construction. Prove every claim.*
 
-This file is the current source of truth for how to work in the repo. Older documents (`docs/MASTER_PLAN.md`, `CONTRACTS.md`, `docs/architecture/*`, `guidelines/`) are kept as history; where they disagree with this file or with `docs/adr/`, this file and the ADRs win.
+This file is the current source of truth for how to work in the repo. Older documents (`docs/MASTER_PLAN.md`, `CONTRACTS.md`, `docs/architecture/*`, `docs/history/*`) are kept as history; where they disagree with this file or with `docs/adr/`, this file and the ADRs win.
 
 ## Layout
 

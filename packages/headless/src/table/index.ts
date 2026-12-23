@@ -6,7 +6,7 @@
  * sizing, logical pinning). Arabic-first: text filters are Arabic-tolerant (hamza, diacritics, tatweel, digits in
  * any numeral system) via @hayzo/arabic; text sorts with Intl.Collator(locale, { numeric: true }); numbers typed
  * with Arabic-Indic digits sort as numbers; money is integer minor units and never becomes a float.
- * Contract: docs/handoffs (headless brief §6). Public signatures are shared with the headless-engines branch.
+ * Contract: the 2026-11-07 headless brief, §6. Public signatures are shared with the headless-engines branch.
  */
 import { DEFAULT_SEARCH, matchDigits, normalizeDigits, normalizeForSearch } from '@hayzo/arabic'
 
