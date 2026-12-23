@@ -144,3 +144,12 @@
 *.stl                filter=lfs diff=lfs merge=lfs -text
 *.nc                 filter=lfs diff=lfs merge=lfs -text
 *.mat                filter=lfs diff=lfs merge=lfs -text
+
+# ---------------------------------------------------------------------------
+# Small site and brand images are plain Git files, not LFS: the deployment
+# and anyone browsing the repository need them without an LFS download.
+# ---------------------------------------------------------------------------
+public/**/*.png      -filter -diff -merge -text
+public/*.png         -filter -diff -merge -text
+design/brand/**/*.png -filter -diff -merge -text
+design/brand/*.png   -filter -diff -merge -text
