@@ -114,7 +114,7 @@ describe('ExperienceScope — review regressions', () => {
       // With stylesheet delivery the portal has no inline variables to copy; it gets them from the same selector.
       const resolved = resolveExperienceStyle({ visual: 'soft', context: 'pos', ...selection })
       if (!resolved.ok) throw new Error('expected the selection to resolve')
-      expect(Object.keys(snapshot.variables).length).toBe(delivery === 'inline' ? Object.keys(resolved.style.variables).length : 0)
+      expect(Object.keys(snapshot.variables).length).toBe(delivery === 'inline' ? Object.keys(resolved.style.scopeVariables).length : 0)
       expect(snapshot.attributes['data-hz-experience']).toBe(resolved.style.key)
       expect(experienceCss({ visual: 'soft', context: 'pos', ...selection })).toContain(`[data-hz-experience='${resolved.style.key}'] {`)
       cleanup()
