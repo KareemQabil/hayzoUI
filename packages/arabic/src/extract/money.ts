@@ -5,7 +5,7 @@ import type { UnitDefinition } from '../quantity/units'
 import { NUMBER_WORDS } from '../quantity/lexicon'
 import { Scanner, type Amount, type Phrase } from '../quantity/scan'
 import { ratio, mulRatio, type Ratio } from '../quantity/rational'
-import { clauseBefore, endsAsQuestion, isStop, withoutAnd, type Context, type Hit } from './context'
+import { clauseBefore, endsAsQuestion, isStop, withoutAnd, type Context, type Hit, weaker } from './context'
 import { AMOUNT_LABEL, ASKED, CORRECTION, DEPOSIT, EARLIER, IF, MOVED, NEGATION, NOT_AN_AMOUNT_DUE, NOT_ROLE, NOT_THIS_ORDER, OWED, OWED_FILLER, PER_ONE, ROLE_WORDS, SIZE_WORDS, TOTAL } from './lexicon'
 import type { MoneyRole, MoneyValue } from './types'
 
@@ -153,7 +153,13 @@ export function readMoney(ctx: Context, phrases: readonly Phrase[], options: Mon
       continue
     }
 
-    const role = roleOf(ctx, start, end, beforeFree)
+    // «المجموع ٣٠٠ … بعد الشحن ٣٣٠», «يبقى الكل ٣٣٠», «شامل التوصيل»: the figure to pay is the one with everything in it.
+    const added = beforeFree.findIndex((w) => /^(?:ال)?(?:توصيل|شحن|خصم|ضريبه)$/.test(w))
+    const linked = added >= 0 ? (beforeFree[added + 1] ?? '') : ''
+    const read = roleOf(ctx, start, end, beforeFree)
+    const role: MoneyRole = linked === 'بعد' && hits.some((h) => h.value.role === 'total') ? 'total' : read
+    const final = role === 'total' && (linked === 'بعد' || linked === 'شامل' || linked === 'مع' || beforeFree.some((w) => /^(?:الكل|النهائي|النهايي|الصافي|يبقي|بقي|بالتوصيل|بالشحن)$/.test(w)))
+    const partial = role === 'total' && linked === 'قبل'
     const minor = minors[0] as number
     let conf: Hit<MoneyValue>['conf'] = 'certain'
     let reason: Hit<MoneyValue>['reason'] = 'labelled'
@@ -196,12 +202,33 @@ export function readMoney(ctx: Context, phrases: readonly Phrase[], options: Mon
     const value = (m: number): MoneyValue => ({ minor: m, currency: code, role })
     const key = (m: number): string => `${code} ${m}`
     hits.push({
-      value: value(minor), key: key(minor), a, b, conf, reason, rank: past || foreign ? 0 : role === 'total' ? 3 : 1, label: null,
+      value: value(minor), key: key(minor), a, b, conf, reason, rank: past || foreign ? 0 : role === 'total' ? (final ? 4 : partial ? 2 : 3) : 1, label: null,
       alts: minors.slice(1).map((m) => ({ value: value(m), key: key(m), a, b, reason: 'ambiguous-number' as const })),
     })
     claim(ctx, start, end)
   }
+  finalOf(ctx, hits)
   return { hits, rest }
+}
+
+/** «المجموع ٥٠٠ والشحن ٥٠ = ٥٥٠», «المجموع ٥٠٠، بالشحن ٥٥٠»: a later figure that holds the goods and the delivery is the one to pay. */
+function finalOf(ctx: Context, hits: Hit<MoneyValue>[]): void {
+  const open = hits.filter((h) => h.rank > 0 && (h.value.role === 'total' || h.value.role === 'unspecified' || h.value.role === 'shipping')).slice(0, 12)
+  for (const s of [...open].reverse()) {
+    if (s.value.role === 'total' && s.rank > 3) return
+    const before = open.filter((h) => h.b <= s.a && h.value.currency === s.value.currency)
+    const goods = before.filter((h) => h.value.role !== 'shipping' && h.value.minor < s.value.minor)
+    const withDelivery = /(?:(?:بال|شامل |شامله |مع )(?:ال)?(?:شحن|توصيل)[^\n\d]{0,8}|=[^\n\d]{0,3})$/.test(ctx.text.slice(Math.max(0, s.a - 24), s.a))
+    const from = goods.find((t) => (withDelivery && t.value.role === 'total') || before.some((f) => f.value.role === 'shipping' && t.value.minor + f.value.minor === s.value.minor))
+    if (!from) continue
+    s.value = { ...s.value, role: 'total' }
+    s.rank = 4
+    s.conf = weaker(s.conf, 'likely')
+    s.reason = 'with-delivery'
+    from.conf = weaker(from.conf, 'likely')
+    from.reason = 'with-delivery'
+    return
+  }
 }
 
 // The verbs in any person or tense: «رجعوه», «هترجعولي», «اتحول», «هدفع».

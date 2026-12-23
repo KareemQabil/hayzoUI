@@ -65,10 +65,10 @@ describe('evaluation on labelled synthetic pairs', () => {
             "unsure": 0,
           },
           {
-            "different": 100,
+            "different": 99,
             "likely": 8,
             "same": 0,
-            "unsure": 29,
+            "unsure": 30,
           },
         ],
         "test": [
@@ -79,10 +79,10 @@ describe('evaluation on labelled synthetic pairs', () => {
             "unsure": 1,
           },
           {
-            "different": 98,
+            "different": 96,
             "likely": 9,
             "same": 0,
-            "unsure": 30,
+            "unsure": 32,
           },
         ],
       }
@@ -108,7 +108,7 @@ describe('evaluation on labelled synthetic pairs', () => {
         "lineage": "one: 6/0/0/0",
         "middle": "one: 8/1/0/0",
         "name-only": "one: 0/3/0/0",
-        "near-name": "two: 0/0/1/34",
+        "near-name": "two: 0/0/3/32",
         "order": "one: 3/0/0/0",
         "parent": "two: 0/0/0/8",
         "placeholder": "two: 0/0/2/1",

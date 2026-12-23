@@ -130,7 +130,7 @@ export interface Judgement {
 }
 
 interface FieldFact {
-  code: keyof typeof FIELD_POINTS | 'phone-placeholder' | 'id-ignored' | 'id-kinds-differ' | 'code-different' | 'address-different'
+  code: keyof typeof FIELD_POINTS | 'phone-placeholder' | 'business-and-person' | 'id-ignored' | 'id-kinds-differ' | 'code-different' | 'address-different'
   points: number
   a: string | null
   b: string | null
@@ -228,6 +228,15 @@ export function judge(ctx: IdentityContext, a: PreparedRecord, b: PreparedRecord
   // «د محمد علي»: a doctor, or a «دينا» shortened to her first letter.
   if (a.name.bareTitle !== b.name.bareTitle && (a.name.titles.length === 0 || b.name.titles.length === 0)) flags.add('title-as-name')
 
+  // «بنت الحاج محمود» and «الحاج محمود»: a daughter and her father.
+  if (a.name.relation !== b.name.relation) flags.add('relative')
+  // «بقالة أبو خالد» and «خالد حسن» on one phone: a shop and, it may be, its owner.
+  const shop = a.name.business !== b.name.business && a.name.pieces.length > 0 && b.name.pieces.length > 0
+  if (shop) {
+    flags.add('business')
+    for (const f of ['first-different', 'part-conflict', 'swapped', 'father-and-child', 'first-only', 'close-first', 'relative'] as const) flags.delete(f)
+  }
+
   if (identifiers === 0 && !sameCode) flags.add('no-identifier')
   else flags.delete('common-name')
 
@@ -237,6 +246,10 @@ export function judge(ctx: IdentityContext, a: PreparedRecord, b: PreparedRecord
   if (verdict === 'different' && NAME_RELATION_POINTS[name.relation] >= 0 && !flags.has('id-conflict') && !flags.has('gender-conflict')) verdict = 'unsure'
   // One identity number on two names is always worth a look.
   if (verdict === 'different' && sameId) verdict = 'unsure'
+  if (shop && verdict === 'different' && identifiers > 0 && !flags.has('id-conflict')) {
+    verdict = 'unsure'
+    facts.push({ code: 'business-and-person', points: 0, a: text(a.record.name), b: text(b.record.name) })
+  }
   const byScore = verdict
   const limits: AppliedLimit[] = []
   for (const l of VERDICT_LIMITS) {
@@ -303,6 +316,8 @@ function factEvidence(f: FieldFact): IdentityEvidence {
       return say('address', 'العنوانان متقاربان.', 'The addresses are close to each other.')
     case 'address-different':
       return say('address', 'العنوانان مختلفان، وقد يكون الشخص انتقل.', 'The addresses differ; the person may have moved.')
+    case 'business-and-person':
+      return say('name', `${q(a)} و${q(b)}: أحدهما محل أو شركة، وقد يكون الآخر صاحبه.`, `${q(a)} and ${q(b)}: one is a business, and the other may be its owner.`)
     case 'gender-title-conflict':
       return say('name', `${q(a)} و${q(b)}: أحدهما لرجل والآخر لامرأة.`, `${q(a)} and ${q(b)}: one is used for a man and the other for a woman.`)
   }

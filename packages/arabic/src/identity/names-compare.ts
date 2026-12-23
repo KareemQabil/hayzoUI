@@ -29,6 +29,11 @@ export type RarityOf = (part: PartInfo) => 1 | 2 | 3 | 'unknown'
 
 const TITLE_WORDS = new Set(TITLE_OR_NAME.map(foldArabicWord))
 
+/** «أم سعود», «أبو محمد»; not «أبو بكر», which is a given name. */
+function isKunya(p: NamePiece): boolean {
+  return p.part.script === 'arabic' && p.part.known === null && /^(?:ام|ابو|ابا|ابي|بو) /.test(p.text.trim().split(/\s+/u).map(foldArabicWord).join(' '))
+}
+
 function matched(m: PartMatch): boolean {
   return m.kind !== 'distinct'
 }
@@ -79,6 +84,20 @@ function compareOrdered(reader: NameReader, a: ReadName, b: ReadName, rarity: Ra
         return rest
       }
     }
+  }
+
+  // «أم سعود منيرة الدوسري» and «منيرة الدوسري»: what she is called by, then her name. «أم سعود» alone names nobody else.
+  for (const [x, y, dropped] of [[S, L, 'a'], [L, S, 'b']] as const) {
+    const lead = x[0] as NamePiece
+    const next = x[1]?.part
+    if (!next || next.family || !isKunya(lead) || isKunya(y[0] as NamePiece)) continue
+    const rest = dropped === 'a' ? align(reader, x.slice(1), y, rarity) : align(reader, y, x.slice(1), rarity)
+    if (!rest || rest.relation === 'part-conflict') continue
+    ;(dropped === 'a' ? rest.onlyA : rest.onlyB).unshift(lead)
+    rest.flags.push('kunya')
+    // «أبو محمد خالد» may be the father of a محمد خالد.
+    if (rest.relation === 'given-only') rest.flags.push('first-only')
+    return rest
   }
 
   // The same names in another order.

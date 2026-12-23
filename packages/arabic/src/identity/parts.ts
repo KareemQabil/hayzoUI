@@ -8,13 +8,14 @@ import {
   foldLatin,
   latinArabicCost,
   latinEdges,
+  latinHabits,
   latinLatinCost,
   PLAIN_COST,
   UNUSUAL_COST,
   type ArabicUnit,
   type LatinEdge,
 } from './lattice'
-import { ABD_NAMES, ALLAH_NAMES, DIN_NAMES, FOREIGN_NAMES, LATIN_NICKNAMES, NAME_GROUPS, NICKNAMES, SPELLING_GROUPS, TITLE_GENDER, WIFE_TITLES, type NameGender, type NameTier } from './lexicon'
+import { ABD_NAMES, ALLAH_NAMES, DIN_NAMES, FOREIGN_NAMES, LATIN_NICKNAMES, NAME_GROUPS, NICKNAMES, BUSINESS_WORDS, HAMZA_OFTEN_LEFT_OUT, RELATION_WORDS, SPELLING_GROUPS, TITLE_GENDER, WIFE_TITLES, type NameGender, type NameTier } from './lexicon'
 import type { PART_FACTOR } from './rules'
 
 const FOLD: SearchOptions = { hamza: true, alefMaqsura: true, taaMarbuta: true, ignoreSpaces: true, foldPersian: true, foldForms: true, ignoreBidiControls: true, ignoreZeroWidth: true }
@@ -163,6 +164,8 @@ export interface PartInfo {
 export interface Reading {
   name: KnownName
   cost: number
+  /** Read through a spelling habit of another language («Sherine»): never a sure match. */
+  habit?: true
 }
 
 export interface NamePiece {
@@ -183,6 +186,10 @@ export interface ReadName {
   bareTitle: boolean
   /** «مدام محمد علي»: the name after a wife's title is a man's, or not known to be a woman's. */
   wifeOf: 'man' | 'unknown' | null
+  /** «بنت الحاج محمود», «حرم خالد حسن»: the record is a relative of the person it names. The word, folded. */
+  relation: string | null
+  /** «شركة النور», «Al Noor Trading»: a business. */
+  business: boolean
   /** «العتيبي، خالد»: written family name first. */
   comma: boolean
 }
@@ -200,6 +207,9 @@ export interface PartMatch {
 
 const LINEAGE: Readonly<Record<string, 'm' | 'f'>> = { بن: 'm', ابن: 'm', ولد: 'm', بنت: 'f', ابنه: 'f', bin: 'm', ibn: 'm', ben: 'm', ould: 'm', bint: 'f', bent: 'f' }
 const KUNYA = new Set(['ابو', 'ابي', 'ابا', 'بو'])
+const HAMZA_LEFT_OUT = new Set(HAMZA_OFTEN_LEFT_OUT.map(foldArabicWord))
+const BUSINESS = new Set(BUSINESS_WORDS.map(foldArabicWord))
+const RELATIVES = new Set(RELATION_WORDS.map(foldArabicWord))
 const NOT_ARTICLE = new Set(['الياس', 'الهام', 'الاء', 'الفت', 'الطاف', 'الماس', 'الين', 'اليسا', 'البير', 'الفريد'])
 
 function stripArticle(p: PartInfo): string | null {
@@ -289,10 +299,34 @@ export class NameReader {
         if (cost <= PLAIN_COST) out.push({ name, cost })
       }
     }
+    if (out.length === 0) {
+      for (const word of latinHabits(part.key)) {
+        const edges = latinEdges(word)
+        for (const c of coarseLatin(word)) {
+          for (const name of lex.byCoarse.get(c) ?? []) {
+            const cost = Math.max(UNUSUAL_COST, bestCost(edges, word, name.units, true))
+            if (cost > PLAIN_COST) continue
+            const seenAt = out.findIndex((r) => r.name === name)
+            if (seenAt < 0) out.push({ name, cost, habit: true })
+            else if (cost < (out[seenAt] as Reading).cost) out[seenAt] = { name, cost, habit: true }
+          }
+        }
+      }
+    }
     return out.sort((x, y) => x.cost - y.cost || x.name.tier - y.name.tier || (x.name.key < y.name.key ? -1 : 1))
   }
 
   read(raw: string): ReadName {
+    const words = raw.trim().split(/\s+/u)
+    const said = this.fold(words[0] ?? '')
+    // «بن حازم» is «ابن حازم».
+    const lead = said === 'بن' ? 'ابن' : said
+    const business = BUSINESS.has(lead.replace(/^ال(?=.{3})/, '')) || words.some((w, i) => i > 0 && /^(?:co|company|corp|ltd|llc|inc|est|trading|store|stores|shop|restaurant|pharmacy|group|market)\.?$/i.test(w))
+    if (words.length > 1 && RELATIVES.has(lead)) return { ...this.readWhole(words.slice(1).join(' ')), raw, gender: null, genderFrom: null, wifeOf: null, relation: lead, business }
+    return { ...this.readWhole(raw), business }
+  }
+
+  private readWhole(raw: string): ReadName {
     const comma = /^([^,،]+)[,،]([^,،]+)$/u.exec(raw)
     if (comma) {
       const head = this.readOrdered(comma[1] as string)
@@ -365,10 +399,18 @@ export class NameReader {
         pieces.push({ part: aal ? this.intern('latin', foldLatin(words.slice(1).join(' ')), true, false) : this.intern('latin', latin, false, loose), text })
       }
     })
+    // «سالم با جنيد» is «سالم باجنيد».
+    for (let i = pieces.length - 2; i >= 1; i--) {
+      const [ba, next] = [pieces[i] as NamePiece, pieces[i + 1] as NamePiece]
+      if (ba.part.script !== next.part.script || (ba.part.key !== 'با' && ba.part.key !== 'ba')) continue
+      const text = `${ba.text} ${next.text}`
+      const part = ba.part.script === 'arabic' ? this.arabicPart([`با${next.text.replace(/\s+/gu, '')}`]) : this.intern('latin', foldLatin(`ba${next.text}`), false, false)
+      if (part) pieces.splice(i, 2, { part, text })
+    }
     const first = pieces[0]?.part
     const firstGender = first ? (first.known ?? first.readings?.[0]?.name)?.gender : undefined
     const wifeOf = !wife || firstGender === 'f' ? null : firstGender === 'm' ? 'man' : 'unknown'
-    return { raw, pieces, titles, gender, genderFrom, hadLineage, bareTitle, wifeOf, comma: false }
+    return { raw, pieces, titles, gender, genderFrom, hadLineage, bareTitle, wifeOf, relation: null, business: false, comma: false }
   }
 
   private arabicPart(words: readonly string[]): PartInfo | null {
@@ -434,6 +476,8 @@ export class NameReader {
       return a.known && (a.known.units.length > 0 || l.readings?.some((r) => r.name === a.known)) ? TRANSLITERATION : { kind: 'transliteration', unlisted: true }
     }
     if (a.aal || l.aal) return { kind: 'distinct', why: 'letters' }
+    // «Serine» for a «سيرين» the lexicon does not hold.
+    if (!a.known && (l.readings?.length ?? 0) === 0 && latinHabits(l.key).some((w) => latinArabicCost(latinEdges(w), w, arabicUnits(a.key, false), false) <= PLAIN_COST)) return { kind: 'ambiguous', alternatives: [] }
     // «Menna» for «منة الله».
     const head = headOfAllah(a.key)
     if (head !== null && near(l.readings ?? []).some((r) => r.name.key === head)) return SHORTENED
@@ -458,6 +502,7 @@ export class NameReader {
       if (common.length > 0) {
         const best = common.reduce((x, y) => (y.name.tier < x.name.tier ? y : x))
         const others = [...all].filter((n) => n !== best.name && n.tier <= best.name.tier + 1)
+        if (others.length === 0 && [...a, ...b].some((r) => r.habit)) return { kind: 'ambiguous', alternatives: [] }
         return others.length === 0 ? VARIANT : { kind: 'ambiguous', alternatives: [...all].map((n) => n.written).sort().slice(0, 4) }
       }
       return { kind: 'distinct', why: 'both-known' }
@@ -540,6 +585,7 @@ const DISTINCT_GENDER: PartMatch = { kind: 'distinct', why: 'gender-mark' }
 function compareArabicParts(p: PartInfo, q: PartInfo): PartMatch {
   if (p.aal !== q.aal) return { kind: 'distinct', why: (p.aal ? stripArticle(q) : stripArticle(p)) === (p.aal ? p.key : q.key) ? 'aal' : 'letters' }
   const [short, long] = p.key.length <= q.key.length ? [p.key, q.key] : [q.key, p.key]
+  if (HAMZA_LEFT_OUT.has(long) && long === `${short}ء`) return CLOSE
   // «أمين/أمينة», «نور/نورا», «علاء/علا», «علياء/عليا». Spellings of one name (إسراء/إسرا) already share a key.
   if (long === `${short}ه` || long === `${short}ا` || long === `${short}ء` || long === `${short}اء`) return DISTINCT_GENDER
   if ((long === `${short}الدين` || long === `${short}الله`) && !short.startsWith('ال')) return SHORTENED

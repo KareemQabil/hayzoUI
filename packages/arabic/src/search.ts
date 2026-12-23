@@ -479,8 +479,10 @@ export function similarNames<T>(name: string, records: T[], getName: (r: T) => s
  * international form are «2» followed by the national number.
  */
 export function matchDigits(query: string, target: string, minDigits = 3): boolean {
-  const q = normalizeDigits(query).text.replace(/\D/g, '')
-  if (q.length < minDigits || /[^\d\s+\-()\u00a0\u202f]/.test(normalizeDigits(query).text)) return false
+  // A number pasted from a chat often carries direction marks nobody can see.
+  const typed = Array.from(normalizeDigits(query).text).filter((ch) => !isBidiControl(ch.charCodeAt(0)) && !isZeroWidth(ch.charCodeAt(0))).join('')
+  const q = typed.replace(/\D/g, '')
+  if (q.length < minDigits || /[^\d\s+\-()\u00a0\u202f]/.test(typed)) return false
   return normalizeDigits(target).text.replace(/\D/g, '').includes(q)
 }
 

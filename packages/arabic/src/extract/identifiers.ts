@@ -9,6 +9,16 @@ import { BUSINESS, CALL, COUNTED, NEGATION, OWN_PHONE, PHONE_FILLER, PHONE_LABEL
 import type { CodeValue, MessageHeader, PhoneValue } from './types'
 
 const HEADER = /^[^\S\n]*\[?(\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}),?[^\S\n]+(\d{1,2}:\d{2}(?::\d{2})?)[^\S\n]*(?:am|pm|ص|م)?\]?[^\S\n]*(?:-[^\S\n]*)?([^:\n]{1,60}):/gmu
+const CLOCK_ = String.raw`\d{1,2}:\d{2}(?::\d{2})?[^\S\n]*(?:am|pm|ص|م)?`
+const DAY_ = String.raw`\d{1,4}[/.-]\d{1,2}(?:[/.-]\d{1,4})?`
+/** The other shapes a copied chat puts its time in: time first, a day without a year, the sender first, a line of its own. */
+const STAMPS = [
+  new RegExp(String.raw`(?<=^|\n)[^\S\n]*\[?${CLOCK_}[,\s]?[^\S\n]*(${DAY_})\]?[^\S\n]*(?:-[^\S\n]*)?([^:\n]{1,60}):`, 'gu'),
+  new RegExp(String.raw`(?<=^|\n)[^\S\n]*\[(${DAY_}),?[^\S\n]*${CLOCK_}\][^\S\n]*([^:\n]{1,60}):`, 'gu'),
+  new RegExp(String.raw`(?<=^|\n)([^:\n\[]{1,60}?),?[^\S\n]*\[(${DAY_}),?[^\S\n]*${CLOCK_}\][^\S\n]*(?=\n|$)`, 'gu'),
+]
+/** A time, or a day and a time, alone on a line above the text it belongs to. */
+const BARE_STAMP = new RegExp(String.raw`(?<=^|\n)[^\S\n]*\[?(?:${DAY_}[,\s]{1,3})?${CLOCK_}(?:[,\s]{1,2}${DAY_})?\]?[^\S\n]*(?=\n[^\S\n]*[^\s])`, 'gu')
 const FORWARDED = /^[^\S\n]*(?:forwarded(?: message)?|تمت اعاده التوجيه|معاد توجيهها|تم توجيهها)[^\S\n]*$/gmu
 const MEDIA = /<media omitted>|<تم استبعاد الوساي?ط>|(?:image|audio|video|sticker) omitted/gu
 
@@ -31,6 +41,23 @@ export function readHeaders(ctx: Context, today: string | null): Array<MessageHe
     out.push({ ...ctx.span(a, b), sender: ctx.span(senderAt, b - 1).text.trim(), date: only, a, b })
     claim(a, b)
   }
+  const taken = (a: number, b: number): boolean => out.some((h) => a < h.b && b > h.a)
+  for (const [n, pattern] of STAMPS.entries()) {
+    for (const m of ctx.text.matchAll(pattern)) {
+      const [a, b] = [m.index, m.index + m[0].length]
+      if (taken(a, b)) continue
+      const [day, sender] = (n === 2 ? [m[2], m[1]] : [m[1], m[2]]) as [string, string]
+      const senderAt = a + m[0].indexOf(sender, n === 2 ? 0 : m[0].indexOf(day) + day.length)
+      const readings = (['dmy', 'mdy'] as const).flatMap((order) => {
+        const r = /[/.-].*[/.-]/.test(day) ? parseDateText(day, { order, pivotYear: 2079 }) : null
+        return r?.ok && r.value ? [r.value.iso] : []
+      })
+      out.push({ ...ctx.span(a, b), sender: ctx.span(senderAt, senderAt + sender.length).text.trim(), date: new Set(readings).size === 1 ? (readings[0] as IsoDate) : null, a, b })
+      claim(a, b)
+    }
+  }
+  out.sort((x, y) => x.a - y.a)
+  for (const m of ctx.text.matchAll(BARE_STAMP)) if (!taken(m.index, m.index + m[0].length)) claim(m.index, m.index + m[0].length)
   for (const pattern of [FORWARDED, MEDIA]) for (const m of ctx.text.matchAll(pattern)) claim(m.index, m.index + m[0].length)
   return out
 }
@@ -38,6 +65,11 @@ export function readHeaders(ctx: Context, today: string | null): Array<MessageHe
 /** Links and e-mail addresses hold digits that are not anybody's phone or quantity. */
 export function blockLinks(ctx: Context): void {
   for (const m of ctx.text.matchAll(/(?:https?:\/\/|www\.)[^\s\u00a0]+|(?<![a-z0-9._%+-])[a-z0-9._%+-]{1,64}@[a-z0-9-]{1,63}\.[a-z.]{2,}/gu)) ctx.take(m.index, m.index + m[0].length)
+}
+
+/** «السلام عليكم»: not the district of that name. */
+export function blockGreetings(ctx: Context): void {
+  for (const m of ctx.text.matchAll(/(?<!\p{L})(?:ال)?سلام[^\S\n]+عليكم(?:[^\S\n]+و?رحمه[^\S\n]+الله(?:[^\S\n]+(?:تعالي[^\S\n]+)?و?بركاته)?)?(?!\p{L})|(?<=^\s*)(?:ال)?سلام(?=[^\S\n]*[,.!\n]|[^\S\n]+و?رحمه|[^\S\n]+(?:انا|عايز|عاوز|ابي|ابغي|لو|ممكن))/gu)) ctx.take(m.index, m.index + m[0].length)
 }
 
 /** «1- برجر», «2) بيتزا»: the number of a line in a list counts nothing. */

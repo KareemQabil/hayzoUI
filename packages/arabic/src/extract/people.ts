@@ -159,15 +159,23 @@ export function readNames(ctx: Context, isItem: (i: number) => boolean): TextHit
       add(p, sure ? 'certain' : 'likely', sure ? 'labelled' : 'open-ended', 3, label)
     } else if (kind === 'title') {
       const cut = plain || (p.closed && p.words.length <= 4) ? p : knownPart(ctx, start, p)
-      if (cut && known) add(cut, 'likely', plain ? 'known-name' : 'open-ended', 2, label)
+      // «أستاذ كريم، …», «يا أستاذ كريم», «مساء الخير أستاذ كريم»: the person written to.
+      const after = ctx.tokens[p.next]
+      const addressed = /^(?:يا|مرحبا|اهلا|هلا|الخير|النور|عليكم|شكرا|حضره)$/.test(ctx.before(i, 1)[0] ?? '') || (lineStart(ctx, i) && (after?.text === ',' || after?.text === '?' || /^(?:مساء|صباح|لو|ممكن|عايز|عايزه|ابي|ابغي)/.test(ctx.word(p.next)) || after?.text === 'مسا'))
+      if (addressed) continue
+      if (cut && known) add(cut, 'likely', plain ? 'known-name' : 'open-ended', 1, label)
     } else if (kind === 'speaker') {
       const cut = knownPart(ctx, start, p)
       if (known && cut) add(cut, 'likely', 'known-name', 2, label)
+      // «أنا شيهانة عادل», «معك شيهانة بارودي»: a first name nobody listed.
+      else if (!known && p.closed && p.words.length === 2 && !(p.words[0] as string).startsWith('ال') && (isGiven(p.words[1] as string) || (/^مع/.test(w) && lineStart(ctx, i)))) add(p, 'likely', 'open-ended', 2, label)
     } else {
       // «باسم يوسف» is «in the name of Youssef» or a person called Basem.
       const booked = BOOKED.has(ctx.before(i, 1)[0] ?? '')
       const cut = plain ? p : knownPart(ctx, start, p)
       if (booked && cut) add(cut, plain && p.closed && !another && !doubtfulStart(ctx, start) ? 'certain' : 'likely', plain ? 'labelled' : 'open-ended', 3, label)
+      // «الأوردر باسم شيهانة بارودي»: a clear label, and a name nobody listed.
+      else if (booked && !known && p.closed && p.words.length <= 4) add(p, 'likely', 'open-ended', 3, label)
       else if (known && cut) {
         if (lineStart(ctx, i)) {
           const whole = textHit(ctx, tok(ctx, i).a, cut.b, 'unsure', 'could-be-a-word', 1, null)
@@ -438,7 +446,9 @@ export function readAddress(ctx: Context, isItem: (i: number) => boolean, places
         const joined = (at: number): boolean => at === k + 1 && (construct || OPENS_A_NAME.has(head))
         const names = nameAllows(ctx, k)
         const inName = (word: string, at: number): boolean => opens(k)(word, at) || names(word, at) || (at === k && (word === 'ابي' || word === 'باسم' || word === 'صباح'))
-        const read = (whole: boolean): Phrase | null => phraseFrom(ctx, k, 4, (word, at) => (at > k && (isItem(at) || (places.at(ctx, at) !== null && !joined(at) && !whole))) || ctx.units.has(word) || word === 'واحد', inName)
+        // «شارع النصر مسجد الرحمة», «شارع البحر أول ناصية»: a landmark or a direction is not part of the name.
+        const beyond = (word: string, at: number): boolean => at > k && ((/^(?:اول|اخر|نهايه|بدايه|ناصيه|تقاطع|علي ناصيه|داخل|ورا|يمين|شمال|علي)$/.test(word) && !names(word, at)) || (PLACE_NOUNS.has(word.replace(/^ال/, '')) && !joined(at)))
+        const read = (whole: boolean): Phrase | null => phraseFrom(ctx, k, 4, (word, at) => beyond(word, at) || (at > k && (isItem(at) || (places.at(ctx, at) !== null && !joined(at) && !whole))) || ctx.units.has(word) || word === 'واحد', inName)
         p = read(false)
         // «شارع أحمد فيصل», «طريق القاهرة الإسكندرية», «شارع الورود القاهرة»: does the place word belong to the street?
         const stop = p ? places.at(ctx, p.next) : null
@@ -453,7 +463,7 @@ export function readAddress(ctx: Context, isItem: (i: number) => boolean, places
           }
         }
         // «شارع السكر البني» with «سكر» in the catalogue.
-        if (p && isItem(p.next)) cut = true
+        if (p && (isItem(p.next) || beyond(ctx.word(p.next), p.next))) cut = true
         // «شارع محمد علي الناصية»: the name, or «على» typed with a «ي».
         if (p && p.words.some((w, n) => n > 0 && NAME_OR_WORD.has(w) && n < (p as Phrase).words.length - 1)) cut = true
       }
@@ -470,6 +480,8 @@ export function readAddress(ctx: Context, isItem: (i: number) => boolean, places
           const other = textHit(ctx, also.a, also.b, 'likely', 'street-or-place', 1, null)
           out.street[out.street.length - 1]?.alts.push({ value: other.value, key: other.key.replace(/\s/g, ''), a: other.a, b: other.b, reason: 'street-or-place' })
         }
+        const mark = PLACE_NOUNS.has(ctx.word(p.next)) ? phraseFrom(ctx, p.next, 3, (_, at) => at > (p as Phrase).next && (isItem(at) || places.at(ctx, at) !== null), opens(p.next)) : null
+        if (mark && mark.words.length > 1) put('landmark', textHit(ctx, mark.a, mark.b, 'likely', 'open-ended', 1, null).value, mark.a, mark.b, 'likely', 'open-ended', null)
         // «الكيلو ٢١ طريق إسكندرية» is a milestone.
         if (number && !/^(?:ال)?كيلو$|^(?:ال)?كم$/.test(ctx.closeBefore(ctx.tokenAt(number.a), 1)[0] ?? '')) put('building', number.value, number.a, number.b, number.digits ? 'certain' : 'likely', 'number-before-street', null)
       }
@@ -519,6 +531,9 @@ export function readAddress(ctx: Context, isItem: (i: number) => boolean, places
     const { a } = tok(ctx, i)
     const b = tok(ctx, found.next - 1).b
     const near = ctx.before(i, 3)
+    // «العنوان ٦ أكتوبر» is the city; «يوم ٦ أكتوبر» and a bare «٦ أكتوبر» are left to the dates.
+    if (ctx.tokens[i]?.kind === 'num' && !near.some((w) => DELIVER_TO.has(withoutAnd(w)) || w === 'مدينه') && !lines.has(lineOf[i] ?? -1)) continue
+    if (ctx.tokens[i]?.kind === 'num' && /^(?:يوم|بتاريخ|تاريخ|الموافق)$/.test(near[0] ?? '')) continue
     const previous = near[0] ?? ''
     const onAddressLine = lines.has(lineOf[i] ?? -1)
     // «في القاهرة» and «للقاهرة» name a place; only words for delivering or living say that the order goes there.
@@ -629,7 +644,8 @@ export class PlaceIndex {
   }
 
   at(ctx: Context, i: number): PlaceMatch | null {
-    const w = ctx.word(i)
+    // «6 أكتوبر» opens with a number.
+    const w = ctx.word(i) || (ctx.free(i)?.kind === 'num' ? (ctx.free(i)?.text ?? '') : '')
     if (w === '') return null
     for (const entry of this.heads.get(w) ?? []) {
       if (entry.words.every((word, k) => k === 0 || ctx.word(i + k) === word)) return { name: entry.name, key: entry.words.join(' '), next: i + entry.words.length, exact: true, prefixed: entry.prefixed }

@@ -72,7 +72,9 @@ const DIFFERENCES: ReadonlyArray<{ code: string; pick: RegExp; ar: string; en: s
 export function spellingDifferences(a: string, b: string): Array<{ code: string; ar: string; en: string }> {
   const x = a.normalize('NFC').trim()
   const y = b.normalize('NFC').trim()
-  const out = DIFFERENCES.filter((d) => (x.match(d.pick) ?? []).join('').replace(/\s/g, ' ') !== (y.match(d.pick) ?? []).join('').replace(/\s/g, ' '))
+  // «نرمين» and «نيرمين» differ by a letter, not by its dots.
+  const count = (s: string): number => (s.match(/[ىيی]/gu) ?? []).length
+  const out = DIFFERENCES.filter((d) => (d.code !== 'final-yaa' || count(x) === count(y)) && (x.match(d.pick) ?? []).join('').replace(/\s/g, ' ') !== (y.match(d.pick) ?? []).join('').replace(/\s/g, ' '))
   return out.length > 0 ? out.map(({ code, ar, en }) => ({ code, ar, en })) : [{ code: 'other', ar: 'الهجاء', en: 'spelling' }]
 }
 

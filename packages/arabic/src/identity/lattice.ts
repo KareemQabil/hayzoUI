@@ -458,6 +458,26 @@ export function coarseArabic(key: string): string {
 }
 
 /** A Latin word can have several coarse keys: «ch» is ش or خ, «2» is ء or ق, «el» may be the article or the name. */
+/**
+ * Habits of French and English spelling that the sound tables do not hold: the silent last «e» of «Sherine», the «J»
+ * of «Jasmine» and «Joussef», «Dj» in «Djamal», the «s» of «Susan», the «c» of «Cyrine». Each gives another spelling
+ * to read, asked for only when the word as written reads as no name.
+ */
+export function latinHabits(latin: string): string[] {
+  const out = new Set([latin])
+  const also = (pattern: RegExp, to: string): void => {
+    for (const w of [...out]) out.add(w.replace(pattern, to))
+  }
+  also(/^dj/, 'j')
+  also(/^ch/, 'sh')
+  also(/^j/, 'y')
+  also(/(?<=[aeiouy][^aeiouy]{1,2})e$/, '')
+  also(/(?<=[aeiouy])s(?=[aeiouy])/g, 'z')
+  also(/c(?=[eiy])/g, 's')
+  out.delete(latin)
+  return [...out].filter((w) => w.length >= 3)
+}
+
 export function coarseLatin(latin: string): string[] {
   const variants = new Set<string>()
   const heads = /^(?:al|el|ul|il|ol)/.test(latin) && latin.length >= 5 ? [latin, latin.slice(2)] : [latin]

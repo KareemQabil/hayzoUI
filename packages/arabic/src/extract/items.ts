@@ -11,8 +11,10 @@ import { APPROX_AFTER, NUMBER_WORDS, OR_WORDS } from '../quantity/lexicon'
 import { findingOf, type Quantity, type QuantityFinding } from '../quantity/parse'
 import { ratio, rationalToDecimal, toRational } from '../quantity/rational'
 import type { Phrase } from '../quantity/scan'
-import { isStop, type Context, type Hit } from './context'
-import { ASKED, CORRECTION, COUNT_LABEL, FILLER, HEDGE, IF, NEGATION, REPORTED, SIZE_WORDS, WANT } from './lexicon'
+import { isStop, weaker, type Context, type Hit } from './context'
+import { BROKEN_PLURALS } from './plurals'
+import type { Scope } from './scope'
+import { CORRECTION, COUNT_LABEL, FILLER, HEDGE, NEGATION, SIZE_WORDS, WANT } from './lexicon'
 import { oneEdit } from './people'
 import type { CatalogueEntry, ItemValue } from './types'
 
@@ -36,7 +38,7 @@ const squeeze = (w: string): string => w.replace(/(.)\1+/gu, '$1')
 
 /** «عباية» → «عبايتين», «عبايات»; «برجر» → «برجرين»; «كشكول» → «كشكولا». */
 function inflections(word: string): Array<{ text: string; dual: boolean }> {
-  const out = [{ text: word, dual: false }]
+  const out = [{ text: word, dual: false }, ...(BROKEN_PLURALS.get(word) ?? []).map((text) => ({ text, dual: false }))]
   if (!/^[\u0621-\u064a]+$/.test(word) || word.length < 3) return out
   const stem = /[هاي]$/.test(word) ? word.slice(0, -1) : word
   if (word.endsWith('ه')) out.push({ text: `${stem}تين`, dual: true }, { text: `${stem}تان`, dual: true }, { text: `${stem}ات`, dual: false })
@@ -184,9 +186,11 @@ interface M {
 }
 type Element = Q | M
 
+/** «شيلوا البرجر», «بلاش البيتزا»: taken out of the order. */
+const TAKE_OUT = /^[وف]?(?:شيل|شيلو|شيلوا|شيلي|الغي|الغو|الغوا|احذف|احذفوا|كنسل|كنسلوا|امسح|امسحوا|بلاش|استغني|استغنوا)$/
 const VOLUME_OR_MASS = new Set(['l', 'ml', 'kg', 'g', 'ton'])
 
-export function readItems<T extends string | CatalogueEntry>(ctx: Context, catalogue: Catalogue<T>, phrases: readonly Phrase[]): ItemHit<T>[] {
+export function readItems<T extends string | CatalogueEntry>(ctx: Context, catalogue: Catalogue<T>, phrases: readonly Phrase[], scope: Scope): ItemHit<T>[] {
   const tokens = ctx.tokens
   const quantities: Q[] = []
   const refused = new Set<number>()
@@ -211,7 +215,15 @@ export function readItems<T extends string | CatalogueEntry>(ctx: Context, catal
 
   const mentions: M[] = []
   const negated = new Set<number>()
+  const excluded: Array<{ entry: number; at: number; whole: boolean }> = []
   const wants = (i: number): boolean => WANT.has((ctx.before(i, 1)[0] ?? '').replace(/^و/, ''))
+  /** «البيتزا لا», «البيتزا الغوها», «البيتزا مش عايزها». */
+  const dropped = (end: number): boolean => {
+    const [one, two, three] = [ctx.word(end), ctx.word(end + 1), ctx.word(end + 2)]
+    const k = one === 'خلاص' ? 1 : 0
+    const [x, y, z] = k ? [two, three, ctx.word(end + 3)] : [one, two, three]
+    return (x === 'لا' && y === '') || (/^[وف]?(?:شيل|الغ|احذف|كنسل)و?ه[ام]?$/.test(x)) || (/^(?:مش|مو|ما|مابي)$/.test(x) && /^(?:عا[يو]ز|ابغ|ابي|نبي|نبغ|محتاج)\p{L}*ه[ام]?$/u.test(y) && z === '')
+  }
   const starts = new Map(quantities.map((q) => [q.start, q]))
   const ends = new Map(quantities.map((q) => [q.end, q]))
   for (let i = 0; i < tokens.length; i++) {
@@ -226,9 +238,15 @@ export function readItems<T extends string | CatalogueEntry>(ctx: Context, catal
       continue
     }
     const near = ctx.before(i, 2)
-    const no = refused.has(i) || isNegation(near[0]) || (isNegation(near[1]) && (WANT.has(near[0] ?? '') || near[0] === 'اي' || near[0] === 'فيها'))
+    const no = refused.has(i) || isNegation(near[0]) || TAKE_OUT.test(near[0] ?? '') || dropped(m.end) || (isNegation(near[1]) && (WANT.has(near[0] ?? '') || near[0] === 'اي' || near[0] === 'فيها'))
     if (no) {
       negated.add(i)
+      // «… بس من غير بيتزا», «خلاص شيلوا البرجر»: a clause of its own takes back what was listed. «برجر من غير جبنة» describes the burger.
+      const after = !isNegation(near[0]) && !TAKE_OUT.test(near[0] ?? '') && dropped(m.end)
+      const cue = i - 1 - (ctx.word(i - 1) !== near[0] ? 1 : 0)
+      const opens = ctx.word(cue - 1) === 'من' ? cue - 1 : WANT.has(near[0] ?? '') || near[0] === 'اي' ? cue - 1 : cue
+      const prior = tokens[opens - 1]
+      excluded.push({ entry: m.entry, at: m.start, whole: after || !prior || prior.kind !== 'word' || /^(?:بس|لكن|خلاص|لا|و|معلش|طيب)$/.test(prior.text) || /^و/.test(tokens[opens]?.text ?? '') })
       ctx.reject('items', 'negated', (tokens[m.start] as { a: number }).a, (tokens[m.end - 1] as { b: number }).b)
     } else mentions.push({ kind: 'm', mention: m, start: m.start, end: m.end })
     i = m.end - 1
@@ -239,6 +257,7 @@ export function readItems<T extends string | CatalogueEntry>(ctx: Context, catal
 
   const all: Element[] = [...quantities, ...mentions].sort((x, y) => x.start - y.start)
   const corrected = tokens.map((t, i) => (t.kind === 'word' && CORRECTION.has(t.text) && !negated.has(i + 1) ? i : -1)).filter((i) => i >= 0)
+  const renewed = tokens.map((t, i) => (t.kind === 'word' && (/^و?(?:خلوه|خلوها|خلوهم)$/.test(t.text) || (/^و?(?:الحين|الان|دلوقتي|هالمره)$/.test(t.text) && scope.after(i, 'previous'))) ? i : -1)).filter((i) => i >= 0)
   const wordsBetween = (from: number, to: number): number => {
     let n = 0
     for (let i = from; i < to; i++) if (tokens[i]?.kind === 'word' && !FILLER.has(tokens[i]?.text ?? '')) n++
@@ -338,7 +357,9 @@ export function readItems<T extends string | CatalogueEntry>(ctx: Context, catal
         // «بيبسي ٢ لتر ٣ حبات»: a size, then how many.
         const count = next?.kind === 'q' && ms.length === 1 && next.phrase.body.kind === 'exact' && !VOLUME_OR_MASS.has(next.phrase.body.amount.unit?.id ?? '') ? next : null
         // «بيتزا ٣٠ سم», «بيتزا ٨ قطع»
-        if (unit?.id === 'cm' || unit?.id === 'piece') limit('size-or-quantity')
+        // «كابل ٢ متر», «ستارة ٣ متر»: how long each one is, or how much of it.
+        if (unit?.dimension === 'length') limit('size-or-quantity', 'unsure')
+        if (unit?.id === 'piece') limit('size-or-quantity')
         if (unit && VOLUME_OR_MASS.has(unit.id) && count) {
           r = count
           q = count
@@ -387,13 +408,9 @@ export function readItems<T extends string | CatalogueEntry>(ctx: Context, catal
     if (mention.match === 'misspelled') cap(mention.others.length > 0 ? 'unsure' : 'likely', 'misspelled')
     if (b.q && value.quantity === null) cap('unsure', value.quantityStatus === 'approximate' ? 'estimate' : 'ambiguous-number')
     else if (value.reading) cap('likely', 'separator-read')
-    // «بكام كيلو الجبنة؟», «وصلني ٢ بيتزا»: about the item, not an order of it.
     const around = [...ctx.closeBefore(Math.min(b.m.start, b.q?.start ?? b.m.start), 4), ...ctx.closeAfter(Math.max(b.m.end, b.q?.end ?? b.m.end), 2)]
-    if (around.some((w) => ASKED.has(w))) cap('likely', 'asked')
-    if (around.some((w) => REPORTED.has(w))) cap('likely', 'reported')
     if (around.some((w) => HEDGE.has(w))) cap('likely', 'hedged')
-    if (around.some((w, k) => IF.has(w) && !/^سمح|^امكن/.test(around[k - 1] ?? ''))) cap('likely', 'hedged')
-    if (OR_WORDS.has(ctx.word(Math.max(b.m.end, b.q?.end ?? b.m.end)))) cap('unsure', 'several-values')
+    if (OR_WORDS.has(ctx.word(Math.min(b.m.start, b.q?.start ?? b.m.start) - 1)) || OR_WORDS.has(ctx.word(Math.max(b.m.end, b.q?.end ?? b.m.end)))) cap('unsure', 'several-values')
     // «1.000 كيلو» is one kilo or a thousand.
     if (b.q && b.q.phrase.digits && /^\d{1,3}\.\d{3}$/.test(tokens[b.q.start]?.text ?? '')) cap('likely', 'separator-read')
     // «نص كيلو قهوة تقريبا»
@@ -412,7 +429,52 @@ export function readItems<T extends string | CatalogueEntry>(ctx: Context, catal
     }
   })
 
+  // «رز وسكر وشاي كله كيلو كيلو», «كيلو من كل نوع»: one quantity for each of them.
+  const paragraph = new Int32Array(tokens.length + 1)
+  const row = new Int32Array(tokens.length + 1)
+  for (let i = 1; i <= tokens.length; i++) {
+    const ends = tokens[i - 1]?.kind === 'nl'
+    row[i] = (row[i - 1] as number) + (ends ? 1 : 0)
+    paragraph[i] = (paragraph[i - 1] as number) + (ends && tokens[i - 2]?.kind === 'nl' ? 1 : 0)
+  }
+  const sameRow = (h: ItemHit<T>, i: number): boolean => row[ctx.tokenAt(h.b - 1)] === row[i]
+  const byStart = new Map(quantities.map((q) => [q.start, q]))
+  for (const q of quantities) {
+    if (q.phrase.body.kind !== 'exact' || hits.length === 0) continue
+    const next = byStart.get(q.end)
+    const twice = next?.phrase.body.kind === 'exact' && ctx.text.slice(pos(q.start).a, pos(q.end - 1).b) === ctx.text.slice(pos(next.start).a, pos(next.end - 1).b)
+    const each = /^(?:كله|كلهم|كلها|الكل|كلو)$/.test(ctx.before(q.start, 1)[0] ?? '') || /^(?:من )?(?:كل|لكل)(?: |$)/.test(ctx.after(q.end, 3).join(' '))
+    if (!twice && !(each && !/^كل كيلو/.test(ctx.after(q.end, 2).join(' ')))) continue
+    let nearest: ItemHit<T> | null = null
+    const far = (h: ItemHit<T>): number => Math.max(h.itemSpan[0] - pos(q.start).a, pos(q.start).a - h.itemSpan[1])
+    for (const h of hits) {
+      const own = h.quantitySpan && h.quantitySpan[0] !== pos(q.start).a && h.quantitySpan[0] !== (next ? pos(next.start).a : -1)
+      if (own || h.value.quantityStatus !== 'missing' && !h.quantitySpan || paragraph[ctx.tokenAt(h.b - 1)] !== paragraph[q.start]) continue
+      h.value = { ...h.value, quantity: findingOf(q.phrase).quantity as Quantity, quantityStatus: 'stated', reading: null }
+      h.quantitySpan = [pos(q.start).a, pos((twice && next ? next.end : q.end) - 1).b]
+      if (h.conf !== 'unsure') h.conf = 'likely'
+      h.reason = 'distributed'
+      if (!nearest || far(h) < far(nearest)) nearest = h
+    }
+    // The words of the quantity belong to the evidence of the item beside them.
+    if (nearest?.quantitySpan) {
+      nearest.a = Math.min(nearest.a, nearest.quantitySpan[0])
+      nearest.b = Math.max(nearest.b, nearest.quantitySpan[1])
+    }
+  }
+
   for (const q of loose) {
+    // «اتنين برجر لحمة وواحد فراخ»: a second kind of the same thing, which the catalogue does not tell apart.
+    if (!q.counted && q.phrase.body.kind === 'exact' && !q.phrase.body.amount.unit) {
+      const of = ctx.word(q.end)
+      const target = hits.filter((h) => h.b <= pos(q.start).a && sameRow(h, q.start)).pop()
+      if (target?.quantitySpan && of !== '' && !isStop(of) && !FILLER.has(of) && !NUMBER_WORDS.has(of) && !CORRECTION.has(of)) {
+        ctx.reject('items', 'not-in-catalogue', pos(q.start).a, pos(q.end).b)
+        target.conflicts.push({ value: { ...target.value, quantity: findingOf(q.phrase).quantity as Quantity }, a: pos(q.start).a, b: pos(q.end - 1).b, reason: 'several-values' })
+        target.conf = 'unsure'
+        target.reason = 'several-values'
+      }
+    }
     // «جبنة ب١٠٠ جنيه عدد ٢», «تيشيرت\nالعدد: ٢»: the count stands apart from its item.
     if (q.counted && q.phrase.body.kind === 'exact') {
       const target = hits.filter((h) => h.b <= pos(q.start).a && ctx.text.slice(h.b, pos(q.start).a).split('\n').length <= 2).pop()
@@ -441,7 +503,8 @@ export function readItems<T extends string | CatalogueEntry>(ctx: Context, catal
       after.conf = 'likely'
       after.reason = 'loose-link'
     }
-    const cue = corrected.filter((i) => i < q.start && q.start - i <= 3).pop()
+    // «كانت ٥ برجر خلوها ٣», «طلبي السابق ٣ كرسي وابي هالمرة ٥»
+    const cue = [...corrected, ...renewed].filter((i) => i < q.start && q.start - i <= 3).sort((x, y) => x - y).pop()
     // «٥ كيلو رز بدل ٣ كيلو»: the later figure is the old one.
     if (cue === undefined || tokens[cue]?.text === 'بدل' || q.phrase.body.kind !== 'exact') continue
     const target = hits.filter((h) => h.b <= pos(cue).a).pop()
@@ -456,12 +519,65 @@ export function readItems<T extends string | CatalogueEntry>(ctx: Context, catal
     target.reason = 'corrected'
   }
 
+  // The stance of the clause and of the block, and what a later clause takes back.
+  const named = new Uint8Array(tokens.length)
+  for (const m of mentions) named.fill(1, m.start, m.end)
+  const listed = (i: number): boolean => ctx.taken[i] !== 0 || covered[i] === 1 || negated.has(i) || named[i] === 1
+  const yields = new Set<ItemHit<T>>()
+  for (const h of [...hits]) {
+    // «مش عايز ٣ بيتزا ولا ٢ برجر»
+    if (scope.in(ctx.tokenAt(h.itemSpan[0]), 'negated')) {
+      hits.splice(hits.indexOf(h), 1)
+      ctx.reject('items', 'negated', h.a, h.b)
+      continue
+    }
+    const from = ctx.tokenAt(Math.min(h.a, h.itemSpan[0]))
+    const to = ctx.tokenAt(Math.max(h.b, h.itemSpan[1]))
+    const s = scope.over(from, to)
+    if (s.reason && weaker(h.conf, s.max) !== h.conf) {
+      h.conf = weaker(h.conf, s.max)
+      h.reason = s.reason
+    }
+    if (s.yields) yields.add(h)
+    if (h.conf === 'certain' && !scope.listed(from, to, listed)) {
+      h.conf = 'likely'
+      h.reason = 'stance-unknown'
+    }
+  }
+  for (const x of excluded) {
+    for (const h of [...hits]) {
+      if (h.value.name !== catalogue.names[x.entry] || h.b > pos(x.at).a) continue
+      if (x.whole) hits.splice(hits.indexOf(h), 1)
+      else {
+        h.conf = 'unsure'
+        h.reason = 'corrected'
+      }
+    }
+  }
+
+  // «شيلوا آخر واحد», «الغي التاني»: something listed is taken back, and which one is not said.
+  for (let i = 0; i < tokens.length; i++) {
+    if (!TAKE_OUT.test(ctx.word(i)) || scope.in(i, 'conditional') || negated.has(i + 1) || negated.has(i + 2) || ctx.word(i) === 'بلاش' && ctx.word(i + 1) !== '') continue
+    for (const h of hits) if (h.b <= pos(i).a && h.conf === 'certain') [h.conf, h.reason] = ['likely', 'corrected']
+  }
+
   // The same product twice: a correction keeps the later quantity, anything else is left open.
   const out: ItemHit<T>[] = []
   for (const h of hits) {
     const seen = out.find((o) => o.value.name === h.value.name && o.alts.length === 0 && h.alts.length === 0)
     if (!seen) {
       out.push(h)
+      continue
+    }
+    // «الطلب السابق كان ٤ برجر والحين نبي ٦»: the one that is ordered counts, and the other is shown.
+    if (yields.has(seen) !== yields.has(h) && (h.value.quantityStatus !== 'missing' || yields.has(seen))) {
+      const [keep, drop] = yields.has(seen) ? [h, seen] : [seen, h]
+      keep.conflicts.push({ value: drop.value, a: drop.a, b: drop.b, reason: drop.reason }, ...drop.conflicts)
+      if (keep.conf === 'certain') {
+        keep.conf = 'likely'
+        keep.reason = 'several-values'
+      }
+      out[out.indexOf(seen)] = keep
       continue
     }
     if (h.value.quantityStatus === 'missing') continue

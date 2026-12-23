@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { createSearchIndex, DEFAULT_SEARCH, HAMZA_SEARCH, matchText, matchTokens, normalizeForSearch, rankMatch, similarNames } from './search'
+import { createSearchIndex, DEFAULT_SEARCH, HAMZA_SEARCH, matchDigits, matchText, matchTokens, normalizeForSearch, rankMatch, similarNames } from './search'
 
 const NAMES = ['فاطمة الزهراء', 'مصطفى كمال', 'عبد الرحمن فتحي', 'عبدالله سالم', 'أحمد عبد العزيز', 'علي حسن', 'سارة نبيل', 'سالم نجيب']
 const find = (query: string) => createSearchIndex(NAMES).search(query).map((hit) => hit.item)
@@ -55,5 +55,10 @@ describe('the default search level (ADR 0012)', () => {
     const started = performance.now()
     for (const text of ['عبد '.repeat(100_000), 'ع'.repeat(100_000), `ع${'\u064e'.repeat(100_000)}`, `عبد${' '.repeat(100_000)}ب`]) normalizeForSearch(text)
     expect(performance.now() - started).toBeLessThan(5000)
+  })
+
+  test('SDF-08 a phone number pasted with invisible direction marks is still a number', () => {
+    for (const query of ['\u200e010 1234\u200f', '\u2066+20 10 1234\u2069', '\u200b٠١٠ ١٢٣٤']) expect(matchDigits(query, '+20 10 1234 5678'), JSON.stringify(query)).toBe(true)
+    expect(matchDigits('\u200f010x', '+20 10 1234 5678')).toBe(false)
   })
 })
