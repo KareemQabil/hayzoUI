@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CURRENCIES, parseAmount, type AmountParseResult } from '../../../arabic'
+import { CURRENCIES, parseAmount, type AmountParseResult } from '@hayzo/arabic'
 import { Button, CurrencyInput, Digits, Literal, SegmentedControl, Select, Switch, type CurrencyInputHandle } from '../../../system'
 import { CodeBlock, PreviewFrame, useMediaQuery } from '../../../app/ui'
 import { generateCode, HELPER, LABELS, PAYMENT_RANGE, stateDraft, type LabSettings, type LabState } from './lab'

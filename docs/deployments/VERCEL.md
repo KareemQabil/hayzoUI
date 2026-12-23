@@ -1,33 +1,21 @@
-# HayzoUI development deployment
+<div dir="rtl" lang="ar">
 
-- Project: `hayzoui`, linked to `KareemQabil/hayzoUI` on Vercel.
-- Address: https://hayzoui.vercel.app
-- Source branch: `feat/atomic-context-foundations`.
-- Framework/build: Vite, Node 22, `pnpm install --frozen-lockfile`, `pnpm run build`, output `dist`.
-- The new project automatically deployed this branch with Vercel target `production`.
-  This serves the development/reference site; it does not promote the atomic library
-  to Stable or merge the independent feature branches.
-- Default Vercel access protection is retained. Authorized share links can be created
-  for reviewers without disabling project protection.
+# نشر بيئة العمل على Vercel
 
-The homepage is the progress lab. It calls the actual foundation plan resolver for
-POS/ERP/CRM selections, exposes context provenance and exact layer requests, and
-allows downloading the resulting JSON. It explicitly distinguishes the existing
-reference components/studio/application from the future Atomic component slice.
-The token engine itself is not loaded into this frontend.
+ينشر تكامل Git في Vercel تطبيق بيئة العمل (المعامل والتوثيق والمرجع القديم) من المستودع `KareemQabil/hayzoUI`. لا شيء في هذا المستودع يطلق النشر، بل يبني Vercel عند كل دفع (push).
 
-## Verification on 2026-11-07
+- العنوان: https://hayzoui.vercel.app
+- البناء: `pnpm install --frozen-lockfile` ثم `pnpm run build`، والمخرجات في `dist` (انظر `vercel.json`)، على Node 22.
+- ينتج عن كل دفع إلى فرع نشر معاينة خاص به. ويتبع عنوان الإنتاج فرع الإنتاج المحدد في مشروع Vercel ضمن *Settings → Git*.
+- يُقدَّم الموقع مع الترويسة `X-Robots-Tag: noindex, nofollow` (في `vercel.json`) ووسم meta مماثل (في `index.html`) ما دام المشروع في مرحلة التأسيس. أزِل الاثنين حين يحين وقت ظهور الموقع في محركات البحث.
 
-- Full unit/contract suite: 318 passing tests, with the five external-engine cases
-  enabled using the reviewed engine snapshot from the integration checkpoint.
-- Full TypeScript and local production build: passed.
-- Vercel Git deployment: READY; HTML fetched successfully with HTTP 200.
-- Added DOM workflow checks: incompatible density blocks export/reset restores it;
-  direction changes preserve locale; CRM selection exports the actual English plan.
-- Arabic document language, RTL direction, application title, and noindex metadata
-  are supplied from the initial HTML response.
+## ما لوحظ في <span dir="ltr">2026-12-23</span>
 
-Visual/browser QA remains limited: local Chromium could not start because of the
-environment's IPC restrictions, and the connected remote browser service had no
-credits. No screenshot, mobile visual, or browser-interaction pass is claimed.
-The DOM workflow tests and deployment/source checks are separate evidence.
+أفاد Vercel بعبارة «Deployment has completed» على فرع طلب الدمج (pull request) للإيداعات التي أعادت هيكلة المستودع إلى مساحة عمل (`2199dfb`)، وأزالت هيكل Figma Make (`23a0149`)، وأضافت سجلات القرارات (`52480c8`). يؤكد ذلك أن البناء يعمل من بنية مساحة العمل. ولم تُفتح الصفحات المنشورة ولم تُفحص في متصفح ضمن هذه الملاحظة.
+
+## ما لا يتحكم فيه هذا المستودع
+
+- فرع الإنتاج، واشتراط تسجيل الدخول إلى Vercel لفتح نسخ المعاينة (Deployment Protection)، كلاهما من إعدادات مشروع Vercel.
+- متغيرات البيئة: لا حاجة إلى أي منها.
+
+</div>

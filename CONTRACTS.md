@@ -1,5 +1,7 @@
 # Contracts — Arabic Experience (working name)
 
+> **Historical.** This records the conventions of the first prototype (`src/system`, the legacy reference in the workbench). For the packages, `AGENTS.md` and `docs/adr/` are current; see ADR 0004 for the prop vocabulary that carried over and the two points that changed.
+
 Status: **draft, prototype release 0**. This records the conventions the code in `src/` actually follows. Items marked _open_ are not decided.
 
 ## Layers (as implemented here)
@@ -7,7 +9,7 @@ Status: **draft, prototype release 0**. This records the conventions the code in
 | Layer | Path | Depends on |
 |---|---|---|
 | L1 Tokens | `src/tokens/` (reference → semantic → component, built to CSS variables at runtime) | — |
-| L2 Arabic core | `src/arabic/` — pure TS, no DOM/React | — |
+| L2 Arabic core | `packages/arabic/` (`@hayzo/arabic`) — pure TS, no DOM/React | — |
 | Content | `src/content/messages.ts` — Arabic copy from error codes | L2 types |
 | L3+L5 Components | `src/system/components/` | L1 vars, L2, content |
 | L4 Style | `src/system/styles.css` — plain CSS, logical properties, data-attributes | L1 vars only |
@@ -102,7 +104,7 @@ Storage: ISO 8601 Gregorian `YYYY-MM-DD` or `null`, independent of the display c
 
 ## Mixed text
 
-Names and other free text of unknown script render through `AutoText` (`.ax-auto`), which follows the rule "dominant script, isolated islands" (`scriptRuns` in `src/arabic/bidi-runs.ts`):
+Names and other free text of unknown script render through `AutoText` (`.ax-auto`), which follows the rule "dominant script, isolated islands" (`scriptRuns` in `packages/arabic/src/bidi-runs.ts`):
 
 1. **Line direction = dominant script.** Each whitespace-separated word takes the script of the majority of its own strong letters; the line is `rtl` when RTL words ≥ LTR words, otherwise `ltr`. Words are counted, not letters: Arabic spells names in fewer letters, so a letter count would turn «أحمد Khaled» LTR. Text without strong letters sets no `dir` and keeps the surrounding direction. «Sara Haddad» is `ltr`; an all-Arabic name is `rtl`.
 2. **Foreign runs are isolated.** In an `rtl` line every maximal run of Latin words — with their attached punctuation and digits, the spaces between them, and neutral words between two Latin words — is wrapped in `<bdi dir="ltr">`, so punctuation stays with its word; symmetrically, Arabic runs in an `ltr` line get `<bdi dir="rtl">`. Paired brackets and quotes at a word's edge stay outside the island (they mirror into place in the line).

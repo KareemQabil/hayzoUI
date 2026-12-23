@@ -24,8 +24,8 @@ const specs = fs
 // Test ids that exist anywhere: fixtures, browser checks, and ids at the start of test names in *.test.ts.
 function knownTestIds(): Set<string> {
   const ids = new Set<string>([...FIXTURES.map((f) => f.id), ...BROWSER_CHECKS.map((b) => b.id)])
-  const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]))
-  for (const f of walk(path.resolve(__dirname, '..')).filter((f) => /\.test\.tsx?$/.test(f))) {
+  const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' ? [] : walk(path.join(d, e.name))) : [path.join(d, e.name)]))
+  for (const f of [...walk(path.resolve(__dirname, '..')), ...walk(path.resolve(__dirname, '../../packages'))].filter((f) => /\.test\.tsx?$/.test(f))) {
     for (const m of fs.readFileSync(f, 'utf8').matchAll(/test\(['`]([A-Z]+-[A-Z0-9]+)\s/g)) ids.add(m[1])
   }
   return ids

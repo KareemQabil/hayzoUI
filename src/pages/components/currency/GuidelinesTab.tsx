@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { CURRENCIES, formatAmount, parseAmount, type AmountErrorCode } from '../../../arabic'
+import { CURRENCIES, formatAmount, parseAmount, type AmountErrorCode } from '@hayzo/arabic'
 import { amountErrorMessage, requiredAmountMessage } from '../../../content/messages'
 import { CurrencyInput, DataTable, Digits, Icon, Literal, NumberText, Prose, SegmentedControl, useLocale, type CurrencyInputHandle, type Dir } from '../../../system'
 import { PreviewFrame, Section } from '../../../app/ui'

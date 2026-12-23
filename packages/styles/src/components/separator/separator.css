@@ -1,0 +1,46 @@
+/*
+ * Recipe: separator (S3). Reads only --hz-component-separator-* tokens.
+ * Anatomy: [data-hz=separator] > [data-slot=label] (only when labelled)
+ * Variants: data-orientation (horizontal|vertical). State: [data-labelled].
+ * The line is a logical border: block-start for a horizontal rule, inline-start for a vertical one, so it needs
+ * nothing for RTL. With a label the root becomes a flex row (or column) and the two halves are ::before / ::after.
+ * Cascade: everything is inside `@layer hayzo` (order declared in recipes/layer.css), so host CSS can override.
+ */
+@layer hayzo {
+  [data-hz='separator'] {
+    --_line: var(--hz-component-separator-thickness) solid var(--hz-component-separator-color);
+
+    box-sizing: border-box;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  [data-hz='separator'][data-orientation='horizontal'] { inline-size: 100%; border-block-start: var(--_line); }
+  [data-hz='separator'][data-orientation='vertical'] { align-self: stretch; min-block-size: 1em; border-inline-start: var(--_line); }
+
+  /* Labelled: «أو», «OR», a date between two groups of messages. */
+  [data-hz='separator'][data-labelled] {
+    display: flex;
+    align-items: center;
+    gap: var(--hz-component-separator-gap);
+    border: 0;
+  }
+  [data-hz='separator'][data-labelled][data-orientation='vertical'] { flex-direction: column; }
+  [data-hz='separator'][data-labelled]::before,
+  [data-hz='separator'][data-labelled]::after { content: ''; flex: 1 1 0; }
+  [data-hz='separator'][data-labelled][data-orientation='horizontal']::before,
+  [data-hz='separator'][data-labelled][data-orientation='horizontal']::after { border-block-start: var(--_line); }
+  [data-hz='separator'][data-labelled][data-orientation='vertical']::before,
+  [data-hz='separator'][data-labelled][data-orientation='vertical']::after { border-inline-start: var(--_line); }
+
+  [data-hz='separator'] [data-slot='label'] {
+    flex: none;
+    max-inline-size: 100%;
+    color: var(--hz-component-separator-label-color);
+    font-family: var(--hz-component-separator-font-family);
+    font-size: var(--hz-component-separator-label-size);
+    /* Room for tashkeel above and below the line of text. */
+    line-height: 1.7;
+  }
+}

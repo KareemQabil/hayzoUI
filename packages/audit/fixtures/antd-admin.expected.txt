@@ -1,0 +1,24 @@
+src/pages/Orders.tsx:16:15 HZ-NUM-005 warning/review | /^01\d{9}$/
+src/pages/Orders.tsx:19:15 HZ-NUM-004 warning/review | order.total * order.vatRate
+src/pages/Orders.tsx:20:30 HZ-NUM-003 warning/review | (order.total + vat).toFixed(2)
+src/pages/Orders.tsx:32:84 HZ-DATE-001 warning/review | toLocaleDateString('ar-EG')
+src/pages/Orders.tsx:34:62 HZ-TXT-001 warning/review | ${o.itemCount} عناصر
+src/pages/Orders.tsx:39:31 HZ-DIR-001 info/review | dir="rtl"
+src/pages/Orders.tsx:40:23 HZ-ICO-001 info/review | ArrowLeftOutlined
+src/pages/Orders.tsx:41:23 HZ-ICO-001 info/review | ExportOutlined
+src/pages/Orders.tsx:41:52 HZ-STY-001 warning/likely | marginLeft → marginInlineStart
+src/pages/Orders.tsx:41:67 HZ-STY-001 warning/likely | float: 'right' → float: 'inline-end'
+src/pages/Orders.tsx:47:11 HZ-NUM-006 info/review | maxLength={11}
+src/pages/Orders.tsx:49:60 HZ-NUM-005 warning/likely | /\D/g
+src/pages/Orders.tsx:54:15 HZ-TXT-001 warning/likely | orders.length === 1 ? 'طلب' : 'طلبات'
+src/pages/Orders.tsx:55:55 HZ-NUM-007 warning/likely | 1 500 → 1\u00A0500
+src/pages/orders.less:4:3 HZ-CSS-002 warning/certain fix | padding-left → padding-inline-start
+src/pages/orders.less:5:3 HZ-CSS-017 warning/likely | direction: rtl
+src/pages/orders.less:8:5 HZ-CSS-006 warning/certain fix | float: right → float: inline-end
+src/pages/orders.less:9:5 HZ-CSS-008 warning/likely | margin: 0 0 8px 12px → margin-block: 0 8px; margin-inline: 12px 0
+src/pages/orders.less:11:5 HZ-CSS-012 info/review | line-height: 14px
+src/pages/orders.less:12:5 HZ-CSS-011 warning/likely | letter-spacing: 0.5px
+src/pages/orders.less:16:5 HZ-CSS-005 warning/certain fix | text-align: left → text-align: start
+src/pages/orders.less:17:5 HZ-CSS-004 warning/certain fix | border-right → border-inline-end
+src/pages/orders.less:23:5 HZ-CSS-003 warning/likely | right → inset-inline-end
+src/pages/orders.less:27:5 HZ-CSS-013 warning/review | height: 22px

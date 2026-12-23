@@ -1,0 +1,32 @@
+@gutter: 16px;
+
+.orders {
+  padding-left: @gutter;
+  direction: rtl;
+
+  &__hint {
+    float: right;
+    margin: 0 0 8px 12px;
+    font-size: 12px;
+    line-height: 14px;
+    letter-spacing: 0.5px;
+  }
+
+  .ant-table-cell {
+    text-align: left;
+    border-right: 1px solid #f0f0f0;
+  }
+
+  // row actions stay on the physical right
+  .ant-table-row-actions {
+    position: absolute;
+    right: 8px;
+  }
+
+  .ant-tag {
+    height: 22px;
+    line-height: 20px;
+    font-size: 12px;
+    overflow: hidden;
+  }
+}

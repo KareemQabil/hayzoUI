@@ -1,0 +1,3704 @@
+[
+  {
+    "id": "E1",
+    "family": "encoding",
+    "owner": "text, search",
+    "status": "fact",
+    "name_ar": "الهمزة المركّبة والمفكوكة",
+    "name_en": "Precomposed vs decomposed hamza",
+    "op": "nfc",
+    "needs_review": false,
+    "verified": "node-22-icu-78",
+    "rule_en": "Normalise to NFC before comparing, indexing or removing marks.",
+    "cases": [
+      {
+        "input": "أحمد",
+        "expected": "أحمد",
+        "codepoints": {
+          "أحمد": "U+0627 U+0654 U+062D U+0645 U+062F"
+        }
+      },
+      {
+        "input": "مؤمن",
+        "expected": "مؤمن",
+        "codepoints": {
+          "مؤمن": "U+0645 U+0648 U+0654 U+0645 U+0646"
+        }
+      },
+      {
+        "input": "فائز",
+        "expected": "فائز",
+        "codepoints": {
+          "فائز": "U+0641 U+0627 U+064A U+0654 U+0632"
+        }
+      },
+      {
+        "input": "آمن",
+        "expected": "آمن",
+        "codepoints": {
+          "آمن": "U+0627 U+0653 U+0645 U+0646"
+        }
+      }
+    ]
+  },
+  {
+    "id": "E2",
+    "family": "encoding",
+    "owner": "text, search",
+    "status": "fact",
+    "name_ar": "همزة لا يصلحها NFC",
+    "name_en": "Hamza sequences NFC does not compose",
+    "op": "repairHamza",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "In the matching key only, map U+0649 U+0654 and U+06CC U+0654 to U+0626. Do not rewrite stored text.",
+    "cases": [
+      {
+        "input": "فاىٔز",
+        "expected": "فائز",
+        "codepoints": {
+          "فاىٔز": "U+0641 U+0627 U+0649 U+0654 U+0632"
+        }
+      },
+      {
+        "input": "فایٔز",
+        "expected": "فائز",
+        "codepoints": {
+          "فایٔز": "U+0641 U+0627 U+06CC U+0654 U+0632"
+        }
+      },
+      {
+        "input": "فائز",
+        "expected": "فائز",
+        "note": "composed by NFC",
+        "codepoints": {
+          "فائز": "U+0641 U+0627 U+064A U+0654 U+0632"
+        }
+      }
+    ]
+  },
+  {
+    "id": "E3",
+    "family": "encoding",
+    "owner": "text, search",
+    "status": "fact",
+    "name_ar": "أشكال العرض من PDF والأنظمة القديمة",
+    "name_en": "Presentation forms and the cost of NFKC",
+    "op": "foldPresentation",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Apply NFKC only to characters in U+FB50–U+FDFF and U+FE70–U+FEFC, for matching. Never NFKC the whole stored string.",
+    "cases": [
+      {
+        "input": "ﺳﻼم",
+        "expected": "سلام",
+        "codepoints": {
+          "ﺳﻼم": "U+FEB3 U+FEFC U+0645"
+        }
+      },
+      {
+        "input": "ﻷحمد",
+        "expected": "لأحمد",
+        "codepoints": {
+          "ﻷحمد": "U+FEF7 U+062D U+0645 U+062F"
+        }
+      },
+      {
+        "input": "ﷲ",
+        "expected": "الله",
+        "codepoints": {
+          "ﷲ": "U+FDF2"
+        }
+      },
+      {
+        "input": "أ ب…",
+        "expected": "أ ب…",
+        "note": "other compatibility characters survive",
+        "codepoints": {
+          "أ ب…": "U+0623 U+00A0 U+0628 U+2026"
+        }
+      }
+    ]
+  },
+  {
+    "id": "E4",
+    "family": "encoding",
+    "owner": "text, audit",
+    "status": "fact",
+    "name_ar": "نص عربي مخزّن بالمقلوب",
+    "name_en": "Visual-order (reversed) Arabic text",
+    "op": "looksVisualOrder",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "A presentation-form word that begins with a final or medial form is probably in visual order. Flag it; do not reverse it automatically. Ordinary letters are undecidable this way.",
+    "cases": [
+      {
+        "input": "ﻣﺮﺣﺒﺎ",
+        "expected": false,
+        "note": "logical مرحبا",
+        "codepoints": {
+          "ﻣﺮﺣﺒﺎ": "U+FEE3 U+FEAE U+FEA3 U+FE92 U+FE8E"
+        }
+      },
+      {
+        "input": "ﺎﺒﺣﺮﻣ",
+        "expected": true,
+        "note": "reversed",
+        "codepoints": {
+          "ﺎﺒﺣﺮﻣ": "U+FE8E U+FE92 U+FEA3 U+FEAE U+FEE3"
+        }
+      },
+      {
+        "input": "مرحبا",
+        "expected": false,
+        "note": "no shape information"
+      }
+    ]
+  },
+  {
+    "id": "E5",
+    "family": "encoding",
+    "owner": "search, security",
+    "status": "fact",
+    "name_ar": "كاف وياء وهاء من لوحة فارسية أو أردية",
+    "name_en": "Kaf/Keheh, Yeh/Farsi Yeh, Heh variants",
+    "op": "foldForeignLetters",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Fold them in the matching key for Arabic content. Keep stored text: they are the correct letters in Persian, Urdu and Kurdish.",
+    "cases": [
+      {
+        "input": "کریم",
+        "expected": "كريم",
+        "codepoints": {
+          "کریم": "U+06A9 U+0631 U+06CC U+0645"
+        }
+      },
+      {
+        "input": "علی",
+        "expected": "علي",
+        "codepoints": {
+          "علی": "U+0639 U+0644 U+06CC"
+        }
+      },
+      {
+        "input": "مہا",
+        "expected": "مها",
+        "codepoints": {
+          "مہا": "U+0645 U+06C1 U+0627"
+        }
+      },
+      {
+        "input": "فاطمە",
+        "expected": "فاطمه",
+        "note": "U+06D5 folds to heh, not teh marbuta",
+        "codepoints": {
+          "فاطمە": "U+0641 U+0627 U+0637 U+0645 U+06D5"
+        }
+      }
+    ]
+  },
+  {
+    "id": "E6",
+    "family": "encoding",
+    "owner": "text, search",
+    "status": "fact",
+    "name_ar": "ترتيب الشدة والحركة",
+    "name_en": "Shadda + vowel order",
+    "op": "nfc",
+    "needs_review": false,
+    "verified": "node-22-icu-78",
+    "rule_en": "Compare after NFC, and never write a pattern that assumes shadda precedes the vowel.",
+    "cases": [
+      {
+        "input": "بَّ",
+        "expected": "بَّ",
+        "codepoints": {
+          "بَّ": "U+0628 U+0651 U+064E",
+          "بَّ": "U+0628 U+064E U+0651"
+        }
+      },
+      {
+        "input": "بَّ",
+        "expected": "بَّ",
+        "codepoints": {
+          "بَّ": "U+0628 U+064E U+0651"
+        }
+      },
+      {
+        "input": "محمُّد",
+        "expected": "محمُّد",
+        "codepoints": {
+          "محمُّد": "U+0645 U+062D U+0645 U+0651 U+064F U+062F",
+          "محمُّد": "U+0645 U+062D U+0645 U+064F U+0651 U+062F"
+        }
+      },
+      {
+        "input": "لّٰ",
+        "expected": "لّٰ",
+        "note": "dagger alef (35) stays after shadda (33)",
+        "codepoints": {
+          "لّٰ": "U+0644 U+0651 U+0670"
+        }
+      }
+    ]
+  },
+  {
+    "id": "E7",
+    "family": "encoding",
+    "owner": "text, search",
+    "status": "fact",
+    "name_ar": "التطويل حرف وليس زخرفة",
+    "name_en": "Tatweel is a character",
+    "op": "stripTatweel",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Always drop it in the matching key. In optional display clean-up, keep it after a standalone heh.",
+    "cases": [
+      {
+        "input": {
+          "text": "محـــمد",
+          "for": "match"
+        },
+        "expected": "محمد",
+        "codepoints": {
+          "محـــمد": "U+0645 U+062D U+0640 U+0640 U+0640 U+0645 U+062F"
+        }
+      },
+      {
+        "input": {
+          "text": "١٤٤٨ هـ",
+          "for": "match"
+        },
+        "expected": "١٤٤٨ ه",
+        "codepoints": {
+          "١٤٤٨ هـ": "U+0661 U+0664 U+0664 U+0668 U+0020 U+0647 U+0640"
+        }
+      },
+      {
+        "input": {
+          "text": "١٤٤٨ هـ",
+          "for": "display"
+        },
+        "expected": "١٤٤٨ هـ",
+        "codepoints": {
+          "١٤٤٨ هـ": "U+0661 U+0664 U+0664 U+0668 U+0020 U+0647 U+0640"
+        }
+      },
+      {
+        "input": {
+          "text": "العـــربية",
+          "for": "display"
+        },
+        "expected": "العربية",
+        "codepoints": {
+          "العـــربية": "U+0627 U+0644 U+0639 U+0640 U+0640 U+0640 U+0631 U+0628 U+064A U+0629"
+        }
+      }
+    ]
+  },
+  {
+    "id": "E8",
+    "family": "encoding",
+    "owner": "text, search, bidi",
+    "status": "fact",
+    "name_ar": "محارف لا تُرى ولا يحذفها trim",
+    "name_en": "Invisible characters trim() leaves behind",
+    "op": "cleanInvisible",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Matching: remove bidi controls, U+200B–U+200D and U+FEFF, and unify spaces. Storage: trim controls at the edges only; keep ZWNJ inside text.",
+    "cases": [
+      {
+        "input": "‫ محمد‬",
+        "expected": "محمد",
+        "codepoints": {
+          "‫ محمد‬": "U+202B U+0020 U+0645 U+062D U+0645 U+062F U+202C"
+        }
+      },
+      {
+        "input": "مح‏مد",
+        "expected": "محمد",
+        "codepoints": {
+          "مح‏مد": "U+0645 U+062D U+200F U+0645 U+062F"
+        }
+      },
+      {
+        "input": "؜عبد الله​",
+        "expected": "عبد الله",
+        "codepoints": {
+          "؜عبد الله​": "U+061C U+0639 U+0628 U+062F U+00A0 U+0627 U+0644 U+0644 U+0647 U+200B"
+        }
+      },
+      {
+        "input": "م‌ن",
+        "expected": "من",
+        "codepoints": {
+          "م‌ن": "U+0645 U+200C U+0646"
+        }
+      }
+    ]
+  },
+  {
+    "id": "E9",
+    "family": "encoding",
+    "owner": "text, names",
+    "status": "fact",
+    "name_ar": "تعابير نمطية تظن أنها تغطي العربية",
+    "name_en": "Regexes that look Arabic but are not",
+    "op": "isArabicWord",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Use \\p{L}/\\p{M} with Script_Extensions=Arabic instead of literal ranges.",
+    "cases": [
+      {
+        "input": "أحمد",
+        "expected": true
+      },
+      {
+        "input": "هناء",
+        "expected": true
+      },
+      {
+        "input": "مُحَمَّد",
+        "expected": true,
+        "codepoints": {
+          "مُحَمَّد": "U+0645 U+064F U+062D U+064E U+0645 U+064E U+0651 U+062F"
+        }
+      },
+      {
+        "input": "١٢٣",
+        "expected": false
+      },
+      {
+        "input": "،؟",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "id": "E10",
+    "family": "encoding",
+    "owner": "text",
+    "status": "fact",
+    "name_ar": "رسالة SMS العربية أقصر مما تظن",
+    "name_en": "Arabic SMS capacity",
+    "op": "smsSegments",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "If any character is outside GSM-7, count UTF-16 units: one segment up to 70, otherwise ceil(n/67).",
+    "cases": [
+      {
+        "input": {
+          "repeat": "م",
+          "times": 70
+        },
+        "expected": 1
+      },
+      {
+        "input": {
+          "repeat": "م",
+          "times": 71
+        },
+        "expected": 2
+      },
+      {
+        "input": {
+          "repeat": "م",
+          "times": 135
+        },
+        "expected": 3
+      },
+      {
+        "input": {
+          "repeat": "a",
+          "times": 160
+        },
+        "expected": 1
+      }
+    ]
+  },
+  {
+    "id": "E11",
+    "family": "encoding",
+    "owner": "text, audit",
+    "status": "fact",
+    "name_ar": "ترميز خاطئ في CSV",
+    "name_en": "Mojibake from CSV and legacy files",
+    "op": "detectMojibake",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Repeated Ø/Ù followed by a non-ASCII character signals UTF-8 read as windows-1252. Warn before import.",
+    "cases": [
+      {
+        "input": "Ù…Ø­Ù…Ø¯",
+        "expected": true
+      },
+      {
+        "input": "محمد",
+        "expected": false
+      },
+      {
+        "input": "Søren Ødegård",
+        "expected": false,
+        "note": "legitimate Nordic text"
+      }
+    ]
+  },
+  {
+    "id": "T1",
+    "family": "tashkeel",
+    "owner": "text, search",
+    "status": "style-choice",
+    "name_ar": "موضع تنوين الفتح",
+    "name_en": "Fathatan before or after the alef",
+    "op": "tanwinBeforeAlef",
+    "needs_review": true,
+    "verified": "reference-function",
+    "rule_en": "Matching ignores placement. For display offer an option; suggested default is before the alef (as CLDR 48 data does), without calling the other wrong.",
+    "cases": [
+      {
+        "input": "كتاباً",
+        "expected": "كتابًا",
+        "codepoints": {
+          "كتاباً": "U+0643 U+062A U+0627 U+0628 U+0627 U+064B",
+          "كتابًا": "U+0643 U+062A U+0627 U+0628 U+064B U+0627"
+        }
+      },
+      {
+        "input": "شكراً",
+        "expected": "شكرًا",
+        "codepoints": {
+          "شكراً": "U+0634 U+0643 U+0631 U+0627 U+064B",
+          "شكرًا": "U+0634 U+0643 U+0631 U+064B U+0627"
+        }
+      },
+      {
+        "input": "كتابًا",
+        "expected": "كتابًا",
+        "codepoints": {
+          "كتابًا": "U+0643 U+062A U+0627 U+0628 U+064B U+0627"
+        }
+      },
+      {
+        "input": "مدرسةً",
+        "expected": "مدرسةً",
+        "note": "no alef: unchanged",
+        "codepoints": {
+          "مدرسةً": "U+0645 U+062F U+0631 U+0633 U+0629 U+064B"
+        }
+      }
+    ]
+  },
+  {
+    "id": "T2",
+    "family": "tashkeel",
+    "owner": "search, text",
+    "status": "fact",
+    "name_ar": "الألف الخنجرية تُحذف فتغيّر الكلمة",
+    "name_en": "Dagger alef is sometimes a missing letter",
+    "op": "foldDagger",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Default: remove. For Quranic text index both variants (removed, replaced by alef); neither is right for every word.",
+    "cases": [
+      {
+        "input": {
+          "text": "هٰذا",
+          "daggerAlef": "drop"
+        },
+        "expected": "هذا",
+        "codepoints": {
+          "هٰذا": "U+0647 U+0670 U+0630 U+0627"
+        }
+      },
+      {
+        "input": {
+          "text": "الرحمٰن",
+          "daggerAlef": "drop"
+        },
+        "expected": "الرحمن",
+        "codepoints": {
+          "الرحمٰن": "U+0627 U+0644 U+0631 U+062D U+0645 U+0670 U+0646"
+        }
+      },
+      {
+        "input": {
+          "text": "الكتٰب",
+          "daggerAlef": "drop"
+        },
+        "expected": "الكتب",
+        "note": "a different word: known loss",
+        "codepoints": {
+          "الكتٰب": "U+0627 U+0644 U+0643 U+062A U+0670 U+0628"
+        }
+      },
+      {
+        "input": {
+          "text": "الكتٰب",
+          "daggerAlef": "alef"
+        },
+        "expected": "الكتاب",
+        "codepoints": {
+          "الكتٰب": "U+0627 U+0644 U+0643 U+062A U+0670 U+0628"
+        }
+      },
+      {
+        "input": {
+          "text": "هٰذا",
+          "daggerAlef": "alef"
+        },
+        "expected": "هاذا",
+        "note": "not the modern spelling",
+        "codepoints": {
+          "هٰذا": "U+0647 U+0670 U+0630 U+0627"
+        }
+      }
+    ]
+  },
+  {
+    "id": "T3",
+    "family": "tashkeel",
+    "owner": "search, text",
+    "status": "fact",
+    "name_ar": "حذف التشكيل: ناقص أو زائد",
+    "name_en": "Diacritic stripping that removes too little or too much",
+    "op": "stripMarks",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "NFC first, then remove every \\p{Mn} in the Arabic blocks. Never strip after NFD.",
+    "cases": [
+      {
+        "input": "قَالَ",
+        "expected": "قال",
+        "codepoints": {
+          "قَالَ": "U+0642 U+064E U+0627 U+0644 U+064E"
+        }
+      },
+      {
+        "input": "أَحمد",
+        "expected": "أحمد",
+        "note": "decomposed hamza survives",
+        "codepoints": {
+          "أَحمد": "U+0627 U+0654 U+064E U+062D U+0645 U+062F"
+        }
+      },
+      {
+        "input": "لۡحَمۡد",
+        "expected": "لحمد",
+        "note": "U+06E1 as sukun",
+        "codepoints": {
+          "لۡحَمۡد": "U+0644 U+06E1 U+062D U+064E U+0645 U+06E1 U+062F"
+        }
+      },
+      {
+        "input": "قاؕل",
+        "expected": "قال",
+        "note": "U+0615",
+        "codepoints": {
+          "قاؕل": "U+0642 U+0627 U+0615 U+0644"
+        }
+      },
+      {
+        "input": "كتابࣰ",
+        "expected": "كتاب",
+        "note": "U+08F0",
+        "codepoints": {
+          "كتابࣰ": "U+0643 U+062A U+0627 U+0628 U+08F0"
+        }
+      }
+    ]
+  },
+  {
+    "id": "T4",
+    "family": "tashkeel",
+    "owner": "search",
+    "status": "fact",
+    "name_ar": "التشكيل الجزئي في الاستعلام",
+    "name_en": "Partially vocalised queries",
+    "op": "marksCompatible",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Letters must match. A letter conflicts when both sides wrote a vowel and the vowels differ, or both wrote a vowel and only one has shadda. Use compatibility for ranking, not exclusion.",
+    "cases": [
+      {
+        "input": [
+          "درس",
+          "دَرَّسَ"
+        ],
+        "expected": true,
+        "codepoints": {
+          "دَرَّسَ": "U+062F U+064E U+0631 U+064E U+0651 U+0633 U+064E"
+        }
+      },
+      {
+        "input": [
+          "دَرَسَ",
+          "دَرَّسَ"
+        ],
+        "expected": false,
+        "codepoints": {
+          "دَرَسَ": "U+062F U+064E U+0631 U+064E U+0633 U+064E",
+          "دَرَّسَ": "U+062F U+064E U+0631 U+064E U+0651 U+0633 U+064E"
+        }
+      },
+      {
+        "input": [
+          "دَرّس",
+          "دَرَّس"
+        ],
+        "expected": true,
+        "note": "shadda without a vowel is compatible with shadda + fatha",
+        "codepoints": {
+          "دَرّس": "U+062F U+064E U+0631 U+0651 U+0633",
+          "دَرَّس": "U+062F U+064E U+0631 U+064E U+0651 U+0633"
+        }
+      },
+      {
+        "input": [
+          "كَتب",
+          "كُتب"
+        ],
+        "expected": false,
+        "codepoints": {
+          "كَتب": "U+0643 U+064E U+062A U+0628",
+          "كُتب": "U+0643 U+064F U+062A U+0628"
+        }
+      }
+    ]
+  },
+  {
+    "id": "T5",
+    "family": "tashkeel",
+    "owner": "text, headless numeric-input",
+    "status": "fact",
+    "name_ar": "الطول والقصّ والمؤشر",
+    "name_en": "Length, truncation and caret with marks",
+    "op": "truncateGraphemes",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Count and cut by UAX #29 grapheme clusters; never place a caret inside one. Treat byte limits as a separate limit.",
+    "cases": [
+      {
+        "input": {
+          "text": "مُحَمَّد",
+          "max": 3
+        },
+        "expected": "مُحَمَّ",
+        "codepoints": {
+          "مُحَمَّد": "U+0645 U+064F U+062D U+064E U+0645 U+064E U+0651 U+062F",
+          "مُحَمَّ": "U+0645 U+064F U+062D U+064E U+0645 U+064E U+0651"
+        }
+      },
+      {
+        "input": {
+          "text": "مُحَمَّد",
+          "max": 4
+        },
+        "expected": "مُحَمَّد",
+        "codepoints": {
+          "مُحَمَّد": "U+0645 U+064F U+062D U+064E U+0645 U+064E U+0651 U+062F"
+        }
+      },
+      {
+        "input": {
+          "text": "لا",
+          "max": 1
+        },
+        "expected": "ل",
+        "note": "lam-alef is two clusters"
+      },
+      {
+        "input": {
+          "text": "سلام",
+          "max": 10
+        },
+        "expected": "سلام"
+      }
+    ]
+  },
+  {
+    "id": "H1",
+    "family": "hamza-alef",
+    "owner": "search, names",
+    "status": "fact",
+    "name_ar": "طيّ همزة الألف: مكسب وخسارة",
+    "name_en": "Folding alef hamza: recall vs precision",
+    "op": "foldInitialHamza",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Fold أ إ آ ٱ to ا for retrieval, then rank exact spelling first. Never fold for identifiers or unique constraints.",
+    "cases": [
+      {
+        "input": "أحمد",
+        "expected": "احمد"
+      },
+      {
+        "input": "إبراهيم",
+        "expected": "ابراهيم"
+      },
+      {
+        "input": "آدم",
+        "expected": "ادم"
+      },
+      {
+        "input": "سأل",
+        "expected": "سال",
+        "note": "collides with سال (flowed)"
+      }
+    ]
+  },
+  {
+    "id": "H2",
+    "family": "hamza-alef",
+    "owner": "audit, messages",
+    "status": "fact",
+    "name_ar": "همزة الوصل والقطع في نصوص الأزرار",
+    "name_en": "Hamzat al-wasl vs al-qatʿ in UI copy",
+    "op": "fixInitialHamza",
+    "needs_review": false,
+    "verified": "knowledge",
+    "rule_en": "Closed lexicon of UI words; report and suggest in product copy only. Never correct user input.",
+    "cases": [
+      {
+        "input": "إستخدام",
+        "expected": "استخدام"
+      },
+      {
+        "input": "الإشتراك",
+        "expected": "الاشتراك"
+      },
+      {
+        "input": "الإسم",
+        "expected": "الاسم"
+      },
+      {
+        "input": "الغاء",
+        "expected": "إلغاء"
+      },
+      {
+        "input": "اضافة",
+        "expected": "إضافة"
+      },
+      {
+        "input": "ارسال",
+        "expected": "إرسال"
+      }
+    ]
+  },
+  {
+    "id": "H3",
+    "family": "hamza-alef",
+    "owner": "search, names",
+    "status": "regional-convention",
+    "name_ar": "كرسي الهمزة المتوسطة",
+    "name_en": "Medial hamza seat varies by school",
+    "op": "hamzaSeatEqual",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Use two keys: seat-fold (ؤ→و, ئ→ي) and hamza-class (every hamza form → ء). Match if either agrees.",
+    "cases": [
+      {
+        "input": [
+          "مسؤول",
+          "مسئول"
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          "شؤون",
+          "شئون"
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          "فائز",
+          "فايز"
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          "مسؤول",
+          "مسوول"
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          "سماء",
+          "سمك"
+        ],
+        "expected": false
+      }
+    ]
+  },
+  {
+    "id": "H4",
+    "family": "hamza-alef",
+    "owner": "search, names",
+    "status": "fact",
+    "name_ar": "إسقاط الهمزة المفردة يدمج أسماء",
+    "name_en": "Dropping ء merges different names",
+    "op": "finalHamzaPolicy",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Keep ء in the duplicate key. In search, dropping it is allowed only as a lower-ranked tier.",
+    "cases": [
+      {
+        "input": [
+          "علاء",
+          "علا"
+        ],
+        "expected": "weak"
+      },
+      {
+        "input": [
+          "هناء",
+          "هنا"
+        ],
+        "expected": "weak"
+      },
+      {
+        "input": [
+          "علاء",
+          "علاء"
+        ],
+        "expected": "exact"
+      },
+      {
+        "input": [
+          "علاء",
+          "سناء"
+        ],
+        "expected": "none"
+      }
+    ]
+  },
+  {
+    "id": "H5",
+    "family": "hamza-alef",
+    "owner": "search",
+    "status": "fact",
+    "name_ar": "ألف المدة وألف الوصل",
+    "name_en": "Alef madda and alef wasla",
+    "op": "foldAlefForms",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Explicitly fold آ (both encodings) and ٱ to ا in the matching key.",
+    "cases": [
+      {
+        "input": "آمن",
+        "expected": "امن"
+      },
+      {
+        "input": "آمن",
+        "expected": "امن",
+        "codepoints": {
+          "آمن": "U+0627 U+0653 U+0645 U+0646"
+        }
+      },
+      {
+        "input": "ٱلله",
+        "expected": "الله",
+        "codepoints": {
+          "ٱلله": "U+0671 U+0644 U+0644 U+0647"
+        }
+      },
+      {
+        "input": "القرآن",
+        "expected": "القران"
+      }
+    ]
+  },
+  {
+    "id": "H6",
+    "family": "hamza-alef",
+    "owner": "search",
+    "status": "fact",
+    "name_ar": "«الكتاب» ليست داخل «للكتاب»",
+    "name_en": "ل + ال = لل, and attached particles",
+    "op": "articleVariants",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "For a query starting with ال also try the لل form. Never delete ال from text; use the stripped form only as a lower-ranked alternative.",
+    "cases": [
+      {
+        "input": "الكتاب",
+        "expected": [
+          "الكتاب",
+          "للكتاب"
+        ]
+      },
+      {
+        "input": "المدرسة",
+        "expected": [
+          "المدرسة",
+          "للمدرسة"
+        ]
+      },
+      {
+        "input": "اللغة",
+        "expected": [
+          "اللغة",
+          "للغة"
+        ],
+        "note": "only two lams are written"
+      },
+      {
+        "input": "كتاب",
+        "expected": [
+          "كتاب"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "D1",
+    "family": "digits",
+    "owner": "number, phone, headless numeric-input",
+    "status": "fact",
+    "name_ar": "JavaScript لا يعرف ٣",
+    "name_en": "JavaScript number parsing is ASCII-only",
+    "op": "toAsciiDigits",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Convert all three sets to ASCII before parsing, then reject leftovers instead of truncating.",
+    "cases": [
+      {
+        "input": "١٢٥",
+        "expected": "125"
+      },
+      {
+        "input": "۱۲۵",
+        "expected": "125",
+        "codepoints": {
+          "۱۲۵": "U+06F1 U+06F2 U+06F5"
+        }
+      },
+      {
+        "input": "12٥",
+        "expected": "125"
+      },
+      {
+        "input": "٠١٠",
+        "expected": "010",
+        "note": "leading zero kept: string, not number"
+      }
+    ]
+  },
+  {
+    "id": "D2",
+    "family": "digits",
+    "owner": "number, styles",
+    "status": "fact",
+    "name_ar": "٤٥٦ ليست ۴۵۶",
+    "name_en": "Two Eastern digit sets",
+    "op": "digitSet",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Identify the set by code point. Use U+066x for Arabic and U+06Fx for Persian/Urdu, with a correct lang attribute.",
+    "cases": [
+      {
+        "input": "٤٥٦",
+        "expected": "arab"
+      },
+      {
+        "input": "۴۵۶",
+        "expected": "arabext",
+        "codepoints": {
+          "۴۵۶": "U+06F4 U+06F5 U+06F6"
+        }
+      },
+      {
+        "input": "456",
+        "expected": "latn"
+      },
+      {
+        "input": "٤۵6",
+        "expected": "mixed",
+        "codepoints": {
+          "٤۵6": "U+0664 U+06F5 U+0036"
+        }
+      }
+    ]
+  },
+  {
+    "id": "D3",
+    "family": "digits",
+    "owner": "number, money",
+    "status": "fact",
+    "name_ar": "الفاصلة العربية ليست فاصلة أرقام",
+    "name_en": "Arabic comma is not a number separator",
+    "op": "parseDecimal",
+    "needs_review": false,
+    "verified": "knowledge",
+    "rule_en": "Accept ٫ as decimal and ٬ as valid grouping. Treat ، and , as ambiguous: return an error with suggestions.",
+    "cases": [
+      {
+        "input": "١٢٫٥",
+        "expected": "12.5"
+      },
+      {
+        "input": "١٬٢٣٤٫٥",
+        "expected": "1234.5"
+      },
+      {
+        "input": "١٢،٥",
+        "expected": "error:ambiguous-comma"
+      },
+      {
+        "input": "١٬٢٣",
+        "expected": "error:invalid-grouping"
+      }
+    ]
+  },
+  {
+    "id": "D4",
+    "family": "digits",
+    "owner": "money, number",
+    "status": "regional-convention",
+    "name_ar": "الفاصلة عشرية في المغرب",
+    "name_en": "Comma decimal in the Maghreb",
+    "op": "parseDecimalRegion",
+    "needs_review": false,
+    "verified": "knowledge",
+    "rule_en": "Take separators from an explicit region; without one report ambiguity. The parser must never throw.",
+    "cases": [
+      {
+        "input": {
+          "text": "1.234,56",
+          "region": "MA"
+        },
+        "expected": "1234.56"
+      },
+      {
+        "input": {
+          "text": "1.234",
+          "region": "MA"
+        },
+        "expected": "1234"
+      },
+      {
+        "input": {
+          "text": "1.234,56",
+          "region": null
+        },
+        "expected": "error:ambiguous-comma"
+      },
+      {
+        "input": {
+          "text": "12,34",
+          "region": null
+        },
+        "expected": "error:ambiguous-comma"
+      }
+    ]
+  },
+  {
+    "id": "D5",
+    "family": "digits",
+    "owner": "number, bidi",
+    "status": "fact",
+    "name_ar": "علامة النسبة تقفز حسب ما قبلها",
+    "name_en": "Percent sign placement depends on context",
+    "op": "visual",
+    "needs_review": true,
+    "verified": "bidi-js",
+    "rule_en": "Isolate number and sign together in one chosen direction. Which side is preferred is a setting.",
+    "cases": [
+      {
+        "input": {
+          "text": "25%",
+          "base": "rtl"
+        },
+        "expected": [
+          "25",
+          "%"
+        ]
+      },
+      {
+        "input": {
+          "text": "خصم 25%",
+          "base": "rtl"
+        },
+        "expected": [
+          "%",
+          "25",
+          " ",
+          "خصم"
+        ]
+      },
+      {
+        "input": {
+          "text": "خصم ⁦25%⁩",
+          "base": "rtl"
+        },
+        "expected": [
+          "25%",
+          " ",
+          "خصم"
+        ],
+        "codepoints": {
+          "خصم ⁦25%⁩": "U+062E U+0635 U+0645 U+0020 U+2066 U+0032 U+0035 U+0025 U+2069"
+        }
+      },
+      {
+        "input": {
+          "text": "خصم ٢٥٪",
+          "base": "rtl"
+        },
+        "expected": [
+          "٪",
+          "٢٥",
+          " ",
+          "خصم"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "D6",
+    "family": "digits",
+    "owner": "number, money, bidi",
+    "status": "fact",
+    "name_ar": "السالب يظهر بعد الرقم",
+    "name_en": "The minus sign moves",
+    "op": "visual",
+    "needs_review": true,
+    "verified": "bidi-js",
+    "rule_en": "Isolate the whole amount; LTR for Latin digits. Side of the minus with Arabic-Indic digits is a setting. Accept U+002D and U+2212 on input.",
+    "cases": [
+      {
+        "input": {
+          "text": "الرصيد -5",
+          "base": "rtl"
+        },
+        "expected": [
+          "5",
+          "-",
+          " ",
+          "الرصيد"
+        ]
+      },
+      {
+        "input": {
+          "text": "الرصيد ⁦-5⁩",
+          "base": "rtl"
+        },
+        "expected": [
+          "-5",
+          " ",
+          "الرصيد"
+        ],
+        "codepoints": {
+          "الرصيد ⁦-5⁩": "U+0627 U+0644 U+0631 U+0635 U+064A U+062F U+0020 U+2066 U+002D U+0035 U+2069"
+        }
+      },
+      {
+        "input": {
+          "text": "؜-٥",
+          "base": "rtl"
+        },
+        "expected": [
+          "٥",
+          "-"
+        ],
+        "codepoints": {
+          "؜-٥": "U+061C U+002D U+0665"
+        }
+      },
+      {
+        "input": {
+          "text": "-٥",
+          "base": "ltr"
+        },
+        "expected": [
+          "-",
+          "٥"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "D7",
+    "family": "digits",
+    "owner": "date, bidi, number",
+    "status": "fact",
+    "name_ar": "الشرطة تقلب التاريخ والمدى",
+    "name_en": "Hyphens reverse ISO dates and ranges",
+    "op": "visual",
+    "needs_review": false,
+    "verified": "bidi-js",
+    "rule_en": "ISO values and identifiers: ASCII digits inside an LTR isolate. For ranges write \"من ١٠ إلى ٢٠\" or isolate in a chosen direction.",
+    "cases": [
+      {
+        "input": {
+          "text": "التاريخ 2026-12-23",
+          "base": "rtl"
+        },
+        "expected": [
+          "23",
+          "-",
+          "12",
+          "-",
+          "2026",
+          " ",
+          "التاريخ"
+        ]
+      },
+      {
+        "input": {
+          "text": "التاريخ ⁦2026-12-23⁩",
+          "base": "rtl"
+        },
+        "expected": [
+          "2026-12-23",
+          " ",
+          "التاريخ"
+        ],
+        "codepoints": {
+          "التاريخ ⁦2026-12-23⁩": "U+0627 U+0644 U+062A U+0627 U+0631 U+064A U+062E U+0020 U+2066 U+0032 U+0030 U+0032 U+0036 U+002D U+0031 U+0032 U+002D U+0032 U+0033 U+2069"
+        }
+      },
+      {
+        "input": {
+          "text": "٢٠٢٦-١٢-٢٣",
+          "base": "ltr"
+        },
+        "expected": [
+          "٢٣",
+          "-",
+          "١٢",
+          "-",
+          "٢٠٢٦"
+        ]
+      },
+      {
+        "input": {
+          "text": "10-20",
+          "base": "rtl"
+        },
+        "expected": [
+          "10-20"
+        ]
+      },
+      {
+        "input": {
+          "text": "من 10-20",
+          "base": "rtl"
+        },
+        "expected": [
+          "20",
+          "-",
+          "10",
+          " ",
+          "من"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "D8",
+    "family": "digits",
+    "owner": "date",
+    "status": "fact",
+    "name_ar": "الشرطة المائلة تلصق والعلامة الخفية تفصل",
+    "name_en": "Slash dates and hidden RLM",
+    "op": "visual",
+    "needs_review": false,
+    "verified": "bidi-js",
+    "rule_en": "Never parse displayed dates without removing controls and knowing field order. Store ISO only.",
+    "cases": [
+      {
+        "input": {
+          "text": "٢٠٢٦/١٢/٢٣",
+          "base": "rtl"
+        },
+        "expected": [
+          "٢٠٢٦",
+          "/",
+          "١٢",
+          "/",
+          "٢٣"
+        ]
+      },
+      {
+        "input": {
+          "text": "٢٣‏/١٢‏/٢٠٢٦",
+          "base": "rtl"
+        },
+        "expected": [
+          "٢٠٢٦",
+          "/",
+          "١٢",
+          "/",
+          "٢٣"
+        ],
+        "note": "opposite logical order, same picture",
+        "codepoints": {
+          "٢٣‏/١٢‏/٢٠٢٦": "U+0662 U+0663 U+200F U+002F U+0661 U+0662 U+200F U+002F U+0662 U+0660 U+0662 U+0666"
+        }
+      },
+      {
+        "input": {
+          "text": "الساعة 15:05",
+          "base": "rtl"
+        },
+        "expected": [
+          "15:05",
+          " ",
+          "الساعة"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "D9",
+    "family": "digits",
+    "owner": "number",
+    "status": "regional-convention",
+    "name_ar": "أي أرقام في أي بلد",
+    "name_en": "Digit set by country",
+    "op": "cldrNumbering",
+    "needs_review": false,
+    "verified": "node-22-icu-78",
+    "rule_en": "Always pass the numbering system explicitly and make it a user preference independent of region.",
+    "cases": [
+      {
+        "input": "ar",
+        "expected": "latn"
+      },
+      {
+        "input": "ar-EG",
+        "expected": "arab"
+      },
+      {
+        "input": "ar-SA",
+        "expected": "arab"
+      },
+      {
+        "input": "ar-AE",
+        "expected": "latn"
+      },
+      {
+        "input": "ar-MA",
+        "expected": "latn"
+      }
+    ]
+  },
+  {
+    "id": "D10",
+    "family": "digits",
+    "owner": "number, audit",
+    "status": "fact",
+    "name_ar": "أرقام معرّبة تتسرب إلى الكود",
+    "name_en": "Localised digits leaking into machine strings",
+    "op": "machineNumber",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Format only for display; machine strings use String(n). Audit flags non-ASCII digits in CSS and URLs.",
+    "cases": [
+      {
+        "input": "width: ١٢٫٥%",
+        "expected": false
+      },
+      {
+        "input": "width: 12.5%",
+        "expected": true
+      },
+      {
+        "input": "/orders/٤٥",
+        "expected": false
+      },
+      {
+        "input": "/orders/45",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "id": "D11",
+    "family": "digits",
+    "owner": "number, phone, bidi",
+    "status": "fact",
+    "name_ar": "المسافة العادية تقلب مجموعات الرقم",
+    "name_en": "Plain spaces reverse digit groups",
+    "op": "visual",
+    "needs_review": false,
+    "verified": "bidi-js",
+    "rule_en": "Join digit groups with exactly one U+00A0 or U+202F; not U+0020 or U+2009.",
+    "cases": [
+      {
+        "input": {
+          "text": "٠١٠ ١٢٣٤",
+          "base": "ltr"
+        },
+        "expected": [
+          "١٢٣٤",
+          " ",
+          "٠١٠"
+        ]
+      },
+      {
+        "input": {
+          "text": "٠١٠ ١٢٣٤",
+          "base": "ltr"
+        },
+        "expected": [
+          "٠١٠ ١٢٣٤"
+        ],
+        "codepoints": {
+          "٠١٠ ١٢٣٤": "U+0660 U+0661 U+0660 U+00A0 U+0661 U+0662 U+0663 U+0664"
+        }
+      },
+      {
+        "input": {
+          "text": "٠١٠ ١٢٣٤",
+          "base": "rtl"
+        },
+        "expected": [
+          "٠١٠ ١٢٣٤"
+        ],
+        "codepoints": {
+          "٠١٠ ١٢٣٤": "U+0660 U+0661 U+0660 U+202F U+0661 U+0662 U+0663 U+0664"
+        }
+      },
+      {
+        "input": {
+          "text": "٠١٠ ١٢٣٤",
+          "base": "ltr"
+        },
+        "expected": [
+          "١٢٣٤",
+          " ",
+          "٠١٠"
+        ],
+        "codepoints": {
+          "٠١٠ ١٢٣٤": "U+0660 U+0661 U+0660 U+2009 U+0661 U+0662 U+0663 U+0664",
+          " ": "U+2009"
+        }
+      }
+    ]
+  },
+  {
+    "id": "G1",
+    "family": "number-grammar",
+    "owner": "plural, messages",
+    "status": "fact",
+    "name_ar": "ست صيغ لا اثنتان",
+    "name_en": "Six plural categories",
+    "op": "pluralCategory",
+    "needs_review": false,
+    "verified": "node-22-icu-78",
+    "rule_en": "Use CLDR cardinal rules and require all six forms in messages.",
+    "cases": [
+      {
+        "input": 0,
+        "expected": "zero"
+      },
+      {
+        "input": 1,
+        "expected": "one"
+      },
+      {
+        "input": 2,
+        "expected": "two"
+      },
+      {
+        "input": 10,
+        "expected": "few"
+      },
+      {
+        "input": 11,
+        "expected": "many"
+      },
+      {
+        "input": 100,
+        "expected": "other"
+      },
+      {
+        "input": 103,
+        "expected": "few"
+      },
+      {
+        "input": 111,
+        "expected": "many"
+      },
+      {
+        "input": 1.5,
+        "expected": "other"
+      }
+    ]
+  },
+  {
+    "id": "G2",
+    "family": "number-grammar",
+    "owner": "plural, messages",
+    "status": "fact",
+    "name_ar": "الواحد والاثنان بلا رقم",
+    "name_en": "No numeral with one and two",
+    "op": "countUnit",
+    "needs_review": false,
+    "verified": "node-22-icu-78",
+    "rule_en": "Forms one and two are complete strings with no numeral prefixed. Showing the numeral in tables and amounts is an option.",
+    "cases": [
+      {
+        "input": {
+          "n": 1,
+          "unit": "minute"
+        },
+        "expected": "دقيقة"
+      },
+      {
+        "input": {
+          "n": 2,
+          "unit": "minute"
+        },
+        "expected": "دقيقتان"
+      },
+      {
+        "input": {
+          "n": 3,
+          "unit": "minute"
+        },
+        "expected": "3 دقائق"
+      },
+      {
+        "input": {
+          "n": 11,
+          "unit": "minute"
+        },
+        "expected": "11 دقيقة"
+      },
+      {
+        "input": {
+          "n": 100,
+          "unit": "minute"
+        },
+        "expected": "100 دقيقة"
+      }
+    ]
+  },
+  {
+    "id": "G3",
+    "family": "number-grammar",
+    "owner": "plural",
+    "status": "fact",
+    "name_ar": "تمييز 11–99 منصوب مفرد",
+    "name_en": "Tamyiz: accusative singular for 11–99",
+    "op": "countUnit",
+    "needs_review": false,
+    "verified": "node-22-icu-78",
+    "rule_en": "Store many separately from other for each noun.",
+    "cases": [
+      {
+        "input": {
+          "n": 3,
+          "unit": "day"
+        },
+        "expected": "3 أيام"
+      },
+      {
+        "input": {
+          "n": 11,
+          "unit": "day"
+        },
+        "expected": "11 يومًا",
+        "codepoints": {
+          "11 يومًا": "U+0031 U+0031 U+0020 U+064A U+0648 U+0645 U+064B U+0627"
+        }
+      },
+      {
+        "input": {
+          "n": 99,
+          "unit": "day"
+        },
+        "expected": "99 يومًا",
+        "codepoints": {
+          "99 يومًا": "U+0039 U+0039 U+0020 U+064A U+0648 U+0645 U+064B U+0627"
+        }
+      },
+      {
+        "input": {
+          "n": 100,
+          "unit": "day"
+        },
+        "expected": "100 يوم"
+      },
+      {
+        "input": {
+          "n": 111,
+          "unit": "day"
+        },
+        "expected": "111 يومًا",
+        "codepoints": {
+          "111 يومًا": "U+0031 U+0031 U+0031 U+0020 U+064A U+0648 U+0645 U+064B U+0627"
+        }
+      }
+    ]
+  },
+  {
+    "id": "G4",
+    "family": "number-grammar",
+    "owner": "plural",
+    "status": "fact",
+    "name_ar": "101 و102 حالة لا يحلها CLDR",
+    "name_en": "101 and 102",
+    "op": "pluralCategory",
+    "needs_review": true,
+    "verified": "node-22-icu-78",
+    "rule_en": "Follow CLDR in UI; do not claim the result is the full grammatical phrasing.",
+    "cases": [
+      {
+        "input": 101,
+        "expected": "other"
+      },
+      {
+        "input": 102,
+        "expected": "other"
+      },
+      {
+        "input": 201,
+        "expected": "other"
+      },
+      {
+        "input": 1001,
+        "expected": "other"
+      }
+    ]
+  },
+  {
+    "id": "G5",
+    "family": "number-grammar",
+    "owner": "plural, number",
+    "status": "fact",
+    "name_ar": "تأنيث العدد وتذكيره عند كتابته بالحروف",
+    "name_en": "Gender polarity when numbers are spelled out",
+    "op": "spellCount",
+    "needs_review": true,
+    "verified": "knowledge",
+    "rule_en": "Any number-to-words function must require the singular noun's gender.",
+    "cases": [
+      {
+        "input": {
+          "n": 3,
+          "unit": "day"
+        },
+        "expected": "ثلاثة أيام"
+      },
+      {
+        "input": {
+          "n": 3,
+          "unit": "minute"
+        },
+        "expected": "ثلاث دقائق"
+      },
+      {
+        "input": {
+          "n": 8,
+          "unit": "minute"
+        },
+        "expected": "ثماني دقائق"
+      },
+      {
+        "input": {
+          "n": 11,
+          "unit": "day"
+        },
+        "expected": "أحد عشر يومًا",
+        "codepoints": {
+          "أحد عشر يومًا": "U+0623 U+062D U+062F U+0020 U+0639 U+0634 U+0631 U+0020 U+064A U+0648 U+0645 U+064B U+0627"
+        }
+      },
+      {
+        "input": {
+          "n": 11,
+          "unit": "minute"
+        },
+        "expected": "إحدى عشرة دقيقة"
+      },
+      {
+        "input": {
+          "n": 15,
+          "unit": "day"
+        },
+        "expected": "خمسة عشر يومًا",
+        "codepoints": {
+          "خمسة عشر يومًا": "U+062E U+0645 U+0633 U+0629 U+0020 U+0639 U+0634 U+0631 U+0020 U+064A U+0648 U+0645 U+064B U+0627"
+        }
+      },
+      {
+        "input": {
+          "n": 15,
+          "unit": "minute"
+        },
+        "expected": "خمس عشرة دقيقة"
+      }
+    ]
+  },
+  {
+    "id": "G6",
+    "family": "number-grammar",
+    "owner": "plural, date, messages",
+    "status": "fact",
+    "name_ar": "المثنى يتغير بعد حرف الجر والظرف",
+    "name_en": "The dual changes case",
+    "op": "relativeMinutes",
+    "needs_review": false,
+    "verified": "node-22-icu-78",
+    "rule_en": "Store both dual cases per noun; translate whole messages, never fragments.",
+    "cases": [
+      {
+        "input": -2,
+        "expected": "قبل دقيقتين"
+      },
+      {
+        "input": 2,
+        "expected": "خلال دقيقتين"
+      },
+      {
+        "input": -3,
+        "expected": "قبل 3 دقائق"
+      },
+      {
+        "input": -11,
+        "expected": "قبل 11 دقيقة"
+      }
+    ]
+  },
+  {
+    "id": "G7",
+    "family": "number-grammar",
+    "owner": "plural",
+    "status": "fact",
+    "name_ar": "جمع التكسير لا يُشتق",
+    "name_en": "Broken plurals cannot be generated",
+    "op": "lookupPlural",
+    "needs_review": true,
+    "verified": "knowledge",
+    "rule_en": "Look up a reviewed lexicon; a missing noun is an explicit error, not a guess.",
+    "cases": [
+      {
+        "input": "رسالة",
+        "expected": "رسائل"
+      },
+      {
+        "input": "ملف",
+        "expected": "ملفات"
+      },
+      {
+        "input": "عميل",
+        "expected": "عملاء"
+      },
+      {
+        "input": "زرزور",
+        "expected": "error:missing-plural"
+      }
+    ]
+  },
+  {
+    "id": "G8",
+    "family": "number-grammar",
+    "owner": "money, number, plural",
+    "status": "fact",
+    "name_ar": "اسم العملة بعد المليون وفي CLDR",
+    "name_en": "Currency nouns after million, and uneven CLDR data",
+    "op": "compactMoney",
+    "needs_review": true,
+    "verified": "knowledge",
+    "rule_en": "After thousand/million use the \"other\" form. Keep our own currency-noun lexicon.",
+    "cases": [
+      {
+        "input": {
+          "n": 3000000,
+          "noun": "جنيه"
+        },
+        "expected": "3 ملايين جنيه"
+      },
+      {
+        "input": {
+          "n": 3,
+          "noun": "جنيه"
+        },
+        "expected": "3 جنيهات"
+      },
+      {
+        "input": {
+          "n": 3,
+          "noun": "ريال"
+        },
+        "expected": "3 ريالات"
+      },
+      {
+        "input": {
+          "n": 11,
+          "noun": "ريال"
+        },
+        "expected": "11 ريالًا",
+        "codepoints": {
+          "11 ريالًا": "U+0031 U+0031 U+0020 U+0631 U+064A U+0627 U+0644 U+064B U+0627"
+        }
+      },
+      {
+        "input": {
+          "n": 11000000,
+          "noun": "جنيه"
+        },
+        "expected": "11 مليون جنيه"
+      }
+    ]
+  },
+  {
+    "id": "G9",
+    "family": "number-grammar",
+    "owner": "plural, messages",
+    "status": "fact",
+    "name_ar": "الترتيب له جنس وليس له لاحقة",
+    "name_en": "Ordinals carry gender",
+    "op": "ordinal",
+    "needs_review": false,
+    "verified": "knowledge",
+    "rule_en": "Require gender; without it use a plain numeral (\"المرحلة ٣\").",
+    "cases": [
+      {
+        "input": {
+          "n": 1,
+          "gender": "m"
+        },
+        "expected": "الأول"
+      },
+      {
+        "input": {
+          "n": 1,
+          "gender": "f"
+        },
+        "expected": "الأولى"
+      },
+      {
+        "input": {
+          "n": 3,
+          "gender": "f"
+        },
+        "expected": "الثالثة"
+      },
+      {
+        "input": {
+          "n": 11,
+          "gender": "m"
+        },
+        "expected": "الحادي عشر"
+      },
+      {
+        "input": {
+          "n": 12,
+          "gender": "f"
+        },
+        "expected": "الثانية عشرة"
+      }
+    ]
+  },
+  {
+    "id": "G10",
+    "family": "number-grammar",
+    "owner": "messages",
+    "status": "fact",
+    "name_ar": "الصفة والفعل يتبعان المعدود",
+    "name_en": "Adjectives agree too",
+    "op": "selectedItems",
+    "needs_review": true,
+    "verified": "knowledge",
+    "rule_en": "Put the whole phrase, adjective included, inside each plural form.",
+    "cases": [
+      {
+        "input": 1,
+        "expected": "عنصر واحد محدد"
+      },
+      {
+        "input": 2,
+        "expected": "عنصران محددان"
+      },
+      {
+        "input": 3,
+        "expected": "3 عناصر محددة"
+      },
+      {
+        "input": 11,
+        "expected": "11 عنصرًا محددًا",
+        "codepoints": {
+          "11 عنصرًا محددًا": "U+0031 U+0031 U+0020 U+0639 U+0646 U+0635 U+0631 U+064B U+0627 U+0020 U+0645 U+062D U+062F U+062F U+064B U+0627"
+        }
+      },
+      {
+        "input": 100,
+        "expected": "100 عنصر محدد"
+      }
+    ]
+  },
+  {
+    "id": "W1",
+    "family": "wording",
+    "owner": "messages, audit",
+    "status": "style-choice",
+    "name_ar": "صيغة الأمر تفترض مذكرًا",
+    "name_en": "Gendered imperatives",
+    "op": "genderedText",
+    "needs_review": false,
+    "verified": "knowledge",
+    "rule_en": "Support m/f/neutral message variants; default to neutral. Never infer gender from a name.",
+    "cases": [
+      {
+        "input": {
+          "key": "choose",
+          "gender": null
+        },
+        "expected": "اختيار"
+      },
+      {
+        "input": {
+          "key": "choose",
+          "gender": "m"
+        },
+        "expected": "اختر"
+      },
+      {
+        "input": {
+          "key": "choose",
+          "gender": "f"
+        },
+        "expected": "اختاري"
+      }
+    ]
+  },
+  {
+    "id": "W2",
+    "family": "wording",
+    "owner": "audit, messages",
+    "status": "fact",
+    "name_ar": "ترقيم لاتيني داخل جملة عربية",
+    "name_en": "Latin punctuation in Arabic copy",
+    "op": "arabicPunctuation",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "In product copy flag , ; ? following an Arabic letter; leave numbers, URLs and code alone.",
+    "cases": [
+      {
+        "input": "هل أنت متأكد?",
+        "expected": "هل أنت متأكد؟"
+      },
+      {
+        "input": "الاسم, العنوان",
+        "expected": "الاسم، العنوان"
+      },
+      {
+        "input": "1,234 ريال",
+        "expected": "1,234 ريال"
+      },
+      {
+        "input": "https://a.co/?q=1",
+        "expected": "https://a.co/?q=1"
+      }
+    ]
+  },
+  {
+    "id": "W3",
+    "family": "wording",
+    "owner": "messages, bidi",
+    "status": "style-choice",
+    "name_ar": "علامات الاقتباس: بعضها ينعكس وبعضها لا",
+    "name_en": "Quotation marks: some mirror, some do not",
+    "op": "mirrors",
+    "needs_review": false,
+    "verified": "node-22-icu-78",
+    "rule_en": "Write the opening mark first logically and never swap by hand. The mark style is an option.",
+    "cases": [
+      {
+        "input": "«",
+        "expected": true
+      },
+      {
+        "input": "(",
+        "expected": true
+      },
+      {
+        "input": "“",
+        "expected": false
+      },
+      {
+        "input": "→",
+        "expected": false
+      },
+      {
+        "input": "؟",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "id": "W4",
+    "family": "wording",
+    "owner": "messages, date",
+    "status": "style-choice",
+    "name_ar": "الاختصارات القليلة ملتبسة",
+    "name_en": "The few abbreviations are ambiguous",
+    "op": "expandAbbreviation",
+    "needs_review": false,
+    "verified": "knowledge",
+    "rule_en": "Model the meaning explicitly and prefer the full word where space allows.",
+    "cases": [
+      {
+        "input": {
+          "text": "م",
+          "meaning": "pm"
+        },
+        "expected": "مساءً",
+        "codepoints": {
+          "مساءً": "U+0645 U+0633 U+0627 U+0621 U+064B"
+        }
+      },
+      {
+        "input": {
+          "text": "م",
+          "meaning": "gregorian"
+        },
+        "expected": "ميلادي"
+      },
+      {
+        "input": {
+          "text": "م",
+          "meaning": "metre"
+        },
+        "expected": "متر"
+      },
+      {
+        "input": {
+          "text": "هـ",
+          "meaning": "hijri"
+        },
+        "expected": "هجري",
+        "codepoints": {
+          "هـ": "U+0647 U+0640"
+        }
+      }
+    ]
+  },
+  {
+    "id": "W5",
+    "family": "wording",
+    "owner": "date",
+    "status": "regional-convention",
+    "name_ar": "يناير أم كانون الثاني أم جانفي",
+    "name_en": "Gregorian month names by region",
+    "op": "monthName",
+    "needs_review": false,
+    "verified": "node-22-icu-78",
+    "rule_en": "Month names come from region, not language. No data means unsupported.",
+    "cases": [
+      {
+        "input": {
+          "region": "EG",
+          "month": 8
+        },
+        "expected": "أغسطس"
+      },
+      {
+        "input": {
+          "region": "LB",
+          "month": 1
+        },
+        "expected": "كانون الثاني"
+      },
+      {
+        "input": {
+          "region": "TN",
+          "month": 1
+        },
+        "expected": "جانفي"
+      },
+      {
+        "input": {
+          "region": "MA",
+          "month": 8
+        },
+        "expected": "غشت"
+      },
+      {
+        "input": {
+          "region": "MA",
+          "month": 12
+        },
+        "expected": "دجنبر"
+      }
+    ]
+  },
+  {
+    "id": "W6",
+    "family": "wording",
+    "owner": "date",
+    "status": "regional-convention",
+    "name_ar": "ص/م و24 ساعة",
+    "name_en": "ص/م vs 24-hour clock",
+    "op": "shortTime",
+    "needs_review": false,
+    "verified": "node-22-icu-78",
+    "rule_en": "Hour cycle is its own setting; near midnight also show the day.",
+    "cases": [
+      {
+        "input": {
+          "region": "EG",
+          "time": "15:05"
+        },
+        "expected": "٣:٠٥ م"
+      },
+      {
+        "input": {
+          "region": "EG",
+          "time": "00:05"
+        },
+        "expected": "١٢:٠٥ ص"
+      },
+      {
+        "input": {
+          "region": "MA",
+          "time": "15:05"
+        },
+        "expected": "15:05"
+      }
+    ]
+  },
+  {
+    "id": "W7",
+    "family": "wording",
+    "owner": "date",
+    "status": "regional-convention",
+    "name_ar": "بداية الأسبوع ونهايته",
+    "name_en": "Week start and weekend",
+    "op": "weekInfo",
+    "needs_review": false,
+    "verified": "node-22-icu-78",
+    "rule_en": "Take from region data, overridable. Public holidays are not covered.",
+    "cases": [
+      {
+        "input": "EG",
+        "expected": {
+          "firstDay": 6,
+          "weekend": [
+            5,
+            6
+          ]
+        }
+      },
+      {
+        "input": "SA",
+        "expected": {
+          "firstDay": 7,
+          "weekend": [
+            5,
+            6
+          ]
+        }
+      },
+      {
+        "input": "AE",
+        "expected": {
+          "firstDay": 1,
+          "weekend": [
+            6,
+            7
+          ]
+        }
+      },
+      {
+        "input": "MA",
+        "expected": {
+          "firstDay": 1,
+          "weekend": [
+            6,
+            7
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "W8",
+    "family": "wording",
+    "owner": "messages, text",
+    "status": "fact",
+    "name_ar": "الواو لا تُفصل",
+    "name_en": "Conjunction و attaches to the next word",
+    "op": "joinList",
+    "needs_review": false,
+    "verified": "node-22-icu-78",
+    "rule_en": "Use Intl.ListFormat. Separating و before Latin text is a style option.",
+    "cases": [
+      {
+        "input": [
+          "أحمد",
+          "سارة"
+        ],
+        "expected": "أحمد وسارة"
+      },
+      {
+        "input": [
+          "أحمد",
+          "سارة",
+          "علي"
+        ],
+        "expected": "أحمد وسارة وعلي"
+      },
+      {
+        "input": [
+          "React",
+          "Vue"
+        ],
+        "expected": "React وVue"
+      }
+    ]
+  },
+  {
+    "id": "W9",
+    "family": "wording",
+    "owner": "messages",
+    "status": "fact",
+    "name_ar": "إدراج متغير بعد حرف الجر",
+    "name_en": "Interpolating after an attached preposition",
+    "op": "attachLam",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "A helper that takes the word and whether it carries the article; or rephrase with a detached preposition (\"إلى {name}\").",
+    "cases": [
+      {
+        "input": {
+          "word": "الشركة",
+          "definite": true
+        },
+        "expected": "للشركة"
+      },
+      {
+        "input": {
+          "word": "اللجنة",
+          "definite": true
+        },
+        "expected": "للجنة"
+      },
+      {
+        "input": {
+          "word": "أحمد",
+          "definite": false
+        },
+        "expected": "لأحمد"
+      },
+      {
+        "input": {
+          "word": "التزام",
+          "definite": false
+        },
+        "expected": "لالتزام"
+      }
+    ]
+  },
+  {
+    "id": "W10",
+    "family": "wording",
+    "owner": "messages, audit",
+    "status": "style-choice",
+    "name_ar": "«جارٍ التحميل» و«جاري التحميل»",
+    "name_en": "جارٍ vs جاري",
+    "op": "loadingLabel",
+    "needs_review": true,
+    "verified": "reference-function",
+    "rule_en": "Pick one form in the product glossary and flag only inconsistency.",
+    "cases": [
+      {
+        "input": [
+          "جارٍ التحميل",
+          "جارٍ الحفظ"
+        ],
+        "expected": "consistent",
+        "codepoints": {
+          "جارٍ التحميل": "U+062C U+0627 U+0631 U+064D U+0020 U+0627 U+0644 U+062A U+062D U+0645 U+064A U+0644",
+          "جارٍ الحفظ": "U+062C U+0627 U+0631 U+064D U+0020 U+0627 U+0644 U+062D U+0641 U+0638"
+        }
+      },
+      {
+        "input": [
+          "جاري التحميل",
+          "جاري الحفظ"
+        ],
+        "expected": "consistent"
+      },
+      {
+        "input": [
+          "جارٍ التحميل",
+          "جاري الحفظ"
+        ],
+        "expected": "mixed",
+        "codepoints": {
+          "جارٍ التحميل": "U+062C U+0627 U+0631 U+064D U+0020 U+0627 U+0644 U+062A U+062D U+0645 U+064A U+0644"
+        }
+      }
+    ]
+  },
+  {
+    "id": "B1",
+    "family": "bidi",
+    "owner": "bidi",
+    "status": "fact",
+    "name_ar": "C++ تصبح ++C",
+    "name_en": "Trailing symbols jump",
+    "op": "visual",
+    "needs_review": false,
+    "verified": "bidi-js",
+    "rule_en": "Isolate the whole token with its symbols; keep sentence punctuation outside.",
+    "cases": [
+      {
+        "input": {
+          "text": "لغة C++",
+          "base": "rtl"
+        },
+        "expected": [
+          "+",
+          "+",
+          "C",
+          " ",
+          "لغة"
+        ]
+      },
+      {
+        "input": {
+          "text": "لغة ⁦C++⁩",
+          "base": "rtl"
+        },
+        "expected": [
+          "C++",
+          " ",
+          "لغة"
+        ],
+        "codepoints": {
+          "لغة ⁦C++⁩": "U+0644 U+063A U+0629 U+0020 U+2066 U+0043 U+002B U+002B U+2069"
+        }
+      },
+      {
+        "input": {
+          "text": "طلب #5",
+          "base": "rtl"
+        },
+        "expected": [
+          "5",
+          "#",
+          " ",
+          "طلب"
+        ]
+      },
+      {
+        "input": {
+          "text": "⁦@hayzo⁩ شكرا",
+          "base": "rtl"
+        },
+        "expected": [
+          "شكرا",
+          " ",
+          "@hayzo"
+        ],
+        "codepoints": {
+          "⁦@hayzo⁩ شكرا": "U+2066 U+0040 U+0068 U+0061 U+0079 U+007A U+006F U+2069 U+0020 U+0634 U+0643 U+0631 U+0627"
+        }
+      }
+    ]
+  },
+  {
+    "id": "B2",
+    "family": "bidi",
+    "owner": "phone, bidi",
+    "status": "fact",
+    "name_ar": "علامة + تذهب إلى آخر الهاتف",
+    "name_en": "Phone numbers in Arabic sentences",
+    "op": "visual",
+    "needs_review": false,
+    "verified": "bidi-js",
+    "rule_en": "Detect phones in free text and isolate each as one LTR unit.",
+    "cases": [
+      {
+        "input": {
+          "text": "هاتف +20 10 1234",
+          "base": "rtl"
+        },
+        "expected": [
+          "1234",
+          " ",
+          "10",
+          " ",
+          "20",
+          "+",
+          " ",
+          "هاتف"
+        ]
+      },
+      {
+        "input": {
+          "text": "هاتف ⁦+20 10 1234⁩",
+          "base": "rtl"
+        },
+        "expected": [
+          "+20 10 1234",
+          " ",
+          "هاتف"
+        ],
+        "codepoints": {
+          "هاتف ⁦+20 10 1234⁩": "U+0647 U+0627 U+062A U+0641 U+0020 U+2066 U+002B U+0032 U+0030 U+0020 U+0031 U+0030 U+0020 U+0031 U+0032 U+0033 U+0034 U+2069"
+        }
+      },
+      {
+        "input": {
+          "text": "هاتف +201012",
+          "base": "rtl"
+        },
+        "expected": [
+          "201012",
+          "+",
+          " ",
+          "هاتف"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B3",
+    "family": "bidi",
+    "owner": "bidi",
+    "status": "fact",
+    "name_ar": "فخ أول حرف قوي",
+    "name_en": "First-strong trap",
+    "op": "dominantDir",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "For free text use the dominant script by words; with no strong characters, inherit.",
+    "cases": [
+      {
+        "input": "React مكتبة رائعة",
+        "expected": "rtl"
+      },
+      {
+        "input": "Hello يا world",
+        "expected": "ltr"
+      },
+      {
+        "input": "12345",
+        "expected": null
+      },
+      {
+        "input": "أحمد Khaled",
+        "expected": "rtl"
+      }
+    ]
+  },
+  {
+    "id": "B4",
+    "family": "bidi",
+    "owner": "bidi, headless numeric-input",
+    "status": "fact",
+    "name_ar": "حقل أرقام مع dir=auto",
+    "name_en": "dir=auto with digits only",
+    "op": "firstStrong",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "With no strong character use the interface direction. Identifier fields are explicitly LTR.",
+    "cases": [
+      {
+        "input": "١٢٣",
+        "expected": null
+      },
+      {
+        "input": "",
+        "expected": null
+      },
+      {
+        "input": "٣ ملفات",
+        "expected": "rtl"
+      },
+      {
+        "input": "+20 A",
+        "expected": "ltr"
+      }
+    ]
+  },
+  {
+    "id": "B5",
+    "family": "bidi",
+    "owner": "bidi",
+    "status": "fact",
+    "name_ar": "الروابط والمسارات العربية تتبعثر",
+    "name_en": "URLs and file paths",
+    "op": "visual",
+    "needs_review": false,
+    "verified": "bidi-js",
+    "rule_en": "Display: LTR container plus an isolate per segment. Copy: the raw value without isolates.",
+    "cases": [
+      {
+        "input": {
+          "text": "/home/صور/ملف.txt",
+          "base": "ltr"
+        },
+        "expected": [
+          "/home/",
+          "ملف",
+          "/",
+          "صور",
+          ".txt"
+        ]
+      },
+      {
+        "input": {
+          "text": "/home/⁨صور⁩/⁨ملف⁩.txt",
+          "base": "ltr"
+        },
+        "expected": [
+          "/home/",
+          "صور",
+          "/",
+          "ملف",
+          ".txt"
+        ],
+        "codepoints": {
+          "/home/⁨صور⁩/⁨ملف⁩.txt": "U+002F U+0068 U+006F U+006D U+0065 U+002F U+2068 U+0635 U+0648 U+0631 U+2069 U+002F U+2068 U+0645 U+0644 U+0641 U+2069 U+002E U+0074 U+0078 U+0074"
+        }
+      },
+      {
+        "input": {
+          "text": "C:\\⁨ملفات⁩\\⁨صور⁩",
+          "base": "ltr"
+        },
+        "expected": [
+          "C:\\",
+          "ملفات",
+          "\\",
+          "صور"
+        ],
+        "codepoints": {
+          "C:\\⁨ملفات⁩\\⁨صور⁩": "U+0043 U+003A U+005C U+2068 U+0645 U+0644 U+0641 U+0627 U+062A U+2069 U+005C U+2068 U+0635 U+0648 U+0631 U+2069"
+        }
+      }
+    ]
+  },
+  {
+    "id": "B6",
+    "family": "bidi",
+    "owner": "messages, bidi",
+    "status": "fact",
+    "name_ar": "قيمة مجهولة الاتجاه داخل رسالة",
+    "name_en": "Interpolated values need isolation",
+    "op": "isolateValue",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Isolate every interpolated string once at render time; strip isolates on copy and storage.",
+    "cases": [
+      {
+        "input": "Ali",
+        "expected": "⁨Ali⁩",
+        "codepoints": {
+          "⁨Ali⁩": "U+2068 U+0041 U+006C U+0069 U+2069"
+        }
+      },
+      {
+        "input": "علي",
+        "expected": "⁨علي⁩",
+        "codepoints": {
+          "⁨علي⁩": "U+2068 U+0639 U+0644 U+064A U+2069"
+        }
+      },
+      {
+        "input": "",
+        "expected": "",
+        "note": "empty stays empty"
+      },
+      {
+        "input": "⁨Ali⁩",
+        "expected": "⁨Ali⁩",
+        "note": "idempotent",
+        "codepoints": {
+          "⁨Ali⁩": "U+2068 U+0041 U+006C U+0069 U+2069"
+        }
+      }
+    ]
+  },
+  {
+    "id": "B7",
+    "family": "bidi",
+    "owner": "bidi",
+    "status": "fact",
+    "name_ar": "IBAN: العزل الجزئي أسوأ من لا شيء",
+    "name_en": "Partially isolated codes",
+    "op": "visual",
+    "needs_review": false,
+    "verified": "bidi-js",
+    "rule_en": "Extend the isolate over digit groups that continue the code.",
+    "cases": [
+      {
+        "input": {
+          "text": "رقم EG38 0019 0005",
+          "base": "rtl"
+        },
+        "expected": [
+          "EG38 0019 0005",
+          " ",
+          "رقم"
+        ]
+      },
+      {
+        "input": {
+          "text": "رقم ⁦EG38⁩ 0019 0005",
+          "base": "rtl"
+        },
+        "expected": [
+          "0005",
+          " ",
+          "0019",
+          " ",
+          "EG38",
+          " ",
+          "رقم"
+        ],
+        "note": "the failure",
+        "codepoints": {
+          "رقم ⁦EG38⁩ 0019 0005": "U+0631 U+0642 U+0645 U+0020 U+2066 U+0045 U+0047 U+0033 U+0038 U+2069 U+0020 U+0030 U+0030 U+0031 U+0039 U+0020 U+0030 U+0030 U+0030 U+0035"
+        }
+      },
+      {
+        "input": {
+          "text": "رقم ⁦EG38 0019 0005⁩",
+          "base": "rtl"
+        },
+        "expected": [
+          "EG38 0019 0005",
+          " ",
+          "رقم"
+        ],
+        "codepoints": {
+          "رقم ⁦EG38 0019 0005⁩": "U+0631 U+0642 U+0645 U+0020 U+2066 U+0045 U+0047 U+0033 U+0038 U+0020 U+0030 U+0030 U+0031 U+0039 U+0020 U+0030 U+0030 U+0030 U+0035 U+2069"
+        }
+      }
+    ]
+  },
+  {
+    "id": "I1",
+    "family": "input",
+    "owner": "headless typeahead, headless combobox",
+    "status": "fact",
+    "name_ar": "مفتاح «لا» يكتب محرفين",
+    "name_en": "The lam-alef key",
+    "op": "keyToText",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Treat a key as text by content, not length: exclude named keys, accept multi-character Arabic strings.",
+    "cases": [
+      {
+        "input": "لا",
+        "expected": "لا"
+      },
+      {
+        "input": "ب",
+        "expected": "ب"
+      },
+      {
+        "input": "Enter",
+        "expected": null
+      },
+      {
+        "input": "a",
+        "expected": "a"
+      },
+      {
+        "input": "لأ",
+        "expected": "لأ"
+      }
+    ]
+  },
+  {
+    "id": "I2",
+    "family": "input",
+    "owner": "search, names",
+    "status": "regional-convention",
+    "name_ar": "ى/ي وة/ه في آخر الكلمة",
+    "name_en": "Final ى/ي and ة/ه habits",
+    "op": "foldEgyptian",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "For names and products fold ى→ي and ة→ه at retrieval, ranking exact spelling first. No folding for exact fields.",
+    "cases": [
+      {
+        "input": "على",
+        "expected": "علي"
+      },
+      {
+        "input": "فاطمة",
+        "expected": "فاطمه"
+      },
+      {
+        "input": "مصطفى",
+        "expected": "مصطفي"
+      },
+      {
+        "input": "كرة",
+        "expected": "كره",
+        "note": "collides with كره (hated)"
+      }
+    ]
+  },
+  {
+    "id": "I3",
+    "family": "input",
+    "owner": "headless numeric-input, react, audit",
+    "status": "fact",
+    "name_ar": "حقول الأرقام ترفض أرقام المستخدم",
+    "name_en": "Numeric fields that reject Arabic digits",
+    "op": "acceptsNumericInput",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Use type=\"text\" with inputmode and accept all three digit sets.",
+    "cases": [
+      {
+        "input": "١٢٣٤٥٦",
+        "expected": true
+      },
+      {
+        "input": "۱۲۳",
+        "expected": true,
+        "codepoints": {
+          "۱۲۳": "U+06F1 U+06F2 U+06F3"
+        }
+      },
+      {
+        "input": "123",
+        "expected": true
+      },
+      {
+        "input": "12a",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "id": "I4",
+    "family": "input",
+    "owner": "headless keyboard, react",
+    "status": "fact",
+    "name_ar": "اختصارات لا تعمل مع لوحة عربية",
+    "name_en": "Shortcuts under an Arabic layout",
+    "op": "matchShortcut",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Match key when it is Latin, otherwise fall back to code. Do not use code alone (AZERTY).",
+    "cases": [
+      {
+        "input": {
+          "key": "k",
+          "code": "KeyK",
+          "want": "k"
+        },
+        "expected": true
+      },
+      {
+        "input": {
+          "key": "ن",
+          "code": "KeyK",
+          "want": "k"
+        },
+        "expected": true
+      },
+      {
+        "input": {
+          "key": "ن",
+          "code": "KeyJ",
+          "want": "k"
+        },
+        "expected": false
+      },
+      {
+        "input": {
+          "key": "a",
+          "code": "KeyQ",
+          "want": "q"
+        },
+        "expected": false,
+        "note": "AZERTY"
+      }
+    ]
+  },
+  {
+    "id": "I5",
+    "family": "input",
+    "owner": "search, headless combobox",
+    "status": "style-choice",
+    "name_ar": "كتابة بلوحة خاطئة",
+    "name_en": "Wrong-layout typing",
+    "op": "swapLayout",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Only when there are no results, suggest the converted query; never apply it silently.",
+    "cases": [
+      {
+        "input": "lpl]",
+        "expected": "محمد"
+      },
+      {
+        "input": "sghl",
+        "expected": "سلام"
+      },
+      {
+        "input": "اثممخ",
+        "expected": "hello"
+      }
+    ]
+  },
+  {
+    "id": "I6",
+    "family": "input",
+    "owner": "headless numeric-input, headless combobox, react",
+    "status": "fact",
+    "name_ar": "التركيب ليس لليابانية وحدها",
+    "name_en": "Composition events with Arabic",
+    "op": "nextValue",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "While composing keep the raw value; normalise at compositionend or blur. Do not filter via keydown.",
+    "cases": [
+      {
+        "input": {
+          "raw": "١٢",
+          "composing": true
+        },
+        "expected": "١٢"
+      },
+      {
+        "input": {
+          "raw": "١٢",
+          "composing": false
+        },
+        "expected": "12"
+      },
+      {
+        "input": {
+          "raw": "مح",
+          "composing": true
+        },
+        "expected": "مح"
+      }
+    ]
+  },
+  {
+    "id": "S1",
+    "family": "collation",
+    "owner": "search, headless",
+    "status": "fact",
+    "name_ar": "ترتيب الترميز ليس ترتيب الأبجدية",
+    "name_en": "Code point order is not alphabetical",
+    "op": "sortAr",
+    "needs_review": false,
+    "verified": "node-22-icu-78",
+    "rule_en": "Use Intl.Collator(\"ar\") for every displayed list.",
+    "cases": [
+      {
+        "input": [
+          "بدر",
+          "احمد",
+          "أمل",
+          "أحمد"
+        ],
+        "expected": [
+          "أحمد",
+          "احمد",
+          "أمل",
+          "بدر"
+        ]
+      },
+      {
+        "input": [
+          "ي",
+          "ک",
+          "ل"
+        ],
+        "expected": [
+          "ک",
+          "ل",
+          "ي"
+        ],
+        "codepoints": {
+          "ک": "U+06A9"
+        }
+      },
+      {
+        "input": [
+          "ت",
+          "ة",
+          "ب"
+        ],
+        "expected": [
+          "ب",
+          "ة",
+          "ت"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S2",
+    "family": "collation",
+    "owner": "search",
+    "status": "fact",
+    "name_ar": "Collator بحساسية base ليس بحثًا متسامحًا",
+    "name_en": "sensitivity:\"base\" is not tolerant search",
+    "op": "baseEqual",
+    "needs_review": false,
+    "verified": "node-22-icu-78",
+    "rule_en": "Use it for sorting only; match with an explicit folding key.",
+    "cases": [
+      {
+        "input": [
+          "مُحَمَّد",
+          "محمد"
+        ],
+        "expected": true,
+        "codepoints": {
+          "مُحَمَّد": "U+0645 U+064F U+062D U+064E U+0645 U+064E U+0651 U+062F"
+        }
+      },
+      {
+        "input": [
+          "مكتبة",
+          "مكتبه"
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          "ة",
+          "ت"
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          "آمن",
+          "أمن"
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          "مسؤول",
+          "مسئول"
+        ],
+        "expected": true
+      }
+    ]
+  },
+  {
+    "id": "S3",
+    "family": "collation",
+    "owner": "search, names, headless",
+    "status": "style-choice",
+    "name_ar": "الزهراني تحت الألف أم الزاي",
+    "name_en": "Ignoring ال in sorting and section headers",
+    "op": "indexLetter",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Offer ignoreArticle as an option, default off; never strip a root ال.",
+    "cases": [
+      {
+        "input": {
+          "name": "إبراهيم",
+          "ignoreArticle": false
+        },
+        "expected": "ا"
+      },
+      {
+        "input": {
+          "name": "الزهراني",
+          "ignoreArticle": false
+        },
+        "expected": "ا"
+      },
+      {
+        "input": {
+          "name": "الزهراني",
+          "ignoreArticle": true
+        },
+        "expected": "ز"
+      },
+      {
+        "input": {
+          "name": "آدم",
+          "ignoreArticle": true
+        },
+        "expected": "ا"
+      }
+    ]
+  },
+  {
+    "id": "S4",
+    "family": "collation",
+    "owner": "search, headless",
+    "status": "fact",
+    "name_ar": "أرقام داخل النص وقوائم مختلطة",
+    "name_en": "Digits inside strings, mixed scripts",
+    "op": "sortNumericAr",
+    "needs_review": false,
+    "verified": "node-22-icu-78",
+    "rule_en": "Use numeric:true for titles and file names, with an explicit locale.",
+    "cases": [
+      {
+        "input": [
+          "ملف ١٠",
+          "ملف 2",
+          "ملف ١"
+        ],
+        "expected": [
+          "ملف ١",
+          "ملف 2",
+          "ملف ١٠"
+        ]
+      },
+      {
+        "input": [
+          "Ali",
+          "أحمد"
+        ],
+        "expected": [
+          "أحمد",
+          "Ali"
+        ]
+      },
+      {
+        "input": [
+          "بند ۳",
+          "بند ٢",
+          "بند 1"
+        ],
+        "expected": [
+          "بند 1",
+          "بند ٢",
+          "بند ۳"
+        ],
+        "codepoints": {
+          "بند ۳": "U+0628 U+0646 U+062F U+0020 U+06F3"
+        }
+      }
+    ]
+  },
+  {
+    "id": "S5",
+    "family": "collation",
+    "owner": "text, styles",
+    "status": "regional-convention",
+    "name_ar": "تعداد البنود: أ ب ج د",
+    "name_en": "List markers use abjad order",
+    "op": "abjadMarker",
+    "needs_review": true,
+    "verified": "reference-function",
+    "rule_en": "Make the order a setting; default Mashriqi abjad for short outlines, alphabetical for indexes.",
+    "cases": [
+      {
+        "input": 1,
+        "expected": "أ"
+      },
+      {
+        "input": 2,
+        "expected": "ب"
+      },
+      {
+        "input": 3,
+        "expected": "ج"
+      },
+      {
+        "input": 4,
+        "expected": "د"
+      },
+      {
+        "input": 5,
+        "expected": "هـ",
+        "codepoints": {
+          "هـ": "U+0647 U+0640"
+        }
+      }
+    ]
+  },
+  {
+    "id": "Y1",
+    "family": "typography",
+    "owner": "styles, audit",
+    "status": "fact",
+    "name_ar": "تباعد الحروف يكسر الاتصال",
+    "name_en": "letter-spacing breaks joining",
+    "op": "lintCss",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "letter-spacing must be 0/normal for Arabic text; report anything else.",
+    "cases": [
+      {
+        "input": "letter-spacing: 0.05em",
+        "expected": [
+          "letter-spacing"
+        ]
+      },
+      {
+        "input": "letter-spacing: normal",
+        "expected": []
+      },
+      {
+        "input": "letter-spacing: 0",
+        "expected": []
+      },
+      {
+        "input": "word-break: break-all",
+        "expected": [
+          "word-break"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Y2",
+    "family": "typography",
+    "owner": "styles, text",
+    "status": "fact",
+    "name_ar": "لا كسر داخل الكلمة ولا واصلة",
+    "name_en": "No breaks or hyphenation inside a word",
+    "op": "breakOpportunities",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Break Arabic only at spaces (and existing break characters); reserve anywhere for URLs and codes.",
+    "cases": [
+      {
+        "input": "وبالكتاب الجديد",
+        "expected": [
+          9
+        ]
+      },
+      {
+        "input": "مستشفى",
+        "expected": []
+      },
+      {
+        "input": "من هنا الآن",
+        "expected": [
+          7
+        ],
+        "note": "NBSP is not a break",
+        "codepoints": {
+          "من هنا الآن": "U+0645 U+0646 U+00A0 U+0647 U+0646 U+0627 U+0020 U+0627 U+0644 U+0622 U+0646"
+        }
+      }
+    ]
+  },
+  {
+    "id": "Y3",
+    "family": "typography",
+    "owner": "styles, audit",
+    "status": "fact",
+    "name_ar": "التشكيل يُقصّ من فوق وتحت",
+    "name_en": "Clipped stacked marks",
+    "op": "lintCss",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Warn on unitless line-height below 1.5 (configurable) for Arabic; final proof is measurement.",
+    "cases": [
+      {
+        "input": "line-height: 1",
+        "expected": [
+          "line-height"
+        ]
+      },
+      {
+        "input": "line-height: 1.2",
+        "expected": [
+          "line-height"
+        ]
+      },
+      {
+        "input": "line-height: 1.7",
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "Y4",
+    "family": "typography",
+    "owner": "styles, audit",
+    "status": "fact",
+    "name_ar": "خط ناقص حرفًا يكسر الكلمة",
+    "name_en": "Font subsets missing letters or marks",
+    "op": "missingFromSubset",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Check subset coverage against a required list of letters, marks, digits and punctuation.",
+    "cases": [
+      {
+        "input": {
+          "text": "ڤيلا",
+          "subset": "اأبتلي"
+        },
+        "expected": [
+          "ڤ"
+        ]
+      },
+      {
+        "input": {
+          "text": "محمّد",
+          "subset": "محد"
+        },
+        "expected": [
+          "ّ"
+        ],
+        "codepoints": {
+          "محمّد": "U+0645 U+062D U+0645 U+0651 U+062F",
+          "ّ": "U+0651"
+        }
+      },
+      {
+        "input": {
+          "text": "سلام",
+          "subset": "سلام"
+        },
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "Y5",
+    "family": "typography",
+    "owner": "react, styles",
+    "status": "fact",
+    "name_ar": "تحريك الحروف واحدًا واحدًا",
+    "name_en": "Per-letter spans",
+    "op": "splitForAnimation",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Split Arabic by words only; Latin may split by grapheme.",
+    "cases": [
+      {
+        "input": "مرحبا بكم",
+        "expected": [
+          "مرحبا",
+          " ",
+          "بكم"
+        ]
+      },
+      {
+        "input": "سلام",
+        "expected": [
+          "سلام"
+        ]
+      },
+      {
+        "input": "Hi",
+        "expected": [
+          "H",
+          "i"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "N1",
+    "family": "names",
+    "owner": "names",
+    "status": "fact",
+    "name_ar": "عبد الله وعبدالله",
+    "name_en": "Compound names with and without a space",
+    "op": "compoundKey",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "In the key join only known compounds (عبد + next word; listed ones such as نور الدين), not all spaces.",
+    "cases": [
+      {
+        "input": "عبد الله",
+        "expected": "عبدالله"
+      },
+      {
+        "input": "عبدالرحمن علي",
+        "expected": "عبدالرحمن علي"
+      },
+      {
+        "input": "محمد عبد الرحمن",
+        "expected": "محمد عبدالرحمن"
+      },
+      {
+        "input": "نور الدين",
+        "expected": "نورالدين"
+      }
+    ]
+  },
+  {
+    "id": "N2",
+    "family": "names",
+    "owner": "names",
+    "status": "fact",
+    "name_ar": "أبو وأبي وأبا",
+    "name_en": "أبو/أبي/أبا case forms",
+    "op": "kunyaKey",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "In search unify أبو/أبي/أبا only when another word follows. Never in storage.",
+    "cases": [
+      {
+        "input": "أبي بكر",
+        "expected": "أبو بكر"
+      },
+      {
+        "input": "أبا بكر",
+        "expected": "أبو بكر"
+      },
+      {
+        "input": "أبو بكر",
+        "expected": "أبو بكر"
+      },
+      {
+        "input": "أبي",
+        "expected": "أبي",
+        "note": "alone: \"my father\""
+      }
+    ]
+  },
+  {
+    "id": "N3",
+    "family": "names",
+    "owner": "names",
+    "status": "fact",
+    "name_ar": "ابن وبن وبنت",
+    "name_en": "ابن / بن / بنت",
+    "op": "dropConnectives",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "In search drop بن/ابن/بنت between names as a lower-ranked tier; not at the start, not for legal identity.",
+    "cases": [
+      {
+        "input": "محمد بن سلمان",
+        "expected": "محمد سلمان"
+      },
+      {
+        "input": "خالد ابن الوليد",
+        "expected": "خالد الوليد"
+      },
+      {
+        "input": "ابن سينا",
+        "expected": "ابن سينا"
+      },
+      {
+        "input": "نورة بنت سعد",
+        "expected": "نورة سعد"
+      }
+    ]
+  },
+  {
+    "id": "N4",
+    "family": "names",
+    "owner": "names",
+    "status": "fact",
+    "name_ar": "آل سعود ليست السعود",
+    "name_en": "آل vs ال",
+    "op": "alFamily",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Recognise standalone آل before folding and never join it to the next word.",
+    "cases": [
+      {
+        "input": [
+          "آل سعود",
+          "السعود"
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          "آل سعود",
+          "آل سعود"
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          "السعود",
+          "السعود"
+        ],
+        "expected": true
+      }
+    ]
+  },
+  {
+    "id": "N5",
+    "family": "names",
+    "owner": "names",
+    "status": "fact",
+    "name_ar": "Mohamed وMuhammad",
+    "name_en": "Transliteration variance",
+    "op": "latinNameMatch",
+    "needs_review": false,
+    "verified": "knowledge",
+    "rule_en": "Separate problem: a variant table returns \"candidate\", never \"match\"; never alter the document spelling.",
+    "cases": [
+      {
+        "input": [
+          "Mohamed",
+          "Muhammad"
+        ],
+        "expected": "candidate"
+      },
+      {
+        "input": [
+          "Mohamed",
+          "mohamed"
+        ],
+        "expected": "match"
+      },
+      {
+        "input": [
+          "Mohamed",
+          "Mahmoud"
+        ],
+        "expected": "none"
+      }
+    ]
+  },
+  {
+    "id": "N6",
+    "family": "names",
+    "owner": "names, react",
+    "status": "regional-convention",
+    "name_ar": "الاسم الأول والأخير لا يكفيان",
+    "name_en": "First/last name forms",
+    "op": "splitGiven",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "One full-name field by default plus an optional preferred name. If you must split, respect compounds.",
+    "cases": [
+      {
+        "input": "عبد الرحمن محمد علي",
+        "expected": "عبد الرحمن"
+      },
+      {
+        "input": "محمد أحمد علي حسن",
+        "expected": "محمد"
+      },
+      {
+        "input": "شيماء",
+        "expected": "شيماء"
+      }
+    ]
+  },
+  {
+    "id": "N7",
+    "family": "names",
+    "owner": "names, react",
+    "status": "fact",
+    "name_ar": "الأحرف الأولى تتصل فتصير كلمة",
+    "name_en": "Avatar initials join up",
+    "op": "initials",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Default to one letter; if two, separate with a space. Skip ال and keep the hamza.",
+    "cases": [
+      {
+        "input": {
+          "name": "سمير مراد",
+          "count": 1
+        },
+        "expected": "س"
+      },
+      {
+        "input": {
+          "name": "سمير مراد",
+          "count": 2
+        },
+        "expected": "س م"
+      },
+      {
+        "input": {
+          "name": "أحمد الزهراني",
+          "count": 2
+        },
+        "expected": "أ ز"
+      }
+    ]
+  },
+  {
+    "id": "N8",
+    "family": "names",
+    "owner": "names",
+    "status": "regional-convention",
+    "name_ar": "د. وم. وأ. ليست جزءًا من الاسم",
+    "name_en": "Honorifics inside the name field",
+    "op": "stripHonorific",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "In the key drop only dotted abbreviations at the start; never full words automatically.",
+    "cases": [
+      {
+        "input": "د. أحمد علي",
+        "expected": "أحمد علي"
+      },
+      {
+        "input": "م/ سارة",
+        "expected": "سارة"
+      },
+      {
+        "input": "الشيخ زايد",
+        "expected": "الشيخ زايد"
+      },
+      {
+        "input": "أ.د. منى",
+        "expected": "منى"
+      }
+    ]
+  },
+  {
+    "id": "X1",
+    "family": "security",
+    "owner": "security",
+    "status": "fact",
+    "name_ar": "حروف متطابقة شكلًا في الهوية",
+    "name_en": "Confusable letters in usernames and domains",
+    "op": "mixedArabicOrthography",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Reject registrations whose skeleton equals an existing name; flag mixing of yeh or kaf variants in one label. Do not ban Persian.",
+    "cases": [
+      {
+        "input": "كریم",
+        "expected": true,
+        "note": "Arabic kaf + Farsi yeh",
+        "codepoints": {
+          "كریم": "U+0643 U+0631 U+06CC U+0645"
+        }
+      },
+      {
+        "input": "كريم",
+        "expected": false
+      },
+      {
+        "input": "کریم",
+        "expected": false,
+        "note": "consistently Persian",
+        "codepoints": {
+          "کریم": "U+06A9 U+0631 U+06CC U+0645"
+        }
+      }
+    ]
+  },
+  {
+    "id": "X2",
+    "family": "security",
+    "owner": "security, bidi",
+    "status": "fact",
+    "name_ar": "اسم ملف يخفي امتداده",
+    "name_en": "Bidi overrides in file names and code",
+    "op": "hasBidiOverride",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Reject or visibly render U+202A–U+202E and U+2066–U+2069 in file names and identifiers; not in free prose.",
+    "cases": [
+      {
+        "input": "invoice‮fdp.exe",
+        "expected": true,
+        "codepoints": {
+          "invoice‮fdp.exe": "U+0069 U+006E U+0076 U+006F U+0069 U+0063 U+0065 U+202E U+0066 U+0064 U+0070 U+002E U+0065 U+0078 U+0065"
+        }
+      },
+      {
+        "input": "invoice.pdf",
+        "expected": false
+      },
+      {
+        "input": "a⁧b",
+        "expected": true,
+        "codepoints": {
+          "a⁧b": "U+0061 U+2067 U+0062"
+        }
+      },
+      {
+        "input": "فاتورة.pdf",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "id": "X3",
+    "family": "security",
+    "owner": "security, number",
+    "status": "fact",
+    "name_ar": "مجموعتا أرقام في عدد واحد",
+    "name_en": "Mixed digit sets in one number",
+    "op": "mixedDigits",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Detect before conversion. Expose a flag everywhere; reject in identifiers and high-risk amounts.",
+    "cases": [
+      {
+        "input": "١2٣",
+        "expected": true
+      },
+      {
+        "input": "١٢٣",
+        "expected": false
+      },
+      {
+        "input": "123",
+        "expected": false
+      },
+      {
+        "input": "٤۵",
+        "expected": true,
+        "codepoints": {
+          "٤۵": "U+0664 U+06F5"
+        }
+      },
+      {
+        "input": "٥ من 10",
+        "expected": false,
+        "note": "two separate numbers"
+      }
+    ]
+  },
+  {
+    "id": "X4",
+    "family": "security",
+    "owner": "security",
+    "status": "fact",
+    "name_ar": "كلمة مرور بلوحة عربية",
+    "name_en": "Passwords typed with Arabic digits",
+    "op": "passwordCanonical",
+    "needs_review": false,
+    "verified": "reference-function",
+    "rule_en": "Apply NFC and map non-ASCII spaces to U+0020 only. Do not fold digits or hamza; show a layout hint and a reveal toggle.",
+    "cases": [
+      {
+        "input": "أمل١",
+        "expected": "أمل١",
+        "codepoints": {
+          "أمل١": "U+0627 U+0654 U+0645 U+0644 U+0661"
+        }
+      },
+      {
+        "input": "١٢٣",
+        "expected": "١٢٣"
+      },
+      {
+        "input": "a b",
+        "expected": "a b",
+        "codepoints": {
+          "a b": "U+0061 U+00A0 U+0062"
+        }
+      },
+      {
+        "input": "مُ",
+        "expected": "مُ",
+        "note": "marks kept",
+        "codepoints": {
+          "مُ": "U+0645 U+064F"
+        }
+      }
+    ]
+  }
+]

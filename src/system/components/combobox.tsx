@@ -6,7 +6,7 @@
  */
 import { useState, type ReactNode } from 'react'
 import { ComboBox as AriaComboBox, Button as AriaButton, Group, Input, ListBox, ListBoxItem, Popover } from 'react-aria-components'
-import { DEFAULT_SEARCH, matchDigits, matchText, numericSpaces, toDisplayDigits, type SearchOptions } from '../../arabic'
+import { DEFAULT_SEARCH, matchDigits, matchText, numericSpaces, toDisplayDigits, type SearchOptions } from '@hayzo/arabic'
 import { AriaLocale } from '../adapter/react-aria'
 import { Icon } from '../icons'
 import { mixedAlignValue, useLocale } from '../locale'

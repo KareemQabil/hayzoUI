@@ -2,7 +2,7 @@
  * Fixtures — the same list drives the automated suite (vitest) and the live evidence view.
  * `run()` calls the implemented logic; nothing here is a recorded or hard-coded result.
  */
-import { formatAmount, formatPhoneEG, matchDigits, matchText, nationalPhoneEG, parseAmount, parsePhoneEG, similarNames, toDisplayDigits, DEFAULT_SEARCH, STRICT_SEARCH, type CurrencyCode } from '../arabic'
+import { formatAmount, formatPhoneEG, matchDigits, matchText, nationalPhoneEG, parseAmount, parsePhoneEG, similarNames, toDisplayDigits, DEFAULT_SEARCH, STRICT_SEARCH, type CurrencyCode } from '@hayzo/arabic'
 import type { Fixture } from './types'
 
 function amount(id: string, requirement: string, rule: string, input: string, expected: { status: 'valid' | 'invalid' | 'empty'; canonical?: string; code?: string; suggestion?: string }, currency: CurrencyCode = 'EGP'): Fixture {

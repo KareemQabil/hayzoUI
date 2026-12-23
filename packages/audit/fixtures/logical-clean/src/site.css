@@ -1,0 +1,79 @@
+/* Already logical: nothing here should be reported. */
+body {
+  font-family: Inter, "IBM Plex Sans Arabic", system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+.tag {
+  margin-inline-start: 8px;
+  padding-inline: 12px 4px;
+  border-inline-start: 3px solid;
+  border-start-start-radius: 6px;
+  text-align: start;
+  float: inline-end;
+  inset-inline-end: 0;
+}
+
+.modal {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  padding: 4px 8px 4px 8px;
+  border-radius: 8px 8px 0 0;
+}
+
+.eyebrow:lang(en) {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.eyebrow {
+  letter-spacing: 0;
+  letter-spacing: normal;
+}
+
+.drawer {
+  transform: translateX(calc(-100% * var(--dir, 1)));
+}
+
+[dir="rtl"] .select {
+  background-position: left 8px center;
+  padding-left: 32px;
+}
+
+pre,
+code {
+  text-align: left;
+  letter-spacing: 0.02em;
+  font-family: ui-monospace, "Fira Code", monospace;
+}
+
+.avatar {
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.spin {
+  transform: translateX(0) rotate(45deg);
+  transform-origin: center;
+}
+
+.icons {
+  font-family: "Material Symbols Outlined";
+}
+
+.token {
+  font-family: var(--font-sans);
+  letter-spacing: var(--tracking);
+  line-height: var(--leading);
+}

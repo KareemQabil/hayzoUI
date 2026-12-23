@@ -18,6 +18,8 @@ const components = ids('src/knowledge/components.ts', /^\s*id: '([a-z-]+)'/gm)
 const patterns = [...new Set(ids('src/knowledge/patterns.ts', /\bid: '(P-[A-Z-]+)'/g))]
 const tabs = ['overview', 'lab', 'guidelines', 'behavior', 'code', 'provenance']
 const routes = [
+  // The public site: `mount=all` mounts every lazy section and demo at once.
+  '#/site?mount=all', '#/site/blind-spots/all', '#/site/evidence/status',
   '#/progress', '#/proof', '#/parity', '#/table-lab', '#/app', '#/ecosystem', '#/evidence', '#/patterns', '#/resources', '#/rules', '#/studio',
   ...tabs.map((t) => `#/components/currency-input/${t}`),
   ...components.filter((c) => c !== 'currency-input').map((c) => `#/components/${c}`),
@@ -84,7 +86,7 @@ async function measure(page) {
 //   alignment per the mixedAlign preference: 'ui' = the container's start edge, 'content' = the text's own start.
 async function measureMixed(page, mixedAlign) {
   return page.evaluate((mixedAlign) => {
-    // Inline copy of countStrong/wordDir/dominantDir from src/arabic/bidi-runs.ts (page.evaluate cannot import
+    // Inline copy of countStrong/wordDir/dominantDir from packages/arabic/src/bidi-runs.ts (page.evaluate cannot import
     // TypeScript). KEEP IN SYNC with that file.
     const RTL_LETTER = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u
     const LETTER = /\p{L}/u

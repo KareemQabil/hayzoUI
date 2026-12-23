@@ -1,0 +1,24 @@
+{
+  "name": "@hayzo/styles",
+  "version": "0.0.0",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./recipes/*.css": "./src/recipes/*.css",
+    "./*": {
+      "types": "./src/*/index.ts",
+      "default": "./src/*/index.ts"
+    },
+    "./components/*.css": "./src/components/*.css"
+  },
+  "dependencies": {
+    "@hayzo/tokens": "workspace:*"
+  }
+}

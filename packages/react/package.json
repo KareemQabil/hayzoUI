@@ -1,0 +1,33 @@
+{
+  "name": "@hayzo/react",
+  "version": "0.0.0",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./testing": {
+      "types": "./src/testing/index.tsx",
+      "default": "./src/testing/index.tsx"
+    },
+    "./*": {
+      "types": "./src/*/index.ts",
+      "default": "./src/*/index.ts"
+    }
+  },
+  "dependencies": {
+    "@hayzo/arabic": "workspace:*",
+    "@hayzo/headless": "workspace:*",
+    "@hayzo/styles": "workspace:*",
+    "@hayzo/tokens": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

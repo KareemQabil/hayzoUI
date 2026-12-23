@@ -49,7 +49,7 @@ describe('mixed-script alignment', () => {
 
 describe('numbers in prose', () => {
   test('CT-04 localizeNumbers follows the numerals, from either source system, and keeps Latin names and codes', async () => {
-    const { localizeNumbers } = await import('../arabic')
+    const { localizeNumbers } = await import('@hayzo/arabic')
     expect(localizeNumbers('آخر تحديث منذ 3 دقائق', 'arab')).toBe('آخر تحديث منذ ٣ دقائق')
     expect(localizeNumbers('آخر تحديث منذ ٣ دقائق', 'latn')).toBe('آخر تحديث منذ 3 دقائق')
     // Separators inside a number follow formatAmount: 1,234.50 ↔ ١ ٢٣٤٫٥٠.

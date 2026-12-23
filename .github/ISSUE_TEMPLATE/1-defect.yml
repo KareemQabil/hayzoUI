@@ -1,0 +1,56 @@
+name: خلل في العربية أو الاتجاه
+description: شيء في hayzoUI يقرأ أو يرتّب أو يحلّل أو يعرض أو يتصرف على نحو خاطئ.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: اكتب بالعربية أو الإنجليزية، وخصّص المسألة لخلل واحد.
+  - type: textarea
+    id: input
+    attributes:
+      label: أصغر مدخل يُظهر الخلل
+      description: النص أو القيمة أو الكود كما هو تمامًا. الصق نصًا لا لقطة شاشة. وإن كان للمحارف الخفية أثر، فاذكر رموزها في يونيكود (مثل U+202F).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: المتوقع
+      description: ما ينبغي أن يحدث، ولماذا إن كانت هناك قاعدة أو معيار ينص عليه.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: ما حدث
+      description: ما رأيته. لقطة الشاشة مفيدة حين يتعلق الأمر بترتيب العرض.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: المجال
+      options:
+        - الأرقام والمبالغ
+        - النص المختلط الاتجاه
+        - البحث والترتيب
+        - التواريخ والتقاويم
+        - الهاتف والمعرّفات
+        - الخطوط
+        - الجمع والصياغة
+        - الجداول
+        - لوحة المفاتيح والتركيز
+        - قارئ الشاشة
+        - الطباعة
+        - غير ذلك
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: البيئة
+      description: الإيداع أو الفرع، والمتصفح وإصداره، ونظام التشغيل، والتقنية المساعدة إن استُخدمت. في الدوال الخالصة يكفي إصدار Node.
+      placeholder: "الفرع main عند 9b4eb32، متصفح Chrome 1xx على Windows 11، اللغة ar-EG، أرقام عربية مشرقية"
+    validations:
+      required: true

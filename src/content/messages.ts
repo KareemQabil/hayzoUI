@@ -2,7 +2,7 @@
  * Content layer — Arabic copy for validation and system messages.
  * L2 returns codes; this module turns them into sentences. Terms must match the glossary.
  */
-import { CURRENCIES, formatAmount, numericSpaces, toDisplayDigits, type AmountError, type CurrencyCode, type DisplayNumerals, type PhoneErrorCode } from '../arabic'
+import { CURRENCIES, formatAmount, numericSpaces, toDisplayDigits, type AmountError, type CurrencyCode, type DisplayNumerals, type PhoneErrorCode } from '@hayzo/arabic'
 
 function digitsWord(n: number): string {
   if (n === 1) return 'رقمًا واحدًا'

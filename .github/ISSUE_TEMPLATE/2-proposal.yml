@@ -1,0 +1,45 @@
+name: اقتراح مكوّن أو ميزة
+description: ابدأ بالمشكلة، ثم يأتي الحل.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: المشكلة
+      description: من تواجهه، وماذا يفعل حينها، وما الذي يتعطل اليوم. حالة حقيقية أنفع من وصف عام.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: الاقتراح
+      description: السلوك الذي تريده. نرحب بتصور للواجهة البرمجية، وهو اختياري.
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: الطبقة
+      description: أدنى طبقة تستطيع حل المشكلة. انظر ARCHITECTURE.md.
+      options:
+        - "@hayzo/arabic — منطق اللغة والبيانات"
+        - "@hayzo/headless — محرّك سلوك"
+        - "@hayzo/tokens — محرّك رموز التصميم"
+        - "@hayzo/styles — الوصفات والأنماط البصرية"
+        - "@hayzo/react — خطّاف أو مكوّن"
+        - "@hayzo/experience — تركيب المهام (مخطط لها)"
+        - "@hayzo/audit — أداة الفحص (مخطط لها)"
+        - قاعدة المعرفة
+        - لا أعرف
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: بدائل فكرت فيها
+      description: ومنها ما تفعله اليوم، ولماذا لا يكفي جزء موجود من hayzoUI.
+  - type: textarea
+    id: cases
+    attributes:
+      label: حالات يجب أن تنجح
+      description: مدخلات ونتائجها المتوقعة، ومنها مدخل واحد على الأقل ينبغي رفضه.

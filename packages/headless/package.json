@@ -1,0 +1,48 @@
+{
+  "name": "@hayzo/headless",
+  "version": "0.0.0",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./collection": {
+      "types": "./src/collection/index.ts",
+      "default": "./src/collection/index.ts"
+    },
+    "./selection": {
+      "types": "./src/selection/index.ts",
+      "default": "./src/selection/index.ts"
+    },
+    "./keyboard": {
+      "types": "./src/keyboard/index.ts",
+      "default": "./src/keyboard/index.ts"
+    },
+    "./typeahead": {
+      "types": "./src/typeahead/index.ts",
+      "default": "./src/typeahead/index.ts"
+    },
+    "./virtual": {
+      "types": "./src/virtual/index.ts",
+      "default": "./src/virtual/index.ts"
+    },
+    "./table": {
+      "types": "./src/table/index.ts",
+      "default": "./src/table/index.ts"
+    },
+    "./form": {
+      "types": "./src/form/index.ts",
+      "default": "./src/form/index.ts"
+    },
+    "./*": {
+      "types": "./src/*/index.ts",
+      "default": "./src/*/index.ts"
+    }
+  },
+  "dependencies": {
+    "@hayzo/arabic": "workspace:*"
+  }
+}
