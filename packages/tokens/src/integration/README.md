@@ -56,6 +56,11 @@ engine's public entry point and example stack.
 - Base layers are explicit. Shared primitives/semantics/component tokens are not
   inferred from selected style metadata. Request traversal does not replace the
   engine's precedence rules.
+- `preferenceTokenLayers` (optional) are explicit layers chosen by an environment
+  preference instead of a style asset — a "more contrast" layer, for example. They
+  are bound after every requested asset layer, so among layers of one engine type
+  they apply last; cross-type precedence still belongs to the engine. Their ids take
+  part in the same uniqueness check as base layers and asset payloads.
 - The injected validator owns the complete token shape and semantics. Only after
   it succeeds are layer types narrowed and the engine resolver invoked. Validation
   and resolution diagnostics are returned with their original engine codes/data.

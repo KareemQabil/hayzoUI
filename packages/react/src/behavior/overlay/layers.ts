@@ -225,7 +225,11 @@ export interface ExperienceScopeSnapshot {
   variables: Record<string, string>
 }
 
-const SCOPE_ATTRIBUTES = ['dir', 'lang', 'data-numerals', 'data-density', 'data-motion', 'data-hz-experience'] as const
+const SCOPE_ATTRIBUTES = [
+  'dir', 'lang', 'data-numerals', 'data-density', 'data-motion', 'data-hz-experience',
+  'data-appearance', 'data-contrast', 'data-brand', 'data-calendar', 'data-mixed-script',
+  'data-region', 'data-currency', 'data-time-zone', 'data-week-start', 'data-hour-cycle',
+] as const
 
 /** Reads the nearest `[data-hz-experience]` ancestor of `from` (inclusive): its scope attributes and CSS variables. */
 export function readExperienceScope(from: Element | null): ExperienceScopeSnapshot | null {

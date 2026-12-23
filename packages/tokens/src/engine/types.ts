@@ -60,6 +60,23 @@ export interface TokenReference<T extends TokenType = TokenType> {
   readonly expectedType?: T;
 }
 
+/**
+ * One layer of a structured shadow: geometry is literal, the colour is a literal or a reference to a `color` token.
+ * This is how a visual system owns the geometry of an elevation while a theme (brand, appearance) owns its colour:
+ * the reference is resolved by the engine, so it is validated, traced and never string interpolation.
+ */
+export interface ShadowLayerValue {
+  readonly inset?: boolean;
+  readonly x: DimensionValue;
+  readonly y: DimensionValue;
+  readonly blur?: DimensionValue;
+  readonly spread?: DimensionValue;
+  readonly color: string | TokenReference<"color">;
+}
+
+/** A shadow is `none`, a literal box-shadow string of the supported subset, or a non-empty list of structured layers. */
+export type ShadowValue = string | readonly ShadowLayerValue[];
+
 export interface TokenValueMap {
   readonly color: string;
   readonly dimension: DimensionValue;
@@ -69,7 +86,7 @@ export interface TokenValueMap {
   readonly opacity: number;
   readonly number: number;
   readonly integer: number;
-  readonly shadow: string;
+  readonly shadow: ShadowValue;
   readonly easing: string;
 }
 
@@ -126,6 +143,11 @@ export interface ResolvedToken {
   readonly overrideHistory: readonly TokenOverrideTrace[];
   /** Starts at this token and ends at the token containing the terminal literal. */
   readonly referenceChain: readonly TokenPath[];
+  /**
+   * Colour tokens a structured shadow read, in layer order (only present for structured shadows that use
+   * references). The resolved `value` already carries the terminal colours.
+   */
+  readonly colorReferences?: readonly TokenPath[];
 }
 
 export interface TokenTrace {

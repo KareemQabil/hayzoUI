@@ -1,5 +1,5 @@
 /**
- * F3 atom: Tabs — atomic.tabs@0.1.0. Contract: ./choice-contracts.ts (TABS_CONTRACT).
+ * F3 atom: Tabs — atomic.tabs@0.2.0. Contract: ./choice-contracts.ts (TABS_CONTRACT).
  * WAI-ARIA tabs: tablist > tab (button) ↔ tabpanel, wired with aria-controls / aria-labelledby.
  *
  * Value contract: `value` / `defaultValue` / `onValueChange(value)`. Tabs always hold a value (no empty state):
@@ -9,11 +9,17 @@
  * none). Arrows move focus in the experience direction (RTL: ArrowLeft = next, first tab on the right), Home/End,
  * disabled tabs are skipped, focus wraps. Activation 'automatic' (default) selects the tab focus lands on;
  * 'manual' moves focus only, and Enter/Space (the native button click) selects. Horizontal only for now.
+ * Selecting the selected tab reports nothing (useControllableState never emits an unchanged value).
+ *
+ * Root passthrough: `ref`, `className`, `style`, `id`, `data-*` and other DOM attributes go to the root
+ * [data-hz='tabs']. With `id="x"` the tabs are `x-tab-0…` and the panels `x-panel-0…`.
  */
-import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { useId, useRef, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import { rovingKeyDown } from '../behavior/roving'
+import type { RootDomProps } from '../internal/props'
 import { useControllableState } from '../platform/controllable'
 import { useExperience } from '../platform/experience'
+import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/recipes/choice.css'
 
 export interface TabItem<V extends string = string> {
@@ -24,7 +30,7 @@ export interface TabItem<V extends string = string> {
   disabled?: boolean
 }
 
-export interface TabsProps<V extends string = string> {
+interface TabsOwnProps<V extends string = string> {
   /** Accessible name of the tablist (what the tabs switch between). */
   label: string
   items: readonly TabItem<V>[]
@@ -32,14 +38,20 @@ export interface TabsProps<V extends string = string> {
   defaultValue?: V
   onValueChange?: (value: V) => void
   activation?: 'automatic' | 'manual'
+  /** Placed on the root; tab and panel ids derive from it. */
   id?: string
+  ref?: Ref<HTMLDivElement>
 }
+
+export type TabsProps<V extends string = string> = TabsOwnProps<V> & RootDomProps<'div', TabsOwnProps>
 
 const TAB = "[role='tab']"
 
-export function Tabs<V extends string = string>({ label, items, value, defaultValue, onValueChange, activation = 'automatic', id }: TabsProps<V>) {
+export function Tabs<V extends string = string>({ label, items, value, defaultValue, onValueChange, activation = 'automatic', id, ref, ...rest }: TabsProps<V>) {
   const { direction } = useExperience()
-  const base = id ?? 'hz' + useId().replace(/:/g, '')
+  // useId runs on every render: `id` may be given or removed between renders, and a hook cannot be conditional.
+  const autoId = 'hz' + useId().replace(/:/g, '')
+  const base = id ?? autoId
   const firstEnabled = items.find((item) => !item.disabled)?.value
   const [current, setCurrent] = useControllableState<V | undefined>(value, defaultValue ?? firstEnabled, onValueChange ? (next) => next !== undefined && onValueChange(next) : undefined)
   const list = useRef<HTMLDivElement>(null)
@@ -48,9 +60,7 @@ export function Tabs<V extends string = string>({ label, items, value, defaultVa
   const selectedEnabled = items.some((item) => item.value === current && !item.disabled)
   const tabStop = selectedEnabled ? current : firstEnabled
 
-  const select = (next: V) => {
-    if (next !== current) setCurrent(next, undefined)
-  }
+  const select = (next: V) => setCurrent(next, undefined)
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!list.current) return
@@ -62,7 +72,7 @@ export function Tabs<V extends string = string>({ label, items, value, defaultVa
   }
 
   return (
-    <div data-hz="tabs" data-activation={activation} data-orientation="horizontal">
+    <div {...rest} ref={ref} id={id} data-hz="tabs" data-activation={activation} data-orientation="horizontal">
       <div data-slot="list" role="tablist" aria-label={label} aria-orientation="horizontal" ref={list} onKeyDown={onKeyDown}>
         {items.map((item, i) => {
           const selected = item.value === current

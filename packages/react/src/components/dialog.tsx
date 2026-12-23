@@ -1,50 +1,29 @@
 /**
- * F3 atom: Dialog — atomic.dialog@0.1.0. Contract: ./overlay-contracts.ts (DIALOG_CONTRACT).
- * Also home of the shared overlay plumbing (scope-carrying portal, modal core) used by Drawer, Popover and Tooltip.
+ * F3 atom: Dialog — atomic.dialog@0.2.0. Contract: ./overlay-contracts.ts (DIALOG_CONTRACT).
+ * Also home of the modal core (ModalOverlay) shared with Drawer. The scope-carrying portal lives in
+ * ../platform/portal.tsx.
  *
  * Behavior from F2 primitives: useFocusScope (trap, initial focus, restore), useLayer (Escape / outside press for the
  * top layer only, scroll lock counter, inert outside). Style from overlay.css through data-* hooks only.
  *
- * Portals: the panel renders into document.body, outside the <ExperienceScope> element, so it would lose the
- * scope's dir, lang, numerals, density, motion and CSS variables. At open time the atom reads the nearest
- * `[data-hz-experience]` ancestor of its render point (a hidden marker, or the trigger) and wraps the portal content
- * in an element carrying copies of them. The wrapper itself carries data-hz-experience, so nested overlays opened
- * from inside a portal find it as their scope.
+ * Portals: the panel renders into document.body through ScopedPortal, which re-creates the experience scope read at
+ * the render point (a hidden marker) when the dialog opens.
+ *
+ * Root passthrough: `ref` goes to the panel (the element with role="dialog"); `className`, `style`, `id`, `data-*`
+ * and other DOM attributes go to the root [data-hz='dialog' | 'drawer'], which exists only while open.
  */
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
-import { createPortal } from 'react-dom'
-import { getTabbables, readExperienceScope, useFocusScope, useLayer, type ExperienceScopeSnapshot } from '../behavior/overlay'
+import { useId, useLayoutEffect, useRef, type ReactNode, type Ref, type RefObject } from 'react'
+import { getTabbables, useFocusScope, useLayer } from '../behavior/overlay'
+import { useMergedRefs, type RootDomProps } from '../internal/props'
 import { useExperience } from '../platform/experience'
+import { ScopedPortal, useScopeSnapshot } from '../platform/portal'
+import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/recipes/overlay.css'
 import { overlayLabelsFor, type OverlayLabels } from './overlay-contracts'
 
-// ---------------------------------------------------------------------------------------------------------------
-// Shared plumbing (internal to the overlay atoms)
-// ---------------------------------------------------------------------------------------------------------------
-
-/** Snapshot of the experience scope around `ref`, taken when `open` becomes true; null while closed or not yet read. */
-export function useScopeSnapshot(ref: RefObject<Element | null>, open: boolean): ExperienceScopeSnapshot | null {
-  const { direction, locale } = useExperience()
-  const [snapshot, setSnapshot] = useState<ExperienceScopeSnapshot | null>(null)
-  useLayoutEffect(() => {
-    setSnapshot(open ? (readExperienceScope(ref.current) ?? { attributes: { dir: direction, lang: locale }, variables: {} }) : null)
-  }, [open, ref, direction, locale])
-  return open ? snapshot : null
-}
-
-/** Portal into document.body, wrapped in an element that re-creates the captured experience scope. */
-export function ScopedPortal({ snapshot, children }: { snapshot: ExperienceScopeSnapshot; children: ReactNode }) {
-  return createPortal(
-    <div data-hz-portal="" {...snapshot.attributes} style={snapshot.variables as CSSProperties}>
-      {children}
-    </div>,
-    document.body,
-  )
-}
-
 export type ModalCloseReason = 'escape' | 'outside' | 'close-button'
 
-export interface ModalOverlayProps {
+interface ModalOverlayOwnProps {
   open: boolean
   onOpenChange: (open: boolean, details: { reason: ModalCloseReason }) => void
   /** Required: the accessible name (aria-labelledby). */
@@ -59,7 +38,11 @@ export interface ModalOverlayProps {
   /** Restore target when the element focused before opening no longer exists. */
   returnFocus?: RefObject<HTMLElement | null>
   labels?: Partial<OverlayLabels>
+  /** The panel: the element with role="dialog". */
+  ref?: Ref<HTMLDivElement>
 }
+
+export type ModalOverlayProps = ModalOverlayOwnProps & RootDomProps<'div', ModalOverlayOwnProps>
 
 export function ModalOverlay({ kind, variant, ...props }: ModalOverlayProps & { kind: 'dialog' | 'drawer'; variant: Record<string, string> }) {
   const marker = useRef<HTMLSpanElement>(null)
@@ -81,10 +64,11 @@ export function ModalOverlay({ kind, variant, ...props }: ModalOverlayProps & { 
   )
 }
 
-function ModalPanel({ kind, variant, opener, onOpenChange, title, description, children, footer, dismissible = true, initialFocus, returnFocus, labels }: ModalOverlayProps & { kind: 'dialog' | 'drawer'; variant: Record<string, string>; opener: RefObject<HTMLElement | null> }) {
+function ModalPanel({ kind, variant, opener, open: _open, onOpenChange, title, description, children, footer, dismissible = true, initialFocus, returnFocus, labels, ref, ...rest }: ModalOverlayProps & { kind: 'dialog' | 'drawer'; variant: Record<string, string>; opener: RefObject<HTMLElement | null> }) {
   const { locale } = useExperience()
   const text = { ...overlayLabelsFor(locale), ...labels }
   const panel = useRef<HTMLDivElement>(null)
+  const panelRef = useMergedRefs(panel, ref)
   const base = useId().replace(/:/g, '')
   const titleId = `${base}-title`
   const descriptionId = `${base}-description`
@@ -101,9 +85,9 @@ function ModalPanel({ kind, variant, opener, onOpenChange, title, description, c
   })
 
   return (
-    <div data-hz={kind} data-state="open" {...variant}>
+    <div {...rest} data-hz={kind} data-state="open" {...variant}>
       <div data-slot="backdrop" aria-hidden="true" />
-      <div data-slot="panel" ref={panel} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} tabIndex={-1}>
+      <div data-slot="panel" ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} tabIndex={-1}>
         <div data-slot="header">
           <h2 data-slot="title" id={titleId}>
             {title}
@@ -132,7 +116,7 @@ function ModalPanel({ kind, variant, opener, onOpenChange, title, description, c
 
 export type DialogSize = 'sm' | 'md' | 'lg'
 
-export interface DialogProps extends ModalOverlayProps {
+export type DialogProps = ModalOverlayProps & {
   size?: DialogSize
 }
 

@@ -46,6 +46,28 @@ export function isGenericFontFamily(family: string): boolean {
   return GENERIC_FONT_FAMILIES.some((generic) => generic === normalized);
 }
 
+function serializeLength(value: unknown): string | undefined {
+  return isDimensionValue(value) ? `${formatNumber(value.value)}${value.unit}` : undefined;
+}
+
+/**
+ * `none`, a validated literal string, or structured layers written as `[inset] x y [blur [spread]] color`.
+ * Structured layers reach this point with their colour references already resolved to literals.
+ */
+function serializeShadow(value: unknown): string | undefined {
+  if (typeof value === "string") return value;
+  if (!Array.isArray(value) || value.length === 0) return undefined;
+  const layers: string[] = [];
+  for (const layer of value as readonly unknown[]) {
+    if (!isRecord(layer) || typeof layer.color !== "string") return undefined;
+    const lengths = [layer.x, layer.y, ...(layer.blur === undefined ? [] : [layer.blur]), ...(layer.spread === undefined ? [] : [layer.spread])]
+      .map(serializeLength);
+    if (lengths.some((length) => length === undefined)) return undefined;
+    layers.push(`${layer.inset === true ? "inset " : ""}${lengths.join(" ")} ${layer.color}`);
+  }
+  return layers.join(", ");
+}
+
 function serializeFontFamily(family: string): string {
   return isGenericFontFamily(family) ? family.trim().toLowerCase() : quoteCssString(family);
 }
@@ -64,9 +86,10 @@ function serializeToken(token: ResolvedToken): string | undefined {
     case "integer":
       return typeof token.value === "number" ? formatNumber(token.value) : undefined;
     case "color":
-    case "shadow":
     case "easing":
       return typeof token.value === "string" ? token.value : undefined;
+    case "shadow":
+      return serializeShadow(token.value);
   }
 
   return undefined;

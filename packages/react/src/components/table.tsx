@@ -1,5 +1,5 @@
 /**
- * F3 atom: Table — atomic.table@0.1.0. Contract: TABLE_CONTRACT in ./table-contract.ts.
+ * F3 atom: Table — atomic.table@0.2.0. Contract: TABLE_CONTRACT in ./table-contract.ts.
  * Renders the headless engine's TableModel (@hayzo/headless/table); owns semantics, focus and pinning CSS hooks.
  *
  * - Native <table> semantics: caption names it; sortable headers carry aria-sort and a real <button>.
@@ -10,12 +10,20 @@
  * - Numbers and money: shown in the scope's numerals; money is formatted from integer minor units.
  * State: `state` / `defaultState` / `onStateChange` (TableState); selection: `selectedKeys` / `defaultSelectedKeys` /
  * `onSelectionChange` — one contract for controlled and uncontrolled use.
+ *
+ * Root passthrough: `ref` goes to the <table>; `className`, `style`, `id`, `data-*` and other DOM attributes go to the
+ * root [data-hz='table'].
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
-import { formatAmount, scriptRuns, toDisplayDigits, type CurrencyCode, type DisplayNumerals } from '@hayzo/arabic'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react'
+import { formatAmount, toDisplayDigits, type CurrencyCode } from '@hayzo/arabic'
 import { createTableModel, DEFAULT_TABLE_STATE, type ColumnDef, type TableColumn, type TableRow, type TableState } from '@hayzo/headless/table'
+import { displayNumerals, pickLabels } from '../internal/locale'
+import { MixedText } from '../internal/mixed-text'
+import type { RootDomProps } from '../internal/props'
+import { VisuallyHidden } from '../internal/visually-hidden'
 import { useControllableState } from '../platform/controllable'
 import { useExperience } from '../platform/experience'
+import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/recipes/table.css'
 import { Button } from './button'
 
@@ -72,7 +80,7 @@ const LABELS: Record<'ar' | 'en', TableLabels> = {
   },
 }
 
-export interface TableProps<R> {
+interface TableOwnProps<R> {
   /** Accessible name (the caption). */
   label: string
   /** Show the caption visually. Default false (still announced). */
@@ -96,7 +104,13 @@ export interface TableProps<R> {
   /** Width used for flex columns before the first measurement (and in non-DOM renders). */
   initialWidth?: number
   labels?: Partial<TableLabels>
+  ref?: Ref<HTMLTableElement>
 }
+
+export type TableProps<R> = TableOwnProps<R> & RootDomProps<'div', TableOwnProps<unknown>>
+
+/** Own props, listed once so everything else can be passed through to the root. */
+const OWN_PROPS = ['label', 'showLabel', 'rows', 'rowKey', 'columns', 'state', 'defaultState', 'onStateChange', 'selectionMode', 'selectedKeys', 'defaultSelectedKeys', 'onSelectionChange', 'getChildren', 'summary', 'pageSizes', 'loading', 'empty', 'initialWidth', 'labels', 'ref'] as const satisfies readonly (keyof TableOwnProps<unknown>)[]
 
 const EMPTY: readonly string[] = []
 /** Width of the selection column; matches the minimum touch target in every context (POS 44px + border). */
@@ -104,9 +118,12 @@ const SELECT_WIDTH = 48
 
 export function Table<R>(props: TableProps<R>) {
   const { label, showLabel = false, rows, rowKey, columns, selectionMode = 'none', getChildren, summary = false, pageSizes = [10, 25, 50], loading = false, initialWidth = 960 } = props
-  const { locale, numberingSystem } = useExperience()
-  const numerals: DisplayNumerals = numberingSystem === 'arab' ? 'arab' : 'latn'
-  const text: TableLabels = { ...(locale.startsWith('ar') ? LABELS.ar : LABELS.en), ...props.labels }
+  const experience = useExperience()
+  const { locale } = experience
+  const numerals = displayNumerals(experience)
+  const text: TableLabels = { ...pickLabels(locale, LABELS), ...props.labels }
+  const rest: Record<string, unknown> = { ...props }
+  for (const key of OWN_PROPS) delete rest[key]
   const digits = (s: string | number) => toDisplayDigits(String(s), numerals)
 
   const [state, setState] = useControllableState<TableState>(props.state, { ...DEFAULT_TABLE_STATE, ...props.defaultState }, props.onStateChange ? (s) => props.onStateChange!(s) : undefined)
@@ -192,9 +209,9 @@ export function Table<R>(props: TableProps<R>) {
   const filtered = model.filteredRows
 
   return (
-    <div data-hz="table" aria-busy={loading || undefined}>
+    <div {...rest} data-hz="table" aria-busy={loading || undefined}>
       <div data-slot="scroll" ref={scrollRef} tabIndex={0} role="region" aria-label={label}>
-        <table aria-rowcount={model.rows.length + 1} aria-multiselectable={selectionMode === 'multiple' || undefined}>
+        <table ref={props.ref} aria-rowcount={model.rows.length + 1} aria-multiselectable={selectionMode === 'multiple' || undefined}>
           <caption data-slot="caption" data-hidden={showLabel ? undefined : ''}>{label}</caption>
           <colgroup>
             {selectCol ? <col style={{ inlineSize: SELECT_WIDTH }} /> : null}
@@ -338,34 +355,20 @@ export function Table<R>(props: TableProps<R>) {
           </span>
           <span data-slot="pagination-controls">
             <label>
-              <span style={VISUALLY_HIDDEN}>{text.pageSize}</span>
+              <VisuallyHidden>{text.pageSize}</VisuallyHidden>
               <select data-slot="page-size" value={page.size} onChange={(e) => update({ page: { index: 0, size: Number(e.target.value) } })}>
                 {pageSizes.map((s) => (
                   <option key={s} value={s}>{digits(s)}</option>
                 ))}
               </select>
             </label>
-            <Button size="sm" intent="neutral" emphasis="outline" isDisabled={page.index <= 0} onPress={() => update({ page: { ...page, index: page.index - 1 } })}>{text.previous}</Button>
+            <Button size="sm" tone="neutral" variant="outline" disabled={page.index <= 0} onPress={() => update({ page: { ...page, index: page.index - 1 } })}>{text.previous}</Button>
             <span>{digits(text.page(Math.min(page.index, model.pageCount - 1) + 1, model.pageCount))}</span>
-            <Button size="sm" intent="neutral" emphasis="outline" isDisabled={page.index >= model.pageCount - 1} onPress={() => update({ page: { ...page, index: page.index + 1 } })}>{text.next}</Button>
+            <Button size="sm" tone="neutral" variant="outline" disabled={page.index >= model.pageCount - 1} onPress={() => update({ page: { ...page, index: page.index + 1 } })}>{text.next}</Button>
           </span>
         </nav>
       ) : null}
     </div>
-  )
-}
-
-/**
- * Text cells follow the mixed-script contract (CONTRACTS §Mixed text): line direction from the dominant script by
- * words, foreign words isolated — «Dr. سامي» reads title-first in RTL, «أحمد Nasser» stays an Arabic line in LTR.
- */
-function MixedText({ text }: { text: string }) {
-  const { dir, runs } = scriptRuns(text)
-  if (!dir || runs.every((r) => !r.isolate)) return <bdi dir={dir ?? undefined}>{text}</bdi>
-  return (
-    <bdi dir={dir}>
-      {runs.map((r, i) => (r.isolate ? <bdi key={i} dir={r.isolate}>{r.text}</bdi> : r.text))}
-    </bdi>
   )
 }
 
@@ -376,5 +379,3 @@ function Chevron() {
     </svg>
   )
 }
-
-const VISUALLY_HIDDEN = { position: 'absolute', inlineSize: 1, blockSize: 1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' } as const

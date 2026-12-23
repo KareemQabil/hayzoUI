@@ -1,4 +1,4 @@
-export { Button, type ButtonEmphasis, type ButtonIntent, type ButtonProps, type ButtonSize } from './button'
+export { Button, type ButtonProps, type ButtonSize, type ButtonTone, type ButtonVariant } from './button'
 export { TextField, type TextFieldProps } from './text-field'
 export { BUTTON_CONTRACT, TEXT_FIELD_CONTRACT, type AtomContract } from './contracts'
 export { ExperienceScope, useExperience } from '../platform/experience'

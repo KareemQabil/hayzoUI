@@ -4,6 +4,7 @@ export {
   measureViewport,
   parsePlacement,
   physicalSide,
+  positionStyle,
   useAnchoredPosition,
   type Alignment,
   type AnchoredPosition,

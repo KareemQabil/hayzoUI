@@ -266,3 +266,17 @@ test('payload nesting limits return diagnostics rather than overflowing the stac
   config.tokenAssets[0].payload = { id: 'visual-quiet-enterprise', nested }
   expect(resolveExperienceTokens(config, port()).ok).toBe(false)
 })
+
+test('PRF-01 preference token layers are bound after every requested asset layer and share the id uniqueness check', () => {
+  const engine = port()
+  const result = resolveExperienceTokens({ ...input(), preferenceTokenLayers: [{ id: 'contrast-more' }] }, engine)
+  expect(result.ok).toBe(true)
+  if (!result.ok) return
+  expect(result.resolution.ids).toEqual(['base', 'theme', 'visual-quiet-enterprise', 'context-pos', 'contrast-more'])
+  expect(result.bindings.map((binding) => binding.layerId)).toEqual(['theme', 'visual-quiet-enterprise', 'context-pos'])
+
+  const clash = resolveExperienceTokens({ ...input(), preferenceTokenLayers: [{ id: 'theme' }] }, port())
+  expect(clash).toMatchObject({ ok: false, stage: 'binding', issues: [{ code: 'duplicate-layer-id', path: 'preferenceTokenLayers[0].id' }] })
+  const sparse = resolveExperienceTokens({ ...input(), preferenceTokenLayers: 'nope' as never }, port())
+  expect(sparse).toMatchObject({ ok: false, stage: 'binding', issues: [{ code: 'invalid-input', path: 'preferenceTokenLayers' }] })
+})

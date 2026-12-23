@@ -6,15 +6,22 @@
  * definition lists their layer type in `overridableBy` — the engine rejects anything else.
  *
  * Who may change what:
- *   theme          → colors (brand identity)
- *   visual-system  → shape, borders, typography character, field treatment, elevation
+ *   theme          → colors: brand identity, the appearance (light / dark values) and contrast preferences.
+ *                    All three are engine `theme` layers, applied in that order (see ./appearance.ts).
+ *   visual-system  → shape, borders, typography character, field treatment, elevation geometry
  *   context        → sizes: control height, padding, font size, gaps, minimum target
+ *
+ * The semantic defaults below ARE the light appearance. Dark is `appearanceDarkLayer` plus the brand's dark layer.
+ * Shadows are split: a visual system owns the geometry (`elevation.*`, structured shadow layers) and a theme owns
+ * the colour (`color.shadow.*`), so dark and brand themes recolour an elevation they are not allowed to reshape.
  */
-import type { TokenDefinition, TokenLayer } from '@hayzo/tokens'
+import type { ShadowLayerValue, TokenDefinition, TokenLayer } from '@hayzo/tokens'
 
 type Def = TokenDefinition
 const px = (value: number) => ({ value, unit: 'px' as const })
 const ref = (path: string) => ({ $ref: path })
+/** One structured shadow layer: literal geometry in px, colour read from a `color.shadow.*` token. */
+export const shadowLayer = (x: number, y: number, blur: number, color: string): ShadowLayerValue => ({ x: px(x), y: px(y), blur: px(blur), color: { $ref: color } })
 
 const COLOR_BY = ['theme', 'visual-system'] as const
 const SHAPE_BY = ['visual-system'] as const
@@ -30,6 +37,8 @@ export const primitiveLayer: TokenLayer = {
     { path: 'color.palette.neutral.100', type: 'color', value: '#EDEFF3', overridableBy: [] },
     { path: 'color.palette.neutral.200', type: 'color', value: '#D9DDE5', overridableBy: [] },
     { path: 'color.palette.neutral.400', type: 'color', value: '#8A93A3', overridableBy: [] },
+    // 500 exists for placeholder text: 400 is 3.1:1 on white (a boundary colour), body text needs 4.5:1 on every field fill.
+    { path: 'color.palette.neutral.500', type: 'color', value: '#5F697D', overridableBy: [] },
     { path: 'color.palette.neutral.600', type: 'color', value: '#4E5869', overridableBy: [] },
     { path: 'color.palette.neutral.900', type: 'color', value: '#161C2A', overridableBy: [] },
     { path: 'color.palette.red.600', type: 'color', value: '#B42332', overridableBy: [] },
@@ -47,7 +56,9 @@ export const primitiveLayer: TokenLayer = {
 const semanticTokens: Def[] = [
   { path: 'color.text.primary', type: 'color', value: ref('color.palette.neutral.900'), overridableBy: [...COLOR_BY] },
   { path: 'color.text.secondary', type: 'color', value: ref('color.palette.neutral.600'), overridableBy: [...COLOR_BY] },
-  { path: 'color.text.placeholder', type: 'color', value: ref('color.palette.neutral.400'), overridableBy: [...COLOR_BY] },
+  { path: 'color.text.placeholder', type: 'color', value: ref('color.palette.neutral.500'), overridableBy: [...COLOR_BY] },
+  // The page itself. Light keeps canvas and raised equal (separation by border and shadow); dark lifts raised.
+  { path: 'color.surface.canvas', type: 'color', value: ref('color.palette.neutral.0'), overridableBy: [...COLOR_BY] },
   { path: 'color.surface.raised', type: 'color', value: ref('color.palette.neutral.0'), overridableBy: [...COLOR_BY] },
   { path: 'color.surface.sunken', type: 'color', value: ref('color.palette.neutral.100'), overridableBy: [...COLOR_BY] },
   { path: 'color.surface.hover', type: 'color', value: ref('color.palette.neutral.50'), overridableBy: [...COLOR_BY] },
@@ -59,6 +70,8 @@ const semanticTokens: Def[] = [
   { path: 'color.action.primary-soft', type: 'color', value: ref('color.palette.neutral.100'), overridableBy: [...COLOR_BY] },
   { path: 'color.status.danger', type: 'color', value: ref('color.palette.red.600'), overridableBy: [...COLOR_BY] },
   { path: 'color.status.danger-hover', type: 'color', value: ref('color.palette.red.700'), overridableBy: [...COLOR_BY] },
+  // Text on a danger fill. Separate from on-primary: a brand whose accent needs dark text still has a red that needs white.
+  { path: 'color.status.on-danger', type: 'color', value: ref('color.palette.neutral.0'), overridableBy: [...COLOR_BY] },
   { path: 'color.focus.ring', type: 'color', value: ref('color.palette.neutral.900'), overridableBy: [...COLOR_BY] },
 
   { path: 'shape.radius.control', type: 'dimension', value: px(8), overridableBy: [...SHAPE_BY] },
@@ -93,7 +106,11 @@ const semanticTokens: Def[] = [
   { path: 'color.overlay.backdrop', type: 'color', value: '#161C2A73', overridableBy: [...COLOR_BY] },
   { path: 'color.surface.inverse', type: 'color', value: ref('color.palette.neutral.900'), overridableBy: [...COLOR_BY] },
   { path: 'color.text.inverse', type: 'color', value: ref('color.palette.neutral.0'), overridableBy: [...COLOR_BY] },
-  { path: 'elevation.overlay', type: 'shadow', value: '0px 4px 12px #161C2A1F, 0px 16px 40px #161C2A29', overridableBy: [...SHAPE_BY] },
+  // Shadow colours belong to the theme (appearance and brand); the geometry below belongs to the visual system.
+  { path: 'color.shadow.ambient', type: 'color', value: '#161C2A1F', overridableBy: [...COLOR_BY] },
+  { path: 'color.shadow.key', type: 'color', value: '#161C2A29', overridableBy: [...COLOR_BY] },
+  { path: 'color.shadow.action', type: 'color', value: '#161C2A14', overridableBy: [...COLOR_BY] },
+  { path: 'elevation.overlay', type: 'shadow', value: [shadowLayer(0, 4, 12, 'color.shadow.ambient'), shadowLayer(0, 16, 40, 'color.shadow.key')], overridableBy: [...SHAPE_BY] },
   { path: 'shape.radius.overlay', type: 'dimension', value: ref('shape.radius.control'), overridableBy: [...SHAPE_BY] },
   { path: 'control.overlay-padding', type: 'dimension', value: px(20), overridableBy: [...SIZE_BY] },
   { path: 'control.title-size', type: 'dimension', value: px(18), overridableBy: [...SIZE_BY] },
@@ -132,7 +149,7 @@ export const componentLayer: TokenLayer = {
     field('component.button.neutral.background-hover', 'color', ref('color.surface.hover')),
     field('component.button.danger.background', 'color', ref('color.status.danger')),
     field('component.button.danger.background-hover', 'color', ref('color.status.danger-hover')),
-    field('component.button.danger.foreground', 'color', ref('color.action.on-primary')),
+    field('component.button.danger.foreground', 'color', ref('color.status.on-danger')),
     field('component.button.focus.color', 'color', ref('color.focus.ring')),
     field('component.button.focus.width', 'dimension', ref('shape.focus.width')),
     field('component.button.focus.offset', 'dimension', ref('shape.focus.offset')),
@@ -169,17 +186,45 @@ export const componentLayer: TokenLayer = {
   ],
 }
 
-// S5 — brand theme (light). Colors only.
-export const brandNeutralBlueLayer: TokenLayer = {
-  id: 'brand-neutral-blue',
+// S5 — brand theme. Colors only; one layer per appearance, plus one per appearance for `contrast: 'more'`.
+const theme = (id: string, colors: Readonly<Record<string, string>>): TokenLayer => ({
+  id,
   type: 'theme',
-  tokens: [
-    { path: 'color.action.primary', type: 'color', value: '#2457A6', overridableBy: [] },
-    { path: 'color.action.primary-hover', type: 'color', value: '#1D4787', overridableBy: [] },
-    { path: 'color.action.primary-soft', type: 'color', value: '#E7EEF9', overridableBy: [] },
-    { path: 'color.focus.ring', type: 'color', value: '#2457A6', overridableBy: [] },
-  ],
-}
+  tokens: Object.entries(colors).map(([path, value]): Def => ({ path, type: 'color', value, overridableBy: [] })),
+})
+
+export const brandNeutralBlueLayer: TokenLayer = theme('brand-neutral-blue', {
+  'color.action.primary': '#2457A6',
+  'color.action.primary-hover': '#1D4787',
+  'color.action.primary-soft': '#E7EEF9',
+  'color.focus.ring': '#2457A6',
+})
+
+/** Dark: the accent is lifted so it reads as text on dark surfaces, and its on-colour turns to ink. */
+export const brandNeutralBlueDarkLayer: TokenLayer = theme('brand-neutral-blue-dark', {
+  'color.action.primary': '#7FA8F0',
+  'color.action.primary-hover': '#9BBCF5',
+  'color.action.on-primary': '#0F131C',
+  'color.action.primary-soft': '#1B2B4A',
+  'color.focus.ring': '#7FA8F0',
+})
+
+/** `contrast: 'more'`, light: the accent reaches 7:1 as text on every light surface. */
+export const brandNeutralBlueContrastLayer: TokenLayer = theme('brand-neutral-blue-contrast-more', {
+  'color.action.primary': '#1D4787',
+  'color.action.primary-hover': '#163869',
+  'color.action.primary-soft': '#E7EEF9',
+  'color.focus.ring': '#1D4787',
+})
+
+/** `contrast: 'more'`, dark. */
+export const brandNeutralBlueDarkContrastLayer: TokenLayer = theme('brand-neutral-blue-dark-contrast-more', {
+  'color.action.primary': '#A9C5F7',
+  'color.action.primary-hover': '#C4D8FA',
+  'color.action.on-primary': '#0F131C',
+  'color.action.primary-soft': '#1B2B4A',
+  'color.focus.ring': '#A9C5F7',
+})
 
 // S4 — visual systems: the same components, three materially different grammars.
 export const visualQuietLayer: TokenLayer = {
@@ -219,11 +264,21 @@ export const visualSoftLayer: TokenLayer = {
     { path: 'shape.radius.field', type: 'dimension', value: px(14), overridableBy: [] },
     { path: 'shape.radius.indicator', type: 'dimension', value: px(6), overridableBy: [] },
     { path: 'typography.family.ui', type: 'font-family', value: ref('font.geometric'), overridableBy: [] },
-    { path: 'elevation.action', type: 'shadow', value: '0px 1px 2px #161C2A14, 0px 4px 12px #161C2A14', overridableBy: [] },
+    { path: 'elevation.action', type: 'shadow', value: [shadowLayer(0, 1, 2, 'color.shadow.action'), shadowLayer(0, 4, 12, 'color.shadow.action')], overridableBy: [] },
     { path: 'color.field.surface', type: 'color', value: ref('color.surface.sunken'), overridableBy: [] },
     { path: 'color.field.border', type: 'color', value: 'transparent', overridableBy: [] },
     { path: 'shape.focus.width', type: 'dimension', value: px(3), overridableBy: [] },
   ],
+}
+
+/**
+ * `contrast: 'more'` for Soft. A filled, borderless field has no 3:1 boundary; only the visual system may give it
+ * one, so the visual system ships its own high-contrast variant (applied after `visual-soft`).
+ */
+export const visualSoftContrastLayer: TokenLayer = {
+  id: 'visual-soft-contrast-more',
+  type: 'visual-system',
+  tokens: [{ path: 'color.field.border', type: 'color', value: ref('color.border.strong'), overridableBy: [] }],
 }
 
 // S6 — context presets: sizes only. Colors, shapes and behavior are not theirs to change.
