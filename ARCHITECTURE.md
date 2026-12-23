@@ -2,7 +2,7 @@
 
 # المعمارية
 
-هذه هي الخريطة. قواعد العمل وأعراف الواجهة البرمجية في [AGENTS.md](AGENTS.md)، والتاريخ في مجلد <span dir="ltr">`docs/`</span>. ما وُسم بأنه *مخطط له* لا وجود له بعد.
+هذه هي الخريطة. قواعد العمل وأعراف الواجهة البرمجية في [AGENTS.md](AGENTS.md)، والتاريخ في مجلد <span dir="ltr">`docs/`</span>.
 
 ## مستويان مستقلان
 
@@ -50,9 +50,10 @@
 | <span dir="ltr">`@hayzo/headless`</span> | F0 | `arabic` |
 | <span dir="ltr">`@hayzo/tokens`</span> | المحرّك الذي تقوم عليه S0–S7 | لا شيء |
 | <span dir="ltr">`@hayzo/styles`</span> | S0–S7 | `tokens` |
-| <span dir="ltr">`@hayzo/experience`</span> *(مخطط لها)* | قواعد F0 التي تخدم F5–F6 | `arabic` |
+| <span dir="ltr">`@hayzo/experience`</span> | قواعد F0 التي تخدم F5–F6 | `arabic` |
 | <span dir="ltr">`@hayzo/react`</span> | F1–F4 | كل ما سبق |
-| <span dir="ltr">`@hayzo/audit`</span> *(مخطط لها)* | أداة Node | `arabic` |
+| <span dir="ltr">`@hayzo/audit`</span> | أداة Node تقرأ الكود | `arabic` |
+| <span dir="ltr">`@hayzo/probe`</span> | أداة Node تستخدم الموقع في متصفح | لا شيء |
 
 تسير التبعيات في الاتجاه المبيّن في الجدول وحده، بلا حلقات، ويستخدم الاستيراد بين الحزم اسم الحزمة.
 
@@ -95,7 +96,7 @@
 
 يمكنك المساهمة في أي حلقة. المعلومة الموثّقة بمصدر، أو الحالة التي تُظهر فشلًا، مساهمة حقيقية مثل الكود.
 
-قاعدة المعرفة موجودة في فرع [`knowledge-base`](https://github.com/KareemQabil/hayzoUI/tree/knowledge-base) ولم تُدمج بعد. يحمل كل مدخل مصدره ورخصته ودرجة الثقة فيه. وهي تُستخدم وقت البناء وحده: جداول وقت التشغيل ملفات صغيرة مولّدة، لا قاعدة المعرفة نفسها.
+الجزء المستعمل من قاعدة المعرفة في مجلد [`knowledge/`](knowledge/)، والأصل الكامل في فرع [`knowledge-base`](https://github.com/KareemQabil/hayzoUI/tree/knowledge-base). يحمل كل مدخل مصدره ورخصته ودرجة الثقة فيه. وهي تُستخدم وقت البناء وحده: جداول وقت التشغيل ملفات صغيرة مولّدة، لا قاعدة المعرفة نفسها.
 
 ## الدليل والنضج
 

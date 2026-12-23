@@ -2,6 +2,7 @@
 //   node scripts/release/status.mjs                          write
 //   node scripts/release/status.mjs --check                  exit 1 when stale
 //   node scripts/release/status.mjs --browsers <report.json>  record a Playwright run first (--reporter=json)
+//   node scripts/release/status.mjs --ci <run id>             record the browser jobs of a CI run first (needs gh)
 //   node scripts/release/status.mjs --consumers <report.json> record a consumer.mjs run first
 //
 // Facts: packages.mjs (maturity) · docs/api (exports) · scripts/checks/sizes.json (sizes) · src/site/data/status.json (the
@@ -35,8 +36,21 @@ if (option('--browsers')) {
   report.suites.forEach(visit)
   for (const [browser, counts] of Object.entries(tally)) evidence.browsers[browser] = { ...counts, playwright: report.config.version, date: today(), commit: git('rev-parse', '--short', 'HEAD'), dirty: git('status', '--porcelain') !== '' }
 }
+if (option('--ci')) {
+  const gh = (...args) => execFileSync('gh', ['api', ...args], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 })
+  const repo = 'repos/KareemQabil/hayzoUI/actions'
+  const { jobs } = JSON.parse(gh(`${repo}/runs/${option('--ci')}/jobs?per_page=100`))
+  const playwright = readJson(path.join(ROOT, 'e2e/package.json')).devDependencies['@playwright/test']
+  for (const job of jobs) {
+    const browser = /^Browser \((\w+)\)$/.exec(job.name)?.[1]
+    if (!browser) continue
+    const log = gh(`${repo}/jobs/${job.id}/logs`)
+    const count = (word) => Number(new RegExp(`Z\\s+(\\d+) ${word}\\b`).exec(log)?.[1] ?? 0)
+    evidence.browsers[browser] = { passed: count('passed'), failed: count('failed'), skipped: count('skipped'), playwright, date: job.completed_at.slice(0, 10), commit: job.head_sha.slice(0, 7), dirty: false, run: job.html_url }
+  }
+}
 if (option('--consumers')) evidence.consumers = { date: today(), node: process.version, commit: git('rev-parse', '--short', 'HEAD'), projects: readJson(option('--consumers')) }
-if (option('--browsers') || option('--consumers')) fs.writeFileSync(EVIDENCE, `${JSON.stringify(evidence, null, 2)}\n`)
+if (option('--browsers') || option('--ci') || option('--consumers')) fs.writeFileSync(EVIDENCE, `${JSON.stringify(evidence, null, 2)}\n`)
 
 const unit = readJson(path.join(ROOT, 'src/site/data/status.json'))
 const sizes = readJson(path.join(ROOT, 'scripts/checks/sizes.json'))
