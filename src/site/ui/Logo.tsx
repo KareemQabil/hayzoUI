@@ -9,7 +9,8 @@ import { useSite } from '../prefs'
 
 const FILES = { ar: { light: arDay, dark: arNight }, latin: { light: latinDay, dark: latinNight }, bilingual: { light: bilingualDay, dark: bilingualNight } }
 
-export function Logo({ form }: { form: keyof typeof FILES }) {
+/** `ground` names the ground the logo stands on when that is not the page itself. */
+export function Logo({ form, ground }: { form: keyof typeof FILES; ground?: 'light' | 'dark' }) {
   const { prefs, t } = useSite()
-  return <img className="hzs-logo" src={FILES[form][prefs.appearance]} alt={t({ ar: 'حيّز', en: 'hayzo' })} />
+  return <img className="hzs-logo" src={FILES[form][ground ?? prefs.appearance]} alt={t({ ar: 'حيّز', en: 'hayzo' })} />
 }

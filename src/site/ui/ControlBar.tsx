@@ -7,7 +7,7 @@ import { Logo } from './Logo'
 
 /** The page demonstrates its own claims from here: every control changes the display of the whole page, live. */
 export function ControlBar() {
-  const { prefs, setPrefs, t } = useSite()
+  const { prefs, setPrefs, systemStill, t } = useSite()
   const [open, setOpen] = useState(false)
   return (
     <header className="hzs-bar" data-open={open || undefined}>
@@ -22,6 +22,8 @@ export function ControlBar() {
         <Segmented label={{ ar: 'التقويم', en: 'Calendar' }} value={prefs.calendar} onChange={(calendar) => setPrefs({ calendar })} options={[{ value: 'gregory', label: t({ ar: 'ميلادي', en: 'Gregorian' }) }, { value: 'islamic-umalqura', label: t({ ar: 'أم القرى', en: 'Umm al-Qura' }) }]} />
         <Segmented label={{ ar: 'المظهر', en: 'Appearance' }} value={prefs.appearance} onChange={(appearance) => setPrefs({ appearance })} options={[{ value: 'light', label: t({ ar: 'فاتح', en: 'Light' }) }, { value: 'dark', label: t({ ar: 'داكن', en: 'Dark' }) }]} />
         <Segmented label={{ ar: 'الكثافة', en: 'Density' }} value={prefs.density} onChange={(density) => setPrefs({ density })} options={[{ value: 'comfortable', label: t({ ar: 'مريحة', en: 'Roomy' }) }, { value: 'compact', label: t({ ar: 'متراصّة', en: 'Compact' }) }]} />
+        {/* Nothing to choose when the system already asks for stillness. */}
+        {systemStill ? null : <button type="button" className="hzs-still" aria-pressed={prefs.motion === 'reduced'} aria-label={t({ ar: 'إيقاف الحركة', en: 'Stop the motion' })} title={t({ ar: 'إيقاف الحركة', en: 'Stop the motion' })} onClick={() => setPrefs({ motion: prefs.motion === 'full' ? 'reduced' : 'full' })} />}
       </div>
     </header>
   )

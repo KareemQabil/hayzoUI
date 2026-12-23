@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { DemoModule } from './demos/catalogue'
 import { SiteProvider } from './prefs'
+import { ThreeWays } from './sections/ThreeWays'
 import { DisplayRecord } from './sections/DisplayRecord'
 import { StatusTable } from './sections/Evidence'
 import Layers from './sections/Layers'
@@ -69,4 +70,29 @@ test('ST-35 the layers section composes one task three ways and explains the sel
   fireEvent.click(screen.getByRole('radio', { name: 'Operator, dense' }))
   expect(plan()).not.toBe(touch)
   expect(container.textContent).toContain('All three grammars mean the same')
+})
+
+test('ST-36 the motion button stills the page and is remembered; a system that asks for stillness leaves nothing to choose', () => {
+  const { container, unmount } = render(<SiteProvider initial={{ language: 'en' }}><ControlBar /></SiteProvider>)
+  const root = container.querySelector<HTMLElement>('.hzs')!
+  expect(root.dataset.motion).toBe('full')
+  fireEvent.click(screen.getByRole('button', { name: 'Stop the motion' }))
+  expect(root.dataset.motion).toBe('reduced')
+  expect(JSON.parse(localStorage.getItem('hz.site.v1')!).motion).toBe('reduced')
+  unmount()
+  localStorage.clear()
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduced-motion'), addEventListener() {}, removeEventListener() {} }))
+  const still = render(<SiteProvider initial={{ language: 'en' }}><ControlBar /></SiteProvider>)
+  expect(still.container.querySelector<HTMLElement>('.hzs')!.dataset.motion).toBe('reduced')
+  expect(screen.queryByRole('button', { name: 'Stop the motion' })).toBeNull()
+  vi.unstubAllGlobals()
+})
+
+test('ST-37 the three written forms differ and the stored value under them is the canonical one, or said to be missing', () => {
+  const { container, rerender } = render(<SiteProvider initial={{ language: 'ar' }}><ThreeWays value="1250.50" canonical="1250.50" /></SiteProvider>)
+  const lines = () => [...container.querySelectorAll('.hzs-way bdi')].map((e) => e.textContent!.replace(/\u202f/g, ' '))
+  expect(new Set(lines()).size).toBe(4)
+  expect(lines()[3]).toBe('1250.50')
+  rerender(<SiteProvider initial={{ language: 'ar' }}><ThreeWays value={null} canonical={null} /></SiteProvider>)
+  expect(lines()).toEqual(['—', '—', '—', 'لا قيمة'])
 })
