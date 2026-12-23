@@ -1,0 +1,28 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "outDir": "dist",
+    "rootDir": "src",
+    "target": "ES2022",
+    "declaration": true,
+    "sourceMap": true,
+    "inlineSources": true,
+    "stripInternal": true,
+    "paths": {
+      "@hayzo/arabic": ["../arabic/dist/index.d.ts"],
+      "@hayzo/arabic/*": ["../arabic/dist/*/index.d.ts"],
+      "@hayzo/headless": ["../headless/dist/index.d.ts"],
+      "@hayzo/headless/*": ["../headless/dist/*/index.d.ts"],
+      "@hayzo/tokens": ["../tokens/dist/index.d.ts"],
+      "@hayzo/tokens/*": ["../tokens/dist/*/index.d.ts"],
+      "@hayzo/styles": ["../styles/dist/index.d.ts"],
+      "@hayzo/styles/*": ["../styles/dist/*/index.d.ts"],
+      "@hayzo/experience": ["../experience/dist/index.d.ts"],
+      "@hayzo/experience/*": ["../experience/dist/*/index.d.ts"]
+    }
+  },
+  "include": ["src/index.ts", "src/experience/index.ts"],
+  "exclude": ["dist", "node_modules", "src/testing", "**/*.test.ts", "**/*.test.tsx"]
+}

@@ -5,7 +5,7 @@ import type { FieldInfo } from '../page/lib.ts'
 import type { Recorder } from '../recorder.ts'
 import type { Localized } from '../types.ts'
 import { searchVariants, type SearchVariant } from '../values.ts'
-import { enter, empty } from './inputs.ts'
+import { enter, empty } from './entry.ts'
 import { quote } from '../quote.ts'
 
 /** Letters that form no word: what a list with a working filter answers with nothing. */

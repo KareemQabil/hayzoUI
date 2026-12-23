@@ -1,0 +1,5726 @@
+@hayzo/react — public API. Generated from the built .d.ts by scripts/checks/api.mjs; do not edit.
+After an intended change: node scripts/release/build.mjs && node scripts/checks/api.mjs --update
+
+====================================================================================================
+@hayzo/react   [experimental]   609 exports
+====================================================================================================
+
+[const] ACCORDION_CONTRACT
+const ACCORDION_CONTRACT: AtomContract
+
+[const] ALERT_CONTRACT
+const ALERT_CONTRACT: AtomContract
+
+[const] ALERT_LABELS
+const ALERT_LABELS: {
+    readonly ar: {
+        readonly info: "";
+        readonly success: "نجاح:";
+        readonly warning: "تحذير:";
+        readonly danger: "خطأ:";
+        readonly dismiss: "إغلاق الرسالة";
+    };
+    readonly en: {
+        readonly info: "";
+        readonly success: "Success:";
+        readonly warning: "Warning:";
+        readonly danger: "Error:";
+        readonly dismiss: "Dismiss message";
+    };
+}
+
+[const] AMOUNT_IN_WORDS_CONTRACT
+const AMOUNT_IN_WORDS_CONTRACT: AtomContract
+
+[const] AMOUNT_TEXT_CONTRACT
+const AMOUNT_TEXT_CONTRACT: AtomContract
+
+[const] AUTO_TEXT_CONTRACT
+const AUTO_TEXT_CONTRACT: AtomContract
+
+[function] Accordion
+function Accordion(props: AccordionProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] AccordionItem
+interface AccordionItem {
+    value: string;
+    label: ReactNode;
+    description?: ReactNode;
+    content: ReactNode;
+    extra?: ReactNode;
+    disabled?: boolean;
+}
+
+[interface] AccordionMultipleOptions
+interface AccordionMultipleOptions {
+    multiple: true;
+    value?: readonly string[];
+    defaultValue?: readonly string[];
+    onValueChange?: (value: string[]) => void;
+}
+
+[interface] AccordionPanelProps
+interface AccordionPanelProps {
+    id: string;
+    role?: 'region';
+    'aria-labelledby'?: string;
+    hidden: boolean;
+}
+
+[type] AccordionProps
+type AccordionProps = AccordionOwn & RootDomProps<'div', AccordionBaseProps & AccordionMultipleOptions>;
+
+[interface] AccordionSingleOptions
+interface AccordionSingleOptions {
+    multiple?: false;
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string | null) => void;
+}
+
+[interface] AccordionState
+interface AccordionState {
+    sections: readonly DisclosureItem[];
+    toggle: (value: string) => void;
+    getTriggerProps: (value: string) => AccordionTriggerProps;
+    getPanelProps: (value: string) => AccordionPanelProps;
+}
+
+[interface] AccordionTriggerProps
+interface AccordionTriggerProps {
+    type: 'button';
+    id: string;
+    disabled: boolean;
+    'aria-expanded': boolean;
+    'aria-controls': string;
+    'aria-disabled'?: true;
+    onClick: () => void;
+    onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+    ref: (node: HTMLElement | null) => void;
+}
+
+[function] Alert
+function Alert({ tone, variant, title, description, children, actions, icon, live, dismissible, open: openProp, defaultOpen, onOpenChange, labels, ref, ...rest }: AlertProps): import("react/jsx-runtime").JSX.Element | null;
+
+[type] AlertLabels
+type AlertLabels = {
+    [K in keyof (typeof ALERT_LABELS)['ar']]: string;
+};
+
+[type] AlertProps
+type AlertProps = AlertOwnProps & RootDomProps<'div', AlertOwnProps>;
+
+[type] AlertTone
+type AlertTone = 'info' | 'success' | 'warning' | 'danger';
+
+[type] AlertVariant
+type AlertVariant = 'box' | 'banner' | 'inline';
+
+[function] AmountInWords
+function AmountInWords({ amount, label, language, fallback, closing, currencyName, explicitTwo, nouns, hundred, hundreds, billion, tanween, and, ref, ...rest }: AmountInWordsProps): import("react/jsx-runtime").JSX.Element | null;
+
+[type] AmountInWordsProps
+type AmountInWordsProps = AmountInWordsOwnProps & RootDomProps<'p', AmountInWordsOwnProps>;
+
+[function] AmountText
+function AmountText({ value, fallback, currencyDisplay, accounting, grouping, signDisplay, symbolStyle, numerals, ref, ...rest }: AmountTextProps): import("react/jsx-runtime").JSX.Element;
+
+[type] AmountTextProps
+type AmountTextProps = AmountTextOwnProps & RootDomProps<'bdi', AmountTextOwnProps>;
+
+[interface] AtomContract
+interface AtomContract {
+    id: string;
+    version: string;
+    purpose: string;
+    nonGoals: string[];
+    element: string;
+    accessibleName: string;
+    anatomy: string[];
+    variants: Record<string, readonly string[]>;
+    states: string[];
+    keyboard: Array<{
+        key: string;
+        action: string;
+    }>;
+    aria: string[];
+    direction: string;
+    recipe: string;
+    supportedContexts: string[];
+    limitations: string[];
+    tests: string[];
+}
+
+[function] AutoText
+function AutoText({ children, as, ref, ...rest }: AutoTextProps): import("react/jsx-runtime").JSX.Element;
+
+[type] AutoTextProps
+type AutoTextProps = AutoTextOwnProps & RootDomProps<'span', AutoTextOwnProps>;
+
+[const] BADGE_CONTRACT
+const BADGE_CONTRACT: AtomContract
+
+[const] BREADCRUMB_CONTRACT
+const BREADCRUMB_CONTRACT: AtomContract
+
+[const] BREADCRUMB_LABELS
+const BREADCRUMB_LABELS: {
+    ar: {
+        navigation: string;
+        expand: string;
+    };
+    en: {
+        navigation: string;
+        expand: string;
+    };
+}
+
+[const] BUTTON_CONTRACT
+const BUTTON_CONTRACT: AtomContract
+
+[function] Badge
+function Badge({ children, count, max, showZero, noun, tone, variant, icon, ref, ...rest }: BadgeProps): import("react/jsx-runtime").JSX.Element | null;
+
+[function] BadgeAnchor
+function BadgeAnchor({ badge, children, ref, ...rest }: BadgeAnchorProps): import("react/jsx-runtime").JSX.Element;
+
+[type] BadgeAnchorProps
+type BadgeAnchorProps = BadgeAnchorOwnProps & RootDomProps<'span', BadgeAnchorOwnProps>;
+
+[interface] BadgeCount
+interface BadgeCount {
+    text: string;
+    spoken: string;
+}
+
+[interface] BadgeCountOptions
+interface BadgeCountOptions {
+    max?: number | null;
+    numerals?: DisplayNumerals;
+    noun?: BadgeNoun;
+}
+
+[type] BadgeNoun
+type BadgeNoun = CountedNoun | {
+    readonly one: string;
+    readonly other: string;
+};
+
+[type] BadgeProps
+type BadgeProps = BadgeOwnProps & RootDomProps<'span', BadgeOwnProps>;
+
+[type] BadgeTone
+type BadgeTone = 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger';
+
+[type] BadgeVariant
+type BadgeVariant = 'solid' | 'soft' | 'outline';
+
+[function] Breadcrumb
+function Breadcrumb({ items, maxItems, separator, renderLink, labels, ref, ...rest }: BreadcrumbProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] BreadcrumbItem
+interface BreadcrumbItem {
+    key?: string;
+    label: ReactNode;
+    href?: string;
+    icon?: ReactNode;
+}
+
+[type] BreadcrumbLabels
+type BreadcrumbLabels = (typeof BREADCRUMB_LABELS)['ar'];
+
+[interface] BreadcrumbLinkProps
+interface BreadcrumbLinkProps {
+    href: string;
+    'data-slot': 'link';
+    children: ReactNode;
+}
+
+[type] BreadcrumbProps
+type BreadcrumbProps = BreadcrumbOwnProps & RootDomProps<'nav', BreadcrumbOwnProps>;
+
+[function] Button
+function Button({ children, tone, variant, size, iconStart, iconEnd, type, labels, onPress, onClick, disabled, loading, ref, ...rest }: ButtonProps): import("react/jsx-runtime").JSX.Element;
+
+[type] ButtonProps
+type ButtonProps = ButtonOwnProps & RootDomProps<'button', ButtonOwnProps>;
+
+[type] ButtonSize
+type ButtonSize = 'sm' | 'md' | 'lg';
+
+[type] ButtonTone
+type ButtonTone = 'accent' | 'neutral' | 'danger';
+
+[type] ButtonVariant
+type ButtonVariant = 'solid' | 'outline' | 'ghost';
+
+[const] CALENDAR_CONTRACT
+const CALENDAR_CONTRACT: AtomContract
+
+[const] CALENDAR_LABELS
+const CALENDAR_LABELS: {
+    readonly ar: CalendarLabels;
+    readonly en: CalendarLabels;
+}
+
+[const] CHAT_LABELS
+const CHAT_LABELS: {
+    readonly ar: ChatLabels;
+    readonly en: ChatLabels;
+}
+
+[const] CHAT_MESSAGE_CONTRACT
+const CHAT_MESSAGE_CONTRACT: AtomContract
+
+[const] CHAT_THREAD_CONTRACT
+const CHAT_THREAD_CONTRACT: AtomContract
+
+[const] CHECKBOX_CONTRACT
+const CHECKBOX_CONTRACT: AtomContract
+
+[const] CHOICE_CONTRACTS
+const CHOICE_CONTRACTS: readonly [
+    AtomContract,
+    AtomContract,
+    AtomContract,
+    AtomContract
+]
+
+[const] COMBOBOX_CONTRACT
+const COMBOBOX_CONTRACT: AtomContract
+
+[const] COMBOBOX_LABELS
+const COMBOBOX_LABELS: {
+    readonly ar: ComboboxLabels;
+    readonly en: ComboboxLabels;
+}
+
+[const] CONTEXT_MENU_CONTRACT
+const CONTEXT_MENU_CONTRACT: AtomContract
+
+[const] COUNTED_CONTRACT
+const COUNTED_CONTRACT: AtomContract
+
+[const] CURRENCY_FIELD_CONTRACT
+const CURRENCY_FIELD_CONTRACT: AtomContract
+
+[function] Calendar
+function Calendar(props: CalendarProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] CalendarChoice
+interface CalendarChoice {
+    value: number;
+    label: string;
+    disabled: boolean;
+}
+
+[interface] CalendarDateRange
+interface CalendarDateRange {
+    start: string;
+    end: string;
+}
+
+[interface] CalendarDay
+interface CalendarDay extends CalendarCell, CalendarCellState {
+    text: string;
+    secondaryText: string | null;
+}
+
+[interface] CalendarLabels
+interface CalendarLabels {
+    previousMonth: string;
+    nextMonth: string;
+    month: string;
+    year: string;
+    calendars: string;
+    gregorian: string;
+    hijri: string;
+    today: string;
+    unavailable: string;
+    rangeStart: string;
+    rangeEnd: string;
+    pickStart: string;
+    pickEnd: string;
+    outOfRange: string;
+}
+
+[type] CalendarProps
+type CalendarProps = CalendarOwnProps & SingleOptions & RootDomProps<'div', CalendarOwnProps & SingleOptions>;
+
+[interface] CalendarViewOptions
+interface CalendarViewOptions extends DateEnvironmentOptions {
+    calendar?: CalendarId;
+    defaultCalendar?: CalendarId;
+    onCalendarChange?: (calendar: CalendarId) => void;
+    calendars?: readonly CalendarId[];
+    min?: string | null;
+    max?: string | null;
+    isDateUnavailable?: (date: string) => boolean;
+    dualDisplay?: boolean;
+    disabled?: boolean;
+    readOnly?: boolean;
+    onPick?: () => void;
+    labels?: Partial<CalendarLabels>;
+}
+
+[interface] ChatLabels
+interface ChatLabels {
+    user: string;
+    assistant: string;
+    system: string;
+    writing: string;
+    failed: string;
+    copy: string;
+    copyCode: string;
+    copyMessage: string;
+    copied: string;
+    copyFailed: string;
+    hiddenCharacters: string;
+    code: string;
+    table: string;
+    newTab: string;
+    messageActions: string;
+    thread: string;
+    jump: string;
+}
+
+[function] ChatMessage
+function ChatMessage({ role, text, streaming, children, name, avatar, timestamp, format, actions, copyable, error, headingLevel, resolveHref, labels, ref, ...rest }: ChatMessageProps): import("react/jsx-runtime").JSX.Element;
+
+[type] ChatMessageProps
+type ChatMessageProps = ChatMessageOwnProps & RootDomProps<'article', ChatMessageOwnProps>;
+
+[type] ChatRole
+type ChatRole = 'user' | 'assistant' | 'system';
+
+[function] ChatThread
+function ChatThread({ children, label, empty, labels, ref, ...rest }: ChatThreadProps): import("react/jsx-runtime").JSX.Element;
+
+[type] ChatThreadProps
+type ChatThreadProps = ChatThreadOwnProps & RootDomProps<'div', ChatThreadOwnProps>;
+
+[function] Checkbox
+function Checkbox({ label, checked, defaultChecked, onCheckedChange, indeterminate, description, error, invalid, required, disabled, name, value, id, labels, ref, ...rest }: CheckboxProps): import("react/jsx-runtime").JSX.Element;
+
+[type] CheckboxProps
+type CheckboxProps = CheckboxOwnProps & RootDomProps<'div', CheckboxOwnProps>;
+
+[function] Combobox
+function Combobox(props: ComboboxProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] ComboboxChangeDetails
+interface ComboboxChangeDetails {
+    reason: ComboboxChangeReason;
+    option: ComboboxOption | null;
+    text: string;
+}
+
+[type] ComboboxChangeReason
+type ComboboxChangeReason = 'enter' | 'press' | 'blur' | 'clear' | 'escape' | 'create';
+
+[interface] ComboboxCreateRow
+interface ComboboxCreateRow {
+    kind: 'create';
+    id: string;
+    text: string;
+    active: boolean;
+}
+
+[type] ComboboxFilter
+type ComboboxFilter = 'arabic' | 'none' | ((query: string, option: ComboboxOption) => boolean);
+
+[interface] ComboboxGroupRow
+interface ComboboxGroupRow {
+    kind: 'group';
+    id: string;
+    label: string;
+}
+
+[interface] ComboboxIds
+interface ComboboxIds extends FieldIds {
+    listbox: string;
+    trigger: string;
+    clear: string;
+}
+
+[interface] ComboboxLabels
+interface ComboboxLabels {
+    required: string;
+    open: string;
+    clear: string;
+    empty: string;
+    noOptions: string;
+    loading: string;
+    loadError: string;
+    create: string;
+    results: (count: number, numerals: DisplayNumerals) => string;
+}
+
+[type] ComboboxOpenChangeReason
+type ComboboxOpenChangeReason = 'input' | 'arrow' | 'toggle' | 'focus' | 'escape' | 'commit' | 'blur' | 'outside' | 'alt-arrow' | 'programmatic';
+
+[interface] ComboboxOption
+interface ComboboxOption {
+    value: string;
+    label: string;
+    description?: string;
+    keywords?: readonly string[];
+    group?: string;
+    disabled?: boolean;
+}
+
+[type] ComboboxOptionInput
+type ComboboxOptionInput = string | ComboboxOption;
+
+[interface] ComboboxOptionRow
+interface ComboboxOptionRow {
+    kind: 'option';
+    id: string;
+    value: string;
+    option: ComboboxOption;
+    group: string | null;
+    labelParts: readonly ComboboxTextPart[];
+    description: string | null;
+    descriptionParts: readonly ComboboxTextPart[];
+    active: boolean;
+    selected: boolean;
+    disabled: boolean;
+}
+
+[type] ComboboxProps
+type ComboboxProps = ComboboxOwnProps & ControlAttributes & {
+    [data: `data-${string}`]: unknown;
+};
+
+[type] ComboboxRow
+type ComboboxRow = ComboboxGroupRow | ComboboxOptionRow | ComboboxCreateRow;
+
+[type] ComboboxSize
+type ComboboxSize = 'sm' | 'md' | 'lg';
+
+[interface] ComboboxTextPart
+interface ComboboxTextPart {
+    readonly text: string;
+    readonly match: boolean;
+}
+
+[type] ComboboxTextReason
+type ComboboxTextReason = 'input' | 'commit' | 'revert' | 'clear';
+
+[function] ContextMenu
+function ContextMenu({ label, items, onSelect, open, defaultOpen, onOpenChange, closeOnSelect, children, focusable, disabled, labels, ref, ...rest }: ContextMenuProps): import("react/jsx-runtime").JSX.Element;
+
+[type] ContextMenuProps
+type ContextMenuProps = ContextMenuOwnProps & RootDomProps<'div', ContextMenuOwnProps>;
+
+[function] Counted
+function Counted({ count, noun, fallback, oneTwo, numerals, ref, ...rest }: CountedProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] CountedEnglishNoun
+interface CountedEnglishNoun {
+    one: string;
+    other: string;
+    zero?: string;
+}
+
+[type] CountedProps
+type CountedProps = CountedOwnProps & RootDomProps<'bdi', CountedOwnProps>;
+
+[function] CurrencyField
+function CurrencyField({ ref, label, description, size, clearable, currencyDisplay, value, defaultValue, onValueChange, currency, min, max, allowNegative, labels, id, name, required, disabled, readOnly, invalid, error, validateOn, showValidation, outOfRange, decimalSeparator, transliterate, onDraftChange, ...rest }: CurrencyFieldProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] CurrencyFieldDetails
+interface CurrencyFieldDetails extends NumericFieldDetails {
+    currency: string;
+}
+
+[interface] CurrencyFieldLabels
+interface CurrencyFieldLabels extends NumericFieldLabels {
+    currency: (name: string) => string;
+    otherCurrency: (text: string, name: string) => string;
+}
+
+[type] CurrencyFieldProps
+type CurrencyFieldProps = CurrencyFieldOwnProps & NumericInputAttributes<CurrencyFieldOwnProps>;
+
+[interface] CurrencyFieldState
+interface CurrencyFieldState extends NumericField {
+    value: Money<number> | null;
+    currency: CurrencyRecord;
+    currencySymbol: string;
+    currencyName: string;
+    labels: CurrencyFieldLabels;
+}
+
+[const] DATA_GRID_CONTRACT
+const DATA_GRID_CONTRACT: AtomContract
+
+[const] DATA_GRID_LABELS
+const DATA_GRID_LABELS: {
+    readonly ar: DataGridLabels;
+    readonly en: DataGridLabels;
+}
+
+[const] DATA_GRID_SELECT_WIDTH
+const DATA_GRID_SELECT_WIDTH = 48
+
+[const] DATE_FIELD_CONTRACT
+const DATE_FIELD_CONTRACT: AtomContract
+
+[const] DATE_FIELD_LABELS
+const DATE_FIELD_LABELS: {
+    readonly ar: DateFieldLabels;
+    readonly en: DateFieldLabels;
+}
+
+[const] DATE_PICKER_CONTRACT
+const DATE_PICKER_CONTRACT: AtomContract
+
+[const] DATE_PICKER_LABELS
+const DATE_PICKER_LABELS: {
+    readonly ar: DatePickerLabels;
+    readonly en: DatePickerLabels;
+}
+
+[const] DATE_RANGE_PICKER_CONTRACT
+const DATE_RANGE_PICKER_CONTRACT: AtomContract
+
+[const] DATE_RANGE_PICKER_LABELS
+const DATE_RANGE_PICKER_LABELS: {
+    readonly ar: DateRangePickerLabels;
+    readonly en: DateRangePickerLabels;
+}
+
+[const] DATE_TEXT_CONTRACT
+const DATE_TEXT_CONTRACT: AtomContract
+
+[const] DEFAULT_DATA_GRID_STATE
+const DEFAULT_DATA_GRID_STATE: DataGridState
+
+[const] DEFAULT_TABLE_STATE
+const DEFAULT_TABLE_STATE: TableState
+
+[const] DIALOG_CONTRACT
+const DIALOG_CONTRACT: AtomContract
+
+[const] DRAWER_CONTRACT
+const DRAWER_CONTRACT: AtomContract
+
+[function] DataGrid
+function DataGrid<R>({ label, rows, columns, rowKey, state, defaultState, onStateChange, selectionMode, selectedKeys, defaultSelectedKeys, onSelectionChange, rowDisabled, onRowAction, footer, loading, visibleRows, printRows, exportOptions, initialWidth, labels, id, currency, toolbar, toolbarActions, fileName, error, onRetry, empty, ref, ...rest }: DataGridProps<R>): import("react/jsx-runtime").JSX.Element;
+
+[interface] DataGridCellContext
+interface DataGridCellContext {
+    value: unknown;
+    text: string;
+    tabIndex: 0 | -1;
+}
+
+[type] DataGridChangeReason
+type DataGridChangeReason = 'search' | 'sort' | 'group' | 'expand' | 'resize' | 'reorder' | 'visibility' | 'pin' | 'reset';
+
+[interface] DataGridColumn
+interface DataGridColumn<R> extends Omit<ColumnDef<R>, 'accessor' | 'type' | 'pin'> {
+    accessor?: (row: R) => unknown;
+    type?: DataGridColumnType;
+    currency?: string;
+    calendar?: CalendarId;
+    fractionDigits?: number;
+    percent?: boolean;
+    rowHeader?: boolean;
+    pin?: 'start' | 'end';
+    cell?: (row: R, context: DataGridCellContext) => ReactNode;
+}
+
+[type] DataGridColumnSlot
+type DataGridColumnSlot<R> = DataGridVisibleColumn<R> | DataGridGap;
+
+[type] DataGridColumnType
+type DataGridColumnType = 'text' | 'code' | 'number' | 'money' | 'date' | 'phone' | 'boolean';
+
+[class] DataGridError
+class DataGridError extends Error {
+    readonly code: 'MISSING_CURRENCY' | 'UNKNOWN_CURRENCY';
+    readonly name = "DataGridError";
+    constructor(code: 'MISSING_CURRENCY' | 'UNKNOWN_CURRENCY', message: string);
+}
+
+[interface] DataGridExportOptions
+interface DataGridExportOptions {
+    values?: 'canonical' | 'display';
+    headers?: boolean;
+    bom?: boolean;
+    formulas?: 'guard' | 'keep';
+}
+
+[interface] DataGridExportSource
+interface DataGridExportSource<R> {
+    rows: readonly R[];
+    columns: readonly DataGridColumn<R>[];
+    format: DataGridFormat;
+    yes: string;
+    no: string;
+}
+
+[interface] DataGridFormat
+interface DataGridFormat {
+    locale: string;
+    numerals: DisplayNumerals;
+    calendar: CalendarId;
+    currency: string | undefined;
+}
+
+[interface] DataGridGap
+interface DataGridGap {
+    readonly kind: 'gap';
+    readonly key: string;
+    readonly size: number;
+}
+
+[interface] DataGridLabels
+interface DataGridLabels {
+    hint: string;
+    search: string;
+    searchPlaceholder: string;
+    columns: string;
+    export: string;
+    copy: string;
+    exportCsv: string;
+    exportSelected: string;
+    exportDisplayed: string;
+    rows: (rows: number, numerals: DisplayNumerals) => string;
+    copied: (rows: number, numerals: DisplayNumerals) => string;
+    cellCopied: string;
+    copyFailed: string;
+    selected: (rows: number, numerals: DisplayNumerals) => string;
+    clearSelection: string;
+    selection: string;
+    selectAll: string;
+    selectRow: (name: string) => string;
+    sortAscending: (column: string) => string;
+    sortDescending: (column: string) => string;
+    sortNone: (column: string) => string;
+    show: string;
+    group: string;
+    fit: string;
+    pin: string;
+    pinNone: string;
+    pinStart: string;
+    pinEnd: string;
+    moveEarlier: string;
+    moveLater: string;
+    reset: string;
+    resized: (column: string, width: string) => string;
+    moved: (column: string, position: string, count: string) => string;
+    expand: (group: string) => string;
+    collapse: (group: string) => string;
+    blank: string;
+    empty: string;
+    noMatches: string;
+    clearSearch: string;
+    loading: string;
+    retry: string;
+    total: string;
+    aggregates: Readonly<Record<'avg' | 'min' | 'max' | 'count', string>>;
+    yes: string;
+    no: string;
+    printLimit: (shown: string, total: string) => string;
+}
+
+[type] DataGridPin
+type DataGridPin = 'start' | 'end' | null;
+
+[type] DataGridProps
+type DataGridProps<R> = DataGridOwnProps<R> & RootDomProps<'div', DataGridOwnProps<unknown>>;
+
+[interface] DataGridRowItem
+interface DataGridRowItem<R> {
+    readonly kind: 'row';
+    readonly key: string;
+    readonly index: number;
+    readonly item: TableRow<R>;
+}
+
+[type] DataGridRowSlot
+type DataGridRowSlot<R> = DataGridRowItem<R> | DataGridGap;
+
+[type] DataGridSelectionMode
+type DataGridSelectionMode = 'none' | 'single' | 'multiple';
+
+[type] DataGridSelectionReason
+type DataGridSelectionReason = 'toggle' | 'range' | 'all' | 'clear';
+
+[interface] DataGridState
+interface DataGridState extends TableState {
+    pins: Readonly<Record<string, DataGridPin>>;
+}
+
+[interface] DataGridText
+interface DataGridText {
+    text: string;
+    dir: 'ltr' | 'rtl' | null;
+}
+
+[interface] DataGridVisibleColumn
+interface DataGridVisibleColumn<R> {
+    readonly kind: 'column';
+    readonly key: string;
+    readonly column: DataGridColumn<R>;
+    readonly ariaIndex: number;
+    readonly width: number;
+    readonly pin: DataGridPin;
+    readonly offset: number;
+    readonly pinEdge: boolean;
+}
+
+[interface] DateEnvironmentOptions
+interface DateEnvironmentOptions {
+    locale?: DateLocale;
+    direction?: 'rtl' | 'ltr';
+    numerals?: DisplayNumerals;
+    region?: string;
+    firstDayOfWeek?: Weekday;
+    weekend?: readonly Weekday[];
+    today?: string;
+}
+
+[function] DateField
+function DateField(props: DateFieldProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] DateFieldChangeDetails
+interface DateFieldChangeDetails {
+    source: DateFieldSource;
+    calendar: CalendarId;
+    issue: DateFieldIssue | null;
+}
+
+[interface] DateFieldIssue
+interface DateFieldIssue {
+    code: DateFieldIssueCode;
+    message: string;
+}
+
+[type] DateFieldIssueCode
+type DateFieldIssueCode = 'date-incomplete' | 'date-short-year' | 'date-invalid-month' | 'date-invalid-day' | 'date-day-out-of-month' | 'date-out-of-range' | 'date-not-in-calendar' | 'invalid-date' | 'date-before-min' | 'date-after-max' | 'date-unavailable' | 'date-end-before-start' | 'date-range-unavailable';
+
+[interface] DateFieldLabels
+interface DateFieldLabels {
+    day: string;
+    month: string;
+    year: string;
+    dayPlaceholder: string;
+    monthPlaceholder: string;
+    yearPlaceholder: string;
+    empty: string;
+    required: string;
+    gregorian: string;
+    hijri: string;
+    switchToGregorian: string;
+    switchToHijri: string;
+    noHijri: string;
+}
+
+[interface] DateFieldOwnProps
+interface DateFieldOwnProps extends Omit<UseDateFieldOptions, FromScope | 'error'> {
+    label: ReactNode;
+    description?: ReactNode;
+    error?: ReactNode;
+    calendars?: readonly CalendarId[];
+    dualDisplay?: boolean;
+    name?: string;
+    autoComplete?: string;
+    suffix?: ReactNode;
+    labels?: Partial<DateFieldLabels>;
+    ref?: Ref<HTMLInputElement>;
+}
+
+[type] DateFieldProps
+type DateFieldProps = DateFieldOwnProps & Omit<ComponentPropsWithoutRef<'input'>, keyof DateFieldOwnProps | 'dir' | 'children' | 'type' | 'size'>;
+
+[interface] DateFieldSegment
+interface DateFieldSegment {
+    segment: DateSegment;
+    label: string;
+    placeholder: string;
+    text: string;
+}
+
+[type] DateFieldSource
+type DateFieldSource = 'typing' | 'step' | 'paste';
+
+[function] DatePicker
+function DatePicker({ value: valueProp, defaultValue, onValueChange, calendar: calendarProp, defaultCalendar, onCalendarChange, calendars, open: openProp, defaultOpen, onOpenChange, firstDayOfWeek, weekend, today, labels, label, min, max, isDateUnavailable, dualDisplay, required, disabled, readOnly, onKeyDown, ...rest }: DatePickerProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] DatePickerChangeDetails
+interface DatePickerChangeDetails {
+    source: DateFieldSource | 'calendar' | 'today' | 'clear';
+    calendar: CalendarId;
+    issue: DateFieldIssue | null;
+}
+
+[interface] DatePickerLabels
+interface DatePickerLabels {
+    open: string;
+    dialog: string;
+    today: string;
+    clear: string;
+}
+
+[type] DatePickerOpenReason
+type DatePickerOpenReason = CalendarPopupReason | 'today' | 'clear';
+
+[type] DatePickerProps
+type DatePickerProps = FromField & Pick<DateEnvironmentOptions, 'firstDayOfWeek' | 'weekend'> & {
+    onValueChange?: (value: string | null, details: DatePickerChangeDetails) => void;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean, details: {
+        reason: DatePickerOpenReason;
+    }) => void;
+    labels?: Partial<DatePickerLabels> & {
+        field?: Partial<DateFieldLabels>;
+        calendar?: Partial<CalendarLabels>;
+    };
+};
+
+[function] DateRangePicker
+function DateRangePicker(props: DateRangePickerProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] DateRangePickerChangeDetails
+interface DateRangePickerChangeDetails {
+    source: DateFieldSource | 'calendar' | 'preset' | 'clear';
+    calendar: CalendarId;
+    issue: DateFieldIssue | null;
+}
+
+[interface] DateRangePickerLabels
+interface DateRangePickerLabels {
+    start: string;
+    end: string;
+    open: string;
+    dialog: string;
+    clear: string;
+    presets: string;
+}
+
+[type] DateRangePickerOpenReason
+type DateRangePickerOpenReason = CalendarPopupReason | 'preset' | 'clear';
+
+[type] DateRangePickerProps
+type DateRangePickerProps = DateRangePickerOwnProps & RootDomProps<'div', DateRangePickerOwnProps>;
+
+[interface] DateRangePreset
+interface DateRangePreset {
+    label: string;
+    value: CalendarDateRange;
+}
+
+[function] DateText
+function DateText({ value, fallback, format, calendar, showOtherCalendar, numerals, ref, ...rest }: DateTextProps): import("react/jsx-runtime").JSX.Element;
+
+[type] DateTextProps
+type DateTextProps = DateTextOwnProps & RootDomProps<'time', DateTextOwnProps>;
+
+[function] Dialog
+function Dialog({ size, ...props }: DialogProps): import("react/jsx-runtime").JSX.Element;
+
+[type] DialogProps
+type DialogProps = ModalOverlayProps & {
+    size?: DialogSize;
+};
+
+[function] Drawer
+function Drawer({ side, ...props }: DrawerProps): import("react/jsx-runtime").JSX.Element;
+
+[type] DrawerProps
+type DrawerProps = ModalOverlayProps & {
+    side?: DrawerSide;
+};
+
+[function] DropdownMenu
+function DropdownMenu({ label, items, onSelect, open, defaultOpen, onOpenChange, closeOnSelect, trigger, size, disabled, placement, id, labels, ref, ...rest }: DropdownMenuProps): import("react/jsx-runtime").JSX.Element;
+
+[type] DropdownMenuProps
+type DropdownMenuProps = DropdownMenuOwnProps & RootDomProps<'div', DropdownMenuOwnProps>;
+
+[const] EMPTY_STATE_CONTRACT
+const EMPTY_STATE_CONTRACT: AtomContract
+
+[const] EMPTY_STATE_LABELS
+const EMPTY_STATE_LABELS: {
+    readonly ar: {
+        readonly emptyTitle: "لا يوجد شيء هنا بعد";
+        readonly emptyDescription: "";
+        readonly noResultsTitle: "لا توجد نتائج مطابقة";
+        readonly noResultsDescription: "يمكن تغيير كلمات البحث أو إزالة بعض عوامل التصفية.";
+    };
+    readonly en: {
+        readonly emptyTitle: "Nothing here yet";
+        readonly emptyDescription: "";
+        readonly noResultsTitle: "No matching results";
+        readonly noResultsDescription: "Try different words or remove some filters.";
+    };
+}
+
+[function] EmptyState
+function EmptyState({ reason, title, description, action, icon, headingLevel, labels, ref, ...rest }: EmptyStateProps): import("react/jsx-runtime").JSX.Element;
+
+[type] EmptyStateLabels
+type EmptyStateLabels = {
+    [K in keyof (typeof EMPTY_STATE_LABELS)['ar']]: string;
+};
+
+[type] EmptyStateProps
+type EmptyStateProps = EmptyStateOwnProps & RootDomProps<'div', EmptyStateOwnProps>;
+
+[type] EmptyStateReason
+type EmptyStateReason = 'empty' | 'no-results';
+
+[type] ExperienceDelivery
+type ExperienceDelivery = 'inline' | 'stylesheet';
+
+[function] ExperienceScope
+function ExperienceScope({ selection, brand, catalogue, delivery, paint, children, style: hostStyle, ...rest }: ExperienceScopeProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] ExperienceScopeProps
+interface ExperienceScopeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'dir' | 'lang' | 'children'> {
+    selection?: Partial<OpenExperienceSelection>;
+    brand?: string;
+    catalogue?: ExperienceCatalogue;
+    delivery?: ExperienceDelivery;
+    paint?: boolean;
+    children?: ReactNode;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[interface] ExperienceValue
+interface ExperienceValue extends ExperienceContext {
+    appearance: Appearance;
+    brand: string;
+    hourCycle?: HourCycle;
+    regional: RegionalDefaults;
+}
+
+[const] FORM_CONTRACT
+const FORM_CONTRACT: AtomContract
+
+[const] FORM_FIELD_CONTRACT
+const FORM_FIELD_CONTRACT: AtomContract
+
+[const] FORM_LABELS
+const FORM_LABELS: {
+    readonly ar: {
+        readonly checking: "جارٍ التحقق…";
+        readonly required: "مطلوب";
+    };
+    readonly en: {
+        readonly checking: "Checking…";
+        readonly required: "required";
+    };
+}
+
+[const] FORM_SUMMARY_CONTRACT
+const FORM_SUMMARY_CONTRACT: AtomContract
+
+[interface] FieldArrayBinding
+interface FieldArrayBinding {
+    rows: readonly FormRow[];
+    append(value?: unknown, options?: {
+        focus?: boolean;
+    }): void;
+    remove(row: string | number): void;
+    move(from: number, to: number): void;
+    error: string | undefined;
+    issue: FormIssue | null;
+    getGroupProps(): {
+        id: string;
+        role: 'group';
+        tabIndex: -1;
+        'aria-label': string | undefined;
+        'aria-describedby': string | undefined;
+    };
+    getErrorProps(): {
+        id: string;
+    };
+}
+
+[type] Filter
+type Filter = {
+    type: 'text';
+    column: string;
+    query: string;
+} | {
+    type: 'in';
+    column: string;
+    values: readonly unknown[];
+} | {
+    type: 'range';
+    column: string;
+    min?: number | string;
+    max?: number | string;
+} | {
+    type: 'global';
+    query: string;
+};
+
+[function] Form
+function Form<V extends object = Record<string, unknown>>({ form: given, initialValues, onSubmit, onSubmitError, validate, validateOn, messages, disabled, layout, summary, labels, children, ref, ...rest }: FormProps<V>): import("react/jsx-runtime").JSX.Element;
+
+[interface] FormApi
+interface FormApi<V extends object = Record<string, unknown>> {
+    getState(): FormState;
+    getValues(): V;
+    getValue(path: string): unknown;
+    setValue(path: string, value: unknown): void;
+    setErrors(errors: FormErrors | null | undefined): void;
+    submit(): Promise<FormSubmitResult>;
+    reset(values?: V): void;
+    focus(path: string): boolean;
+    subscribe(listener: () => void): () => void;
+    getFormProps(): {
+        ref: (element: HTMLFormElement | null) => void;
+        noValidate: true;
+        onSubmit: (event: FormEventLike) => void;
+        onReset: (event: FormEventLike) => void;
+    };
+    readonly internal: FormInternals<V>;
+}
+
+[type] FormErrors
+type FormErrors = Readonly<Record<string, FormIssue | null | undefined>>;
+
+[function] FormField
+function FormField({ name, children, kind, form, label, description, required, disabled, validate, validateOn, debounceMs, dependsOn, labels, ...rest }: FormFieldComponentProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] FormFieldBinding
+interface FormFieldBinding {
+    name: string;
+    value: any;
+    setValue: (value: unknown) => void;
+    error: string | undefined;
+    issue: FormIssue | null;
+    invalid: boolean;
+    checking: boolean;
+    touched: boolean;
+    dirty: boolean;
+    required: boolean;
+    disabled: boolean;
+    text: FormLabels;
+    getFieldProps(): FormFieldProps & {
+        value: any;
+        onValueChange: (value: unknown) => void;
+    };
+    getCheckedProps(): FormFieldProps & {
+        checked: boolean;
+        onCheckedChange: (checked: boolean) => void;
+    };
+    getInputProps<P extends object>(props?: P): P & AnyProps;
+    getCheckboxProps<P extends object>(props?: P): P & AnyProps;
+    getLabelProps(): {
+        id: string;
+        htmlFor: string;
+    };
+    getDescriptionProps(): {
+        id: string;
+    };
+    getErrorProps(): {
+        id: string;
+    };
+    getStatusProps(): {
+        role: 'status';
+    };
+}
+
+[type] FormFieldComponentProps
+type FormFieldComponentProps = FormFieldOwnProps & RootDomProps<'div', FormFieldOwnProps>;
+
+[interface] FormFieldProps
+interface FormFieldProps {
+    id: string;
+    name: string;
+    error: string | undefined;
+    required: boolean;
+    disabled: boolean;
+    onBlur: (event: FocusEvent<HTMLElement>) => void;
+}
+
+[interface] FormFieldState
+interface FormFieldState {
+    value: unknown;
+    issue: FormIssue | null;
+    checking: boolean;
+    touched: boolean;
+    dirty: boolean;
+}
+
+[type] FormIssue
+type FormIssue = string | {
+    readonly code: string;
+    readonly params?: MessageParams;
+} | {
+    readonly message: string;
+};
+
+[interface] FormLabels
+interface FormLabels {
+    checking: string;
+    required: string;
+    summary?: (count: number) => string;
+}
+
+[interface] FormMessageCatalog
+interface FormMessageCatalog {
+    has(code: unknown): boolean;
+    format(code: string, params?: MessageParams | null, options?: {
+        locale?: string;
+        numerals?: DisplayNumerals;
+    }): string;
+}
+
+[type] FormMessages
+type FormMessages = MessageDefinitions | FormMessageCatalog;
+
+[type] FormProps
+type FormProps<V extends object = Record<string, unknown>> = FormOwnProps<V> & RootDomProps<'form', FormOwnProps<V>>;
+
+[interface] FormRow
+interface FormRow {
+    key: string;
+    index: number;
+    name: string;
+}
+
+[type] FormSchema
+type FormSchema<V extends object = Record<string, unknown>> = (values: V, signal: AbortSignal) => MaybePromise<FormErrors | null | undefined>;
+
+[interface] FormState
+interface FormState {
+    submitting: boolean;
+    submitCount: number;
+    submitted: boolean;
+    dirty: boolean;
+    valid: boolean;
+    invalidPaths: readonly string[];
+    formIssues: readonly FormIssue[];
+}
+
+[function] FormSubmit
+function FormSubmit({ form, loading, disabled, onPress, ...rest }: FormSubmitProps): import("react/jsx-runtime").JSX.Element;
+
+[type] FormSubmitHandler
+type FormSubmitHandler<V extends object> = (values: V, form: FormApi<V>) => unknown;
+
+[type] FormSubmitProps
+type FormSubmitProps = Omit<ButtonProps, 'form' | 'type'> & {
+    form?: FormApi<any>;
+};
+
+[type] FormSubmitResult
+type FormSubmitResult = {
+    ok: true;
+} | {
+    ok: false;
+    reason: 'invalid';
+    firstInvalid: string | null;
+} | {
+    ok: false;
+    reason: 'error';
+    error: unknown;
+} | {
+    ok: false;
+    reason: 'reset';
+};
+
+[function] FormSummary
+function FormSummary({ form, labels, ref, ...rest }: FormSummaryProps): import("react/jsx-runtime").JSX.Element | null;
+
+[interface] FormSummaryBinding
+interface FormSummaryBinding {
+    title: string;
+    entries: readonly FormSummaryEntry[];
+}
+
+[interface] FormSummaryEntry
+interface FormSummaryEntry {
+    path: string | null;
+    label: ReactNode;
+    row: string | null;
+    message: string;
+    href: string;
+    focus(): void;
+}
+
+[type] FormSummaryProps
+type FormSummaryProps = FormSummaryOwnProps & RootDomProps<'div', FormSummaryOwnProps>;
+
+[type] FormValidateOn
+type FormValidateOn = 'change' | 'blur' | 'submit';
+
+[type] FormValidator
+type FormValidator = (value: any, values: Readonly<Record<string, any>>, signal: AbortSignal) => MaybePromise<FormIssue | null | undefined>;
+
+[const] HEADING_CONTRACT
+const HEADING_CONTRACT: AtomContract
+
+[const] HIGHLIGHT_CONTRACT
+const HIGHLIGHT_CONTRACT: AtomContract
+
+[function] Heading
+function Heading({ level, size, weight, ref, ...props }: HeadingProps): import("react/jsx-runtime").JSX.Element;
+
+[type] HeadingProps
+type HeadingProps = HeadingOwnProps & RootDomProps<'h2', HeadingOwnProps>;
+
+[function] Highlight
+function Highlight({ text, query, ranges, ref, ...rest }: HighlightProps): import("react/jsx-runtime").JSX.Element;
+
+[type] HighlightProps
+type HighlightProps = HighlightOwnProps & RootDomProps<'bdi', HighlightOwnProps>;
+
+[const] IBAN_FIELD_CONTRACT
+const IBAN_FIELD_CONTRACT: AtomContract
+
+[const] IBAN_FIELD_LABELS
+const IBAN_FIELD_LABELS: {
+    readonly ar: {
+        readonly required: "مطلوب";
+    };
+    readonly en: {
+        readonly required: "required";
+    };
+}
+
+[const] ICONS
+const ICONS: Readonly<Record<"menu" | "search" | "filter" | "sort" | "copy" | "more" | "calendar" | "error" | "home" | "check" | "close" | "info" | "success" | "warning" | "chevron-start" | "chevron-end" | "chevron-up" | "chevron-down" | "chevrons-up-down" | "arrow-start" | "arrow-end" | "arrow-up" | "arrow-down" | "external-link" | "undo" | "redo" | "reply" | "plus" | "minus" | "refresh" | "edit" | "trash" | "download" | "upload" | "print" | "settings" | "clock" | "user" | "users" | "phone" | "mail" | "eye" | "eye-off" | "lock" | "cart" | "receipt" | "cash" | "card" | "barcode", IconDefinition>>
+
+[const] ICON_BUTTON_CONTRACT
+const ICON_BUTTON_CONTRACT: AtomContract
+
+[const] ICON_CONTRACT
+const ICON_CONTRACT: AtomContract
+
+[const] ICON_NAMES
+const ICON_NAMES: readonly IconName[]
+
+[function] IbanField
+function IbanField({ label, value, defaultValue, onValueChange, onStatusChange, validateOn, name, placeholder, labels, id, description, error, invalid, required, disabled, readOnly, ref, ...rest }: IbanFieldProps): import("react/jsx-runtime").JSX.Element;
+
+[type] IbanFieldDetails
+type IbanFieldDetails = IbanResult;
+
+[interface] IbanFieldLabels
+interface IbanFieldLabels {
+    required: string;
+}
+
+[type] IbanFieldProps
+type IbanFieldProps = IbanFieldOwnProps & RootDomProps<'input', IbanFieldOwnProps>;
+
+[type] IbanFieldValidation
+type IbanFieldValidation = FieldValidation;
+
+[function] Icon
+function Icon({ name, children, label, size, mirror, ref, ...rest }: IconProps): import("react/jsx-runtime").JSX.Element;
+
+[function] IconButton
+function IconButton({ tooltip, ...props }: IconButtonProps): import("react/jsx-runtime").JSX.Element;
+
+[type] IconButtonProps
+type IconButtonProps = IconButtonOwnProps & RootDomProps<'button', IconButtonOwnProps>;
+
+[interface] IconDefinition
+interface IconDefinition {
+    readonly d: string;
+    readonly dots?: string;
+    readonly mirror: IconMirror;
+    readonly rule: string;
+    readonly reason: string;
+}
+
+[type] IconMirror
+type IconMirror = 'auto' | 'never';
+
+[type] IconName
+type IconName = keyof typeof ICONS;
+
+[type] IconProps
+type IconProps = IconOwnProps & RootDomProps<'svg', IconOwnProps>;
+
+[function] InlineMessage
+function InlineMessage(props: InlineMessageProps): import("react/jsx-runtime").JSX.Element;
+
+[type] InlineMessageProps
+type InlineMessageProps = Omit<AlertProps, 'variant'>;
+
+[const] KBD_CONTRACT
+const KBD_CONTRACT: AtomContract
+
+[function] Kbd
+function Kbd({ children, ref, ...rest }: KbdProps): import("react/jsx-runtime").JSX.Element;
+
+[type] KbdProps
+type KbdProps = KbdOwnProps & RootDomProps<'kbd', KbdOwnProps>;
+
+[interface] KeypadKey
+interface KeypadKey {
+    id: KeypadKeyId;
+    kind: 'digit' | 'decimal' | 'backspace' | 'clear' | 'quick';
+    text: string;
+    name: string;
+}
+
+[type] KeypadKeyId
+type KeypadKeyId = KeypadDigit | 'decimal' | 'backspace' | 'clear' | `quick-${number}`;
+
+[type] KeypadLayout
+type KeypadLayout = 'phone' | 'calculator';
+
+[const] LINK_CONTRACT
+const LINK_CONTRACT: AtomContract
+
+[const] LINK_LABELS
+const LINK_LABELS: {
+    readonly ar: {
+        readonly external: "رابط خارجي";
+        readonly newTab: "يفتح في تبويب جديد";
+    };
+    readonly en: {
+        readonly external: "external link";
+        readonly newTab: "opens in a new tab";
+    };
+}
+
+[const] LISTBOX_CONTRACT
+const LISTBOX_CONTRACT: AtomContract
+
+[const] LTR_ISLAND_CONTRACT
+const LTR_ISLAND_CONTRACT: AtomContract
+
+[function] Link
+function Link({ href, children, external, tone, underline, disabled, render, labels, target, rel, onClick, ref, ...rest }: LinkProps): import("react/jsx-runtime").JSX.Element;
+
+[type] LinkLabels
+type LinkLabels = {
+    [K in keyof (typeof LINK_LABELS)['ar']]: string;
+};
+
+[type] LinkProps
+type LinkProps = LinkOwnProps & RootDomProps<'a', LinkOwnProps>;
+
+[type] LinkRenderProps
+type LinkRenderProps = ComponentPropsWithRef<'a'>;
+
+[function] Listbox
+function Listbox<V extends string = string>(props: ListboxCommonProps<V> & ListboxSingleValue<V>): ReactElement;
+function Listbox<V extends string = string>(props: ListboxCommonProps<V> & ListboxMultipleValue<V>): ReactElement;
+function Listbox<V extends string = string>(props: ListboxProps<V>): ReactElement;
+
+[interface] ListboxChangeDetails
+interface ListboxChangeDetails<V extends string = string> {
+    reason: ListboxChangeReason;
+    options: readonly ListboxOption<V>[];
+}
+
+[type] ListboxChangeReason
+type ListboxChangeReason = 'press' | 'keyboard' | 'typeahead' | 'tab' | 'clear' | 'reset' | 'autofill';
+
+[interface] ListboxElementProps
+interface ListboxElementProps {
+    ref: (element: HTMLElement | null) => void;
+    id: string;
+    role: 'listbox';
+    tabIndex: 0 | -1;
+    'aria-labelledby': string;
+    'aria-describedby': string | undefined;
+    'aria-invalid': true | undefined;
+    'aria-required': true | undefined;
+    'aria-readonly': true | undefined;
+    'aria-disabled': true | undefined;
+    'aria-busy': true | undefined;
+    'aria-multiselectable': true | undefined;
+    'aria-orientation': 'horizontal' | undefined;
+    'aria-activedescendant': string | undefined;
+    onKeyDown: (event: KeyboardEvent) => void;
+    onFocus: (event: FocusEvent) => void;
+    onBlur: (event: FocusEvent) => void;
+    onMouseDown: (event: MouseEvent) => void;
+}
+
+[interface] ListboxGroupNode
+interface ListboxGroupNode<V extends string = string> {
+    readonly kind: 'group';
+    readonly label: string;
+    readonly index: number;
+    readonly options: readonly ListboxOptionNode<V>[];
+}
+
+[interface] ListboxInputProps
+interface ListboxInputProps {
+    ref: (element: HTMLInputElement | null) => void;
+    type: 'text';
+    name: string | undefined;
+    form: string | undefined;
+    value: string;
+    required: boolean;
+    disabled: boolean;
+    autoComplete: string;
+    tabIndex: -1;
+    'aria-hidden': true;
+    style: CSSProperties;
+    onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+    onInvalid: (event: FormEvent<HTMLInputElement>) => void;
+    onFocus: (event: FocusEvent<HTMLInputElement>) => void;
+}
+
+[interface] ListboxLabels
+interface ListboxLabels {
+    required: string;
+    empty: string;
+    loading: string;
+}
+
+[type] ListboxNode
+type ListboxNode<V extends string = string> = ListboxOptionNode<V> | ListboxGroupNode<V>;
+
+[interface] ListboxOption
+interface ListboxOption<V extends string = string> {
+    value: V;
+    label: string;
+    description?: string;
+    group?: string;
+    disabled?: boolean;
+}
+
+[type] ListboxOptionInput
+type ListboxOptionInput<V extends string = string> = V | ListboxOption<V>;
+
+[interface] ListboxOptionNode
+interface ListboxOptionNode<V extends string = string> {
+    readonly kind: 'option';
+    readonly option: ListboxOption<V>;
+    readonly index: number;
+}
+
+[interface] ListboxOptionProps
+interface ListboxOptionProps {
+    id: string | undefined;
+    role: 'option';
+    'aria-selected': boolean;
+    'aria-disabled': true | undefined;
+    'data-selected': '' | undefined;
+    'data-active': '' | undefined;
+    'data-focus-visible': '' | undefined;
+    'data-disabled': '' | undefined;
+    onClick: (event: MouseEvent) => void;
+    onPointerMove: (event: PointerEvent) => void;
+}
+
+[type] ListboxProps
+type ListboxProps<V extends string = string> = ListboxCommonProps<V> & ListboxValueProps<V>;
+
+[function] LtrIsland
+function LtrIsland({ children, mono, wrap, ref, ...rest }: LtrIslandProps): import("react/jsx-runtime").JSX.Element;
+
+[type] LtrIslandProps
+type LtrIslandProps = LtrIslandOwnProps & RootDomProps<'bdi', LtrIslandOwnProps>;
+
+[const] MARKDOWN_MESSAGE_CONTRACT
+const MARKDOWN_MESSAGE_CONTRACT: AtomContract
+
+[const] MENU_CONTRACT
+const MENU_CONTRACT: AtomContract
+
+[const] MENU_LABELS
+const MENU_LABELS: {
+    readonly ar: {
+        readonly empty: "لا توجد إجراءات متاحة";
+        readonly contextHint: "لفتح قائمة الإجراءات اضغط Shift+F10";
+    };
+    readonly en: {
+        readonly empty: "No actions available";
+        readonly contextHint: "Press Shift+F10 to open the actions menu";
+    };
+}
+
+[function] MarkdownMessage
+function MarkdownMessage({ text, streaming, format, patience, headingLevel, resolveHref, labels, ref, ...rest }: MarkdownMessageProps): import("react/jsx-runtime").JSX.Element;
+
+[type] MarkdownMessageProps
+type MarkdownMessageProps = MarkdownMessageOwnProps & RootDomProps<'div', MarkdownMessageOwnProps>;
+
+[interface] MenuActionItem
+interface MenuActionItem extends MenuItemCommon {
+    type?: 'item';
+    key?: string;
+    tone?: MenuItemTone;
+    onSelect?: () => void;
+    items?: readonly MenuItem[];
+}
+
+[interface] MenuCheckboxItem
+interface MenuCheckboxItem extends MenuItemCommon {
+    type: 'checkbox';
+    key?: string;
+    checked?: boolean;
+    defaultChecked?: boolean;
+    onCheckedChange?: (checked: boolean) => void;
+}
+
+[interface] MenuController
+interface MenuController {
+    readonly open: boolean;
+    readonly levels: readonly MenuLevel[];
+    readonly dir: 'rtl' | 'ltr';
+    setOpen(open: boolean): void;
+    getMenuProps(level: MenuLevel): DivProps & {
+        ref?: RefCallback<HTMLElement>;
+    };
+    getItemProps(item: MenuEntryItem): DivProps;
+    getItemDescriptionProps(item: MenuEntryItem): DivProps;
+    getItemShortcutProps(item: MenuEntryItem): DivProps;
+    getGroupProps(group: MenuEntryGroup): DivProps;
+    getGroupLabelProps(group: MenuEntryGroup): DivProps;
+    getSeparatorProps(): DivProps;
+    readonly internals: MenuInternals;
+}
+
+[type] MenuEntry
+type MenuEntry = MenuEntryItem | MenuEntryGroup | {
+    readonly type: 'separator';
+    readonly key: string;
+};
+
+[interface] MenuEntryGroup
+interface MenuEntryGroup {
+    readonly type: 'group';
+    readonly key: string;
+    readonly index: number;
+    readonly label: string;
+    readonly items: readonly MenuEntryItem[];
+}
+
+[interface] MenuEntryItem
+interface MenuEntryItem {
+    readonly type: 'item';
+    readonly key: string;
+    readonly kind: 'item' | 'checkbox' | 'radio';
+    readonly label: string;
+    readonly description?: string;
+    readonly shortcut?: string;
+    readonly icon?: ReactNode;
+    readonly tone: MenuItemTone;
+    readonly disabled: boolean;
+    readonly active: boolean;
+    readonly checked: boolean | null;
+    readonly hasSubmenu: boolean;
+    readonly expanded: boolean;
+}
+
+[interface] MenuGroup
+interface MenuGroup {
+    type: 'group';
+    key?: string;
+    label: string;
+    items: readonly (string | MenuActionItem | MenuCheckboxItem)[];
+}
+
+[type] MenuItem
+type MenuItem = string | MenuActionItem | MenuCheckboxItem | MenuRadioGroup | MenuGroup | MenuSeparator;
+
+[type] MenuItemTone
+type MenuItemTone = 'neutral' | 'danger';
+
+[type] MenuLabels
+type MenuLabels = {
+    [K in keyof (typeof MENU_LABELS)['ar']]: string;
+};
+
+[interface] MenuLevel
+interface MenuLevel {
+    readonly level: number;
+    readonly parentKey: string | null;
+    readonly label: string;
+    readonly entries: readonly MenuEntry[];
+    readonly hasIcons: boolean;
+    readonly hasIndicators: boolean;
+}
+
+[type] MenuOpenChangeReason
+type MenuOpenChangeReason = 'trigger' | 'context-menu' | 'escape' | 'select' | 'tab' | 'outside' | 'blur' | 'programmatic';
+
+[interface] MenuPosition
+interface MenuPosition {
+    readonly style: CSSProperties;
+    readonly placement: Placement;
+    readonly positioned: boolean;
+}
+
+[interface] MenuRadioGroup
+interface MenuRadioGroup {
+    type: 'radio-group';
+    key?: string;
+    label: string;
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string) => void;
+    items: readonly MenuRadioItem[];
+}
+
+[interface] MenuRadioItem
+interface MenuRadioItem extends MenuItemCommon {
+    value: string;
+}
+
+[interface] MenuSeparator
+interface MenuSeparator {
+    type: 'separator';
+}
+
+[interface] MessageBlock
+interface MessageBlock {
+    kind: BlockKind | 'line';
+    source: string;
+    dir: TextDirection | undefined;
+    closed: boolean;
+    pending: boolean;
+    level?: number;
+    lang?: string;
+    items?: MessageItem[];
+    rows?: MessageCell[][];
+    aligns?: CellAlign[];
+}
+
+[interface] MessageCell
+interface MessageCell {
+    text: string;
+    dir: TextDirection | undefined;
+}
+
+[type] MessageCellAlign
+type CellAlign = 'start' | 'center' | 'end' | undefined;
+  (declared as CellAlign)
+
+[type] MessageFormat
+type MessageFormat = 'markdown' | 'plain';
+
+[interface] MessageItem
+interface MessageItem {
+    text: string;
+    marker: string;
+    indent: number;
+    dir: TextDirection | undefined;
+    pending: boolean;
+}
+
+[const] NUMBER_FIELD_CONTRACT
+const NUMBER_FIELD_CONTRACT: AtomContract
+
+[const] NUMERIC_KEYPAD_CONTRACT
+const NUMERIC_KEYPAD_CONTRACT: AtomContract
+
+[const] NUM_CONTRACT
+const NUM_CONTRACT: AtomContract
+
+[function] Num
+function Num({ value, fallback, grouping, minFractionDigits, maxFractionDigits, rounding, percent, signDisplay, numerals, ref, ...rest }: NumProps): import("react/jsx-runtime").JSX.Element;
+
+[type] NumProps
+type NumProps = NumOwnProps & RootDomProps<'bdi', NumOwnProps>;
+
+[function] NumberField
+function NumberField({ ref, label, description, size, clearable, stepButtons, value, defaultValue, onValueChange, min, max, step, maxFractionDigits, minFractionDigits, maxIntegerDigits, grouping, allowNegative, labels, id, name, required, disabled, readOnly, invalid, error, validateOn, showValidation, outOfRange, decimalSeparator, transliterate, onDraftChange, ...rest }: NumberFieldProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] NumberFieldDetails
+interface NumberFieldDetails extends NumericFieldDetails {
+    number: LossyNumber | null;
+}
+
+[type] NumberFieldProps
+type NumberFieldProps = NumberFieldOwnProps & NumericInputAttributes<NumberFieldOwnProps>;
+
+[interface] NumberFieldState
+interface NumberFieldState extends NumericField {
+    value: Decimal | null;
+}
+
+[type] NumericChangeReason
+type NumericChangeReason = 'input' | 'paste' | 'clear' | 'suggestion' | 'escape' | 'step' | 'blur' | 'clamp' | 'reset';
+
+[interface] NumericField
+interface NumericField {
+    getInputProps: (own?: InputProps) => InputProps & {
+        ref: Ref<HTMLInputElement>;
+    };
+    getLabelProps: () => {
+        id: string;
+        htmlFor: string;
+    };
+    getDescriptionProps: () => {
+        id: string;
+    };
+    getErrorProps: () => {
+        id: string;
+    };
+    getMessagesProps: () => {
+        'aria-live': 'polite';
+    };
+    getClearButtonProps: (own?: ButtonProps) => ButtonProps;
+    getIncrementButtonProps: (own?: ButtonProps) => ButtonProps;
+    getDecrementButtonProps: (own?: ButtonProps) => ButtonProps;
+    getSuggestionsProps: () => {
+        role: 'group';
+        'aria-label': string;
+    };
+    getHiddenInputProps: () => {
+        type: 'hidden';
+        name: string;
+        value: string;
+        disabled: boolean;
+    } | null;
+    ids: FieldIds;
+    text: string;
+    status: NumericInputStatus;
+    error: ReactNode;
+    errorCode: 'required' | NumericInputError['code'] | null;
+    invalid: boolean;
+    suggestions: readonly NumericSuggestion[];
+    notice: string | null;
+    announcement: string | null;
+    labels: NumericFieldLabels;
+    validate: () => boolean;
+    clear: () => void;
+    step: (direction: 1 | -1, multiplier?: number) => void;
+    focus: () => void;
+}
+
+[interface] NumericFieldDetails
+interface NumericFieldDetails {
+    reason: NumericChangeReason;
+    text: string;
+    status: NumericInputStatus;
+    canonical: string | null;
+    error: NumericInputError | null;
+    suggestions: readonly NumberSuggestion[];
+    paste: PasteReport | null;
+}
+
+[interface] NumericFieldLabels
+interface NumericFieldLabels {
+    required: string;
+    clear: string;
+    increment: string;
+    decrement: string;
+    suggestions: string;
+    commaAsDecimal: string;
+    commaAsGrouping: string;
+    pasteCleaned: (removed: string, invisible: boolean) => string;
+    pasteRejected: string;
+    clampedToMin: (bound: string) => string;
+    clampedToMax: (bound: string) => string;
+    atMin: (bound: string) => string;
+    atMax: (bound: string) => string;
+}
+
+[interface] NumericFieldOptions
+interface NumericFieldOptions extends NumericEnvironmentOptions {
+    id?: string;
+    name?: string;
+    required?: boolean;
+    disabled?: boolean;
+    readOnly?: boolean;
+    invalid?: boolean;
+    error?: ReactNode;
+    description?: ReactNode;
+    validateOn?: 'blur' | 'change';
+    showValidation?: boolean;
+    outOfRange?: 'error' | 'clamp';
+    decimalSeparator?: '.' | ',';
+    transliterate?: boolean;
+    onDraftChange?: (details: NumericFieldDetails) => void;
+    inputRef?: Ref<HTMLInputElement>;
+    scheduler?: NumericScheduler;
+}
+
+[function] NumericKeypad
+function NumericKeypad({ target, value, defaultValue, onValueChange, layout, currency, maxFractionDigits, min, max, quickAmounts, quickAmountMode, disabled, label, labels, size, name, ref, ...rest }: NumericKeypadProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] NumericKeypadDetails
+interface NumericKeypadDetails {
+    key: KeypadKeyId | null;
+    canonical: string | null;
+    text: string;
+}
+
+[interface] NumericKeypadLabels
+interface NumericKeypadLabels {
+    decimal: string;
+    backspace: string;
+    clear: string;
+    keypad: string;
+    quickAmounts: string;
+    empty: string;
+}
+
+[type] NumericKeypadProps
+type NumericKeypadProps = NumericKeypadOwnProps & RootDomProps<'div', NumericKeypadOwnProps>;
+
+[interface] NumericKeypadState
+interface NumericKeypadState {
+    keys: readonly KeypadKey[];
+    getKeyProps: (id: KeypadKeyId, own?: ButtonProps) => ButtonProps;
+    getKeypadProps: () => {
+        role: 'group';
+        'aria-label': string;
+        onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+    };
+    getInputProps: (own?: InputProps) => InputProps & {
+        ref: Ref<HTMLInputElement>;
+        inputMode: 'none';
+    };
+    press: (id: KeypadKeyId) => void;
+    reset: () => void;
+    value: Decimal | null;
+    display: string;
+    zero: string;
+    unit: string | null;
+    message: string | null;
+    announcement: string;
+    labels: NumericKeypadLabels;
+}
+
+[interface] NumericScheduler
+interface NumericScheduler {
+    setTimeout(callback: () => void, ms: number): unknown;
+    clearTimeout(handle: unknown): void;
+}
+
+[interface] NumericSuggestion
+interface NumericSuggestion {
+    key: string;
+    text: string;
+    meaning: string;
+    choose: () => void;
+}
+
+[const] ORDER_LINE_CONTRACT
+const ORDER_LINE_CONTRACT: AtomContract
+
+[const] ORDER_SUMMARY_CONTRACT
+const ORDER_SUMMARY_CONTRACT: AtomContract
+
+[const] OTP_FIELD_CONTRACT
+const OTP_FIELD_CONTRACT: AtomContract
+
+[const] OTP_FIELD_LABELS
+const OTP_FIELD_LABELS: {
+    readonly ar: {
+        readonly required: "مطلوب";
+    };
+    readonly en: {
+        readonly required: "required";
+    };
+}
+
+[const] OVERLAY_LABELS
+const OVERLAY_LABELS: {
+    readonly ar: {
+        readonly close: "إغلاق";
+    };
+    readonly en: {
+        readonly close: "Close";
+    };
+}
+
+[function] OrderLine
+function OrderLine({ name, quantity, unit, unitPrice, note, discount, rounding, actions, labels: overrides, ref, ...rest }: OrderLineProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] OrderLineLabels
+interface OrderLineLabels extends Pick<ReceiptLabels, 'quantity' | 'unitPrice' | 'lineTotal' | 'lineDiscount'> {
+}
+
+[type] OrderLineProps
+type OrderLineProps = OrderLineOwnProps & RootDomProps<'li', OrderLineOwnProps>;
+
+[function] OrderSummary
+function OrderSummary({ lines, discount, tax, rounding, totals: given, currency, label, headingLevel, renderActions, labels: overrides, ref, ...rest }: OrderSummaryProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] OrderSummaryLabels
+interface OrderSummaryLabels extends OrderLineLabels, Pick<ReceiptLabels, 'subtotal' | 'discount' | 'net' | 'tax' | 'untaxed' | 'total'> {
+    order: string;
+    empty: string;
+}
+
+[interface] OrderSummaryLine
+interface OrderSummaryLine extends ReceiptLine {
+    id?: string | number;
+}
+
+[type] OrderSummaryProps
+type OrderSummaryProps = OrderSummaryOwnProps & RootDomProps<'section', OrderSummaryOwnProps>;
+
+[function] OtpField
+function OtpField({ label, value, defaultValue, onValueChange, onComplete, length, type, paste, validateOn, name, labels, id, description, error, invalid, required, disabled, readOnly, autoFocus, ref, ...rest }: OtpFieldProps): import("react/jsx-runtime").JSX.Element;
+
+[type] OtpFieldCell
+type OtpFieldCell = OtpCell;
+
+[interface] OtpFieldLabels
+interface OtpFieldLabels {
+    required: string;
+}
+
+[type] OtpFieldProps
+type OtpFieldProps = OtpFieldOwnProps & RootDomProps<'div', OtpFieldOwnProps>;
+
+[const] PAGINATION_CONTRACT
+const PAGINATION_CONTRACT: AtomContract
+
+[const] PAGINATION_LABELS
+const PAGINATION_LABELS: {
+    ar: PaginationLabels;
+    en: PaginationLabels;
+}
+
+[const] PERCENT_FIELD_CONTRACT
+const PERCENT_FIELD_CONTRACT: AtomContract
+
+[const] PHONE_FIELD_CONTRACT
+const PHONE_FIELD_CONTRACT: AtomContract
+
+[const] PHONE_FIELD_LABELS
+const PHONE_FIELD_LABELS: {
+    readonly ar: {
+        readonly required: "مطلوب";
+        readonly region: "الدولة";
+        readonly regions: {
+            readonly EG: "مصر";
+            readonly SA: "السعودية";
+        };
+    };
+    readonly en: {
+        readonly required: "required";
+        readonly region: "Country";
+        readonly regions: {
+            readonly EG: "Egypt";
+            readonly SA: "Saudi Arabia";
+        };
+    };
+}
+
+[const] POPOVER_CONTRACT
+const POPOVER_CONTRACT: AtomContract
+
+[const] PROGRESS_CONTRACT
+const PROGRESS_CONTRACT: AtomContract
+
+[const] PROGRESS_LABELS
+const PROGRESS_LABELS: {
+    readonly ar: {
+        readonly indeterminate: "جارٍ التنفيذ";
+    };
+    readonly en: {
+        readonly indeterminate: "In progress";
+    };
+}
+
+[const] PROMPT_INPUT_CONTRACT
+const PROMPT_INPUT_CONTRACT: AtomContract
+
+[const] PROMPT_INPUT_LABELS
+const PROMPT_INPUT_LABELS: {
+    readonly ar: PromptInputLabels;
+    readonly en: PromptInputLabels;
+}
+
+[function] Pagination
+function Pagination(props: PaginationProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] PaginationChangeDetails
+interface PaginationChangeDetails {
+    reason: PaginationChangeReason;
+    pageSize: number;
+    offset: number;
+}
+
+[type] PaginationChangeReason
+type PaginationChangeReason = 'page' | 'previous' | 'next' | 'jump' | 'page-size';
+
+[interface] PaginationControlProps
+interface PaginationControlProps {
+    type?: 'button';
+    href?: string;
+    role?: 'link';
+    tabIndex?: number;
+    'aria-label': string;
+    'aria-current'?: 'page';
+    'aria-disabled'?: true;
+    onClick: (event: MouseEvent<HTMLElement>) => void;
+}
+
+[interface] PaginationLabels
+interface PaginationLabels {
+    navigation: string;
+    previous: string;
+    next: string;
+    page: (page: string) => string;
+    range: (range: {
+        text: string;
+        from: number | null;
+        to: number | null;
+        total: number | null;
+    }) => string;
+    pageSize: string;
+    jump: string;
+    jumpError: (first: string, last: string | null) => string;
+}
+
+[type] PaginationProps
+type PaginationProps = PaginationOwnProps & RootDomProps<'nav', PaginationOwnProps>;
+
+[interface] PaginationState
+interface PaginationState {
+    model: PaginationModel;
+    page: number;
+    pageSize: number;
+    numerals: DisplayNumerals;
+    labels: PaginationLabels;
+    rangeText: string;
+    positionText: string;
+    jumpError: string | null;
+    goTo: (page: number) => void;
+    formatPage: (page: number) => string;
+    chevrons: {
+        previous: 'left' | 'right';
+        next: 'left' | 'right';
+    };
+    getNavigationProps: () => {
+        'aria-label': string;
+    };
+    getPageProps: (page: number) => PaginationControlProps;
+    getPreviousProps: () => PaginationControlProps;
+    getNextProps: () => PaginationControlProps;
+    getPageSizeProps: () => {
+        id: string;
+        value: number;
+        disabled: boolean | undefined;
+        onChange: (event: ChangeEvent<HTMLSelectElement>) => void;
+    };
+    getJumpInputProps: () => {
+        id: string;
+        type: 'text';
+        inputMode: 'numeric';
+        enterKeyHint: 'go';
+        autoComplete: 'off';
+        value: string;
+        disabled: boolean | undefined;
+        'aria-invalid'?: true;
+        'aria-describedby'?: string;
+        onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+        onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
+    };
+    getJumpErrorProps: () => {
+        id: string;
+        role: 'alert';
+    };
+}
+
+[function] PercentField
+function PercentField({ ref, label, description, size, clearable, value, defaultValue, onValueChange, min, max, step, maxFractionDigits, minFractionDigits, allowNegative, labels, id, name, required, disabled, readOnly, invalid, error, validateOn, showValidation, outOfRange, decimalSeparator, transliterate, onDraftChange, ...rest }: PercentFieldProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] PercentFieldDetails
+interface PercentFieldDetails extends NumericFieldDetails {
+    percent: Decimal | null;
+    number: LossyNumber | null;
+}
+
+[interface] PercentFieldLabels
+interface PercentFieldLabels extends NumericFieldLabels {
+    percent: string;
+}
+
+[type] PercentFieldProps
+type PercentFieldProps = PercentFieldOwnProps & NumericInputAttributes<PercentFieldOwnProps>;
+
+[interface] PercentFieldState
+interface PercentFieldState extends NumericField {
+    value: Decimal | null;
+    percentSign: string;
+    labels: PercentFieldLabels;
+}
+
+[function] PhoneField
+function PhoneField({ label, value, defaultValue, onValueChange, onStatusChange, region, regions, types, validateOn, name, placeholder, labels, id, description, error, invalid, required, disabled, readOnly, ref, ...rest }: PhoneFieldProps): import("react/jsx-runtime").JSX.Element;
+
+[type] PhoneFieldDetails
+type PhoneFieldDetails = ParsedPhone;
+
+[interface] PhoneFieldLabels
+interface PhoneFieldLabels {
+    required: string;
+    region: string;
+    regions: Readonly<Record<string, string>>;
+}
+
+[type] PhoneFieldProps
+type PhoneFieldProps = PhoneFieldOwnProps & RootDomProps<'input', PhoneFieldOwnProps>;
+
+[type] PhoneFieldValidation
+type PhoneFieldValidation = FieldValidation;
+
+[function] Popover
+function Popover({ trigger, children, title, 'aria-label': ariaLabel, open: openProp, defaultOpen, onOpenChange, placement, offset, id, ref, ...rest }: PopoverProps): import("react/jsx-runtime").JSX.Element;
+
+[type] PopoverProps
+type PopoverProps = PopoverOwnProps & RootDomProps<'div', PopoverOwnProps>;
+
+[function] Progress
+function Progress({ label, value, min, max, fractionDigits, formatValue, showValue, size, description, error, labels, id, ref, ...rest }: ProgressProps): import("react/jsx-runtime").JSX.Element;
+
+[type] ProgressLabels
+type ProgressLabels = {
+    indeterminate: string;
+};
+
+[type] ProgressProps
+type ProgressProps = ProgressOwnProps & RootDomProps<'div', ProgressOwnProps>;
+
+[interface] ProgressReading
+interface ProgressReading {
+    value: number | null;
+    min: number;
+    max: number;
+    percent: number | null;
+    text: string;
+}
+
+[type] ProgressSize
+type ProgressSize = 'sm' | 'md' | 'lg';
+
+[function] PromptInput
+function PromptInput({ label, attachments, actions, labels, onSubmit, streaming, onStop, allowEmpty, submitOnEnter, value, defaultValue, onValueChange, maxLength, contentDirection, description, error, invalid, disabled, readOnly, placeholder, rows, maxRows, id, ref, ...rest }: PromptInputProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] PromptInputLabels
+interface PromptInputLabels {
+    send: string;
+    stop: string;
+}
+
+[type] PromptInputProps
+type PromptInputProps = PromptInputOwnProps & RootDomProps<'textarea', PromptInputOwnProps>;
+
+[const] QUANTITY_FIELD_CONTRACT
+const QUANTITY_FIELD_CONTRACT: AtomContract
+
+[function] QuantityField
+function QuantityField({ ref, label, description, size, clearable, value, defaultValue, onValueChange, min, max, step, scheduler, labels, id, name, required, disabled, readOnly, invalid, error, validateOn, showValidation, outOfRange, decimalSeparator, transliterate, onDraftChange, ...rest }: QuantityFieldProps): import("react/jsx-runtime").JSX.Element;
+
+[type] QuantityFieldProps
+type QuantityFieldProps = QuantityFieldOwnProps & NumericInputAttributes<QuantityFieldOwnProps>;
+
+[interface] QuantityFieldState
+interface QuantityFieldState extends NumericField {
+    value: number | null;
+}
+
+[const] RADIO_GROUP_CONTRACT
+const RADIO_GROUP_CONTRACT: AtomContract
+
+[const] RANGE_SLIDER_CONTRACT
+const RANGE_SLIDER_CONTRACT: AtomContract
+
+[const] RECEIPT_CONTRACT
+const RECEIPT_CONTRACT: AtomContract
+
+[function] RadioGroup
+function RadioGroup<V extends string = string>({ label, options, value, defaultValue, onValueChange, description, error, invalid, orientation, required, disabled, name, id, labels, ref, ...rest }: RadioGroupProps<V>): import("react/jsx-runtime").JSX.Element;
+
+[type] RadioGroupProps
+type RadioGroupProps<V extends string = string> = RadioGroupOwnProps<V> & RootDomProps<'fieldset', RadioGroupOwnProps>;
+
+[interface] RadioOption
+interface RadioOption<V extends string = string> {
+    value: V;
+    label: ReactNode;
+    description?: ReactNode;
+    disabled?: boolean;
+}
+
+[function] RangeCalendar
+function RangeCalendar(props: RangeCalendarProps): import("react/jsx-runtime").JSX.Element;
+
+[type] RangeCalendarProps
+type RangeCalendarProps = CalendarOwnProps & RangeOptions & RootDomProps<'div', CalendarOwnProps & RangeOptions>;
+
+[function] RangeSlider
+function RangeSlider(props: RangeSliderProps): import("react/jsx-runtime").JSX.Element;
+
+[type] RangeSliderProps
+type RangeSliderProps = RangeSliderOwnProps & RootDomProps<'div', RangeSliderOwnProps>;
+
+[interface] RangeSliderState
+interface RangeSliderState extends SliderShared {
+    value: RangeSliderValue;
+    getLabelProps: () => {
+        id: string;
+    };
+    getGroupProps: () => {
+        role: 'group';
+        id: string;
+        'aria-labelledby': string;
+    };
+    getInputProps: (which: 'from' | 'to') => SliderInputProps;
+}
+
+[type] RangeSliderValue
+type RangeSliderValue = readonly [
+    from: number,
+    to: number
+];
+
+[interface] ReadProgressOptions
+interface ReadProgressOptions {
+    min?: number;
+    max?: number;
+    numerals?: DisplayNumerals;
+    fractionDigits?: number;
+}
+
+[function] Receipt
+function Receipt({ receipt, paper, qr, words, headingLevel, labels: overrides, ref, ...rest }: ReceiptProps): import("react/jsx-runtime").JSX.Element;
+
+[type] ReceiptPaper
+type ReceiptPaper = '58mm' | '80mm' | 'a4';
+
+[type] ReceiptProps
+type ReceiptProps = ReceiptOwnProps & RootDomProps<'article', ReceiptOwnProps>;
+
+[type] ResolveMessageHref
+type ResolveHref = (href: string) => string | null;
+  (declared as ResolveHref)
+
+[const] SEARCH_FIELD_CONTRACT
+const SEARCH_FIELD_CONTRACT: AtomContract
+
+[const] SEARCH_FIELD_LABELS
+const SEARCH_FIELD_LABELS: {
+    readonly ar: SearchFieldLabels;
+    readonly en: SearchFieldLabels;
+}
+
+[const] SEGMENTED_CONTROL_CONTRACT
+const SEGMENTED_CONTROL_CONTRACT: AtomContract
+
+[const] SEGMENTED_CONTROL_LABELS
+const SEGMENTED_CONTROL_LABELS: {
+    ar: {
+        required: string;
+    };
+    en: {
+        required: string;
+    };
+}
+
+[const] SELECT_CONTRACT
+const SELECT_CONTRACT: AtomContract
+
+[const] SEPARATOR_CONTRACT
+const SEPARATOR_CONTRACT: AtomContract
+
+[const] SKELETON_CONTRACT
+const SKELETON_CONTRACT: AtomContract
+
+[const] SKELETON_LABELS
+const SKELETON_LABELS: {
+    readonly ar: {
+        readonly loading: "جارٍ التحميل";
+    };
+    readonly en: {
+        readonly loading: "Loading";
+    };
+}
+
+[const] SLIDER_CONTRACT
+const SLIDER_CONTRACT: AtomContract
+
+[const] SLIDER_LABELS
+const SLIDER_LABELS: {
+    ar: SliderLabels;
+    en: SliderLabels;
+}
+
+[const] SPINNER_CONTRACT
+const SPINNER_CONTRACT: AtomContract
+
+[const] SPINNER_LABELS
+const SPINNER_LABELS: {
+    readonly ar: {
+        readonly loading: "جارٍ التحميل";
+    };
+    readonly en: {
+        readonly loading: "Loading";
+    };
+}
+
+[const] STEPPER_CONTRACT
+const STEPPER_CONTRACT: AtomContract
+
+[const] STEPPER_LABELS
+const STEPPER_LABELS: {
+    ar: {
+        previous: string;
+        next: string;
+        finish: string;
+        optional: string;
+        done: string;
+        error: string;
+        upcoming: string;
+    };
+    en: {
+        previous: string;
+        next: string;
+        finish: string;
+        optional: string;
+        done: string;
+        error: string;
+        upcoming: string;
+    };
+}
+
+[const] STREAMING_TEXT_CONTRACT
+const STREAMING_TEXT_CONTRACT: AtomContract
+
+[const] SWITCH_CONTRACT
+const SWITCH_CONTRACT: AtomContract
+
+[function] SearchField
+function SearchField({ label, hideLabel, value, defaultValue, onValueChange, onSearch, searchDelay, scheduler, resultCount, loading, placeholder, labels, id, description, error, invalid, required, disabled, readOnly, ref, ...rest }: SearchFieldProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] SearchFieldLabels
+interface SearchFieldLabels {
+    required: string;
+    clear: string;
+    searching: string;
+    results: (count: number, numerals: DisplayNumerals) => string;
+}
+
+[type] SearchFieldProps
+type SearchFieldProps = SearchFieldOwnProps & RootDomProps<'input', SearchFieldOwnProps>;
+
+[type] SearchFieldReason
+type SearchFieldReason = 'input' | 'clear' | 'escape' | 'submit' | 'reset';
+
+[interface] SearchFieldScheduler
+interface SearchFieldScheduler {
+    setTimeout(callback: () => void, ms: number): unknown;
+    clearTimeout(handle: unknown): void;
+}
+
+[function] SegmentedControl
+function SegmentedControl<V extends string = string>(props: SegmentedControlProps<V>): import("react/jsx-runtime").JSX.Element;
+
+[interface] SegmentedControlInputProps
+interface SegmentedControlInputProps {
+    ref: (node: HTMLInputElement | null) => void;
+    type: 'radio';
+    id: string;
+    name: string;
+    value: string;
+    checked: boolean;
+    disabled: boolean;
+    required: boolean | undefined;
+    tabIndex: 0 | -1;
+    onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+    onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
+}
+
+[type] SegmentedControlLabels
+type SegmentedControlLabels = (typeof SEGMENTED_CONTROL_LABELS)['ar'];
+
+[interface] SegmentedControlOption
+interface SegmentedControlOption<V extends string = string> {
+    value: V;
+    label?: ReactNode;
+    icon?: ReactNode;
+    iconOnly?: boolean;
+    disabled?: boolean;
+}
+
+[type] SegmentedControlProps
+type SegmentedControlProps<V extends string = string> = SegmentedControlOwnProps<V> & RootDomProps<'div', SegmentedControlOwnProps>;
+
+[interface] SegmentedControlState
+interface SegmentedControlState<V extends string = string> {
+    value: V | null;
+    options: readonly SegmentedControlOption<V>[];
+    ids: FieldIds;
+    invalid: boolean;
+    select: (value: V) => void;
+    getGroupProps: () => {
+        role: 'radiogroup';
+        id: string;
+        'aria-labelledby': string;
+        'aria-describedby'?: string;
+        'aria-invalid'?: true;
+        'aria-required'?: true;
+        'aria-readonly'?: true;
+        'aria-disabled'?: true;
+    };
+    getLabelProps: () => {
+        id: string;
+    };
+    getInputProps: (value: V) => SegmentedControlInputProps;
+    getDescriptionProps: () => {
+        id: string;
+    };
+    getErrorProps: () => {
+        id: string;
+    };
+}
+
+[function] Select
+function Select<V extends string = string>(props: SelectCommonProps<V> & ListboxSingleValue<V>): ReactElement;
+function Select<V extends string = string>(props: SelectCommonProps<V> & ListboxMultipleValue<V>): ReactElement;
+function Select<V extends string = string>(props: SelectProps<V>): ReactElement;
+
+[interface] SelectLabels
+interface SelectLabels extends ListboxLabels {
+    placeholder: string;
+    clear: string;
+    selected: (count: number, numerals: DisplayNumerals) => string;
+}
+
+[interface] SelectListProps
+interface SelectListProps {
+    ref: (element: HTMLElement | null) => void;
+    id: string;
+    role: 'listbox';
+    tabIndex: -1;
+    'aria-labelledby': string;
+    'aria-multiselectable': true | undefined;
+    'aria-busy': true | undefined;
+}
+
+[type] SelectOpenReason
+type SelectOpenReason = 'trigger' | 'keyboard' | 'typeahead' | 'select' | 'escape' | 'outside' | 'tab-out' | 'focus-out';
+
+[interface] SelectPopupProps
+interface SelectPopupProps {
+    ref: (element: HTMLElement | null) => void;
+    style: CSSProperties;
+    'data-state': 'open';
+    'data-placement': Placement;
+    'data-positioned': '' | undefined;
+    onMouseDown: (event: MouseEvent) => void;
+    onClick: (event: MouseEvent) => void;
+}
+
+[type] SelectProps
+type SelectProps<V extends string = string> = SelectCommonProps<V> & ListboxValueProps<V>;
+
+[type] SelectSize
+type SelectSize = 'sm' | 'md' | 'lg';
+
+[interface] SelectTriggerProps
+interface SelectTriggerProps {
+    ref: (element: HTMLElement | null) => void;
+    id: string;
+    type: 'button';
+    role: 'combobox';
+    disabled: boolean;
+    'aria-haspopup': 'listbox';
+    'aria-expanded': boolean;
+    'aria-controls': string | undefined;
+    'aria-activedescendant': string | undefined;
+    'aria-describedby': string | undefined;
+    'aria-invalid': true | undefined;
+    'aria-required': true | undefined;
+    'aria-readonly': true | undefined;
+    'data-state': 'open' | 'closed';
+    'data-placeholder': '' | undefined;
+    onClick: (event: MouseEvent) => void;
+    onKeyDown: (event: KeyboardEvent) => void;
+    onKeyUp: (event: KeyboardEvent) => void;
+    onBlur: (event: FocusEvent) => void;
+}
+
+[function] Separator
+function Separator({ orientation, label, decorative, ref, ...rest }: SeparatorProps): import("react/jsx-runtime").JSX.Element;
+
+[type] SeparatorOrientation
+type SeparatorOrientation = 'horizontal' | 'vertical';
+
+[type] SeparatorProps
+type SeparatorProps = SeparatorOwnProps & RootDomProps<'div', SeparatorOwnProps>;
+
+[function] Skeleton
+function Skeleton({ shape, lines, width, height, label, labels, ref, ...rest }: SkeletonProps): import("react/jsx-runtime").JSX.Element;
+
+[type] SkeletonLabels
+type SkeletonLabels = {
+    loading: string;
+};
+
+[type] SkeletonProps
+type SkeletonProps = SkeletonOwnProps & RootDomProps<'div', SkeletonOwnProps>;
+
+[type] SkeletonShape
+type SkeletonShape = 'text' | 'block' | 'circle';
+
+[function] Slider
+function Slider(props: SliderProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] SliderBaseOptions
+interface SliderBaseOptions extends NavigationEnvironmentOptions {
+    min?: number;
+    max?: number;
+    step?: number;
+    largeStep?: number;
+    orientation?: 'horizontal' | 'vertical';
+    formatValue?: (value: number, numerals: DisplayNumerals) => string;
+    disabled?: boolean;
+    readOnly?: boolean;
+    name?: string;
+    id?: string;
+    description?: ReactNode;
+    error?: ReactNode;
+    invalid?: boolean;
+    labels?: Partial<SliderLabels>;
+}
+
+[interface] SliderInputProps
+interface SliderInputProps {
+    ref: (node: HTMLInputElement | null) => void;
+    type: 'range';
+    id: string;
+    name: string | undefined;
+    min: number;
+    max: number;
+    step: number;
+    value: number;
+    disabled: boolean;
+    'aria-label'?: string;
+    'aria-labelledby'?: string;
+    'aria-valuetext': string;
+    'aria-orientation'?: 'vertical';
+    'aria-describedby'?: string;
+    'aria-invalid'?: true;
+    'aria-readonly'?: true;
+    onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+    onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
+    onPointerUp: () => void;
+    onBlur: () => void;
+}
+
+[interface] SliderLabels
+interface SliderLabels {
+    lower: string;
+    upper: string;
+    range: (from: string, to: string) => string;
+}
+
+[interface] SliderMark
+interface SliderMark {
+    value: number;
+    label?: ReactNode;
+}
+
+[type] SliderProps
+type SliderProps = SliderOwnProps & RootDomProps<'div', SliderOwnProps>;
+
+[interface] SliderState
+interface SliderState extends SliderShared {
+    value: number;
+    getLabelProps: () => {
+        id: string;
+        htmlFor: string;
+    };
+    getInputProps: () => SliderInputProps;
+}
+
+[interface] SliderTrackProps
+interface SliderTrackProps {
+    onPointerDown: (event: PointerEvent<HTMLElement>) => void;
+    onPointerMove: (event: PointerEvent<HTMLElement>) => void;
+    onPointerUp: (event: PointerEvent<HTMLElement>) => void;
+    onPointerCancel: (event: PointerEvent<HTMLElement>) => void;
+    onMouseDown: (event: MouseEvent<HTMLElement>) => void;
+}
+
+[function] Spinner
+function Spinner({ label, showLabel, size, delay, decorative, labels, ref, ...rest }: SpinnerProps): import("react/jsx-runtime").JSX.Element;
+
+[type] SpinnerLabels
+type SpinnerLabels = {
+    loading: string;
+};
+
+[type] SpinnerProps
+type SpinnerProps = SpinnerOwnProps & RootDomProps<'span', SpinnerOwnProps>;
+
+[type] SpinnerSize
+type SpinnerSize = 'sm' | 'md' | 'lg';
+
+[function] Stepper
+function Stepper(props: StepperProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] StepperBlocked
+interface StepperBlocked {
+    code: StepperBlockCode;
+    step: string;
+    reason?: unknown;
+    message: string;
+}
+
+[interface] StepperController
+interface StepperController {
+    view: StepperView;
+    steps: readonly StepView[];
+    value: string | null;
+    numerals: DisplayNumerals;
+    completed: boolean;
+    blocked: StepperBlocked | null;
+    progressText: string;
+    chevrons: {
+        previous: 'left' | 'right';
+        next: 'left' | 'right';
+    };
+    next: () => void;
+    previous: () => void;
+    goTo: (key: string) => void;
+    complete: () => void;
+    reset: () => void;
+    getStepProps: (key: string) => StepperStepProps;
+    getPreviousProps: () => StepperMoveProps;
+    getNextProps: () => StepperMoveProps;
+    getPanelProps: () => {
+        id: string;
+        role: 'group';
+        tabIndex: -1;
+        'aria-labelledby': string;
+    };
+    getStepLabelProps: (key: string) => {
+        id: string;
+    };
+}
+
+[type] StepperLabels
+type StepperLabels = (typeof STEPPER_LABELS)['ar'];
+
+[interface] StepperMoveProps
+interface StepperMoveProps {
+    type: 'button';
+    disabled: boolean;
+    onClick: () => void;
+}
+
+[type] StepperProps
+type StepperProps = StepperOwnProps & RootDomProps<'div', StepperOwnProps>;
+
+[interface] StepperStep
+interface StepperStep extends StepDefinition {
+    label: ReactNode;
+    description?: ReactNode;
+    content?: ReactNode;
+}
+
+[interface] StepperStepProps
+interface StepperStepProps {
+    type: 'button';
+    'aria-current'?: 'step';
+    'aria-disabled'?: true;
+    onClick: () => void;
+}
+
+[type] StepperValidity
+type StepperValidity = StepValidity;
+
+[type] StreamSource
+type StreamSource = string | AsyncIterable<string> | ReadableStream<string>;
+
+[type] StreamStatus
+type StreamStatus = 'streaming' | 'done' | 'error';
+
+[function] StreamingText
+function StreamingText({ source, streaming, format, patience, headingLevel, resolveHref, labels, error, ref, ...rest }: StreamingTextProps): import("react/jsx-runtime").JSX.Element;
+
+[type] StreamingTextProps
+type StreamingTextProps = StreamingTextOwnProps & RootDomProps<'div', StreamingTextOwnProps>;
+
+[function] Switch
+function Switch({ label, checked, defaultChecked, onCheckedChange, description, disabled, id, ref, ...rest }: SwitchProps): import("react/jsx-runtime").JSX.Element;
+
+[type] SwitchProps
+type SwitchProps = SwitchOwnProps & RootDomProps<'div', SwitchOwnProps>;
+
+[const] TABLE_CONTRACT
+const TABLE_CONTRACT: AtomContract
+
+[const] TABS_CONTRACT
+const TABS_CONTRACT: AtomContract
+
+[const] TAX_SUMMARY_CONTRACT
+const TAX_SUMMARY_CONTRACT: AtomContract
+
+[const] TEXT_AREA_CONTRACT
+const TEXT_AREA_CONTRACT: AtomContract
+
+[const] TEXT_AREA_LABELS
+const TEXT_AREA_LABELS: {
+    readonly ar: TextAreaLabels;
+    readonly en: TextAreaLabels;
+}
+
+[const] TEXT_CONTRACT
+const TEXT_CONTRACT: AtomContract
+
+[const] TEXT_FIELD_CONTRACT
+const TEXT_FIELD_CONTRACT: AtomContract
+
+[const] TOAST_CONTRACT
+const TOAST_CONTRACT: AtomContract
+
+[const] TOAST_LABELS
+const TOAST_LABELS: {
+    readonly ar: ToastLabels;
+    readonly en: ToastLabels;
+}
+
+[const] TOAST_REGION_CONTRACT
+const TOAST_REGION_CONTRACT: AtomContract
+
+[const] TOOLTIP_CONTRACT
+const TOOLTIP_CONTRACT: AtomContract
+
+[const] TREE_VIEW_CONTRACT
+const TREE_VIEW_CONTRACT: AtomContract
+
+[const] TREE_VIEW_LABELS
+const TREE_VIEW_LABELS: {
+    ar: {
+        empty: string;
+        loading: string;
+        loadError: string;
+    };
+    en: {
+        empty: string;
+        loading: string;
+        loadError: string;
+    };
+}
+
+[interface] TabItem
+interface TabItem<V extends string = string> {
+    value: V;
+    label: ReactNode;
+    content: ReactNode;
+    disabled?: boolean;
+}
+
+[function] Table
+function Table<R>(props: TableProps<R>): import("react/jsx-runtime").JSX.Element;
+
+[interface] TableColumnDef
+interface TableColumnDef<R> extends ColumnDef<R> {
+    cell?: (row: R) => ReactNode;
+    currency?: CurrencyCode;
+}
+
+[interface] TableLabels
+interface TableLabels {
+    selectAll: string;
+    selectRow: (name: string) => string;
+    expand: (name: string) => string;
+    collapse: (name: string) => string;
+    empty: string;
+    loading: string;
+    summary: string;
+    previous: string;
+    next: string;
+    page: (index: number, count: number) => string;
+    rows: (from: number, to: number, total: number) => string;
+    pageSize: string;
+}
+
+[type] TableProps
+type TableProps<R> = TableOwnProps<R> & RootDomProps<'div', TableOwnProps<unknown>>;
+
+[interface] TableState
+interface TableState {
+    sort: readonly {
+        column: string;
+        dir: 'asc' | 'desc';
+    }[];
+    filters: readonly Filter[];
+    page: {
+        index: number;
+        size: number;
+    } | null;
+    groupBy: readonly string[];
+    expanded: ReadonlySet<string>;
+    columnOrder: readonly string[];
+    columnWidths: Readonly<Record<string, number>>;
+    hidden: ReadonlySet<string>;
+}
+
+[function] Tabs
+function Tabs<V extends string = string>({ label, items, value, defaultValue, onValueChange, activation, id, ref, ...rest }: TabsProps<V>): import("react/jsx-runtime").JSX.Element;
+
+[type] TabsProps
+type TabsProps<V extends string = string> = TabsOwnProps<V> & RootDomProps<'div', TabsOwnProps>;
+
+[function] TaxSummary
+function TaxSummary({ amount, rate, groups, amountIs, rounding, totals: given, taxLabel, labels: overrides, ref, ...rest }: TaxSummaryProps): import("react/jsx-runtime").JSX.Element | null;
+
+[type] TaxSummaryLabels
+type TaxSummaryLabels = Pick<ReceiptLabels, 'subtotal' | 'discount' | 'net' | 'tax' | 'untaxed' | 'total'> & {
+    on: string;
+};
+
+[type] TaxSummaryProps
+type TaxSummaryProps = TaxSummaryOwnProps & RootDomProps<'dl', TaxSummaryOwnProps>;
+
+[function] Text
+function Text({ as, size, weight, ref, ...props }: TextProps): import("react/jsx-runtime").JSX.Element;
+
+[function] TextArea
+function TextArea({ label, value, defaultValue, onValueChange, maxLength, counter, autoGrow, rows, maxRows, contentDirection, validateOn, placeholder, labels, id, description, error, invalid, required, disabled, readOnly, ref, ...rest }: TextAreaProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] TextAreaLabels
+interface TextAreaLabels {
+    required: string;
+    remaining: (remaining: number, numerals: DisplayNumerals) => string;
+    used: (count: number, numerals: DisplayNumerals) => string;
+}
+
+[type] TextAreaProps
+type TextAreaProps = TextAreaOwnProps & RootDomProps<'textarea', TextAreaOwnProps>;
+
+[function] TextField
+function TextField({ label, value, defaultValue, onValueChange, description, error, invalid, placeholder, required, disabled, readOnly, type, inputMode, autoComplete, contentDirection, name, id, labels, ref, ...rest }: TextFieldProps): import("react/jsx-runtime").JSX.Element;
+
+[type] TextFieldProps
+type TextFieldProps = TextFieldOwnProps & RootDomProps<'div', TextFieldOwnProps>;
+
+[type] TextProps
+type TextProps = TextOwnProps & RootDomProps<'p', TextOwnProps>;
+
+[type] TextRange
+type TextRange = readonly [
+    start: number,
+    end: number
+];
+
+[type] TextTone
+type TextTone = 'neutral' | 'muted' | 'accent' | 'danger';
+
+[type] TextWeight
+type TextWeight = 'regular' | 'medium' | 'strong';
+
+[interface] ToastAction
+interface ToastAction {
+    label: string;
+    onPress: () => void | Promise<unknown>;
+    dismissOnPress?: boolean;
+}
+
+[interface] ToastApi
+interface ToastApi {
+    (content: ToastContent, options?: ToastOptions): string;
+    info: Show;
+    success: Show;
+    warning: Show;
+    danger: Show;
+    promise: <V>(promise: PromiseLike<V>, content?: ToastPromiseContent<V>, options?: ToastPromiseOptions) => string;
+    update: (id: string, change: string | ToastUpdate) => void;
+    dismiss: (id?: string) => void;
+}
+
+[type] ToastContent
+type ToastContent = string | ToastMessage;
+
+[interface] ToastLabels
+interface ToastLabels {
+    region: string;
+    close: string;
+    info: string;
+    success: string;
+    warning: string;
+    danger: string;
+    action: string;
+    pending: string;
+    done: string;
+    failed: string;
+    repeated: (count: number, numerals: DisplayNumerals) => string;
+    queued: (count: number, numerals: DisplayNumerals) => string;
+}
+
+[interface] ToastMessage
+interface ToastMessage {
+    title: ReactNode;
+    description?: ReactNode;
+    action?: ToastAction;
+}
+
+[interface] ToastOptions
+interface ToastOptions extends Partial<Omit<ToastMessage, 'title'>> {
+    id?: string;
+    tone?: ToastTone;
+    key?: string;
+    priority?: number;
+    durationMs?: number | null;
+    onDismiss?: (reason: ToastDismissReason) => void;
+}
+
+[type] ToastPlacement
+type ToastPlacement = 'block-start-start' | 'block-start' | 'block-start-end' | 'block-end-start' | 'block-end' | 'block-end-end';
+
+[interface] ToastPromiseContent
+interface ToastPromiseContent<V> {
+    loading?: ToastContent;
+    success?: ToastContent | ((value: V) => ToastContent);
+    error?: ToastContent | ((reason: unknown) => ToastContent);
+}
+
+[type] ToastPromiseOptions
+type ToastPromiseOptions = Pick<ToastOptions, 'id' | 'key' | 'priority' | 'onDismiss'>;
+
+[function] ToastProvider
+function ToastProvider({ children, placement, maxVisible, durations, hotkey, labels, ref, ...rest }: ToastProviderProps): import("react/jsx-runtime").JSX.Element;
+
+[type] ToastProviderProps
+type ToastProviderProps = ToastProviderOwnProps & RootDomProps<'section', ToastProviderOwnProps>;
+
+[type] ToastUpdate
+type ToastUpdate = Partial<ToastMessage> & Pick<ToastOptions, 'tone' | 'priority' | 'durationMs' | 'onDismiss'>;
+
+[function] Tooltip
+function Tooltip({ content, children, placement, delay, closeDelay, disabled, open: openProp, defaultOpen, onOpenChange, id, ref, ...rest }: TooltipProps): import("react/jsx-runtime").JSX.Element;
+
+[type] TooltipProps
+type TooltipProps = TooltipOwnProps & RootDomProps<'div', TooltipOwnProps>;
+
+[function] TreeView
+function TreeView(props: TreeViewProps): import("react/jsx-runtime").JSX.Element;
+
+[interface] TreeViewItem
+interface TreeViewItem {
+    key: string;
+    label: ReactNode;
+    textValue?: string;
+    icon?: ReactNode;
+    disabled?: boolean;
+    children?: readonly (string | TreeViewItem)[];
+    hasChildren?: boolean;
+}
+
+[interface] TreeViewItemProps
+interface TreeViewItemProps {
+    ref: (node: HTMLElement | null) => void;
+    id: string;
+    role: 'treeitem';
+    tabIndex: 0 | -1;
+    'aria-level': number;
+    'aria-posinset': number;
+    'aria-setsize': number;
+    'aria-expanded'?: boolean;
+    'aria-selected'?: boolean;
+    'aria-disabled'?: true;
+    'aria-busy'?: true;
+    onFocus: () => void;
+    onClick: (event: MouseEvent<HTMLElement>) => void;
+    onDoubleClick: () => void;
+}
+
+[type] TreeViewLabels
+type TreeViewLabels = (typeof TREE_VIEW_LABELS)['ar'];
+
+[interface] TreeViewMultipleOptions
+interface TreeViewMultipleOptions {
+    selectionMode: 'multiple';
+    value?: readonly string[];
+    defaultValue?: readonly string[];
+    onValueChange?: (value: string[]) => void;
+}
+
+[type] TreeViewProps
+type TreeViewProps = TreeViewBase & (TreeViewSingleOptions | TreeViewMultipleOptions) & RootDomProps<'div', TreeViewBase & TreeViewMultipleOptions>;
+
+[interface] TreeViewRow
+interface TreeViewRow extends TreeRow {
+    item: TreeViewItem;
+}
+
+[interface] TreeViewSingleOptions
+interface TreeViewSingleOptions {
+    selectionMode?: 'single' | 'none';
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string | null) => void;
+}
+
+[interface] TreeViewState
+interface TreeViewState {
+    rows: readonly TreeViewRow[];
+    expanded: readonly string[];
+    selected: readonly string[];
+    dispatch: (action: TreeAction) => void;
+    expandAll: () => void;
+    collapseAll: () => void;
+    getTreeProps: () => TreeViewTreeProps;
+    getItemProps: (key: string) => TreeViewItemProps;
+    getToggleProps: (key: string) => {
+        'aria-hidden': true;
+        onClick: (event: MouseEvent<HTMLElement>) => void;
+        onDoubleClick: (event: MouseEvent<HTMLElement>) => void;
+    };
+}
+
+[interface] TreeViewTreeProps
+interface TreeViewTreeProps {
+    role: 'tree';
+    'aria-multiselectable'?: true;
+    onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+    onBlur: () => void;
+}
+
+[interface] UnsavedChanges
+interface UnsavedChanges {
+    dirty: boolean;
+    guard(action: () => void): boolean;
+    pending: boolean;
+    leave(): void;
+    stay(): void;
+    title: string;
+    description: string;
+}
+
+[type] UseAccordionOptions
+type UseAccordionOptions = AccordionBaseOptions & (AccordionSingleOptions | AccordionMultipleOptions);
+
+[type] UseCalendarOptions
+type UseCalendarOptions = UseCalendarSingleOptions | UseCalendarRangeOptions;
+
+[interface] UseCalendarRangeOptions
+interface UseCalendarRangeOptions extends CalendarViewOptions {
+    mode: 'range';
+    value?: CalendarDateRange | null;
+    defaultValue?: CalendarDateRange | null;
+    onValueChange?: (value: CalendarDateRange | null, details: {
+        calendar: CalendarId;
+    }) => void;
+    rangeSpansUnavailable?: boolean;
+}
+
+[type] UseCalendarReturn
+type UseCalendarReturn = ReturnType<typeof useCalendar>;
+
+[interface] UseCalendarSingleOptions
+interface UseCalendarSingleOptions extends CalendarViewOptions {
+    mode?: 'single';
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string | null, details: {
+        calendar: CalendarId;
+    }) => void;
+}
+
+[interface] UseComboboxOptions
+interface UseComboboxOptions {
+    options?: readonly ComboboxOptionInput[];
+    loadOptions?: (query: string, request: {
+        signal: AbortSignal;
+    }) => Promise<readonly ComboboxOptionInput[]>;
+    loadDelay?: number;
+    selectedOption?: ComboboxOption | null;
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string | null, details: ComboboxChangeDetails) => void;
+    onInputValueChange?: (text: string, details: {
+        reason: ComboboxTextReason;
+    }) => void;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean, details: {
+        reason: ComboboxOpenChangeReason;
+    }) => void;
+    filter?: ComboboxFilter;
+    allowCustomValue?: boolean;
+    onCreate?: (text: string) => ComboboxOption | void | Promise<ComboboxOption | void>;
+    clearable?: boolean;
+    blurBehavior?: 'commit' | 'revert';
+    autoHighlight?: boolean;
+    openOnFocus?: boolean;
+    disabled?: boolean;
+    readOnly?: boolean;
+    required?: boolean;
+    invalid?: boolean;
+    error?: ReactNode;
+    description?: ReactNode;
+    loading?: boolean;
+    name?: string;
+    id?: string;
+    labels?: Partial<ComboboxLabels>;
+    locale?: string;
+    direction?: 'rtl' | 'ltr';
+    numerals?: DisplayNumerals;
+}
+
+[interface] UseComboboxResult
+interface UseComboboxResult {
+    value: string | null;
+    selectedOption: ComboboxOption | null;
+    inputValue: string;
+    open: boolean;
+    rows: readonly ComboboxRow[];
+    status: ComboboxStatus;
+    statusMessage: string | null;
+    loading: boolean;
+    loadError: boolean;
+    canClear: boolean;
+    invalid: boolean;
+    ids: ComboboxIds;
+    labels: ComboboxLabels;
+    direction: 'rtl' | 'ltr';
+    setOpen: (open: boolean, reason?: 'escape' | 'outside') => void;
+    clear: () => void;
+    getLabelProps: (props?: ComponentPropsWithRef<'label'>) => ComponentPropsWithRef<'label'>;
+    getInputProps: (props?: InputProps) => InputProps;
+    getDescriptionProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getErrorProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getTriggerProps: (props?: ButtonProps) => ButtonProps;
+    getClearProps: (props?: ButtonProps) => ButtonProps;
+    getListProps: (props?: ElementProps) => ElementProps;
+    getOptionProps: (row: ComboboxOptionRow | ComboboxCreateRow, props?: ElementProps) => ElementProps;
+    getStatusProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getHiddenInputProps: () => InputProps;
+}
+
+[interface] UseCurrencyFieldOptions
+interface UseCurrencyFieldOptions extends NumericFieldOptions {
+    value?: Money<number> | null;
+    defaultValue?: Money<number> | null;
+    onValueChange?: (value: Money<number> | null, details: CurrencyFieldDetails) => void;
+    currency?: CurrencyCodeInput;
+    min?: number | null;
+    max?: number | null;
+    allowNegative?: boolean;
+    labels?: Partial<CurrencyFieldLabels>;
+}
+
+[interface] UseDataGridOptions
+interface UseDataGridOptions<R> {
+    label: string;
+    rows: readonly R[];
+    columns: readonly DataGridColumn<R>[];
+    rowKey?: (row: R) => string;
+    state?: DataGridState;
+    defaultState?: Partial<DataGridState>;
+    onStateChange?: (state: DataGridState, details: {
+        reason: DataGridChangeReason;
+    }) => void;
+    selectionMode?: DataGridSelectionMode;
+    selectedKeys?: readonly string[];
+    defaultSelectedKeys?: readonly string[];
+    onSelectionChange?: (keys: readonly string[], details: {
+        reason: DataGridSelectionReason;
+    }) => void;
+    rowDisabled?: (row: R) => boolean;
+    onRowAction?: (row: R) => void;
+    footer?: boolean;
+    loading?: boolean;
+    visibleRows?: number | 'fill';
+    printRows?: number;
+    exportOptions?: DataGridExportOptions;
+    initialWidth?: number;
+    labels?: Partial<DataGridLabels>;
+    id?: string;
+    locale?: string;
+    direction?: 'rtl' | 'ltr';
+    numerals?: DisplayNumerals;
+    calendar?: CalendarId;
+    currency?: string;
+}
+
+[type] UseDataGridResult
+type UseDataGridResult<R> = ReturnType<typeof useDataGrid<R>>;
+
+[interface] UseDateFieldOptions
+interface UseDateFieldOptions extends DateEnvironmentOptions {
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string | null, details: DateFieldChangeDetails) => void;
+    calendar?: CalendarId;
+    defaultCalendar?: CalendarId;
+    onCalendarChange?: (calendar: CalendarId) => void;
+    min?: string | null;
+    max?: string | null;
+    isDateUnavailable?: (date: string) => boolean;
+    required?: boolean;
+    disabled?: boolean;
+    readOnly?: boolean;
+    invalid?: boolean;
+    error?: unknown;
+    hasDescription?: boolean;
+    id?: string;
+    labels?: Partial<DateFieldLabels>;
+}
+
+[type] UseDateFieldReturn
+type UseDateFieldReturn = ReturnType<typeof useDateField>;
+
+[interface] UseFieldArrayOptions
+interface UseFieldArrayOptions {
+    form?: FormApi<any> | undefined;
+    required?: boolean | undefined;
+    validate?: FormValidator | readonly FormValidator[] | undefined;
+    label?: string | undefined;
+}
+
+[interface] UseFormFieldOptions
+interface UseFormFieldOptions {
+    form?: FormApi<any> | undefined;
+    label?: ReactNode;
+    description?: ReactNode;
+    required?: boolean | undefined;
+    disabled?: boolean | undefined;
+    validate?: FormValidator | readonly FormValidator[] | undefined;
+    validateOn?: FormValidateOn | undefined;
+    debounceMs?: number | undefined;
+    dependsOn?: readonly string[] | undefined;
+    id?: string | undefined;
+    controlId?: string | undefined;
+    labels?: Partial<FormLabels> | undefined;
+}
+
+[interface] UseFormOptions
+interface UseFormOptions<V extends object> extends FormBehavior<V> {
+    initialValues?: V | undefined;
+}
+
+[interface] UseIbanFieldOptions
+interface UseIbanFieldOptions extends FieldChromeOptions, FieldSettingsOptions {
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string | null, details: IbanFieldDetails) => void;
+    onStatusChange?: (status: IbanFieldDetails['status'], details: IbanFieldDetails) => void;
+    validateOn?: IbanFieldValidation;
+    name?: string;
+    placeholder?: string;
+}
+
+[interface] UseIbanFieldResult
+interface UseIbanFieldResult {
+    value: string | null;
+    details: IbanFieldDetails;
+    errorMessage: ReactNode;
+    notice: string | null;
+    invalid: boolean;
+    getInputProps: (props?: ComponentPropsWithRef<'input'>) => ComponentPropsWithRef<'input'>;
+    getLabelProps: (props?: ComponentPropsWithRef<'label'>) => ComponentPropsWithRef<'label'>;
+    getDescriptionProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getErrorProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getNoticeProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getHiddenInputProps: () => ComponentPropsWithRef<'input'>;
+}
+
+[type] UseListboxOptions
+type UseListboxOptions<V extends string = string> = UseListboxBaseOptions<V> & ListboxValueProps<V>;
+
+[interface] UseListboxResult
+interface UseListboxResult<V extends string = string> {
+    ids: FieldIds;
+    value: V | readonly V[] | null;
+    options: readonly ListboxOption<V>[];
+    nodes: readonly ListboxNode<V>[];
+    selectedOptions: readonly ListboxOption<V>[];
+    activeValue: V | null;
+    status: ListboxStatus;
+    invalid: boolean;
+    error: ReactNode;
+    clear: () => void;
+    getLabelProps: () => {
+        id: string;
+        onClick: () => void;
+    };
+    getListboxProps: () => ListboxElementProps;
+    getOptionProps: (value: V) => ListboxOptionProps;
+    getDescriptionProps: () => {
+        id: string;
+    };
+    getErrorProps: () => {
+        id: string;
+    };
+    getInputProps: () => ListboxInputProps;
+    hiddenInputs: ListboxField['hiddenInputs'];
+}
+
+[interface] UseMenuOptions
+interface UseMenuOptions {
+    label: string;
+    items: readonly MenuItem[];
+    onSelect?: (key: string) => void;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean, details: {
+        reason: MenuOpenChangeReason;
+    }) => void;
+    closeOnSelect?: boolean;
+    id?: string;
+    dir?: 'rtl' | 'ltr';
+}
+
+[interface] UseNumberFieldOptions
+interface UseNumberFieldOptions extends NumericFieldOptions {
+    value?: DecimalInput | null;
+    defaultValue?: DecimalInput | null;
+    onValueChange?: (value: Decimal | null, details: NumberFieldDetails) => void;
+    min?: DecimalInput | null;
+    max?: DecimalInput | null;
+    step?: DecimalInput;
+    maxFractionDigits?: number;
+    minFractionDigits?: number;
+    maxIntegerDigits?: number;
+    grouping?: boolean;
+    allowNegative?: boolean;
+    labels?: Partial<NumericFieldLabels>;
+}
+
+[interface] UseNumericKeypadOptions
+interface UseNumericKeypadOptions extends Omit<NumericEnvironmentOptions, 'direction'> {
+    target?: RefObject<HTMLInputElement | null> | HTMLInputElement | null;
+    value?: DecimalInput | null;
+    defaultValue?: DecimalInput | null;
+    onValueChange?: (value: Decimal | null, details: NumericKeypadDetails) => void;
+    layout?: KeypadLayout;
+    currency?: string;
+    maxFractionDigits?: number;
+    min?: DecimalInput;
+    max?: DecimalInput;
+    quickAmounts?: ReadonlyArray<Money | DecimalInput>;
+    quickAmountMode?: 'set' | 'add';
+    disabled?: boolean;
+    label?: string;
+    labels?: Partial<NumericKeypadLabels>;
+}
+
+[interface] UseOtpFieldOptions
+interface UseOtpFieldOptions extends FieldChromeOptions, FieldSettingsOptions, OtpOptions {
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string | null) => void;
+    onComplete?: (code: string) => void;
+    validateOn?: Exclude<FieldValidation, 'change'>;
+    name?: string;
+}
+
+[interface] UseOtpFieldResult
+interface UseOtpFieldResult {
+    value: string | null;
+    cells: readonly OtpFieldCell[];
+    rejection: string;
+    errorMessage: ReactNode;
+    invalid: boolean;
+    clear: () => void;
+    getGroupProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getInputProps: (index: number, props?: ComponentPropsWithRef<'input'>) => ComponentPropsWithRef<'input'>;
+    getRejectionProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getLabelProps: (props?: ComponentPropsWithRef<'label'>) => ComponentPropsWithRef<'label'>;
+    getDescriptionProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getErrorProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getNoticeProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getHiddenInputProps: () => ComponentPropsWithRef<'input'>;
+}
+
+[interface] UsePaginationOptions
+interface UsePaginationOptions extends Pick<PaginationInput, 'total' | 'totalIsEstimate' | 'hasNext' | 'rowsOnPage' | 'siblings' | 'boundaries'>, NavigationEnvironmentOptions {
+    page?: number;
+    defaultPage?: number;
+    onPageChange?: (page: number, details: PaginationChangeDetails) => void;
+    pageSize?: number;
+    defaultPageSize?: number;
+    onPageSizeChange?: (pageSize: number, details: {
+        page: number;
+        offset: number;
+    }) => void;
+    getPageHref?: (page: number) => string;
+    disabled?: boolean;
+    labels?: Partial<PaginationLabels>;
+}
+
+[interface] UsePercentFieldOptions
+interface UsePercentFieldOptions extends NumericFieldOptions {
+    value?: DecimalInput | null;
+    defaultValue?: DecimalInput | null;
+    onValueChange?: (value: Decimal | null, details: PercentFieldDetails) => void;
+    min?: DecimalInput | null;
+    max?: DecimalInput | null;
+    step?: DecimalInput;
+    maxFractionDigits?: number;
+    minFractionDigits?: number;
+    allowNegative?: boolean;
+    labels?: Partial<PercentFieldLabels>;
+}
+
+[interface] UsePhoneFieldOptions
+interface UsePhoneFieldOptions extends FieldChromeOptions, FieldSettingsOptions {
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string | null, details: PhoneFieldDetails) => void;
+    onStatusChange?: (status: PhoneFieldDetails['status'], details: PhoneFieldDetails) => void;
+    region?: PhoneRegion | (string & {});
+    regions?: readonly PhoneRegion[];
+    types?: readonly PhoneNumberType[];
+    validateOn?: PhoneFieldValidation;
+    name?: string;
+    placeholder?: string;
+    labels?: Partial<PhoneFieldLabels>;
+}
+
+[interface] UsePhoneFieldResult
+interface UsePhoneFieldResult {
+    value: string | null;
+    details: PhoneFieldDetails;
+    affix: string | null;
+    errorMessage: ReactNode;
+    notice: string | null;
+    invalid: boolean;
+    getInputProps: (props?: ComponentPropsWithRef<'input'>) => ComponentPropsWithRef<'input'>;
+    getLabelProps: (props?: ComponentPropsWithRef<'label'>) => ComponentPropsWithRef<'label'>;
+    getDescriptionProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getErrorProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getNoticeProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getAffixProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getHiddenInputProps: () => ComponentPropsWithRef<'input'>;
+}
+
+[interface] UsePromptInputOptions
+interface UsePromptInputOptions extends Pick<UseTextAreaOptions, 'id' | 'value' | 'defaultValue' | 'onValueChange' | 'maxLength' | 'contentDirection' | 'description' | 'error' | 'invalid' | 'disabled' | 'readOnly' | 'placeholder' | 'locale' | 'numerals' | 'autoGrow' | 'rows' | 'maxRows'> {
+    onSubmit?: (text: string) => void | Promise<unknown>;
+    streaming?: boolean;
+    onStop?: () => void;
+    allowEmpty?: boolean;
+    submitOnEnter?: boolean;
+}
+
+[interface] UsePromptInputResult
+interface UsePromptInputResult {
+    value: string | null;
+    canSubmit: boolean;
+    submit: () => void;
+    stop: () => void;
+    focus: () => void;
+    errorMessage: ReactNode;
+    invalid: boolean;
+    counter: string | null;
+    announcement: string;
+    getInputProps: <P extends object = object>(props?: P) => ComponentPropsWithRef<'textarea'> & ComponentPropsWithRef<'input'>;
+    getLabelProps: (props?: ComponentPropsWithRef<'label'>) => ComponentPropsWithRef<'label'>;
+    getDescriptionProps: PartGetter;
+    getErrorProps: PartGetter;
+    getCounterProps: PartGetter;
+    getAnnouncementProps: PartGetter;
+    getSubmitProps: ButtonGetter;
+    getStopProps: ButtonGetter;
+}
+
+[interface] UseQuantityFieldOptions
+interface UseQuantityFieldOptions extends NumericFieldOptions {
+    value?: number | null;
+    defaultValue?: number | null;
+    onValueChange?: (value: number | null, details: NumericFieldDetails) => void;
+    min?: number | null;
+    max?: number | null;
+    step?: number;
+    labels?: Partial<NumericFieldLabels>;
+}
+
+[interface] UseRangeSliderOptions
+interface UseRangeSliderOptions extends SliderBaseOptions {
+    value?: RangeSliderValue;
+    defaultValue?: RangeSliderValue;
+    onValueChange?: (value: RangeSliderValue) => void;
+    onValueCommit?: (value: RangeSliderValue) => void;
+    minDistance?: number;
+}
+
+[interface] UseSearchFieldOptions
+interface UseSearchFieldOptions extends FieldChromeOptions, FieldSettingsOptions {
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string | null, details: {
+        reason: SearchFieldReason;
+    }) => void;
+    onSearch?: (query: string | null, details: {
+        reason: SearchFieldReason;
+    }) => void;
+    searchDelay?: number;
+    scheduler?: SearchFieldScheduler;
+    resultCount?: number | null;
+    loading?: boolean;
+    placeholder?: string;
+    labels?: Partial<SearchFieldLabels>;
+}
+
+[interface] UseSearchFieldResult
+interface UseSearchFieldResult {
+    value: string | null;
+    canClear: boolean;
+    status: string;
+    errorMessage: ReactNode;
+    invalid: boolean;
+    clear: () => void;
+    getInputProps: (props?: ComponentPropsWithRef<'input'>) => ComponentPropsWithRef<'input'>;
+    getClearButtonProps: (props?: ComponentPropsWithRef<'button'>) => ComponentPropsWithRef<'button'>;
+    getStatusProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getLabelProps: (props?: ComponentPropsWithRef<'label'>) => ComponentPropsWithRef<'label'>;
+    getDescriptionProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getErrorProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getNoticeProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+}
+
+[interface] UseSegmentedControlOptions
+interface UseSegmentedControlOptions<V extends string = string> extends Pick<NavigationEnvironmentOptions, 'direction'> {
+    options: readonly (V | SegmentedControlOption<V>)[];
+    value?: V | null;
+    defaultValue?: V | null;
+    onValueChange?: (value: V) => void;
+    disabled?: boolean;
+    readOnly?: boolean;
+    required?: boolean;
+    name?: string;
+    id?: string;
+    description?: ReactNode;
+    error?: ReactNode;
+    invalid?: boolean;
+}
+
+[type] UseSelectOptions
+type UseSelectOptions<V extends string = string> = UseSelectBaseOptions<V> & ListboxValueProps<V>;
+
+[interface] UseSelectResult
+interface UseSelectResult<V extends string = string> {
+    ids: FieldIds;
+    open: boolean;
+    setOpen: (open: boolean) => void;
+    value: V | readonly V[] | null;
+    valueText: string | null;
+    placeholder: string;
+    text: SelectLabels;
+    options: readonly ListboxOption<V>[];
+    nodes: readonly ListboxNode<V>[];
+    selectedOptions: readonly ListboxOption<V>[];
+    activeValue: V | null;
+    status: ListboxStatus;
+    invalid: boolean;
+    error: ReactNode;
+    canClear: boolean;
+    clear: () => void;
+    triggerRef: RefObject<HTMLElement | null>;
+    getLabelProps: () => {
+        id: string;
+        htmlFor: string;
+        onClick: (event: MouseEvent) => void;
+    };
+    getTriggerProps: () => SelectTriggerProps;
+    getPopupProps: () => SelectPopupProps;
+    getListboxProps: () => SelectListProps;
+    getOptionProps: (value: V) => ListboxOptionProps;
+    getDescriptionProps: () => {
+        id: string;
+    };
+    getErrorProps: () => {
+        id: string;
+    };
+    getInputProps: () => ListboxInputProps;
+    hiddenInputs: ListboxField['hiddenInputs'];
+}
+
+[interface] UseSliderOptions
+interface UseSliderOptions extends SliderBaseOptions {
+    value?: number;
+    defaultValue?: number;
+    onValueChange?: (value: number) => void;
+    onValueCommit?: (value: number) => void;
+}
+
+[interface] UseStepperOptions
+interface UseStepperOptions extends NavigationEnvironmentOptions {
+    steps: readonly (string | StepDefinition)[];
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string, details: {
+        from: string | null;
+    }) => void;
+    linear?: boolean;
+    validity?: Readonly<Record<string, StepValidity>>;
+    canAdvance?: (move: StepMove) => boolean | {
+        allowed: boolean;
+        reason?: unknown;
+    };
+    onBlocked?: (blocked: StepperBlocked) => void;
+    onComplete?: () => void;
+    readOnly?: boolean;
+}
+
+[interface] UseStreamedTextOptions
+interface UseStreamedTextOptions {
+    source: StreamSource | null | undefined;
+    streaming?: boolean;
+    format?: MessageFormat;
+    patience?: number;
+}
+
+[interface] UseStreamedTextResult
+interface UseStreamedTextResult {
+    text: string;
+    status: StreamStatus;
+    error: unknown;
+    blocks: readonly MessageBlock[];
+    waiting: boolean;
+}
+
+[interface] UseTextAreaOptions
+interface UseTextAreaOptions extends FieldChromeOptions, FieldSettingsOptions {
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string | null) => void;
+    maxLength?: number;
+    counter?: boolean;
+    autoGrow?: boolean;
+    rows?: number;
+    maxRows?: number;
+    contentDirection?: 'auto' | 'inherit' | 'ltr';
+    validateOn?: Exclude<FieldValidation, 'change'>;
+    placeholder?: string;
+    labels?: Partial<TextAreaLabels>;
+}
+
+[interface] UseTextAreaResult
+interface UseTextAreaResult {
+    value: string | null;
+    length: number;
+    remaining: number | null;
+    counter: string | null;
+    announcement: string;
+    errorMessage: ReactNode;
+    invalid: boolean;
+    getTextAreaProps: (props?: ComponentPropsWithRef<'textarea'>) => ComponentPropsWithRef<'textarea'>;
+    getCounterProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getAnnouncementProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getLabelProps: (props?: ComponentPropsWithRef<'label'>) => ComponentPropsWithRef<'label'>;
+    getDescriptionProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getErrorProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+    getNoticeProps: (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+}
+
+[type] UseTreeViewOptions
+type UseTreeViewOptions = TreeViewBaseOptions & (TreeViewSingleOptions | TreeViewMultipleOptions);
+
+[function] VisuallyHidden
+function VisuallyHidden({ style, ...props }: ComponentPropsWithRef<'span'>): import("react/jsx-runtime").JSX.Element;
+
+[function] dataGridToCsv
+function dataGridToCsv<R>(source: DataGridExportSource<R>, options?: DataGridExportOptions): string;
+
+[function] dataGridToTsv
+function dataGridToTsv<R>(source: DataGridExportSource<R>, options?: DataGridExportOptions): string;
+
+[function] describeFormIssue
+function describeFormIssue(issue: FormIssue, language: FormLanguage): string;
+
+[function] downloadDataGridFile
+function downloadDataGridFile(fileName: string, csv: string): void;
+
+[const] formMessages
+const formMessages: import("@hayzo/arabic/messages").MessageCatalog<{
+    readonly 'form.summary': {
+        readonly ar: {
+            readonly plural: "count";
+            readonly zero: "لا توجد حقول تحتاج إلى تصحيح.";
+            readonly one: "حقل واحد يحتاج إلى تصحيح.";
+            readonly two: "حقلان يحتاجان إلى تصحيح.";
+            readonly few: "{count} حقول تحتاج إلى تصحيح.";
+            readonly many: "{count} حقلًا تحتاج إلى تصحيح.";
+            readonly other: "{count} حقل تحتاج إلى تصحيح.";
+        };
+        readonly en: {
+            readonly plural: "count";
+            readonly one: "{count} field needs correction.";
+            readonly other: "{count} fields need correction.";
+        };
+    };
+    readonly 'form.not-submitted': {
+        readonly ar: "لم يكتمل الإرسال.";
+        readonly en: "The form was not submitted.";
+    };
+    readonly 'form.submit-failed': {
+        readonly ar: "حدث خطأ أثناء الإرسال. ما كُتب باقٍ في النموذج، ويمكن إعادة المحاولة.";
+        readonly en: "Something went wrong while submitting. What you typed is still in the form, and you can try again.";
+    };
+    readonly 'form.invalid': {
+        readonly ar: "القيمة المكتوبة غير مقبولة. يمكن مراجعتها وكتابتها من جديد.";
+        readonly en: "This value is not accepted. Check it and enter it again.";
+    };
+    readonly 'form.unreadable': {
+        readonly ar: "القيمة المكتوبة غير مكتملة أو غير واضحة. يمكن إكمالها أو مسحها.";
+        readonly en: "This value is incomplete or unclear. Complete it or clear it.";
+    };
+    readonly 'form.check-failed': {
+        readonly ar: "تعذّر التحقق من هذه القيمة. يمكن إعادة المحاولة بعد قليل.";
+        readonly en: "This value could not be checked. Try again in a moment.";
+    };
+    readonly 'form.row': {
+        readonly ar: "السطر {row}";
+        readonly en: "row {row}";
+    };
+    readonly 'form.unsaved-title': {
+        readonly ar: "توجد تغييرات لم تُحفظ";
+        readonly en: "You have unsaved changes";
+    };
+    readonly 'form.unsaved-description': {
+        readonly ar: "مغادرة الصفحة الآن تُفقد ما كُتب في النموذج.";
+        readonly en: "Leaving this page now loses what you typed in the form.";
+    };
+}>
+
+[const] formRules
+const formRules: {
+    readonly minLength: (count: number) => FormValidator;
+    readonly maxLength: (count: number) => FormValidator;
+    readonly min: (limit: number) => FormValidator;
+    readonly max: (limit: number) => FormValidator;
+    readonly pattern: (expression: RegExp) => FormValidator;
+}
+
+[function] formatBadgeCount
+function formatBadgeCount(count: number, { max, numerals, noun }?: BadgeCountOptions): BadgeCount;
+
+[function] groupKey
+function groupKey(path: readonly {
+    column: string;
+    value: unknown;
+}[]): string;
+
+[function] parseDataGridState
+function parseDataGridState(json: string): DataGridState | {
+    error: string;
+};
+
+[function] readProgress
+function readProgress(value: number | null | undefined, { min, max, numerals, fractionDigits }?: ReadProgressOptions): ProgressReading;
+
+[function] safeMessageHref
+function safeHref(href: string): string | null;
+  (declared as safeHref)
+
+[function] serializeDataGridState
+function serializeDataGridState(state: DataGridState): string;
+
+[function] useAccordion
+function useAccordion(options: UseAccordionOptions): AccordionState;
+
+[function] useCalendar
+function useCalendar(options?: UseCalendarOptions): {
+    weeks: CalendarDay[][];
+    year: number;
+    month: number;
+    heading: string;
+    secondaryHeading: string | null;
+    weekdays: {
+        id: Weekday;
+        name: string;
+        short: string;
+        narrow: string;
+        weekend: boolean;
+    }[];
+    months: CalendarChoice[];
+    years: CalendarChoice[];
+    calendar: CalendarId;
+    calendars: readonly CalendarId[];
+    labels: CalendarLabels;
+    environment: DateEnvironment;
+    pending: boolean;
+    valueOutOfRange: boolean;
+    focusedDate: `${number}-${number}-${number}`;
+    setCalendar: (next: CalendarId) => void;
+    cancelRange: () => undefined;
+    select: (date?: string) => void;
+    getGridProps: () => {
+        ref: (node: HTMLElement | null) => undefined;
+        role: "grid";
+        'aria-label': string;
+        'aria-multiselectable': true | undefined;
+        'aria-readonly': true | undefined;
+        'aria-disabled': true | undefined;
+        onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+        onPointerLeave: () => void;
+        onFocus: (event: FocusEvent<HTMLElement>) => void;
+    };
+    getCellProps: (day: CalendarDay) => {
+        role: "gridcell";
+        'data-outside': string;
+        'data-date'?: undefined;
+        tabIndex?: undefined;
+        'aria-label'?: undefined;
+        'aria-selected'?: undefined;
+        'aria-current'?: undefined;
+        'aria-disabled'?: undefined;
+        'data-selected'?: undefined;
+        'data-in-range'?: undefined;
+        'data-range-start'?: undefined;
+        'data-range-end'?: undefined;
+        'data-range-anchor'?: undefined;
+        'data-today'?: undefined;
+        'data-weekend'?: undefined;
+        'data-disabled'?: undefined;
+        'data-unavailable'?: undefined;
+        onClick?: undefined;
+        onPointerEnter?: undefined;
+    } | {
+        role: "gridcell";
+        'data-date': `${number}-${number}-${number}`;
+        tabIndex: number;
+        'aria-label': string;
+        'aria-selected': true | undefined;
+        'aria-current': "date" | undefined;
+        'aria-disabled': true | undefined;
+        'data-selected': string | undefined;
+        'data-in-range': string | undefined;
+        'data-range-start': string | undefined;
+        'data-range-end': string | undefined;
+        'data-range-anchor': string | undefined;
+        'data-today': string | undefined;
+        'data-weekend': string | undefined;
+        'data-disabled': string | undefined;
+        'data-unavailable': string | undefined;
+        onClick: () => void;
+        onPointerEnter: () => void;
+        'data-outside'?: undefined;
+    };
+    getPreviousProps: () => {
+        type: "button";
+        'aria-label': string;
+        'aria-disabled': true | undefined;
+        onClick: (() => void) | undefined;
+    };
+    getNextProps: () => {
+        type: "button";
+        'aria-label': string;
+        'aria-disabled': true | undefined;
+        onClick: (() => void) | undefined;
+    };
+    getMonthSelectProps: () => {
+        'aria-label': string;
+        value: number;
+        disabled: boolean;
+        onChange: (event: ChangeEvent<HTMLSelectElement>) => undefined;
+    };
+    getYearSelectProps: () => {
+        'aria-label': string;
+        value: number;
+        disabled: boolean;
+        onChange: (event: ChangeEvent<HTMLSelectElement>) => undefined;
+    };
+    getCalendarProps: (id: CalendarId) => {
+        type: "button";
+        'aria-pressed': boolean;
+        disabled: boolean;
+        onClick: () => void;
+    };
+};
+
+[function] useCombobox
+function useCombobox(props?: UseComboboxOptions): UseComboboxResult;
+
+[function] useContextMenuTrigger
+function useContextMenuTrigger(menu: MenuController, { disabled }?: {
+    disabled?: boolean;
+}): {
+    getAreaProps(theirs?: HTMLAttributes<HTMLElement>): TriggerProps;
+};
+
+[function] useCurrencyField
+function useCurrencyField(options?: UseCurrencyFieldOptions): CurrencyFieldState;
+
+[function] useDataGrid
+function useDataGrid<R>(options: UseDataGridOptions<R>): {
+    state: DataGridState;
+    rows: readonly TableRow<R>[];
+    totalRows: number;
+    filteredRows: number;
+    aggregates: Readonly<Record<string, number | null>>;
+    columnOrder: string[];
+    visibleColumns: DataGridVisibleColumn<R>[];
+    rowSlots: readonly DataGridRowSlot<R>[];
+    columnSlots: readonly DataGridColumnSlot<R>[];
+    hasFooter: boolean;
+    hasSelection: boolean;
+    selectionMode: DataGridSelectionMode;
+    tableWidth: number;
+    viewportWidth: number;
+    columnSpan: number;
+    printing: boolean;
+    drop: {
+        column: string;
+        side: "before" | "after";
+    } | null;
+    nameColumn: DataGridColumn<R> | null;
+    pinOf: (column: DataGridColumn<R>) => DataGridPin;
+    columnOf: (key: string) => DataGridColumn<R> | undefined;
+    rowCount: (n: number) => string;
+    locale: string;
+    direction: import("@hayzo/tokens/foundations").Direction;
+    numerals: DisplayNumerals;
+    format: DataGridFormat;
+    text: DataGridLabels;
+    status: string;
+    selectedKeys: readonly string[];
+    isSelected: (key: string) => boolean;
+    allSelected: boolean | "mixed";
+    formatCell: (column: DataGridColumn<R>, value: unknown) => DataGridText;
+    numberWidth: (key: string) => {
+        digits: number;
+        negative: boolean;
+    } | undefined;
+    rowName: (row: R, index: number) => string;
+    activeColumnIn: (index: number) => string | null;
+    setSearch: (query: string | null) => void;
+    toggleSort: (key: string, additive?: boolean) => void;
+    setGrouped: (key: string, on: boolean) => void;
+    toggleGroup: (key: string) => void;
+    resizeColumn: (key: string, size: number | null) => number | void;
+    fitColumn: (key: string) => void;
+    setHidden: (key: string, hide: boolean) => void;
+    setPin: (key: string, pin: DataGridPin) => void;
+    moveColumn: (key: string, target: string, side: "before" | "after") => void;
+    moveColumnBy: (key: string, step: 1 | -1) => void;
+    resetColumns: () => void;
+    toggleRow: (key: string, extend?: boolean) => void;
+    selectAll: () => void;
+    clearSelection: () => void;
+    focusGrid: () => void | undefined;
+    toCsv: ({ rows: which, ...rest }?: DataGridExportOptions & {
+        rows?: "all" | "selected";
+    }) => string;
+    toTsv: ({ rows: which, ...rest }?: DataGridExportOptions & {
+        rows?: "all" | "selected";
+    }) => string;
+    downloadCsv: ({ fileName, ...rest }?: DataGridExportOptions & {
+        rows?: "all" | "selected";
+        fileName?: string;
+    }) => void;
+    copySelection: () => Promise<void>;
+    searchField: {
+        value: string | null;
+        onValueChange: (value: string | null) => void;
+        onSearch: (value: string | null) => void;
+        resultCount: number | null;
+    };
+    getSearchInputProps: (props?: ComponentPropsWithRef<"input">) => import("react").DetailedHTMLProps<import("react").InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>;
+    getScrollProps: ({ ref, ...props }?: ComponentPropsWithRef<"div">) => ComponentPropsWithRef<"div">;
+    getGridProps: ({ ref, ...props }?: Omit<ComponentPropsWithRef<"table">, "ref"> & {
+        ref?: Ref<HTMLTableElement>;
+    }) => ComponentPropsWithRef<"table">;
+    getHintProps: () => {
+        id: string;
+    };
+    getStatusProps: () => {
+        role: "status";
+    };
+    getHeaderRowProps: () => {
+        'aria-rowindex': number;
+    };
+    getHeaderCellProps: (column: DataGridVisibleColumn<R>) => {
+        onPointerDown: (event: PointerEvent<HTMLElement>) => void;
+        tabIndex?: 0 | -1 | undefined;
+        'data-cell-focus'?: string | undefined;
+        'aria-sort': "none" | "ascending" | "descending" | undefined;
+        'data-drop': "after" | "before" | undefined;
+        'data-pin': "start" | "end" | undefined;
+        'data-pin-edge': "" | undefined;
+        style: CSSProperties | undefined;
+        'aria-colindex': number;
+        'data-column': string | undefined;
+        'data-numeric': "" | undefined;
+        scope: "col";
+    };
+    getSortButtonProps: (column: DataGridVisibleColumn<R>) => {
+        type: "button";
+        tabIndex: 0 | -1;
+        'data-cell-focus': string;
+        onClick: (event: MouseEvent<HTMLElement>) => void;
+    };
+    sortRank: (key: string) => number | null;
+    getResizerProps: (column: DataGridVisibleColumn<R>) => {
+        'aria-hidden': true;
+        onPointerDown: (event: PointerEvent<HTMLElement>) => void;
+        onDoubleClick: () => void;
+    };
+    getRowProps: ({ index, item }: DataGridRowItem<R>) => {
+        'aria-rowindex': number;
+        'aria-selected': boolean | undefined;
+        'aria-disabled': true | undefined;
+        'data-selected': string | undefined;
+        'data-disabled': string | undefined;
+        'data-group': string | undefined;
+    };
+    getCellProps: ({ index }: DataGridRowItem<R>, column: CellColumn<R>) => {
+        scope?: "row" | undefined;
+        tabIndex?: 0 | -1 | undefined;
+        'data-cell-focus'?: "" | undefined;
+        'data-pin': "start" | "end" | undefined;
+        'data-pin-edge': "" | undefined;
+        style: CSSProperties | undefined;
+        'aria-colindex': number;
+        'data-column': string | undefined;
+        'data-numeric': "" | undefined;
+    };
+    getGroupCellProps: () => {
+        'aria-colindex': number;
+        'aria-colspan': number;
+        'data-group-cell': string;
+    };
+    getGroupToggleProps: ({ index, item }: DataGridRowItem<R>) => {
+        type: "button";
+        'aria-expanded': boolean;
+        tabIndex: 0 | -1;
+        'data-cell-focus': string;
+        onClick: () => void;
+    };
+    getSelectHeaderCellProps: () => {
+        tabIndex?: 0 | -1 | undefined;
+        'data-cell-focus'?: "" | undefined;
+        'data-pin': "start" | "end" | undefined;
+        'data-pin-edge': "" | undefined;
+        style: CSSProperties | undefined;
+        'aria-colindex': number;
+        'data-column': string | undefined;
+        'data-numeric': "" | undefined;
+        scope: "col";
+    };
+    getSelectAllProps: () => {
+        type: "checkbox";
+        'aria-label': string;
+        checked: boolean;
+        ref: (el: HTMLInputElement | null) => void;
+        tabIndex: 0 | -1;
+        'data-cell-focus': string;
+        onChange: () => void;
+    };
+    getSelectRowProps: ({ index, item }: DataGridRowItem<R>, name: string) => {
+        type: "checkbox" | "radio";
+        name: string | undefined;
+        'aria-label': string;
+        'aria-disabled': true | undefined;
+        checked: boolean;
+        tabIndex: 0 | -1;
+        'data-cell-focus': string;
+        onChange: (event: {
+            nativeEvent: Event;
+        }) => void;
+        onClick: (() => void) | undefined;
+    };
+    getFooterRowProps: () => {
+        'aria-rowindex': number;
+    };
+    getFooterCellProps: (column: CellColumn<R>) => {
+        tabIndex: 0 | -1;
+        'data-cell-focus': "";
+        'data-pin': "start" | "end" | undefined;
+        'data-pin-edge': "" | undefined;
+        style: CSSProperties | undefined;
+        'aria-colindex': number;
+        'data-column': string | undefined;
+        'data-numeric': "" | undefined;
+    };
+};
+
+[function] useDateField
+function useDateField(options?: UseDateFieldOptions): {
+    value: `${number}-${number}-${number}` | null;
+    calendar: CalendarId;
+    setCalendar: (next: CalendarId) => void;
+    segments: DateFieldSegment[];
+    issue: DateFieldIssue | null;
+    invalid: boolean;
+    ids: import('../../behavior/field.js').FieldIds;
+    labels: DateFieldLabels;
+    environment: DateEnvironment;
+    dualDate: import('../calendar/date-environment.js').DualDate | null;
+    focus: () => void | undefined;
+    getLabelProps: () => {
+        id: string;
+        htmlFor: string;
+    };
+    getGroupProps: () => {
+        role: "group";
+        'aria-labelledby': string;
+        'aria-describedby': string | undefined;
+        onBlur: (event: FocusEvent<HTMLElement>) => void;
+    };
+    getDescriptionProps: () => {
+        id: string;
+    };
+    getErrorProps: () => {
+        id: string;
+    };
+    getHiddenInputProps: (name: string) => {
+        type: "hidden";
+        name: string;
+        value: string;
+        disabled: boolean;
+    };
+    getInputProps: (segment: DateSegment) => {
+        ref: (node: HTMLInputElement | null) => undefined;
+        id: string;
+        type: "text";
+        role: "spinbutton";
+        inputMode: "numeric";
+        autoComplete: string;
+        autoCorrect: string;
+        spellCheck: boolean;
+        enterKeyHint: "next" | "done";
+        'data-segment': DateSegment;
+        'aria-label': string;
+        'aria-describedby': string | undefined;
+        'aria-invalid': true | undefined;
+        'aria-valuemin': number;
+        'aria-valuemax': number;
+        'aria-valuenow': number | undefined;
+        'aria-valuetext': string;
+        value: string;
+        placeholder: string;
+        required: boolean;
+        disabled: boolean;
+        readOnly: boolean;
+        onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+        onFocus: (event: FocusEvent<HTMLInputElement>) => void;
+        onClick: (event: SyntheticEvent<HTMLInputElement>) => void;
+        onBlur: () => void;
+        onPaste: (event: ClipboardEvent<HTMLInputElement>) => void;
+        onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
+    };
+};
+
+[function] useExperience
+function useExperience(): ExperienceValue;
+
+[function] useFieldArray
+function useFieldArray(name: string, { form: given, required, validate, label }?: UseFieldArrayOptions): FieldArrayBinding;
+
+[function] useForm
+function useForm<V extends object = Record<string, unknown>>({ initialValues, ...behavior }?: UseFormOptions<V>): FormApi<V>;
+
+[function] useFormField
+function useFormField(name: string, options?: UseFormFieldOptions): FormFieldBinding;
+
+[function] useFormState
+function useFormState(form?: FormApi<any>): FormState;
+
+[function] useFormSummary
+function useFormSummary(form?: FormApi<any>, labels?: Partial<FormLabels>): FormSummaryBinding;
+
+[function] useFormValue
+function useFormValue<T = unknown>(name: string, form?: FormApi<any>): T | null;
+
+[function] useIbanField
+function useIbanField(options?: UseIbanFieldOptions): UseIbanFieldResult;
+
+[function] useListbox
+function useListbox<V extends string = string>(options: UseListboxBaseOptions<V> & ListboxSingleValue<V>): UseListboxResult<V>;
+function useListbox<V extends string = string>(options: UseListboxBaseOptions<V> & ListboxMultipleValue<V>): UseListboxResult<V>;
+function useListbox<V extends string = string>(options: UseListboxOptions<V>): UseListboxResult<V>;
+
+[function] useMenu
+function useMenu(options: UseMenuOptions): MenuController;
+
+[function] useMenuPosition
+function useMenuPosition(menu: MenuController, level: MenuLevel, { placement, offset }?: {
+    placement?: Placement;
+    offset?: number;
+}): MenuPosition;
+
+[function] useMenuTrigger
+function useMenuTrigger(menu: MenuController, { disabled }?: {
+    disabled?: boolean;
+}): {
+    getTriggerProps(theirs?: HTMLAttributes<HTMLElement>): TriggerProps;
+};
+
+[function] useNumberField
+function useNumberField(options?: UseNumberFieldOptions): NumberFieldState;
+
+[function] useNumericKeypad
+function useNumericKeypad(options?: UseNumericKeypadOptions): NumericKeypadState;
+
+[function] useOptionalExperience
+function useOptionalExperience(): ExperienceValue | null;
+
+[function] useOtpField
+function useOtpField(options?: UseOtpFieldOptions): UseOtpFieldResult;
+
+[function] usePagination
+function usePagination(options?: UsePaginationOptions): PaginationState;
+
+[function] usePercentField
+function usePercentField(options?: UsePercentFieldOptions): PercentFieldState;
+
+[function] usePhoneField
+function usePhoneField(options?: UsePhoneFieldOptions): UsePhoneFieldResult;
+
+[function] usePromptInput
+function usePromptInput(options?: UsePromptInputOptions): UsePromptInputResult;
+
+[function] useQuantityField
+function useQuantityField(options?: UseQuantityFieldOptions): QuantityFieldState;
+
+[function] useRangeSlider
+function useRangeSlider(options?: UseRangeSliderOptions): RangeSliderState;
+
+[function] useSearchField
+function useSearchField(options?: UseSearchFieldOptions): UseSearchFieldResult;
+
+[function] useSegmentedControl
+function useSegmentedControl<V extends string = string>(input: UseSegmentedControlOptions<V>): SegmentedControlState<V>;
+
+[function] useSelect
+function useSelect<V extends string = string>(options: UseSelectBaseOptions<V> & ListboxSingleValue<V>): UseSelectResult<V>;
+function useSelect<V extends string = string>(options: UseSelectBaseOptions<V> & ListboxMultipleValue<V>): UseSelectResult<V>;
+function useSelect<V extends string = string>(options: UseSelectOptions<V>): UseSelectResult<V>;
+
+[function] useSlider
+function useSlider(options?: UseSliderOptions): SliderState;
+
+[function] useStepper
+function useStepper(options: UseStepperOptions): StepperController;
+
+[function] useStreamedText
+function useStreamedText({ source, streaming, format, patience }: UseStreamedTextOptions): UseStreamedTextResult;
+
+[function] useTextArea
+function useTextArea(options?: UseTextAreaOptions): UseTextAreaResult;
+
+[function] useToast
+function useToast(): ToastApi;
+
+[function] useTreeView
+function useTreeView(options: UseTreeViewOptions): TreeViewState;
+
+[function] useUnsavedChanges
+function useUnsavedChanges(form?: FormApi<any>, { enabled }?: {
+    enabled?: boolean;
+}): UnsavedChanges;
+
+-- mentioned above, not exported --
+
+[const] ATOM_LABELS
+const ATOM_LABELS: {
+    readonly ar: {
+        readonly loading: "جارٍ التنفيذ";
+        readonly required: "مطلوب";
+        readonly errorPrefix: "خطأ:";
+    };
+    readonly en: {
+        readonly loading: "Working";
+        readonly required: "required";
+        readonly errorPrefix: "Error:";
+    };
+}
+
+[interface] AccordionBaseOptions
+interface AccordionBaseOptions {
+    items: readonly (string | {
+        value: string;
+        disabled?: boolean;
+    })[];
+    collapsible?: boolean;
+    id?: string;
+}
+
+[interface] AccordionBaseProps
+interface AccordionBaseProps {
+    items: readonly AccordionItem[];
+    collapsible?: boolean;
+    headingLevel?: 2 | 3 | 4 | 5 | 6;
+    variant?: 'outline' | 'plain';
+    id?: string;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[type] AccordionOwn
+type AccordionOwn = AccordionBaseProps & (AccordionSingleOptions | AccordionMultipleOptions);
+
+[interface] AlertOwnProps
+interface AlertOwnProps {
+    tone?: AlertTone;
+    variant?: AlertVariant;
+    title?: ReactNode;
+    description?: ReactNode;
+    children?: ReactNode;
+    actions?: ReactNode;
+    icon?: ReactNode;
+    live?: 'polite' | 'assertive' | 'off';
+    dismissible?: boolean;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean, details: {
+        reason: 'dismiss';
+    }) => void;
+    labels?: Partial<AlertLabels>;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[type] Alignment
+type Alignment = 'start' | 'end';
+
+[interface] AmountInWordsOwnProps
+interface AmountInWordsOwnProps extends Omit<AmountInWordsOptions, 'locale'> {
+    amount: Money | null | undefined;
+    label?: ReactNode;
+    language?: LabelLanguage;
+    fallback?: ReactNode;
+    ref?: Ref<HTMLParagraphElement>;
+}
+
+[interface] AmountTextOwnProps
+interface AmountTextOwnProps extends ValueOwnProps, Pick<FormatMoneyOptions, 'accounting' | 'grouping' | 'signDisplay' | 'symbolStyle'> {
+    value: Money | null | undefined;
+    currencyDisplay?: FormatMoneyOptions['symbol'];
+    numerals?: FormatMoneyOptions['numerals'];
+    ref?: Ref<HTMLElement>;
+}
+
+[type] AnyProps
+type AnyProps = Record<string, unknown>;
+
+[type] AtomLabels
+type AtomLabels = {
+    [K in keyof (typeof ATOM_LABELS)['ar']]: string;
+};
+
+[interface] AutoTextOwnProps
+interface AutoTextOwnProps {
+    children?: ReactNode;
+    as?: 'span' | 'p' | 'div' | 'dd' | 'li' | 'td';
+    ref?: Ref<HTMLElement>;
+}
+
+[interface] BadgeAnchorOwnProps
+interface BadgeAnchorOwnProps {
+    badge: ReactNode;
+    children: ReactNode;
+    ref?: Ref<HTMLSpanElement>;
+}
+
+[interface] BadgeOwnProps
+interface BadgeOwnProps {
+    children?: ReactNode;
+    count?: number | null;
+    max?: number | null;
+    showZero?: boolean;
+    noun?: BadgeNoun;
+    tone?: BadgeTone;
+    variant?: BadgeVariant;
+    icon?: ReactNode;
+    ref?: Ref<HTMLSpanElement>;
+}
+
+[interface] BreadcrumbOwnProps
+interface BreadcrumbOwnProps {
+    items: readonly (string | BreadcrumbItem)[];
+    maxItems?: number;
+    separator?: ReactNode;
+    renderLink?: (link: BreadcrumbLinkProps, item: BreadcrumbItem) => ReactNode;
+    labels?: Partial<BreadcrumbLabels>;
+    ref?: Ref<HTMLElement>;
+}
+
+[type] ButtonGetter
+type ButtonGetter = (props?: ComponentPropsWithRef<'button'>) => ComponentPropsWithRef<'button'>;
+
+[interface] ButtonOwnProps
+interface ButtonOwnProps extends PressOptions {
+    children: ReactNode;
+    tone?: ButtonTone;
+    variant?: ButtonVariant;
+    size?: ButtonSize;
+    iconStart?: ReactNode;
+    iconEnd?: ReactNode;
+    type?: 'button' | 'submit' | 'reset';
+    labels?: Partial<Pick<AtomLabels, 'loading'>>;
+    ref?: Ref<HTMLButtonElement>;
+}
+
+[type] ButtonProps
+type ButtonProps = ComponentPropsWithRef<'button'>;
+
+[type] ButtonProps
+type ButtonProps = Omit<ComponentPropsWithRef<'button'>, 'ref'>;
+
+[type] ButtonProps
+type ButtonProps = Omit<ComponentPropsWithRef<'button'>, 'ref'>;
+
+[interface] CalendarOwnProps
+interface CalendarOwnProps {
+    label: string;
+    autoFocusDay?: boolean;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[type] CalendarPopupReason
+type CalendarPopupReason = PopoverChangeReason | 'keyboard' | 'select';
+
+[type] CellColumn
+type CellColumn<R> = DataGridVisibleColumn<R> | 'select';
+
+[interface] ChatMessageOwnProps
+interface ChatMessageOwnProps extends ContentOptions {
+    role: ChatRole;
+    text?: StreamSource | null;
+    streaming?: boolean;
+    children?: ReactNode;
+    name?: string;
+    avatar?: ReactNode;
+    timestamp?: Date | number | string | null;
+    format?: MessageFormat;
+    actions?: ReactNode;
+    copyable?: boolean;
+    error?: ReactNode;
+    ref?: Ref<HTMLElement>;
+}
+
+[interface] ChatThreadOwnProps
+interface ChatThreadOwnProps {
+    children?: ReactNode;
+    label?: string;
+    empty?: ReactNode;
+    labels?: Partial<Pick<ChatLabels, 'thread' | 'jump'>>;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[interface] CheckboxOwnProps
+interface CheckboxOwnProps {
+    label: ReactNode;
+    checked?: boolean;
+    defaultChecked?: boolean;
+    onCheckedChange?: (checked: boolean) => void;
+    indeterminate?: boolean;
+    description?: ReactNode;
+    error?: ReactNode;
+    invalid?: boolean;
+    required?: boolean;
+    disabled?: boolean;
+    name?: string;
+    value?: string;
+    id?: string;
+    labels?: Partial<Pick<AtomLabels, 'required'>>;
+    ref?: Ref<HTMLInputElement>;
+}
+
+[interface] ComboboxOwnProps
+interface ComboboxOwnProps extends Omit<UseComboboxOptions, 'locale' | 'direction' | 'numerals'> {
+    label: ReactNode;
+    placeholder?: string;
+    size?: ComboboxSize;
+    className?: string;
+    style?: CSSProperties;
+    ref?: Ref<HTMLInputElement>;
+}
+
+[interface] ContentOptions
+interface ContentOptions {
+    headingLevel?: 2 | 3 | 4 | 5 | 6;
+    resolveHref?: ResolveHref;
+    labels?: Partial<ChatLabels>;
+}
+
+[interface] ContextMenuOwnProps
+interface ContextMenuOwnProps extends MenuBehaviorProps {
+    children: ReactNode;
+    focusable?: boolean;
+    disabled?: boolean;
+    labels?: Partial<MenuLabels>;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[type] ControlAttributes
+type ControlAttributes = Omit<ComponentPropsWithoutRef<'input'>, keyof ComboboxOwnProps | 'dir' | 'children' | 'type' | 'role' | 'list' | 'multiple' | 'checked' | 'defaultChecked'>;
+
+[interface] CountedOwnProps
+interface CountedOwnProps extends ValueOwnProps {
+    count: number | string | null | undefined;
+    noun: CountedNoun | {
+        ar: CountedNoun;
+        en: CountedEnglishNoun;
+    };
+    oneTwo?: 'words' | 'numeral';
+    numerals?: 'latn' | 'arab';
+    ref?: Ref<HTMLElement>;
+}
+
+[interface] CurrencyFieldOwnProps
+interface CurrencyFieldOwnProps extends NumericShellProps, Pick<UseCurrencyFieldOptions, 'value' | 'defaultValue' | 'onValueChange' | 'currency' | 'min' | 'max' | 'allowNegative'> {
+    currencyDisplay?: 'symbol' | 'code' | 'none';
+    labels?: Partial<CurrencyFieldLabels>;
+}
+
+[interface] DataGridOwnProps
+interface DataGridOwnProps<R> extends Omit<UseDataGridOptions<R>, 'locale' | 'direction' | 'numerals' | 'calendar'> {
+    toolbar?: boolean;
+    toolbarActions?: ReactNode;
+    fileName?: string;
+    error?: ReactNode;
+    onRetry?: () => void;
+    empty?: ReactNode;
+    ref?: Ref<HTMLTableElement>;
+}
+
+[interface] DateEnvironment
+interface DateEnvironment {
+    locale: DateLocale;
+    direction: 'rtl' | 'ltr';
+    numerals: DisplayNumerals;
+    calendar: CalendarId;
+    firstDayOfWeek: Weekday;
+    weekend: readonly Weekday[];
+    today: IsoDate;
+}
+
+[interface] DateRangePickerOwnProps
+interface DateRangePickerOwnProps extends Pick<DateEnvironmentOptions, 'firstDayOfWeek' | 'weekend' | 'today'> {
+    label: ReactNode;
+    value?: CalendarDateRange | null;
+    defaultValue?: CalendarDateRange | null;
+    onValueChange?: (value: CalendarDateRange | null, details: DateRangePickerChangeDetails) => void;
+    calendar?: CalendarId;
+    defaultCalendar?: CalendarId;
+    onCalendarChange?: (calendar: CalendarId) => void;
+    calendars?: readonly CalendarId[];
+    min?: string | null;
+    max?: string | null;
+    isDateUnavailable?: (date: string) => boolean;
+    rangeSpansUnavailable?: boolean;
+    dualDisplay?: boolean;
+    presets?: readonly DateRangePreset[];
+    description?: ReactNode;
+    error?: ReactNode;
+    invalid?: boolean;
+    required?: boolean;
+    disabled?: boolean;
+    readOnly?: boolean;
+    startName?: string;
+    endName?: string;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean, details: {
+        reason: DateRangePickerOpenReason;
+    }) => void;
+    labels?: Partial<DateRangePickerLabels> & {
+        field?: Partial<DateFieldLabels>;
+        calendar?: Partial<CalendarLabels>;
+    };
+    id?: string;
+    ref?: Ref<HTMLInputElement>;
+}
+
+[interface] DateTextOwnProps
+interface DateTextOwnProps extends ValueOwnProps {
+    value: string | null | undefined;
+    format?: DateStyle;
+    calendar?: CalendarId;
+    showOtherCalendar?: boolean;
+    numerals?: NumberNumerals;
+    ref?: Ref<HTMLTimeElement>;
+}
+
+[type] DialogSize
+type DialogSize = 'sm' | 'md' | 'lg';
+
+[type] DivProps
+type DivProps = HTMLAttributes<HTMLElement> & {
+    [data: `data-${string}`]: string | number | undefined;
+};
+
+[type] DrawerSide
+type DrawerSide = 'inline-start' | 'inline-end' | 'block-end';
+
+[interface] DropdownMenuOwnProps
+interface DropdownMenuOwnProps extends MenuBehaviorProps {
+    trigger?: ReactElement;
+    size?: ButtonSize;
+    disabled?: boolean;
+    placement?: Placement;
+    id?: string;
+    labels?: Partial<MenuLabels>;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[interface] DualDate
+interface DualDate {
+    primary: string | null;
+    secondary: string | null;
+}
+
+[type] ElementProps
+type ElementProps = ComponentPropsWithRef<'div'>;
+
+[interface] EmptyStateOwnProps
+interface EmptyStateOwnProps {
+    reason?: EmptyStateReason;
+    title?: ReactNode;
+    description?: ReactNode;
+    action?: ReactNode;
+    icon?: ReactNode;
+    headingLevel?: 2 | 3 | 4 | 5 | 6;
+    labels?: Partial<EmptyStateLabels>;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[interface] FieldAriaInput
+interface FieldAriaInput {
+    ids: FieldIds;
+    hasDescription: boolean;
+    hasError: boolean;
+    invalid?: boolean;
+}
+
+[interface] FieldChromeOptions
+interface FieldChromeOptions {
+    id?: string;
+    description?: ReactNode;
+    error?: ReactNode;
+    invalid?: boolean;
+    required?: boolean;
+    disabled?: boolean;
+    readOnly?: boolean;
+}
+
+[interface] FieldIds
+interface FieldIds {
+    control: string;
+    label: string;
+    description: string;
+    error: string;
+}
+
+[interface] FieldSettingsOptions
+interface FieldSettingsOptions {
+    locale?: string;
+    numerals?: DisplayNumerals;
+}
+
+[type] FieldValidation
+type FieldValidation = 'blur' | 'change' | 'none';
+
+[interface] FormBehavior
+interface FormBehavior<V extends object> {
+    onSubmit?: FormSubmitHandler<V> | undefined;
+    onSubmitError?: ((error: unknown) => void) | undefined;
+    validate?: FormSchema<V> | undefined;
+    validateOn?: FormValidateOn | undefined;
+    messages?: FormMessages | undefined;
+    disabled?: boolean | undefined;
+    locale?: string | undefined;
+    numerals?: 'latn' | 'arab' | undefined;
+}
+
+[interface] FormEventLike
+interface FormEventLike {
+    target: unknown;
+    currentTarget: unknown;
+    preventDefault(): void;
+}
+
+[interface] FormFieldEntry
+interface FormFieldEntry {
+    controlId: string;
+    rootId: string;
+    label: ReactNode;
+    required: boolean;
+    disabled: boolean;
+    validators: readonly FormValidator[];
+    showsError: boolean;
+}
+
+[interface] FormFieldOwnProps
+interface FormFieldOwnProps extends Omit<UseFormFieldOptions, 'id' | 'controlId'> {
+    name: string;
+    children: ReactElement | ((field: FormFieldBinding) => ReactNode);
+    kind?: 'value' | 'checked';
+}
+
+[interface] FormInternals
+interface FormInternals<V extends object> {
+    configure(source: 'hook' | 'component', options: FormBehavior<V>): void;
+    behavior<K extends keyof FormBehavior<V>>(key: K): FormBehavior<V>[K];
+    register(path: string, entry: FormFieldEntry, config: {
+        validateOn: FormValidateOn;
+        debounceMs?: number | undefined;
+        dependsOn?: readonly string[] | undefined;
+    }): () => void;
+    entry(path: string): FormFieldEntry | undefined;
+    getFieldState(path: string): FormFieldState;
+    touch(path: string): void;
+    rows(path: string): readonly FormRow[];
+    append(path: string, value: unknown): void;
+    remove(path: string, row: string | number): void;
+    move(path: string, from: number, to: number): void;
+    focusFirst(prefix: string): boolean;
+    labelOf(path: string): ReactNode;
+    summary: {
+        current: HTMLElement | null;
+    };
+    element(): HTMLFormElement | null;
+    generation(): number;
+    notify(): void;
+}
+
+[interface] FormLanguage
+interface FormLanguage {
+    locale: 'ar' | 'en';
+    numerals: DisplayNumerals;
+    messages?: FormMessages | undefined;
+}
+
+[interface] FormOwnProps
+interface FormOwnProps<V extends object> extends Pick<FormBehavior<V>, 'onSubmit' | 'onSubmitError' | 'validate' | 'messages' | 'disabled'> {
+    form?: FormApi<V>;
+    initialValues?: V;
+    validateOn?: FormValidateOn;
+    layout?: 'vertical' | 'inline';
+    summary?: boolean;
+    labels?: Partial<FormLabels>;
+    children?: ReactNode;
+    ref?: Ref<HTMLFormElement>;
+}
+
+[interface] FormSummaryOwnProps
+interface FormSummaryOwnProps {
+    form?: FormApi<any>;
+    labels?: Partial<FormLabels>;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[type] FromField
+type FromField = Omit<DateFieldProps, 'onValueChange' | 'labels' | 'suffix'>;
+
+[type] FromScope
+type FromScope = 'locale' | 'numerals' | 'direction';
+
+[type] FromScope
+type FromScope = 'mode' | 'locale' | 'direction' | 'numerals' | 'region';
+
+[type] FromScope
+type FromScope = 'locale' | 'direction' | 'numerals' | 'region' | 'hasDescription' | 'firstDayOfWeek' | 'weekend';
+
+[interface] HeadingOwnProps
+interface HeadingOwnProps extends SharedOwnProps {
+    level?: 1 | 2 | 3 | 4 | 5 | 6;
+    size?: 'sm' | 'md' | 'lg';
+    weight?: TextWeight;
+    ref?: Ref<HTMLHeadingElement>;
+}
+
+[interface] HighlightOwnProps
+interface HighlightOwnProps {
+    text: string;
+    query?: string | readonly string[];
+    ranges?: readonly TextRange[];
+    ref?: Ref<HTMLElement>;
+}
+
+[interface] IbanFieldOwnProps
+interface IbanFieldOwnProps extends Omit<UseIbanFieldOptions, 'locale' | 'numerals'> {
+    label: ReactNode;
+    labels?: Partial<IbanFieldLabels>;
+    ref?: Ref<HTMLInputElement>;
+}
+
+[interface] IconButtonOwnProps
+interface IconButtonOwnProps extends PressOptions {
+    icon: IconName | ReactElement;
+    label: string;
+    variant?: 'solid' | 'outline' | 'ghost';
+    tone?: 'accent' | 'neutral' | 'danger';
+    size?: 'sm' | 'md' | 'lg';
+    tooltip?: boolean | ReactNode;
+    type?: 'button' | 'submit' | 'reset';
+    labels?: Partial<Pick<AtomLabels, 'loading'>>;
+    ref?: Ref<HTMLButtonElement>;
+}
+
+[interface] IconOwnProps
+interface IconOwnProps {
+    name?: IconName;
+    children?: ReactNode;
+    label?: string;
+    size?: 'sm' | 'md' | 'lg';
+    mirror?: IconMirror;
+    ref?: Ref<SVGSVGElement>;
+}
+
+[type] InputProps
+type InputProps = ComponentPropsWithRef<'input'>;
+
+[type] InputProps
+type InputProps = Omit<ComponentPropsWithRef<'input'>, 'ref'>;
+
+[type] InputProps
+type InputProps = Omit<ComponentPropsWithRef<'input'>, 'ref'>;
+
+[interface] KbdOwnProps
+interface KbdOwnProps {
+    children: string | readonly string[];
+    ref?: Ref<HTMLElement>;
+}
+
+[type] KeypadDigit
+type KeypadDigit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
+
+[type] LabelLanguage
+type LabelLanguage = 'ar' | 'en';
+
+[interface] LinkOwnProps
+interface LinkOwnProps {
+    href?: string;
+    children: ReactNode;
+    external?: boolean;
+    tone?: 'accent' | 'neutral';
+    underline?: 'always' | 'hover';
+    disabled?: boolean;
+    render?: (props: LinkRenderProps) => ReactElement;
+    labels?: Partial<LinkLabels>;
+    ref?: Ref<HTMLAnchorElement>;
+}
+
+[type] ListboxCommonProps
+type ListboxCommonProps<V extends string> = ListboxOwnProps<V> & RootDomProps<'div', ListboxOwnProps & ListboxValueProps>;
+
+[type] ListboxDirection
+type ListboxDirection = 'rtl' | 'ltr';
+
+[interface] ListboxEnvironmentOptions
+interface ListboxEnvironmentOptions {
+    locale?: string;
+    numerals?: DisplayNumerals;
+    direction?: ListboxDirection;
+}
+
+[interface] ListboxField
+interface ListboxField {
+    invalid: boolean;
+    error: ReactNode;
+    controlAria: ReturnType<typeof fieldControlAria>;
+    getInputProps: () => ListboxInputProps;
+    hiddenInputs: readonly {
+        type: 'hidden';
+        name: string;
+        value: string;
+        form: string | undefined;
+        disabled: boolean;
+    }[];
+}
+
+[interface] ListboxFieldOptions
+interface ListboxFieldOptions {
+    name?: string;
+    form?: string;
+    autoComplete?: string;
+    required?: boolean;
+    disabled?: boolean;
+    readOnly?: boolean;
+    invalid?: boolean;
+    description?: ReactNode;
+    error?: ReactNode;
+}
+
+[interface] ListboxMultipleValue
+interface ListboxMultipleValue<V extends string = string> {
+    multiple: true;
+    value?: readonly V[] | null;
+    defaultValue?: readonly V[] | null;
+    onValueChange?: (value: readonly V[] | null, details: ListboxChangeDetails<V>) => void;
+}
+
+[interface] ListboxOwnProps
+interface ListboxOwnProps<V extends string = string> extends Omit<UseListboxBaseOptions<V>, 'locale' | 'numerals' | 'direction' | 'autoComplete'> {
+    label: ReactNode;
+    labels?: Partial<ListboxLabels>;
+    ref?: Ref<HTMLElement>;
+}
+
+[interface] ListboxSingleValue
+interface ListboxSingleValue<V extends string = string> {
+    multiple?: false;
+    value?: V | null;
+    defaultValue?: V | null;
+    onValueChange?: (value: V | null, details: ListboxChangeDetails<V>) => void;
+}
+
+[type] ListboxValueProps
+type ListboxValueProps<V extends string = string> = ListboxSingleValue<V> | ListboxMultipleValue<V>;
+
+[interface] LtrIslandOwnProps
+interface LtrIslandOwnProps {
+    children?: ReactNode;
+    mono?: boolean;
+    wrap?: boolean;
+    ref?: Ref<HTMLElement>;
+}
+
+[interface] MarkdownMessageOwnProps
+interface MarkdownMessageOwnProps extends ContentOptions {
+    text: string;
+    streaming?: boolean;
+    format?: MessageFormat;
+    patience?: number;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[type] MaybePromise
+type MaybePromise<T> = T | Promise<T>;
+
+[type] MenuBehaviorProps
+type MenuBehaviorProps = Omit<UseMenuOptions, 'id' | 'dir'>;
+
+[interface] MenuInternals
+interface MenuInternals {
+    readonly state: MenuState;
+    readonly rootId: string;
+    readonly trigger: RefObject<HTMLElement | null>;
+    readonly setTrigger: RefCallback<HTMLElement>;
+    readonly opener: RefObject<HTMLElement | null>;
+    readonly triggerOwnsPress: RefObject<boolean>;
+    send(event: MenuEvent, reason?: 'trigger' | 'context-menu'): boolean;
+    menuElement(parentKey: string | null): HTMLElement | null;
+    itemElement(key: string): HTMLElement | null;
+}
+
+[interface] MenuItemCommon
+interface MenuItemCommon {
+    label: string;
+    textValue?: string;
+    description?: string;
+    shortcut?: string;
+    icon?: ReactNode;
+    disabled?: boolean;
+    closeOnSelect?: boolean;
+}
+
+[type] ModalCloseReason
+type ModalCloseReason = 'escape' | 'outside' | 'close-button';
+
+[interface] ModalOverlayOwnProps
+interface ModalOverlayOwnProps {
+    open: boolean;
+    onOpenChange: (open: boolean, details: {
+        reason: ModalCloseReason;
+    }) => void;
+    title: ReactNode;
+    description?: ReactNode;
+    children?: ReactNode;
+    footer?: ReactNode;
+    dismissible?: boolean;
+    initialFocus?: RefObject<HTMLElement | null>;
+    returnFocus?: RefObject<HTMLElement | null>;
+    labels?: Partial<OverlayLabels>;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[type] ModalOverlayProps
+type ModalOverlayProps = ModalOverlayOwnProps & RootDomProps<'div', ModalOverlayOwnProps>;
+
+[type] NavigationDirection
+type NavigationDirection = ListboxDirection;
+
+[interface] NavigationEnvironmentOptions
+interface NavigationEnvironmentOptions {
+    locale?: string;
+    numerals?: DisplayNumerals;
+    direction?: NavigationDirection;
+}
+
+[type] NumFormat
+type NumFormat = Pick<FormatNumberOptions, 'grouping' | 'minFractionDigits' | 'percent' | 'signDisplay'>;
+
+[interface] NumOwnProps
+interface NumOwnProps extends ValueOwnProps, NumFormat {
+    value: DecimalInput | null | undefined;
+    maxFractionDigits?: number;
+    rounding?: FormatNumberOptions['rounding'];
+    numerals?: NumberNumerals;
+    ref?: Ref<HTMLElement>;
+}
+
+[interface] NumberFieldOwnProps
+interface NumberFieldOwnProps extends NumericShellProps, Pick<UseNumberFieldOptions, 'value' | 'defaultValue' | 'onValueChange' | 'min' | 'max' | 'step' | 'maxFractionDigits' | 'minFractionDigits' | 'maxIntegerDigits' | 'grouping' | 'allowNegative'> {
+    stepButtons?: boolean;
+    labels?: Partial<NumericFieldLabels>;
+}
+
+[interface] NumericEnvironmentOptions
+interface NumericEnvironmentOptions {
+    locale?: string;
+    numerals?: NumberNumerals;
+    direction?: 'rtl' | 'ltr';
+}
+
+[type] NumericInputAttributes
+type NumericInputAttributes<Own> = Omit<ComponentPropsWithoutRef<'input'>, keyof Own | 'dir' | 'children' | 'type' | 'inputMode' | 'min' | 'max' | 'step' | 'value' | 'defaultValue' | 'size'>;
+
+[interface] NumericKeypadOwnProps
+interface NumericKeypadOwnProps extends Omit<UseNumericKeypadOptions, 'locale' | 'numerals' | 'label'> {
+    label: string;
+    size?: 'sm' | 'md' | 'lg';
+    name?: string;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[interface] NumericShellProps
+interface NumericShellProps extends Omit<NumericFieldOptions, 'locale' | 'numerals' | 'direction' | 'inputRef' | 'scheduler' | 'description'> {
+    label: ReactNode;
+    description?: ReactNode;
+    size?: 'sm' | 'md' | 'lg';
+    clearable?: boolean;
+    placeholder?: string;
+    ref?: Ref<HTMLInputElement>;
+}
+
+[interface] OrderLineOwnProps
+interface OrderLineOwnProps extends Omit<ReceiptLine, 'taxRate'> {
+    rounding?: RoundingMode;
+    actions?: ReactNode;
+    labels?: Partial<OrderLineLabels>;
+    ref?: Ref<HTMLLIElement>;
+}
+
+[interface] OrderSummaryOwnProps
+interface OrderSummaryOwnProps extends Pick<ReceiptDocument, 'discount' | 'tax' | 'rounding' | 'totals' | 'currency'> {
+    lines: readonly OrderSummaryLine[];
+    label?: string;
+    headingLevel?: 2 | 3 | 4 | 5 | 6;
+    renderActions?: (line: OrderSummaryLine, index: number) => ReactNode;
+    labels?: Partial<OrderSummaryLabels>;
+    ref?: Ref<HTMLElement>;
+}
+
+[interface] OtpFieldOwnProps
+interface OtpFieldOwnProps extends Omit<UseOtpFieldOptions, 'locale' | 'numerals'> {
+    label: ReactNode;
+    labels?: Partial<OtpFieldLabels>;
+    autoFocus?: boolean;
+    ref?: Ref<HTMLInputElement>;
+}
+
+[type] OverlayLabels
+type OverlayLabels = {
+    [K in keyof (typeof OVERLAY_LABELS)['ar']]: string;
+};
+
+[interface] PaginationOwnProps
+interface PaginationOwnProps extends Omit<UsePaginationOptions, 'locale' | 'numerals' | 'direction'> {
+    compact?: boolean;
+    showRange?: boolean;
+    pageSizes?: readonly number[];
+    showJump?: boolean;
+    loading?: boolean;
+    size?: 'sm' | 'md' | 'lg';
+    ref?: Ref<HTMLElement>;
+}
+
+[type] PartGetter
+type PartGetter = (props?: HTMLAttributes<HTMLElement>) => HTMLAttributes<HTMLElement>;
+
+[interface] PercentFieldOwnProps
+interface PercentFieldOwnProps extends NumericShellProps, Pick<UsePercentFieldOptions, 'value' | 'defaultValue' | 'onValueChange' | 'min' | 'max' | 'step' | 'maxFractionDigits' | 'minFractionDigits' | 'allowNegative'> {
+    labels?: Partial<PercentFieldLabels>;
+}
+
+[interface] PhoneFieldOwnProps
+interface PhoneFieldOwnProps extends Omit<UsePhoneFieldOptions, 'locale' | 'numerals'> {
+    label: ReactNode;
+    ref?: Ref<HTMLInputElement>;
+}
+
+[type] Placement
+type Placement = Side | `${Side}-${Alignment}`;
+
+[type] PopoverChangeReason
+type PopoverChangeReason = 'trigger' | 'escape' | 'outside' | 'tab-out';
+
+[interface] PopoverOwnProps
+interface PopoverOwnProps {
+    trigger: ReactElement;
+    children: ReactNode;
+    title?: ReactNode;
+    'aria-label'?: string;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean, details: {
+        reason: PopoverChangeReason;
+    }) => void;
+    placement?: Placement;
+    offset?: number;
+    id?: string;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[interface] PressOptions
+interface PressOptions {
+    onPress?: (event: MouseEvent<HTMLButtonElement>) => void | Promise<unknown>;
+    onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+    disabled?: boolean;
+    loading?: boolean;
+}
+
+[interface] ProgressOwnProps
+interface ProgressOwnProps {
+    label: ReactNode;
+    value?: number | null;
+    min?: number;
+    max?: number;
+    fractionDigits?: number;
+    formatValue?: (reading: ProgressReading) => string;
+    showValue?: boolean;
+    size?: ProgressSize;
+    description?: ReactNode;
+    error?: ReactNode;
+    labels?: Partial<ProgressLabels>;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[interface] PromptInputOwnProps
+interface PromptInputOwnProps extends Omit<UsePromptInputOptions, 'locale' | 'numerals' | 'autoGrow'> {
+    label: string;
+    attachments?: ReactNode;
+    actions?: ReactNode;
+    labels?: Partial<PromptInputLabels>;
+    ref?: Ref<HTMLTextAreaElement>;
+}
+
+[interface] QuantityFieldOwnProps
+interface QuantityFieldOwnProps extends NumericShellProps, Pick<UseQuantityFieldOptions, 'value' | 'defaultValue' | 'onValueChange' | 'min' | 'max' | 'step'> {
+    labels?: Partial<NumericFieldLabels>;
+    scheduler?: NumericScheduler;
+}
+
+[interface] RadioGroupOwnProps
+interface RadioGroupOwnProps<V extends string = string> {
+    label: ReactNode;
+    options: readonly RadioOption<V>[];
+    value?: V | null;
+    defaultValue?: V | null;
+    onValueChange?: (value: V | null) => void;
+    description?: ReactNode;
+    error?: ReactNode;
+    invalid?: boolean;
+    orientation?: 'vertical' | 'horizontal';
+    required?: boolean;
+    disabled?: boolean;
+    name?: string;
+    id?: string;
+    labels?: Partial<Pick<AtomLabels, 'required'>>;
+    ref?: Ref<HTMLFieldSetElement>;
+}
+
+[type] RangeOptions
+type RangeOptions = Omit<UseCalendarRangeOptions, FromScope>;
+
+[interface] RangeSliderOwnProps
+interface RangeSliderOwnProps extends Omit<UseRangeSliderOptions, FromScope>, SliderLook {
+    ref?: Ref<HTMLDivElement>;
+}
+
+[interface] ReceiptOwnProps
+interface ReceiptOwnProps {
+    receipt: ReceiptDocument;
+    paper?: ReceiptPaper;
+    qr?: ReactNode;
+    words?: boolean;
+    headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+    labels?: Partial<ReceiptLabels>;
+    ref?: Ref<HTMLElement>;
+}
+
+[type] RootDomProps
+type RootDomProps<E extends ElementType, Own = object> = Omit<ComponentPropsWithoutRef<E>, keyof Own | 'dir' | 'children'>;
+
+[interface] SearchFieldOwnProps
+interface SearchFieldOwnProps extends Omit<UseSearchFieldOptions, 'locale' | 'numerals'> {
+    label: ReactNode;
+    hideLabel?: boolean;
+    ref?: Ref<HTMLInputElement>;
+}
+
+[interface] SegmentedControlOwnProps
+interface SegmentedControlOwnProps<V extends string = string> extends Omit<UseSegmentedControlOptions<V>, 'direction'> {
+    label: ReactNode;
+    hideLabel?: boolean;
+    size?: 'sm' | 'md' | 'lg';
+    fullWidth?: boolean;
+    labels?: Partial<SegmentedControlLabels>;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[type] SelectCommonProps
+type SelectCommonProps<V extends string> = SelectOwnProps<V> & RootDomProps<'div', SelectOwnProps & ListboxValueProps>;
+
+[interface] SelectOwnProps
+interface SelectOwnProps<V extends string = string> extends Omit<UseSelectBaseOptions<V>, 'locale' | 'numerals' | 'direction'> {
+    label: ReactNode;
+    size?: SelectSize;
+    ref?: Ref<HTMLButtonElement>;
+}
+
+[interface] SeparatorOwnProps
+interface SeparatorOwnProps {
+    orientation?: SeparatorOrientation;
+    label?: ReactNode;
+    decorative?: boolean;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[interface] SharedOwnProps
+interface SharedOwnProps {
+    children?: ReactNode;
+    tone?: TextTone;
+    truncate?: boolean | number;
+    truncatePosition?: 'end' | 'middle' | 'start';
+    lines?: number;
+    localizeNumbers?: boolean;
+}
+
+[type] Show
+type Show = (content: ToastContent, options?: Omit<ToastOptions, 'tone'>) => string;
+
+[type] Side
+type Side = 'block-start' | 'block-end' | 'inline-start' | 'inline-end';
+
+[type] SingleOptions
+type SingleOptions = Omit<UseCalendarSingleOptions, FromScope>;
+
+[interface] SkeletonOwnProps
+interface SkeletonOwnProps {
+    shape?: SkeletonShape;
+    lines?: number;
+    width?: number | string;
+    height?: number | string;
+    label?: string | boolean;
+    labels?: Partial<SkeletonLabels>;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[interface] SliderLook
+interface SliderLook {
+    label: ReactNode;
+    hideLabel?: boolean;
+    showValue?: boolean;
+    marks?: readonly (number | SliderMark)[];
+    contentDirection?: 'ltr' | 'rtl';
+}
+
+[interface] SliderOwnProps
+interface SliderOwnProps extends Omit<UseSliderOptions, FromScope>, SliderLook {
+    ref?: Ref<HTMLInputElement>;
+}
+
+[interface] SliderShared
+interface SliderShared {
+    thumbs: readonly RangeThumb[];
+    fill: {
+        from: number;
+        to: number;
+    };
+    ids: FieldIds;
+    invalid: boolean;
+    dragging: boolean;
+    numerals: DisplayNumerals;
+    valueText: string;
+    formatValue: (value: number) => string;
+    percentOf: (value: number) => number;
+    getTrackProps: () => SliderTrackProps;
+    getDescriptionProps: () => {
+        id: string;
+    };
+    getErrorProps: () => {
+        id: string;
+    };
+}
+
+[interface] SpinnerOwnProps
+interface SpinnerOwnProps {
+    label?: string;
+    showLabel?: boolean;
+    size?: SpinnerSize;
+    delay?: number;
+    decorative?: boolean;
+    labels?: Partial<SpinnerLabels>;
+    ref?: Ref<HTMLSpanElement>;
+}
+
+[interface] StepperOwnProps
+interface StepperOwnProps extends Omit<UseStepperOptions, 'steps' | 'locale' | 'numerals' | 'direction'> {
+    label: string;
+    steps: readonly (string | StepperStep)[];
+    orientation?: 'horizontal' | 'vertical';
+    showActions?: boolean;
+    labels?: Partial<StepperLabels>;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[interface] StreamingTextOwnProps
+interface StreamingTextOwnProps extends UseStreamedTextOptions, ContentOptions {
+    error?: ReactNode;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[interface] SwitchOwnProps
+interface SwitchOwnProps {
+    label: ReactNode;
+    checked?: boolean;
+    defaultChecked?: boolean;
+    onCheckedChange?: (checked: boolean) => void;
+    description?: ReactNode;
+    disabled?: boolean;
+    id?: string;
+    ref?: Ref<HTMLButtonElement>;
+}
+
+[interface] TableOwnProps
+interface TableOwnProps<R> {
+    label: string;
+    showLabel?: boolean;
+    rows: readonly R[];
+    rowKey: (row: R) => string;
+    columns: readonly TableColumnDef<R>[];
+    state?: TableState;
+    defaultState?: Partial<TableState>;
+    onStateChange?: (state: TableState) => void;
+    selectionMode?: 'none' | 'single' | 'multiple';
+    selectedKeys?: readonly string[];
+    defaultSelectedKeys?: readonly string[];
+    onSelectionChange?: (keys: readonly string[]) => void;
+    getChildren?: (row: R) => readonly R[] | undefined;
+    summary?: boolean;
+    pageSizes?: readonly number[];
+    loading?: boolean;
+    empty?: ReactNode;
+    initialWidth?: number;
+    labels?: Partial<TableLabels>;
+    ref?: Ref<HTMLTableElement>;
+}
+
+[interface] TabsOwnProps
+interface TabsOwnProps<V extends string = string> {
+    label: string;
+    items: readonly TabItem<V>[];
+    value?: V;
+    defaultValue?: V;
+    onValueChange?: (value: V) => void;
+    activation?: 'automatic' | 'manual';
+    id?: string;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[interface] TaxSummaryOwnProps
+interface TaxSummaryOwnProps {
+    amount?: Money;
+    rate?: Rate | null;
+    groups?: ReadonlyArray<{
+        amount: Money;
+        rate: Rate | null;
+    }>;
+    amountIs?: 'net' | 'gross';
+    rounding?: RoundingMode;
+    totals?: ReceiptTotals;
+    taxLabel?: string;
+    labels?: Partial<TaxSummaryLabels>;
+    ref?: Ref<HTMLDListElement>;
+}
+
+[interface] TextAreaOwnProps
+interface TextAreaOwnProps extends Omit<UseTextAreaOptions, 'locale' | 'numerals'> {
+    label: ReactNode;
+    ref?: Ref<HTMLTextAreaElement>;
+}
+
+[interface] TextFieldOwnProps
+interface TextFieldOwnProps {
+    label: ReactNode;
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string | null) => void;
+    description?: ReactNode;
+    error?: ReactNode;
+    invalid?: boolean;
+    placeholder?: string;
+    required?: boolean;
+    disabled?: boolean;
+    readOnly?: boolean;
+    type?: 'text' | 'email' | 'tel' | 'url' | 'search' | 'password';
+    inputMode?: 'text' | 'email' | 'tel' | 'url' | 'search' | 'numeric' | 'decimal';
+    autoComplete?: string;
+    contentDirection?: 'inherit' | 'ltr' | 'auto';
+    name?: string;
+    id?: string;
+    labels?: Partial<Pick<AtomLabels, 'required'>>;
+    ref?: Ref<HTMLInputElement>;
+}
+
+[interface] TextOwnProps
+interface TextOwnProps extends SharedOwnProps {
+    as?: 'p' | 'span' | 'div' | 'strong' | 'em' | 'small' | 'label' | 'li' | 'dt' | 'dd' | 'figcaption' | 'blockquote';
+    size?: 'sm' | 'md' | 'lg';
+    weight?: TextWeight;
+    htmlFor?: string;
+    ref?: Ref<HTMLElement>;
+}
+
+[interface] ToastProviderOwnProps
+interface ToastProviderOwnProps {
+    children?: ReactNode;
+    placement?: ToastPlacement;
+    maxVisible?: number;
+    durations?: Partial<Record<ToastTone, number | null>>;
+    hotkey?: string | null;
+    labels?: Partial<ToastLabels>;
+    ref?: Ref<HTMLElement>;
+}
+
+[interface] TooltipOwnProps
+interface TooltipOwnProps {
+    content: ReactNode;
+    children: ReactElement;
+    placement?: Placement;
+    delay?: number;
+    closeDelay?: number;
+    disabled?: boolean;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    id?: string;
+    ref?: Ref<HTMLDivElement>;
+}
+
+[type] TreeViewBase
+type TreeViewBase = Omit<UseTreeViewOptions, keyof TreeViewMultipleOptions | 'direction'> & {
+    label: ReactNode;
+    hideLabel?: boolean;
+    description?: ReactNode;
+    labels?: Partial<TreeViewLabels>;
+    id?: string;
+    ref?: Ref<HTMLDivElement>;
+};
+
+[interface] TreeViewBaseOptions
+interface TreeViewBaseOptions extends Pick<NavigationEnvironmentOptions, 'direction'> {
+    items: readonly (string | TreeViewItem)[];
+    expanded?: readonly string[];
+    defaultExpanded?: readonly string[];
+    onExpandedChange?: (expanded: string[]) => void;
+    onAction?: (key: string) => void;
+    loadChildren?: (key: string) => Promise<readonly (string | TreeViewItem)[]>;
+}
+
+[type] TriggerProps
+type TriggerProps = DivProps & {
+    ref: RefCallback<HTMLElement>;
+};
+
+[interface] UseListboxBaseOptions
+interface UseListboxBaseOptions<V extends string = string> extends ListboxFieldOptions, ListboxEnvironmentOptions {
+    options: readonly ListboxOptionInput<V>[];
+    loading?: boolean;
+    clearable?: boolean;
+    selectOnFocus?: boolean;
+    orientation?: 'vertical' | 'horizontal';
+    id?: string;
+}
+
+[interface] UseSelectBaseOptions
+interface UseSelectBaseOptions<V extends string = string> extends ListboxFieldOptions, ListboxEnvironmentOptions {
+    options: readonly ListboxOptionInput<V>[];
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean, details: {
+        reason: SelectOpenReason;
+    }) => void;
+    placeholder?: string;
+    loading?: boolean;
+    clearable?: boolean;
+    commitOnTab?: boolean;
+    placement?: Placement;
+    maxPopupHeight?: number;
+    labels?: Partial<SelectLabels>;
+    id?: string;
+}
+
+[interface] ValueOwnProps
+interface ValueOwnProps {
+    fallback?: ReactNode;
+}
+
+[function] fieldControlAria
+function fieldControlAria({ ids, hasDescription, hasError, invalid }: FieldAriaInput): {
+    id: string;
+    'aria-describedby'?: string;
+    'aria-invalid'?: true;
+};
+
+====================================================================================================
+@hayzo/react/experience   [experimental]   16 exports
+====================================================================================================
+
+[const] EXPERIENCE_CONTRACT
+const EXPERIENCE_CONTRACT: AtomContract
+
+[const] EXPERIENCE_LABELS
+const EXPERIENCE_LABELS: {
+    readonly ar: ExperienceLabels;
+    readonly en: ExperienceLabels;
+}
+
+[const] EXPERIENCE_POSITION_KEYS
+const EXPERIENCE_POSITION_KEYS: readonly string[]
+
+[const] EXPERIENCE_SHORTCUTS
+const EXPERIENCE_SHORTCUTS: Readonly<Record<ShortcutIntent, string>>
+
+[function] Experience
+function Experience(props: ExperienceProps): import("react/jsx-runtime").JSX.Element;
+
+[type] ExperienceActionSource
+type ExperienceActionSource = 'button' | 'menu' | 'shortcut';
+
+[type] ExperienceEntry
+type ExperienceEntry = Readonly<Record<string, unknown>>;
+
+[interface] ExperienceItemChange
+interface ExperienceItemChange {
+    readonly field: string | null;
+    readonly entry: ExperienceEntry | null;
+    readonly index: number | null;
+}
+
+[interface] ExperienceLabels
+interface ExperienceLabels {
+    regions: Readonly<Record<RegionKey, string>>;
+    otherActions: string;
+    more: string;
+    detailsOf: (region: string) => string;
+    entryDetails: (entry: string) => string;
+    entryFallback: (position: string) => string;
+    emptyCollection: string;
+    noMatches: string;
+    noValue: string;
+    yes: string;
+    no: string;
+    stale: string;
+    confirmTitle: (action: string) => string;
+    confirmBody: string;
+    confirmDestructive: string;
+    goBack: string;
+    pressAgain: (action: string) => string;
+    blockingTitle: string;
+    dismiss: string;
+}
+
+[type] ExperienceProps
+type ExperienceProps = ExperienceOwnProps & RootDomProps<'div', ExperienceOwnProps>;
+
+[type] ExperienceShortcuts
+type ExperienceShortcuts = Partial<Record<ShortcutIntent, string | null>>;
+
+[interface] ExperienceSlotInfo
+interface ExperienceSlotInfo {
+    readonly type: 'information' | 'action' | 'field';
+    readonly id: string;
+    readonly label: string;
+    readonly value: unknown;
+    readonly emphasis: Emphasis;
+    readonly reach: Reach;
+    readonly treatment: Treatment;
+    readonly arrangement: CollectionArrangement | null;
+    readonly disabled: boolean;
+    readonly stale: boolean;
+    readonly entry: ExperienceEntry | null;
+    readonly index: number | null;
+    readonly setValue: (value: unknown) => void;
+    readonly act: () => void;
+    readonly fallback: ReactNode;
+}
+
+[type] ExperienceSlotRenderer
+type ExperienceSlotRenderer = (slot: ExperienceSlotInfo) => ReactNode;
+
+[interface] UseExperienceTreeOptions
+interface UseExperienceTreeOptions {
+    task: TaskSpec | TaskInput;
+    grammar?: GrammarId | GrammarProfile;
+    situation?: Partial<Situation>;
+}
+
+[interface] UseExperienceTreeResult
+interface UseExperienceTreeResult {
+    task: TaskSpec;
+    tree: ExperienceTree;
+    layers: ExperienceLayers;
+    violations: readonly Violation[];
+}
+
+[function] useExperienceTree
+function useExperienceTree({ task: input, grammar, situation }: UseExperienceTreeOptions): UseExperienceTreeResult;
+
+-- mentioned above, not exported --
+
+[interface] AtomContract
+interface AtomContract {
+    id: string;
+    version: string;
+    purpose: string;
+    nonGoals: string[];
+    element: string;
+    accessibleName: string;
+    anatomy: string[];
+    variants: Record<string, readonly string[]>;
+    states: string[];
+    keyboard: Array<{
+        key: string;
+        action: string;
+    }>;
+    aria: string[];
+    direction: string;
+    recipe: string;
+    supportedContexts: string[];
+    limitations: string[];
+    tests: string[];
+}
+
+[interface] ExperienceOwnProps
+interface ExperienceOwnProps {
+    task: TaskSpec | TaskInput;
+    grammar?: GrammarId | GrammarProfile;
+    situation?: Partial<Situation>;
+    values?: Readonly<Record<string, unknown>>;
+    slots?: Readonly<Record<string, ExperienceSlotRenderer>>;
+    state?: string;
+    onAction?: (action: string, details: {
+        source: ExperienceActionSource;
+    }) => void | Promise<unknown>;
+    onItemValueChange?: (item: string, value: unknown, change: ExperienceItemChange) => void;
+    onEntrySelect?: (item: string, entry: ExperienceEntry, details: {
+        index: number;
+    }) => void;
+    onStateDismiss?: (state: string) => void;
+    messages?: Readonly<Record<string, TaskMessage>>;
+    shortcuts?: ExperienceShortcuts;
+    autoFocus?: boolean;
+    label?: string;
+    labels?: Partial<Omit<ExperienceLabels, 'regions'>> & {
+        regions?: Partial<ExperienceLabels['regions']>;
+    };
+    ref?: Ref<HTMLDivElement>;
+}
+
+[type] RootDomProps
+type RootDomProps<E extends ElementType, Own = object> = Omit<ComponentPropsWithoutRef<E>, keyof Own | 'dir' | 'children'>;
