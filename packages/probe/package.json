@@ -1,0 +1,55 @@
+{
+  "name": "@hayzo/probe",
+  "version": "0.0.0",
+  "description": "Opens any running web app in a real browser, uses it the way an Arabic-speaking person would, and reports what is broken, with evidence.",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18.17"
+  },
+  "bin": {
+    "hayzo-probe": "./bin/hayzo-probe.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "peerDependencies": {
+    "playwright-core": ">=1.48.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright-core": {
+      "optional": true
+    }
+  },
+  "keywords": [
+    "arabic",
+    "rtl",
+    "bidi",
+    "i18n",
+    "testing",
+    "playwright",
+    "browser"
+  ]
+}
