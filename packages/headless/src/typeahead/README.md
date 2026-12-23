@@ -55,12 +55,14 @@ Additive exports: `DEFAULT_TYPEAHEAD_TIMEOUT_MS`, `TYPEAHEAD_SEARCH` (the `@hayz
 
 ### Normalisation
 
-All normalisation is `normalizeForSearch` from `packages/arabic/src/search` with the profile
-`{ hamza: true, alefMaqsura: true, taaMarbuta: true, ignoreSpaces: false }`; nothing is reimplemented here.
+All normalisation is `searchKeys` (the keys of `normalizeForSearch`) from `packages/arabic/src/search` with the profile
+`{ hamza: true, alefMaqsura: true, taaMarbuta: true, ignoreSpaces: false }` plus `ignoreBidiControls` and
+`ignoreZeroWidth`; nothing is reimplemented here.
 
 | Tolerance | Effect |
 | --- | --- |
-| Hamza / alef forms | أ إ آ ٱ → ا · ؤ → و · ئ → ي · bare ء dropped |
+| Hamza / alef forms | أ إ آ ٱ → ا · ؤ → و · ئ → ي · bare ء dropped · «ئو» matches «ؤو» too («مسئول», «مسؤول») |
+| Bidi controls, zero-width characters | ignored, in labels and in what is typed |
 | Taa marbuta | ة → ه |
 | Alef maqsura | ى → ي |
 | Diacritics, superscript alef, tatweel | removed |
@@ -96,9 +98,8 @@ Mixed Arabic/Latin labels need no special handling: both sides go through the sa
 - **Caller filters keys.** Disabled or hidden items are excluded by not passing their keys. Duplicate keys are not
   supported (`from` resolves to the first occurrence).
 - **IME.** Pass committed text only; composition (pre-edit) strings must not be fed in.
-- **Normalisation gaps inherited from `@hayzo/arabic`.** Invisible format characters (LRM/RLM/ALM, ZWJ/ZWNJ, bidi
-  isolates) are not stripped, so a label that begins with one will not match. Persian/Urdu ک and ی are not folded
-  to Arabic ك and ي. A bare ء is dropped, so it cannot be typed as a distinguishing character.
+- **Normalisation gaps inherited from `@hayzo/arabic`.** Persian/Urdu ک and ی are not folded to Arabic
+  ك and ي. A bare ء is dropped, so it cannot be typed as a distinguishing character.
 - **Clock.** A clock that jumps backwards is treated as "no time passed" (the buffer continues).
 - **Typecheck.** This folder is clean under `--strict --noUncheckedIndexedAccess`; compiling it standalone still
   reports pre-existing errors in the imported, read-only `packages/arabic/src/search.ts` (lines 78–80).

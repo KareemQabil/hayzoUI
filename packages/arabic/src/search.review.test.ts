@@ -147,7 +147,7 @@ describe('search — review', () => {
   })
 
   test('SRX-38 empty, whitespace-only and invisible-only queries match with no ranges at every entry point; the index returns every item', () => {
-    for (const query of ['', '   ', '\t\n', '\u00a0', '\u200f', '\u200c\u200d', '\u064e', '\u0640']) {
+    for (const query of ['', '   ', '\t\n', '\u00a0', '\u200f', '\u200c\u200d', '\u064e']) { // tatweel alone is a real query: FIX-07
       expect(matchAll(query, 'أحمد Ahmed'), JSON.stringify(query)).toEqual({ match: true, ranges: [] })
       expect(matchTokens(query, 'أحمد Ahmed'), JSON.stringify(query)).toEqual({ match: true, ranges: [] })
       expect(rankMatch(query, 'أحمد Ahmed'), JSON.stringify(query)).toEqual({ match: true, ranges: [], kind: null, score: 0 })

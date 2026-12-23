@@ -4,11 +4,12 @@
  *
  * Pipeline: tree → filter → sort → group → aggregates → paginate, plus column layout (order, visibility,
  * sizing, logical pinning). Arabic-first: text filters are Arabic-tolerant (hamza, diacritics, tatweel, digits in
- * any numeral system) via @hayzo/arabic; text sorts with Intl.Collator(locale, { numeric: true }); numbers typed
- * with Arabic-Indic digits sort as numbers; money is integer minor units and never becomes a float.
+ * any numeral system, letters of a Persian keyboard, invisible marks) via @hayzo/arabic; text sorts with
+ * Intl.Collator(locale, { numeric: true }), and rows equal in every sort column but for spelling (أحمد، احمد) in the
+ * order of compareArabic; numbers typed with Arabic-Indic digits sort as numbers; money is integer minor units and never becomes a float.
  * Contract: the 2026-11-07 headless brief, §6. Public signatures are shared with the headless-engines branch.
  */
-import { DEFAULT_SEARCH, matchDigits, normalizeDigits, normalizeForSearch } from '@hayzo/arabic'
+import { createArabicCollator, LENIENT_SEARCH, matchDigits, matchText, normalizeDigits, searchKeys } from '@hayzo/arabic'
 
 export interface ColumnDef<R> {
   key: string
@@ -169,20 +170,17 @@ function compileFilters<R>(filters: readonly Filter[], columns: ReadonlyMap<stri
   const tests: RowTest<R>[] = []
   for (const f of filters) {
     if (f.type === 'global') {
-      const q = normalizeForSearch(f.query, DEFAULT_SEARCH).text.trim()
-      if (!q) continue
+      const matches = compileText(f.query)
+      if (!matches) continue
       const textCols = [...columns.values()].filter((c) => c.filterable !== false && (c.type === undefined || c.type === 'text'))
-      const digits = /\d/.test(normalizeDigits(f.query).text)
-      tests.push((r) => textCols.some((c) => textMatches(q, f.query, c.accessor(r), digits)))
+      tests.push((r) => textCols.some((c) => matches(c.accessor(r))))
       continue
     }
     const col = columns.get(f.column)
     if (!col) continue // unknown column: ignored, never throws (saved views may outlive a column)
     if (f.type === 'text') {
-      const q = normalizeForSearch(f.query, DEFAULT_SEARCH).text.trim()
-      if (!q) continue
-      const digits = /\d/.test(normalizeDigits(f.query).text)
-      tests.push((r) => textMatches(q, f.query, col.accessor(r), digits))
+      const matches = compileText(f.query)
+      if (matches) tests.push((r) => matches(col.accessor(r)))
     } else if (f.type === 'in') {
       if (!f.values.length) continue
       const wanted = new Set(f.values.map((v) => normalizeValue(col, v)))
@@ -210,12 +208,23 @@ function normalizeValue<R>(col: ColumnDef<R>, v: unknown): unknown {
   return v
 }
 
-function textMatches(normalizedQuery: string, rawQuery: string, value: unknown, digitsQuery: boolean): boolean {
-  const text = toText(value)
-  if (!text) return false
-  if (normalizeForSearch(text, DEFAULT_SEARCH).text.includes(normalizedQuery)) return true
+/** `matchText(query, text, LENIENT_SEARCH).match` with the query read once; null for an empty query, which filters nothing. */
+function compileText(query: string): ((value: unknown) => boolean) | null {
+  // Only an empty query (blank, or nothing but invisible characters) matches an empty text.
+  if (matchText(query, '', LENIENT_SEARCH).match) return null
+  const q = searchKeys(query, LENIENT_SEARCH).map((key) => key.trim())
   // «010…» finds «+20 10 …»: phones and codes match by digits in any numeral system.
-  return digitsQuery && matchDigits(rawQuery, text)
+  const digits = /\d/.test(normalizeDigits(query).text)
+  return (value) => {
+    const text = toText(value)
+    if (!text) return false
+    // A query of only «ء» or only tatweel has no key: it looks for that character.
+    if (q[0] === '') return matchText(query, text, LENIENT_SEARCH).match
+    const t = searchKeys(text, LENIENT_SEARCH)
+    if (t[0]!.includes(q[0]!)) return true
+    if ((t.length > 1 || q.length > 1) && t[t.length - 1]!.includes(q[q.length - 1]!)) return true
+    return digits && matchDigits(query, text)
+  }
 }
 
 /** Keeps a node when it matches or any descendant does (ancestors stay so a match is reachable). */
@@ -246,6 +255,9 @@ function makeComparator<R>(state: TableState, columns: ReadonlyMap<string, Colum
   const specs = state.sort.map((s) => ({ col: columns.get(s.column), dir: s.dir === 'desc' ? -1 : 1 })).filter((s) => s.col && s.col.sortable !== false)
   if (!specs.length) return null
   const collator = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' })
+  // «أحمد» and «احمد», «ة» and «ت», «Sara» and «sara» are equal to `collator`, so the next sort column can order them
+  // together. When no column is left to decide, this one does: the order never depends on the order of the input.
+  const spelling = createArabicCollator({ locale })
   // Decorate once per node: sort keys are computed n times, not n log n times.
   const cache = new WeakMap<Node<R>, unknown[]>()
   const keysOf = (n: Node<R>) => {
@@ -280,6 +292,14 @@ function makeComparator<R>(state: TableState, columns: ReadonlyMap<string, Colum
       else if (typeof va === 'number' && typeof vb === 'number') c = va - vb
       else if (typeof va === 'boolean' && typeof vb === 'boolean') c = Number(va) - Number(vb)
       else c = collator.compare(String(va), String(vb))
+      if (c) return c * dir
+    }
+    for (let i = 0; i < specs.length; i++) {
+      const { col, dir } = specs[i]!
+      const va = ka[i]
+      const vb = kb[i]
+      if (col!.compare || col!.type === 'date' || typeof va !== 'string' || typeof vb !== 'string') continue
+      const c = spelling.compare(va, vb)
       if (c) return c * dir
     }
     return 0 // Array.prototype.sort is stable: equal rows keep input order.

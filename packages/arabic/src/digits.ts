@@ -72,12 +72,15 @@ export function formatCount(n: number, numerals: DisplayNumerals): string {
 const ANY_DIGIT_RUN = /[0-9\u0660-\u0669\u06f0-\u06f9]/
 /** A word that ends in Latin letters: «React», «Next.js», and «وVitest» (an Arabic conjunction attached). */
 const LATIN_WORD = /[A-Za-z]$/
+const DOTTED_IDENTIFIER = /[0-9\u0660-\u0669\u06f0-\u06f9]\.[0-9\u0660-\u0669\u06f0-\u06f9]+\.[0-9\u0660-\u0669\u06f0-\u06f9]/
 
 /**
  * Numbers in running text shown in the given numerals (R-NUM-004). Source may be written with either system.
  * Numbers that belong to Latin text keep Latin digits:
  *   - inside a word that has an ASCII letter or starts with # — codes, rules, units, colors (CUS-0008, R-NUM-004, 16px, #284190);
- *   - right after a Latin word — names and versions (React 18, Material Design 3, Vitest 5.1.0).
+ *   - right after a Latin word — names and versions (React 18, Material Design 3, Vitest 5.1.0);
+ *   - with two dots or more between digits — an IP address, a version, a dotted date (192.168.1.1, 2.1.0). The dots
+ *     are not decimal points, so «٫» would change what is written. «الإصدار 2.1» has one dot and reads as a number.
  * A space between two digits becomes U+202F so the groups keep their order inside Arabic text (R-BIDI-003).
  * scripts/bidi-scan.mjs (oracle 3) applies the same two exemptions when it checks the screen.
  */
@@ -88,7 +91,7 @@ export function localizeNumbers(text: string, numerals: DisplayNumerals): string
   return parts
     .map((part) => {
       if (part === '' || /^\s+$/.test(part)) return part
-      const keep = !ANY_DIGIT_RUN.test(part) || /[A-Za-z]/.test(part) || /^[«(]?#/.test(part) || LATIN_WORD.test(previous)
+      const keep = !ANY_DIGIT_RUN.test(part) || /[A-Za-z]/.test(part) || /^[«(]?#/.test(part) || LATIN_WORD.test(previous) || (numerals === 'arab' && DOTTED_IDENTIFIER.test(part))
       previous = part
       return keep ? part : localizeNumberWord(part, numerals)
     })

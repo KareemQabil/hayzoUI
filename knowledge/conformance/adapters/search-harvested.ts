@@ -1,4 +1,4 @@
-import { DEFAULT_SEARCH, DUPLICATE_CHECK, STRICT_SEARCH, matchDigits, matchText, similarNames, type SearchOptions } from '@hayzo/arabic'
+import { DUPLICATE_CHECK, HAMZA_SEARCH, STRICT_SEARCH, matchDigits, matchText, similarNames, type SearchOptions } from '@hayzo/arabic'
 import type { ReadyAdapter } from '../types'
 
 type SearchInput =
@@ -8,7 +8,7 @@ type SearchInput =
 
 /** The fixture names a tolerance level; the module's named constant of the same level is what runs. */
 export const TOLERANCE: Record<'default' | 'strict' | 'duplicateCheck', SearchOptions> = {
-  default: DEFAULT_SEARCH,
+  default: HAMZA_SEARCH, // the corpus level of that name; the library's own default is wider (ADR 0012)
   strict: STRICT_SEARCH,
   duplicateCheck: DUPLICATE_CHECK,
 }
