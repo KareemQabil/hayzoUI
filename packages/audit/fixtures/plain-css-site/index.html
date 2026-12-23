@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>متجر الكتب</title>
+    <link rel="stylesheet" href="css/site.css" />
+    <style>
+      .banner { text-align: right; padding-left: 2rem; }
+    </style>
+  </head>
+  <body>
+    <!-- <div dir="rtl" style="margin-left: 4px">commented out</div> -->
+    <header class="site-header" dir="rtl">
+      <a class="logo" href="/">متجر الكتب</a>
+      <nav class="nav" style="float: left; margin-right: 12px">
+        <a href="/new">جديد</a>
+      </nav>
+    </header>
+    <main>
+      <p class="price">السعر 12 500 جنيه</p>
+      <form>
+        <label>الكمية <input type="number" name="qty" /></label>
+        <label>الهاتف <input type="tel" name="phone" maxlength="11" pattern="\d{11}" /></label>
+        <label>الاسم <input name="fullname" pattern="[A-Za-z ]+" /></label>
+        <input dir="ltr" type="email" name="email" />
+      </form>
+    </main>
+    <script src="js/main.js"></script>
+    <script>
+      document.querySelector('.nav').scrollLeft = 120
+    </script>
+  </body>
+</html>
