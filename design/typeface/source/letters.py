@@ -1,0 +1,63 @@
+"""Which Arabic letter uses which skeleton, and what it carries.
+
+name: (code point, skeleton, joining, dots above, dots below, other)
+joining: D joins on both sides, R only to the letter before it, U never.
+"""
+from . import arabic as S
+
+LETTERS = {
+    'alef':        (0x0627, S.alef, 'R', 0, 0, None),
+    'alefhamza':   (0x0623, S.alef, 'R', 0, 0, 'hamza_on_alef'),
+    'alefhamzab':  (0x0625, S.alef, 'R', 0, 0, 'hamza_below'),
+    'alefmadda':   (0x0622, S.alef, 'R', 0, 0, 'madda_on_alef'),
+    'alefwasla':   (0x0671, S.alef, 'R', 0, 0, 'wasla_on_alef'),
+    'beh':         (0x0628, S.beh, 'D', 0, 1, None),
+    'teh':         (0x062A, S.beh, 'D', 2, 0, None),
+    'theh':        (0x062B, S.beh, 'D', 3, 0, None),
+    'peh':         (0x067E, S.beh, 'D', 0, 3, None),
+    'tteh':        (0x0679, S.beh, 'D', 0, 0, 'small_tah'),
+    'noon':        (0x0646, S.noon, 'D', 1, 0, None),
+    'noonghunna':  (0x06BA, S.noon, 'D', 0, 0, None),
+    'yeh':         (0x064A, S.yeh, 'D', 0, 2, None),
+    'alefmaksura': (0x0649, S.yeh, 'D', 0, 0, None),
+    'farsiyeh':    (0x06CC, S.yeh, 'D', 0, 'yeh', None),
+    'yehhamza':    (0x0626, S.yeh, 'D', 0, 0, 'hamza'),
+    'hah':         (0x062D, S.hah, 'D', 0, 0, None),
+    'jeem':        (0x062C, S.hah, 'D', 0, 1, None),
+    'khah':        (0x062E, S.hah, 'D', 1, 0, None),
+    'tcheh':       (0x0686, S.hah, 'D', 0, 3, None),
+    'dal':         (0x062F, S.dal, 'R', 0, 0, None),
+    'thal':        (0x0630, S.dal, 'R', 1, 0, None),
+    'ddal':        (0x0688, S.dal, 'R', 0, 0, 'small_tah'),
+    'reh':         (0x0631, S.reh, 'R', 0, 0, None),
+    'zain':        (0x0632, S.reh, 'R', 1, 0, None),
+    'jeh':         (0x0698, S.reh, 'R', 3, 0, None),
+    'rreh':        (0x0691, S.reh, 'R', 0, 0, 'small_tah'),
+    'seen':        (0x0633, S.seen, 'D', 0, 0, None),
+    'sheen':       (0x0634, S.seen, 'D', 3, 0, None),
+    'sad':         (0x0635, S.sad, 'D', 0, 0, None),
+    'dad':         (0x0636, S.sad, 'D', 1, 0, None),
+    'tah':         (0x0637, S.tah, 'D', 0, 0, None),
+    'zah':         (0x0638, S.tah, 'D', 1, 0, None),
+    'ain':         (0x0639, S.ain, 'D', 0, 0, None),
+    'ghain':       (0x063A, S.ain, 'D', 1, 0, None),
+    'feh':         (0x0641, S.feh, 'D', 1, 0, None),
+    'veh':         (0x06A4, S.feh, 'D', 3, 0, None),
+    'qaf':         (0x0642, S.qaf, 'D', 2, 0, None),
+    'kaf':         (0x0643, S.kaf, 'D', 0, 0, None),
+    'keheh':       (0x06A9, S.kaf_open, 'D', 0, 0, None),
+    'gaf':         (0x06AF, S.kaf_open, 'D', 0, 0, 'second_flag'),
+    'lam':         (0x0644, S.lam, 'D', 0, 0, None),
+    'meem':        (0x0645, S.meem, 'D', 0, 0, None),
+    'heh':         (0x0647, S.heh, 'D', 0, 0, None),
+    'tehmarbuta':  (0x0629, S.heh, 'R', 2, 0, None),
+    'waw':         (0x0648, S.waw, 'R', 0, 0, None),
+    'wawhamza':    (0x0624, S.waw, 'R', 0, 0, 'hamza'),
+    'hehgoal':     (0x06C1, S.heh, 'D', 0, 0, None),
+    'hehdochashmi': (0x06BE, S.heh_two_eyes, 'D', 0, 0, None),
+    'ae':          (0x06D5, S.heh, 'R', 0, 0, None),
+    'yehbarree':   (0x06D2, S.yeh_barree, 'R', 0, 0, None),
+    'hamza':       (0x0621, S.hamza_iso, 'U', 0, 0, None),
+}
+FORMS = {'D': ('isol', 'init', 'medi', 'fina'), 'R': ('isol', 'fina'), 'U': ('isol',)}
+JOIN = {'isol': (False, False), 'init': (True, False), 'medi': (True, True), 'fina': (False, True)}
