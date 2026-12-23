@@ -13,28 +13,19 @@ import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, 
 import { localizeNumbers, type DisplayNumerals } from '@hayzo/arabic'
 import { format } from '@hayzo/arabic/messages'
 import { firstStrongDirection } from '@hayzo/arabic/text'
-import { fieldControlAria, hasMessage, useFieldIds, type FieldIds } from '../../behavior/field'
-import { displayNumerals, labelLanguage, type LabelLanguage } from '../../internal/locale'
-import { mergeProps, mergeRefs } from '../../internal/props'
-import { visuallyHiddenStyle } from '../../internal/visually-hidden'
-import { useControllableState } from '../../platform/controllable'
-import { useExperience, type ExperienceValue } from '../../platform/experience'
+import { fieldControlAria, hasMessage, useFieldIds, type FieldIds } from '../behavior/field'
+import { useFormReset, type TextControl } from './form-control'
+import { displayNumerals, labelLanguage, type LabelLanguage } from './locale'
+import { mergeProps, mergeRefs } from './props'
+import { RequiredMark } from './required-mark'
+import { visuallyHiddenStyle } from './visually-hidden'
+import { useControllableState } from '../platform/controllable'
+import { useOptionalExperience } from '../platform/experience'
 
-export type TextControl = HTMLInputElement | HTMLTextAreaElement
+export { useFormReset, type TextControl }
 
 /** The library's own default experience (`<ExperienceScope>` with no props), for a hook used outside any scope. */
 const DEFAULT_LOCALE = 'ar-EG'
-
-/** The nearest experience, or null outside a scope: the hooks of this family also work on a bare `<input>`. */
-export function useOptionalExperience(): ExperienceValue | null {
-  try {
-    // `useExperience` always calls exactly one hook (useContext) before it may throw, so the hook order is stable.
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    return useExperience()
-  } catch {
-    return null
-  }
-}
 
 export interface FieldSettingsOptions {
   /** Language of the built-in strings. Default: the scope's locale, or `ar-EG` outside a scope. */
@@ -65,14 +56,6 @@ export function useFieldSettings({ locale, numerals }: FieldSettingsOptions): Fi
     inScope: scope !== null,
     align: scope?.mixedScriptAlignment === 'ui' ? (scope.direction === 'rtl' ? 'right' : 'left') : undefined,
   }
-}
-
-const warned = new Set<string>()
-/** Development-time misuse: said once per message, with the fix in it. */
-export function warnOnce(message: string): void {
-  if (warned.has(message)) return
-  warned.add(message)
-  console.warn(message)
 }
 
 /**
@@ -195,21 +178,6 @@ export function useCaret(): (element: TextControl, caret: number) => void {
   }, [])
 }
 
-/** Runs `reset` when the form the control belongs to is reset. */
-export function useFormReset(control: { readonly current: TextControl | null }, reset: () => void): void {
-  const latest = useRef(reset)
-  latest.current = reset
-  useEffect(() => {
-    const doc = control.current?.ownerDocument
-    if (!doc) return
-    const onReset = (event: Event) => {
-      if (!event.defaultPrevented && control.current?.form && event.target === control.current.form) latest.current()
-    }
-    doc.addEventListener('reset', onReset)
-    return () => doc.removeEventListener('reset', onReset)
-  }, [control])
-}
-
 export const isComposing = (event: { nativeEvent: Event }): boolean => (event.nativeEvent as InputEvent).isComposing === true
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -247,6 +215,8 @@ export interface ParsedTextEngine<R extends ParsedText> {
   display: (value: string) => string
   /** Characters the person typed, as opposed to the separators the formatter placed. */
   typed: (text: string) => string
+  /** What else the reading depends on (a region), by identity. When it changes, what was typed is read again. */
+  settings?: unknown
 }
 
 export interface ParsedTextState<R extends ParsedText> {
@@ -299,6 +269,18 @@ export function useParsedText<R extends ParsedText>(options: ParsedTextOptions<R
     status.current = result.status
     notify.current?.(result.status, latestResult.current)
   }, [result.status])
+
+  // Only what was typed is read again: a stored value says itself what it is.
+  const settings = useRef(engine.settings)
+  const readAgain = useRef(() => {})
+  readAgain.current = () => {
+    if (draft !== null) setValue(engine.valueOf(result), result)
+  }
+  useEffect(() => {
+    if (settings.current === engine.settings) return
+    settings.current = engine.settings
+    readAgain.current()
+  }, [engine.settings])
 
   useFormReset(controlRef, () => {
     setDraft(null)
@@ -425,7 +407,7 @@ export function FieldShell({ name, id, chrome, label, requiredLabel, hideLabel =
     >
       <label {...chrome.getLabelProps()} data-slot="label" style={hideLabel ? visuallyHiddenStyle : undefined}>
         {label}
-        {options.required ? <span data-slot="required">({requiredLabel})</span> : null}
+        <RequiredMark required={options.required} text={requiredLabel} />
       </label>
       {children}
       {footer}

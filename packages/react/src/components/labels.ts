@@ -5,8 +5,8 @@
 import { pickLabels } from '../internal/locale'
 
 export const ATOM_LABELS = {
-  ar: { loading: 'جارٍ التنفيذ', required: 'مطلوب', errorPrefix: 'خطأ:' },
-  en: { loading: 'Working', required: 'required', errorPrefix: 'Error:' },
+  ar: { loading: 'جارٍ التنفيذ', required: 'مطلوب', mustBeOn: 'يلزم تفعيل هذا الخيار للمتابعة.', errorPrefix: 'خطأ:' },
+  en: { loading: 'Working', required: 'required', mustBeOn: 'This has to be on to continue.', errorPrefix: 'Error:' },
 } as const
 
 export type AtomLabels = { [K in keyof (typeof ATOM_LABELS)['ar']]: string }

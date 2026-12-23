@@ -11,7 +11,7 @@
  */
 import type { ComponentPropsWithRef, HTMLAttributes, ReactNode } from 'react'
 import { formatIban, formatIbanPartial, validateIban, type IbanResult } from '@hayzo/arabic/iban'
-import { controlProps, useFieldChrome, useFieldSettings, useMergedRef, useParsedMessages, useParsedText, type FieldChromeOptions, type FieldSettingsOptions, type FieldValidation } from '../phone-field/field-kit'
+import { controlProps, useFieldChrome, useFieldSettings, useMergedRef, useParsedMessages, useParsedText, type FieldChromeOptions, type FieldSettingsOptions, type FieldValidation } from '../../internal/field-kit'
 
 export const IBAN_FIELD_LABELS = { ar: { required: 'مطلوب' }, en: { required: 'required' } } as const
 

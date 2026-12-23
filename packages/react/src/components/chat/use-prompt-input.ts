@@ -13,7 +13,7 @@ import { useRef, type ComponentPropsWithRef, type HTMLAttributes, type KeyboardE
 import { sanitizeForDisplay } from '@hayzo/arabic/security'
 import { mergeProps } from '../../internal/props'
 import { useControllableState } from '../../platform/controllable'
-import { useMergedRef } from '../phone-field/field-kit'
+import { useMergedRef } from '../../internal/field-kit'
 import { useTextArea, type UseTextAreaOptions } from '../text-area'
 
 export interface UsePromptInputOptions extends Pick<UseTextAreaOptions, 'id' | 'value' | 'defaultValue' | 'onValueChange' | 'maxLength' | 'contentDirection' | 'description' | 'error' | 'invalid' | 'disabled' | 'readOnly' | 'placeholder' | 'locale' | 'numerals' | 'autoGrow' | 'rows' | 'maxRows'> {

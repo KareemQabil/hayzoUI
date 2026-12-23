@@ -9,6 +9,7 @@ import type { ReactNode, Ref } from 'react'
 import { MoneyError, amountInWords, type AmountInWordsOptions, type Money } from '@hayzo/arabic/money'
 import { labelLanguage, type LabelLanguage } from '../../internal/locale'
 import type { RootDomProps } from '../../internal/props'
+import { warnOnce } from '../../internal/warn-once'
 import { useExperience } from '../../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/amount-in-words/amount-in-words.css'
@@ -27,7 +28,6 @@ interface AmountInWordsOwnProps extends Omit<AmountInWordsOptions, 'locale'> {
 export type AmountInWordsProps = AmountInWordsOwnProps & RootDomProps<'p', AmountInWordsOwnProps>
 
 const UNAVAILABLE = { ar: 'لا تتوفر كتابة هذا المبلغ بالحروف', en: 'This amount is not available in words' }
-const reported = new Set<string>()
 
 /** The words, or the reason there are none. Only the two "cannot be said" errors are caught; misuse still throws. */
 function write(amount: Money, options: AmountInWordsOptions): string | null {
@@ -35,10 +35,7 @@ function write(amount: Money, options: AmountInWordsOptions): string | null {
     return amountInWords(amount, options)
   } catch (error) {
     if (!(error instanceof MoneyError) || (error.code !== 'words-unsupported-currency' && error.code !== 'words-out-of-range')) throw error
-    if (!reported.has(error.message)) {
-      reported.add(error.message)
-      console.warn(`[hz] AmountInWords: ${error.message}`)
-    }
+    warnOnce(`[hz] AmountInWords: ${error.message}`)
     return null
   }
 }

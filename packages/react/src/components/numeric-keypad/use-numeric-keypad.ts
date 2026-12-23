@@ -13,10 +13,11 @@
  *   - Otherwise keys extend the number already in it, and the focus stays where it is (on the keypad, for a keyboard).
  *     The keypad keeps the unfinished text («12.») that a field that is not being edited would tidy up.
  */
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent, type MouseEvent, type Ref, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithRef, type FocusEvent, type KeyboardEvent, type MouseEvent, type Ref, type RefObject } from 'react'
 import { addDecimal, compareDecimal, decimal, formatNumber, isDecimal, parseNumber, stripTrailingZeros, toCanonical, transliterateDigits, NUMBER_SYMBOLS, type Decimal, type DecimalInput } from '@hayzo/arabic/number'
 import { compare, formatMoney, money, plainArabicSymbol, requireCurrency, toDecimalString, type Money } from '@hayzo/arabic/money'
 import { createNumericInput, type NumericInput, type NumericInputState } from '@hayzo/headless/numeric-input'
+import { useFractionDigitsOf } from '../../internal/fraction-digits'
 import { useMergedRefs, mergeProps } from '../../internal/props'
 import { useNumericEnvironment, type NumericEnvironmentOptions } from '../number-field/environment'
 import { numberMessage } from '../number-field/numeric-messages'
@@ -46,7 +47,10 @@ export interface UseNumericKeypadOptions extends Omit<NumericEnvironmentOptions,
   layout?: KeypadLayout
   /** ISO 4217 code: sets the number of decimals (none for DJF, three for KWD) and the unit shown beside the number. */
   currency?: string
-  /** Decimals that can be entered; 0 removes the decimal key. Default: the currency's, otherwise no limit. */
+  /**
+   * Decimals that can be entered; 0 removes the decimal key. Default: the currency's, otherwise those of the hayzo field
+   * it drives, otherwise no limit. When the field takes fewer, the field's number holds.
+   */
   maxFractionDigits?: number
   min?: DecimalInput
   max?: DecimalInput
@@ -76,8 +80,8 @@ export interface NumericKeypadState {
   /** Keys in reading order, quick amounts first. Four columns: backspace and clear are two rows tall, 0 is two or three columns wide. */
   keys: readonly KeypadKey[]
   getKeyProps: (id: KeypadKeyId, own?: ButtonProps) => ButtonProps
-  /** The element around the keys: group name and arrow keys. */
-  getKeypadProps: () => { role: 'group'; 'aria-label': string; onKeyDown: (event: KeyboardEvent<HTMLElement>) => void }
+  /** The element around the keys: group name, arrow keys, and leaving it, which ends the entry. */
+  getKeypadProps: () => { role: 'group'; 'aria-label': string; onKeyDown: (event: KeyboardEvent<HTMLElement>) => void; onBlur: (event: FocusEvent<HTMLElement>) => void }
   /** For the input to drive, instead of `target`. `inputMode="none"` keeps the device's own keyboard away. */
   getInputProps: (own?: InputProps) => InputProps & { ref: Ref<HTMLInputElement>; inputMode: 'none' }
   press: (id: KeypadKeyId) => void
@@ -100,6 +104,9 @@ export interface NumericKeypadState {
 
 /** A key that would only make a number unreadable is refused with the reason; the field reports everything else. */
 const REFUSED: readonly string[] = ['multiple-decimal', 'too-many-fraction-digits', 'too-large', 'decimal-not-allowed']
+
+/** How long the keys rest before the entry counts as finished. A finger on a key moves no focus, so nothing else says it. */
+const PAUSE = 1500
 
 const isMoney = (amount: Money | DecimalInput): amount is Money => typeof amount === 'object' && !isDecimal(amount)
 const same = (a: string | null, b: string | null): boolean => (a === null || b === null ? a === b : compareDecimal(a, b) === 0)
@@ -133,7 +140,12 @@ export function useNumericKeypad(options: UseNumericKeypadOptions = {}): Numeric
   const env = useNumericEnvironment(options)
   const { layout = 'phone', currency, quickAmounts = [], quickAmountMode = 'set', disabled = false } = options
   const record = currency === undefined ? null : requireCurrency(currency)
-  const fractionDigits = options.maxFractionDigits ?? record?.minorDigits
+  const attached = useRef<HTMLInputElement | null>(null)
+  const driven = (): HTMLInputElement | null => attached.current ?? (options.target && 'current' in options.target ? options.target.current : options.target) ?? null
+  // The field knows its decimals; when both state them, the stricter one holds.
+  const ofField = useFractionDigitsOf(driven)
+  const own = options.maxFractionDigits ?? record?.minorDigits
+  const fractionDigits = own === undefined || ofField === undefined ? (own ?? ofField) : Math.min(own, ofField)
   const labels = useMemo(() => ({ ...NUMERIC_KEYPAD_LABELS[env.language], ...options.labels }), [env.language, options.labels])
   const hasDecimal = fractionDigits !== 0
 
@@ -153,11 +165,13 @@ export function useNumericKeypad(options: UseNumericKeypadOptions = {}): Numeric
   // Two keys can be pressed before React renders once: the state to act on is here.
   const latest = useRef(draft)
   const cell = useRef<{ row: number; col: number } | null>(null)
-  const attached = useRef<HTMLInputElement | null>(null)
   const first = useRef(options.defaultValue ?? null)
-  const driven = (): HTMLInputElement | null => attached.current ?? (options.target && 'current' in options.target ? options.target.current : options.target) ?? null
+  const waiting = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(waiting.current), [])
 
   const adopt = useCallback((next: NumericInputState) => {
+    clearTimeout(waiting.current)
+    waiting.current = undefined
     latest.current = next
     setDraft(next)
   }, [])
@@ -190,6 +204,14 @@ export function useNumericKeypad(options: UseNumericKeypadOptions = {}): Numeric
     adopt(next)
     setMessage(describe(next))
     if (!same(before.value, next.value)) options.onValueChange?.(next.value === null ? null : decimal(next.value), { key: null, canonical: next.value, text: next.text })
+  }
+
+  /** The entry is over: a number still below the minimum is said to be. */
+  const settle = (): void => {
+    if (waiting.current === undefined) return
+    clearTimeout(waiting.current)
+    waiting.current = undefined
+    setMessage(describe(latest.current))
   }
 
   const press = (id: KeypadKeyId): void => {
@@ -245,8 +267,10 @@ export function useNumericKeypad(options: UseNumericKeypadOptions = {}): Numeric
 
     const before = base.value
     adopt(next)
-    const problem = el ? null : describe(next)
-    setMessage(problem)
+    // «1» on the way to «150» is not below the minimum yet. A whole amount is entered at once.
+    const unfinished = !el && !id.startsWith('quick-') && next.error?.code === 'below-min' && canReach(next.text, min, env.numerals)
+    setMessage(el || unfinished ? null : describe(next))
+    if (unfinished) waiting.current = setTimeout(settle, PAUSE)
     setAnnouncement(next.text === '' ? labels.empty : grouped(next.text, env.numerals))
     if (el && (next.text !== el.value || el.type === 'number')) writeTo(el, next, caret)
     if (!same(before, next.value)) options.onValueChange?.(next.value === null ? null : decimal(next.value), { key: id, canonical: next.value, text: next.text })
@@ -314,7 +338,14 @@ export function useNumericKeypad(options: UseNumericKeypadOptions = {}): Numeric
   return {
     keys,
     getKeyProps,
-    getKeypadProps: () => ({ role: 'group', 'aria-label': options.label ?? labels.keypad, onKeyDown }),
+    getKeypadProps: () => ({
+      role: 'group',
+      'aria-label': options.label ?? labels.keypad,
+      onKeyDown,
+      onBlur: (event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) settle()
+      },
+    }),
     getInputProps: (own) => ({ ...own, ref: inputRef, inputMode: 'none' }),
     press,
     reset,
@@ -326,6 +357,13 @@ export function useNumericKeypad(options: UseNumericKeypadOptions = {}): Numeric
     announcement,
     labels,
   }
+}
+
+/** Whether more digits could still bring the entry to `min`: after the decimal mark the whole part no longer grows. */
+function canReach(text: string, min: string | null, numerals: UseNumericKeypadOptions['numerals'] & string): boolean {
+  const [whole = '', decimals] = text.split(NUMBER_SYMBOLS[numerals].decimal)
+  if (decimals === undefined || min === null) return true
+  return compareDecimal(addDecimal(transliterateDigits(whole, 'latn') || '0', '1'), min) > 0
 }
 
 /** Groups the whole part of an unfinished number without touching the rest: «1250.» → «1,250.». */

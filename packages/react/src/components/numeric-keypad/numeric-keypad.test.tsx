@@ -37,7 +37,76 @@ function Paired({ onAmount, ...props }: { onAmount?: (minor: number | null) => v
 }
 const field = () => screen.getByRole<HTMLInputElement>('textbox', { name: /^المبلغ/ })
 
+describe('NumericKeypad and the decimals of the field it drives', () => {
+  test('KP-35 the field’s decimals are enough: a third for pounds is refused with the reason, dinars take three, francs have no decimal key', () => {
+    function Till({ currency, own }: { currency: string; own?: string }) {
+      const ref = useRef<HTMLInputElement>(null)
+      return <><CurrencyField ref={ref} label="المبلغ" currency={currency} /><NumericKeypad label="لوحة المبلغ" target={ref} currency={own} /></>
+    }
+    const enter = (currency: string, own?: string) => {
+      inScope(<Till currency={currency} own={own} />)
+      tap('1', '2', 'decimal', '5', '6', '7', '8')
+      const seen = [field().value, message() !== '']
+      cleanup()
+      return seen
+    }
+    expect(enter('EGP')).toEqual(['١٢٫٥٦', true])
+    expect(enter('KWD')).toEqual(['١٢٫٥٦٧', true])
+    expect(enter('EGP', 'KWD')).toEqual(['١٢٫٥٦', true]) // the stricter of the two
+    inScope(<Till currency="DJF" />)
+    expect(key('decimal')).toBeNull()
+    cleanup()
+    // A plain input has no such rule.
+    function Plain() {
+      const ref = useRef<HTMLInputElement>(null)
+      return <><input ref={ref} aria-label="المبلغ" /><NumericKeypad label="لوحة" target={ref} /></>
+    }
+    inScope(<Plain />)
+    tap('1', 'decimal', '5', '6', '7')
+    expect(field().value).toBe('١٫٥٦٧')
+  })
+})
+
 describe('NumericKeypad holding the number', () => {
+  test('KP-34 below the minimum is not a mistake while more digits can follow: said when the entry stops, is left, or cannot reach it', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      const entry = () => inScope(<><NumericKeypad label="المبلغ" min={100} quickAmounts={[50]} /><button>التالي</button></>)
+      const below = expect.stringContaining('١٠٠')
+      entry()
+      tap('1')
+      expect([shown(), message()]).toEqual(['١', ''])
+      act(() => void vi.advanceTimersByTime(900))
+      tap('5')
+      act(() => void vi.advanceTimersByTime(900))
+      expect(message()).toBe('') // still typing: the wait starts again with each key
+      act(() => void vi.advanceTimersByTime(900))
+      expect(message()).toEqual(below)
+      tap('0')
+      expect([shown(), message()]).toEqual(['١٥٠', ''])
+      cleanup()
+      // Leaving the keypad, a mark after which 100 is out of reach, and a whole amount are finished entries.
+      entry()
+      act(() => key('5').focus())
+      tap('5')
+      act(() => key('6').focus())
+      expect(message()).toBe('')
+      act(() => screen.getByText('التالي').focus())
+      expect(message()).toEqual(below)
+      tap('clear', '5', 'decimal')
+      expect(message()).toEqual(below)
+      tap('clear')
+      expect(message()).toBe('')
+      tap('quick-0')
+      expect(message()).toEqual(below)
+      tap('clear', '7')
+      cleanup()
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   test('KP-01 README snippet: a label is enough — digits of the scope, exact value, a named group and a named output', () => {
     const { calls, onValueChange } = spy()
     inScope(<NumericKeypad label="المبلغ" onValueChange={onValueChange} />)

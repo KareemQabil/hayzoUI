@@ -14,6 +14,7 @@ import { isolateValue } from '@hayzo/arabic/messages'
 import { useNumericEnvironment } from '../number-field/environment'
 import { NUMERIC_LABELS, type NumericFieldLabels } from '../number-field/numeric-labels'
 import { useNumericCore, type NumericField, type NumericFieldDetails, type NumericFieldOptions } from '../number-field/use-numeric-core'
+import { warnOnce } from '../../internal/warn-once'
 import { amountMessage, foreignCurrencyIn, minorOf, requiredAmountMessage, symbolOf } from './currency-data'
 
 export interface CurrencyFieldLabels extends NumericFieldLabels {
@@ -57,12 +58,7 @@ export interface CurrencyFieldState extends NumericField {
   labels: CurrencyFieldLabels
 }
 
-const warned = new Set<string>()
-function warnOnce(message: string): void {
-  if (warned.has(message)) return
-  warned.add(message)
-  console.warn(`[hayzo CurrencyField] ${message}`)
-}
+const warn = (message: string): void => warnOnce(`[hayzo CurrencyField] ${message}`)
 
 const LAST_RESORT = 'EGP'
 
@@ -70,16 +66,16 @@ export function useCurrencyField(options: UseCurrencyFieldOptions = {}): Currenc
   const { value, defaultValue = null, onValueChange, currency, min, max, allowNegative = false, decimalSeparator, transliterate, labels: ownLabels, locale, numerals, direction, ...rest } = options
   const env = useNumericEnvironment({ locale, numerals, direction })
   if (value && currency && value.currency !== currency) {
-    warnOnce(`value is in ${value.currency} but currency is ${currency}. The field shows the value's own currency. Change both together, for example value={{ ...value, currency }}.`)
+    warn(`value is in ${value.currency} but currency is ${currency}. The field shows the value's own currency. Change both together, for example value={{ ...value, currency }}.`)
   }
   const code = value?.currency ?? currency ?? (value === undefined ? defaultValue?.currency : undefined) ?? env.currency
   if (code === undefined) {
-    warnOnce(`no currency: ${env.inScope ? 'the region of this ExperienceScope has no known currency' : 'there is no ExperienceScope'}. Using ${LAST_RESORT}. Pass currency="…", or selection={{ currency: '…' }} on the scope.`)
+    warn(`no currency: ${env.inScope ? 'the region of this ExperienceScope has no known currency' : 'there is no ExperienceScope'}. Using ${LAST_RESORT}. Pass currency="…", or selection={{ currency: '…' }} on the scope.`)
   }
   const record = requireCurrency(code ?? LAST_RESORT)
   const { minorDigits } = record
   useState(() => {
-    if (value === undefined && defaultValue && defaultValue.currency !== record.code) warnOnce(`defaultValue is in ${defaultValue.currency} but currency is ${record.code}, so the field starts empty: an amount is never relabelled in another currency.`)
+    if (value === undefined && defaultValue && defaultValue.currency !== record.code) warn(`defaultValue is in ${defaultValue.currency} but currency is ${record.code}, so the field starts empty: an amount is never relabelled in another currency.`)
   })
   const labels = { ...LABELS[env.language], ...ownLabels }
   const figure = (minor: number | null | undefined) => (minor === null || minor === undefined ? null : toDecimalString({ minor, currency: record.code }))

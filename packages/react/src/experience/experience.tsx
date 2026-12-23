@@ -23,6 +23,7 @@ import { Dialog } from '../components/dialog'
 import { Drawer } from '../components/drawer'
 import { labelLanguage, listSeparator, pickLabels } from '../internal/locale'
 import { useMergedRefs, type RootDomProps } from '../internal/props'
+import { warnOnce } from '../internal/warn-once'
 import { useExperience } from '../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/experience/experience.css'
@@ -31,7 +32,7 @@ import { Information } from './information'
 import { EXPERIENCE_LABELS, type ExperienceLabels } from './labels'
 import { RuntimeContext, useRuntime, type ExperienceActionSource, type ExperienceEntry, type ExperienceItemChange, type ExperienceSlotRenderer, type Runtime } from './runtime'
 import { shortcutOf, useExperienceShortcuts, type ExperienceShortcuts } from './shortcuts'
-import { useExperienceTree, warnOnce } from './use-experience-tree'
+import { DEVELOPMENT, useExperienceTree } from './use-experience-tree'
 
 interface ExperienceOwnProps {
   /** What the person is doing. Define it once, outside the component. */
@@ -107,11 +108,11 @@ function TaskExperience({ task: input, grammar, situation, values = NONE, slots 
   const message = (code: string): string => {
     const text = messages?.[code]?.[language] ?? labelOf(code, language)
     if (text !== null) return text
-    warnOnce(`[hz] Experience has no text for the message code "${code}". Pass it: messages={{ '${code}': { ar: '…', en: '…' } }}.\nلا يوجد نص لرمز الرسالة ${code}. يُمرَّر في الخاصية messages.`)
+    if (DEVELOPMENT) warnOnce(`[hz] Experience has no text for the message code "${code}". Pass it: messages={{ '${code}': { ar: '…', en: '…' } }}.\nلا يوجد نص لرمز الرسالة ${code}. يُمرَّر في الخاصية messages.`)
     return code.split('.').at(-1)!.replace(/-/g, ' ')
   }
   const state = task.states.find((s) => (stateId === undefined ? s.kind === 'ready' : s.id === stateId)) ?? null
-  if (stateId !== undefined && state === null) warnOnce(`[hz] Experience: the task ${task.id} has no state "${stateId}". Use one of ${task.states.map((s) => s.id).join(', ')}.\nلا توجد في المهمة حالة بهذا الاسم.`)
+  if (DEVELOPMENT && stateId !== undefined && state === null) warnOnce(`[hz] Experience: the task ${task.id} has no state "${stateId}". Use one of ${task.states.map((s) => s.id).join(', ')}.\nلا توجد في المهمة حالة بهذا الاسم.`)
 
   const maps = useMemo(() => ({ items: new Map(task.information.map((i) => [i.id, i])), actions: new Map(task.actions.map((a) => [a.id, a])), facets: new Map(analyseTask(task).items.map((a) => [a.id, a])) }), [task])
   const defaults = pickLabels(locale, EXPERIENCE_LABELS)
@@ -199,7 +200,7 @@ function TaskExperience({ task: input, grammar, situation, values = NONE, slots 
     for (const slot of region.slots) {
       const keys = slot.type === 'action' ? runtime.shortcut(slot) : null
       if (keys === null || slot.type !== 'action') continue
-      if (bindings.has(keys)) warnOnce(`[hz] Experience: ${keys} is the shortcut of both "${bindings.get(keys)}" and "${slot.action}"; only the first works. Give one of them another key in \`shortcuts\`.\nالاختصار ${keys} مكرَّر بين إجراءين.`)
+      if (DEVELOPMENT && bindings.has(keys)) warnOnce(`[hz] Experience: ${keys} is the shortcut of both "${bindings.get(keys)}" and "${slot.action}"; only the first works. Give one of them another key in \`shortcuts\`.\nالاختصار ${keys} مكرَّر بين إجراءين.`)
       else bindings.set(keys, slot.action)
     }
   }

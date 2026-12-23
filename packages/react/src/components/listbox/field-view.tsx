@@ -1,10 +1,6 @@
 /** Label, description and error of Listbox and Select: the same parts, the same slots. Internal. */
 import type { ReactNode } from 'react'
 
-export function RequiredMark({ required, text }: { required: boolean; text: string }) {
-  return required ? <span data-slot="required">({text})</span> : null
-}
-
 interface FieldMessagesProps {
   error: ReactNode
   description: ReactNode

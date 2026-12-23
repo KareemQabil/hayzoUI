@@ -14,6 +14,7 @@ import { Fragment, cloneElement, isValidElement, useCallback, useMemo, useSyncEx
 import { listSeparator } from '../../internal/locale'
 import { MixedText } from '../../internal/mixed-text'
 import { composeEventHandlers, mergeProps, useMergedRefs, type RootDomProps } from '../../internal/props'
+import { RequiredMark } from '../../internal/required-mark'
 import { useExperience } from '../../platform/experience'
 import { hasMessage } from '../../behavior/field'
 import { Button, type ButtonProps } from '../button'
@@ -140,7 +141,7 @@ export function FormField({ name, children, kind, form, label, description, requ
         <label data-slot="label" {...field.getLabelProps()}>
           {shownLabel}
           {/* The space is part of the accessible name: «ملاحظة (مطلوب)», not one word. */}
-          {field.required ? <>{' '}<span data-slot="required">({field.text.required})</span></> : null}
+          <RequiredMark required={field.required} text={field.text.required} />
         </label>
       ) : null}
       {/* Rebuilt by a reset, so text that never became a value does not stay behind. */}

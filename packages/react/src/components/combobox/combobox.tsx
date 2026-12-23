@@ -11,6 +11,7 @@ import { useAnchoredPosition, useLayer } from '../../behavior/overlay'
 import { hasMessage } from '../../behavior/field'
 import { VisuallyHidden } from '../../internal/visually-hidden'
 import { useMergedRefs } from '../../internal/props'
+import { RequiredMark } from '../../internal/required-mark'
 import { useExperience } from '../../platform/experience'
 import { ScopedPortal, useScopeSnapshot } from '../../platform/portal'
 import '@hayzo/styles/recipes/layer.css'
@@ -81,7 +82,7 @@ export function Combobox(props: ComboboxProps) {
     >
       <label data-slot="label" {...box.getLabelProps()}>
         {label}
-        {required ? <>{' '}<span data-slot="required">({box.labels.required})</span></> : null}
+        <RequiredMark required={required} text={box.labels.required} />
       </label>
       <div data-slot="control" ref={anchor} onMouseDown={focusInput}>
         <input {...box.getInputProps({ ...control, placeholder, ref: inputRef })} data-slot="input" />

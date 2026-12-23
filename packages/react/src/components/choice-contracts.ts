@@ -52,24 +52,24 @@ export const RADIO_GROUP_CONTRACT: AtomContract = {
 
 export const SWITCH_CONTRACT: AtomContract = {
   id: 'atomic.switch',
-  version: '0.2.0',
+  version: '0.3.0',
   purpose: 'Turn a setting on or off with immediate effect.',
   nonGoals: ['Choices submitted later with a form (use a checkbox)', 'Actions (use a button)'],
   element: 'button[role=switch]',
   accessibleName: 'The visible label, via aria-labelledby (also a <label for>, so clicking it toggles).',
-  anatomy: ['root', 'control', 'track', 'thumb', 'text', 'label', 'description'],
+  anatomy: ['root', 'control', 'track', 'thumb', 'input', 'text', 'label', 'required', 'error', 'description'],
   variants: {},
-  states: ['off', 'on', 'hover', 'focus-visible', 'disabled'],
+  states: ['off', 'on', 'hover', 'focus-visible', 'invalid', 'disabled'],
   keyboard: [
     { key: 'Space', action: 'Toggle (native button click)' },
     { key: 'Enter', action: 'Toggle (native button click)' },
   ],
-  aria: ['role=switch + aria-checked="true|false"', 'aria-labelledby → visible label', 'aria-describedby → description', 'disabled → native disabled'],
+  aria: ['role=switch + aria-checked="true|false"', 'aria-labelledby → visible label', 'aria-describedby = error then description', 'aria-invalid with an error message or the `invalid` prop', 'aria-required; a hidden native checkbox carries `name`, `value` and `required` for the form', 'disabled → native disabled'],
   direction: 'Thumb moves toward the inline end when on (right in LTR, left in RTL) via inset-inline-start.',
   recipe: RECIPE,
   supportedContexts: CONTEXTS,
   limitations: COMMON_LIMITS,
-  tests: ['SWT-01', 'SWT-02', 'SWT-03', 'CHT-INV-01', 'CHT-02'],
+  tests: ['SWT-01', 'SWT-02', 'SWT-03', 'SWT-04', 'SWT-05', 'SWT-06', 'CHT-INV-01', 'CHT-02'],
 }
 
 export const TABS_CONTRACT: AtomContract = {

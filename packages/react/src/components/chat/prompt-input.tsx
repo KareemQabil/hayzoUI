@@ -16,7 +16,7 @@ import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/chat/chat.css'
 import { Button } from '../button'
 import { Icon } from '../icon'
-import { splitRest } from '../phone-field/field-kit'
+import { splitRest } from '../../internal/field-kit'
 import { usePromptInput, type UsePromptInputOptions } from './use-prompt-input'
 
 export interface PromptInputLabels {

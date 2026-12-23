@@ -7,6 +7,8 @@ import { pickLabels } from '../../internal/locale'
 export interface ComboboxLabels {
   /** Shown beside the label of a required field. */
   required: string
+  /** Name of the list when the field itself has no name to give it. */
+  list: string
   /** Name of the button that shows every option. */
   open: string
   /** Name of the button that clears the field. */
@@ -29,6 +31,7 @@ const RESULT = { one: 'نتيجة واحدة', two: 'نتيجتان', few: 'نت
 export const COMBOBOX_LABELS: { readonly ar: ComboboxLabels; readonly en: ComboboxLabels } = {
   ar: {
     required: 'مطلوب',
+    list: 'الخيارات',
     open: 'عرض الخيارات',
     clear: 'مسح',
     empty: 'لا توجد نتائج مطابقة.',
@@ -40,6 +43,7 @@ export const COMBOBOX_LABELS: { readonly ar: ComboboxLabels; readonly en: Combob
   },
   en: {
     required: 'required',
+    list: 'Options',
     open: 'Show options',
     clear: 'Clear',
     empty: 'No matching results.',

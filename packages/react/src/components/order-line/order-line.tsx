@@ -16,7 +16,7 @@ import { VisuallyHidden } from '../../internal/visually-hidden'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/order-line/order-line.css'
 import { ORDER_LABELS, type OrderLineLabels } from './labels'
-import { Amount, Quantity, useMoneyEnvironment } from './money'
+import { Amount, Quantity, useMoneyEnvironment } from '../../internal/money'
 
 interface OrderLineOwnProps extends Omit<ReceiptLine, 'taxRate'> {
   /** How a fractional quantity and a percentage discount are rounded to the minor unit. Default 'half-up'. */

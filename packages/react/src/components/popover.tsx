@@ -9,9 +9,10 @@
  * aria-controls) and data-state — the trigger's own handlers are never replaced.
  *
  * Root passthrough: the panel [data-hz='popover'] is root and primary element — `ref`, `className`, `style`, `id`,
- * `data-*` and other DOM attributes reach it (it exists only while open). Position (`left`/`top`) wins over `style`.
+ * `data-*` and other DOM attributes reach it (it exists only while open). Position (`left`/`top`/`max-height`) wins over `style`.
+ * It is never taller than the room beside the trigger: longer content scrolls inside it.
  */
-import { cloneElement, isValidElement, useId, useMemo, useRef, type KeyboardEvent, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react'
+import { cloneElement, isValidElement, useId, useLayoutEffect, useMemo, useRef, type KeyboardEvent, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react'
 import { getTabbables, nextTabbableAfter, useAnchoredPosition, useFocusScope, useLayer, type Placement } from '../behavior/overlay'
 import { mergeProps, useMergedRefs, type RootDomProps } from '../internal/props'
 import { useControllableState } from '../platform/controllable'
@@ -104,7 +105,7 @@ function PopoverPanel({ id, rootProps, rootRef, title, ariaLabel, placement, off
   const panel = useRef<HTMLDivElement>(null)
   const panelRef = useMergedRefs(panel, rootRef)
   const titleId = `${id}-title`
-  const { position } = useAnchoredPosition(triggerRef, panel, { placement, dir: direction, offset })
+  const { position, style } = useAnchoredPosition(triggerRef, panel, { placement, dir: direction, offset, maxHeight: Infinity })
 
   useFocusScope(panel, true, { contain: false, returnFocus: () => triggerRef.current })
   useLayer(true, {
@@ -113,6 +114,14 @@ function PopoverPanel({ id, rootProps, rootRef, title, ariaLabel, placement, off
     onEscape: () => close('escape'),
     onOutsidePress: () => close('outside'),
   })
+
+  // The focus arrives before the height is known. Once it is, what has the focus is brought into the part that shows.
+  const placed = position !== null
+  useLayoutEffect(() => {
+    const el = panel.current
+    const active = document.activeElement
+    if (placed && el && active !== el && el.contains(active) && el.scrollHeight > el.clientHeight) active?.scrollIntoView?.({ block: 'nearest' })
+  }, [placed])
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'Tab' || event.defaultPrevented || !panel.current) return
@@ -145,7 +154,7 @@ function PopoverPanel({ id, rootProps, rootRef, title, ariaLabel, placement, off
         'aria-labelledby': title ? titleId : undefined,
         'aria-label': title ? undefined : ariaLabel,
         tabIndex: -1,
-        style: position ? { left: position.x, top: position.y } : undefined,
+        style,
         onKeyDown,
       })}
       ref={panelRef}

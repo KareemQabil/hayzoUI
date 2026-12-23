@@ -12,6 +12,8 @@
  *     reported. A year needs its four digits; the century is never guessed.
  *   - A part counts once it is finished: when no further digit could belong to it, or when focus leaves it. So the
  *     app never receives the year 2 on the way to 2026.
+ *   - A Gregorian year between 1300 and 1500 is almost always a Hijri year typed in the wrong field. It is neither
+ *     converted nor stored: `question` offers both readings, and the value stays `null` until one is chosen.
  *   - A real date outside min/max, or an unavailable one, IS the value, together with an `issue`.
  */
 import { useCallback, useId, useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent, type FocusEvent, type KeyboardEvent, type SyntheticEvent } from 'react'
@@ -20,8 +22,9 @@ import { calendarRange, dateFromSegments, dateSegmentLimits, dateSegmentOrder, d
 import { keyInputFromEvent, listKeyAction } from '@hayzo/headless/keyboard'
 import { fieldControlAria, fieldIds } from '../../behavior/field'
 import { pickLabels } from '../../internal/locale'
+import { warnOnce } from '../../internal/warn-once'
 import { useControllableState } from '../../platform/controllable'
-import { dateDigits, dualDate, useDateEnvironment, warnOnce, type DateEnvironment, type DateEnvironmentOptions } from '../calendar/date-environment'
+import { dateDigits, dualDate, useDateEnvironment, type DateEnvironment, type DateEnvironmentOptions } from '../calendar/date-environment'
 import { dateFieldIssue, type DateFieldIssue } from './messages'
 
 export interface DateFieldLabels {
@@ -78,7 +81,7 @@ export const DATE_FIELD_LABELS: { readonly ar: DateFieldLabels; readonly en: Dat
 }
 
 /** What changed the value. */
-export type DateFieldSource = 'typing' | 'step' | 'paste'
+export type DateFieldSource = 'typing' | 'step' | 'paste' | 'answer'
 
 export interface DateFieldChangeDetails {
   source: DateFieldSource
@@ -124,6 +127,10 @@ interface FieldState {
   left: boolean
   /** Pasted text that could not be read as one date. */
   badPaste: boolean
+  /** A year that is known to be meant as Gregorian: it came with the value, or the person said so. */
+  knownYear: string
+  /** The Hijri date `texts` also name, while it is not known which one is meant. */
+  doubt: IsoDate | null
   /** The value and calendar `texts` stand for; when the props disagree, the props win. */
   value: string | null
   calendar: CalendarId
@@ -154,6 +161,15 @@ function dateOf(texts: Texts, calendar: CalendarId): IsoDate | null {
   if (texts.year.length !== LENGTH.year) return null
   const date = dateFromSegments(numbersOf(texts), calendar)
   return date.ok ? date.value : null
+}
+
+/** The same digits read as a Hijri date, when the engine says the Gregorian reading is unlikely; else `null`. */
+function hijriReading(texts: Texts): IsoDate | null {
+  const typed = dateOf(texts, 'gregory')
+  if (typed === null) return null
+  const read = parseDateText(typed, { calendar: 'gregory' })
+  if (!read.ok || read.value === null || !read.value.hints.includes('year-looks-hijri')) return null
+  return dateOf(texts, 'islamic-umalqura')
 }
 
 interface Limits {
@@ -220,18 +236,22 @@ export function useDateField(options: UseDateFieldOptions = {}) {
   const [calendar, setCalendar] = useControllableState<CalendarId>(options.calendar, options.defaultCalendar ?? env.calendar, options.onCalendarChange && ((next) => options.onCalendarChange?.(next)))
   const [raw, setValue] = useControllableState<string | null, DateFieldChangeDetails>(options.value, options.defaultValue ?? null, options.onValueChange)
   const value = raw === null || isIsoDate(raw) ? raw : null
-  if (value !== raw) warnOnce(`DateField: ${JSON.stringify(raw)} is not a date in the form YYYY-MM-DD, so the field is shown empty. Pass a real Gregorian date such as "2026-12-23", or null. | القيمة ليست تاريخًا بالصيغة YYYY-MM-DD، فيظهر الحقل فارغًا.`)
+  if (value !== raw) warnOnce(`[hz] DateField: ${JSON.stringify(raw)} is not a date in the form YYYY-MM-DD, so the field is shown empty. Pass a real Gregorian date such as "2026-12-23", or null. | القيمة ليست تاريخًا بالصيغة YYYY-MM-DD، فيظهر الحقل فارغًا.`)
 
   for (const name of ['min', 'max'] as const) {
     const limit = options[name]
-    if (limit !== null && limit !== undefined && !isIsoDate(limit)) warnOnce(`DateField: ${name}=${JSON.stringify(limit)} is not a date in the form YYYY-MM-DD, so it is ignored. Pass a real Gregorian date such as "2026-12-23". | الحد ${name} ليس تاريخًا بالصيغة YYYY-MM-DD، فلا يُطبَّق.`)
+    if (limit !== null && limit !== undefined && !isIsoDate(limit)) warnOnce(`[hz] DateField: ${name}=${JSON.stringify(limit)} is not a date in the form YYYY-MM-DD, so it is ignored. Pass a real Gregorian date such as "2026-12-23". | الحد ${name} ليس تاريخًا بالصيغة YYYY-MM-DD، فلا يُطبَّق.`)
   }
 
-  const [stored, setStored] = useState<FieldState>(() => ({ texts: textsOf(value, calendar), drafting: null, left: false, badPaste: false, value, calendar }))
+  const stated = (): FieldState => {
+    const texts = textsOf(value, calendar)
+    return { texts, drafting: null, left: false, badPaste: false, knownYear: texts.year, doubt: null, value, calendar }
+  }
+  const [stored, setStored] = useState<FieldState>(stated)
   let state = stored
   if (stored.value !== value || stored.calendar !== calendar) {
     // The app set a value (or refused ours), or the calendar changed: the parts are rewritten from the value.
-    state = { texts: textsOf(value, calendar), drafting: null, left: false, badPaste: false, value, calendar }
+    state = stated()
     setStored(state)
   }
   // Moving focus inside a handler fires the blur of the previous part before React renders, so handlers read the
@@ -243,11 +263,16 @@ export function useDateField(options: UseDateFieldOptions = {}) {
     setStored(next)
   }
 
+  const unclear = (texts: Texts): DateFieldIssue => dateFieldIssue('date-year-looks-hijri', { year: dateDigits(texts.year, env) }, { locale: env.locale, numerals: env.numerals })
+
   /** Takes a finished set of parts as the content of the field, and tells the app when the value changed. */
-  const commit = (texts: Texts, source: DateFieldSource, left = latest.current.left): void => {
-    const next = dateOf(texts, calendar)
-    write({ texts, drafting: null, left, badPaste: false, value: next, calendar })
-    if (next !== raw) setValue(next, { source, calendar, issue: judge(texts, calendar, env, options) })
+  const commit = (texts: Texts, source: DateFieldSource, left = latest.current.left, knownYear = latest.current.knownYear): void => {
+    // The arrows count from a year that is already there: they raise no doubt, and settle none.
+    const asked = calendar === 'gregory' && texts.year !== knownYear && (source !== 'step' || latest.current.doubt !== null)
+    const doubt = asked ? hijriReading(texts) : null
+    const next = doubt === null ? dateOf(texts, calendar) : null
+    write({ texts, drafting: null, left, badPaste: false, knownYear, doubt, value: next, calendar })
+    if (next !== raw) setValue(next, { source, calendar, issue: doubt === null ? judge(texts, calendar, env, options) : unclear(texts) })
   }
 
   const inputs = useRef<Partial<Record<DateSegment, HTMLInputElement | null>>>({})
@@ -326,7 +351,7 @@ export function useDateField(options: UseDateFieldOptions = {}) {
     const texts = textsOf(read.value.iso, calendar)
     // A real date that this calendar cannot show: reported, never approximated.
     if (texts === EMPTY) return write({ ...latest.current, badPaste: true })
-    commit(texts, 'paste', false)
+    commit(texts, 'paste', false, read.value.hints.includes('year-looks-hijri') ? undefined : texts.year)
   }
 
   // ---- what is wrong, if anything ----
@@ -335,6 +360,7 @@ export function useDateField(options: UseDateFieldOptions = {}) {
   let issue: DateFieldIssue | null = null
   if (state.badPaste || value !== raw) issue = dateFieldIssue('invalid-date', {}, say)
   else if (isEmpty && value !== null) issue = dateFieldIssue('date-not-in-calendar', { date: formatDate(value, { ...say, isolate: false }) }, say)
+  else if (state.doubt !== null && state.drafting === null) issue = unclear(state.texts)
   else if (state.drafting === null) {
     issue = judge(state.texts, calendar, env, options)
     if ((issue?.code === 'date-incomplete' || issue?.code === 'date-short-year') && !state.left) issue = null
@@ -359,6 +385,20 @@ export function useDateField(options: UseDateFieldOptions = {}) {
     return dateDigits(n, env)
   }
 
+  const { doubt, texts: shown } = state
+  const typedDate = doubt === null ? null : dateOf(shown, 'gregory')
+  const question: DateFieldQuestion | null = doubt === null || typedDate === null || state.drafting !== null ? null : {
+    text: unclear(shown).message,
+    answers: ([['islamic-umalqura', doubt], ['gregory', typedDate]] as const).map(([meant, iso]) => ({ calendar: meant, date: iso, text: dualDate(iso, meant, env).primary ?? iso })),
+    answer: (meant) => {
+      if (disabled || readOnly) return
+      const texts = meant === 'gregory' ? shown : textsOf(doubt, calendar)
+      commit(texts, 'answer', false, texts.year)
+      // The buttons go away with the question: the focus goes back to the last part, where the typing ended.
+      inputs.current[order[order.length - 1] as DateSegment]?.focus()
+    },
+  }
+
   const focusFirst = useCallback(() => inputs.current[lead]?.focus(), [lead])
 
   return {
@@ -371,6 +411,8 @@ export function useDateField(options: UseDateFieldOptions = {}) {
     /** Why the content is not an acceptable date, or `null`. Not said while a part is still being typed. */
     issue: ownError ? null : issue,
     invalid: hasError || invalid,
+    /** The two dates the typed year can mean, while it is not known which: show `text` and a button for each answer. */
+    question,
     ids,
     labels,
     environment: env,
@@ -464,6 +506,13 @@ export function useDateField(options: UseDateFieldOptions = {}) {
       }
     },
   }
+}
+
+export interface DateFieldQuestion {
+  text: string
+  /** The Hijri reading, then the Gregorian one. `text` has the era written: «١ رمضان ١٤٤٧ هـ». */
+  answers: readonly { calendar: CalendarId; date: string; text: string }[]
+  answer: (calendar: CalendarId) => void
 }
 
 export type UseDateFieldReturn = ReturnType<typeof useDateField>

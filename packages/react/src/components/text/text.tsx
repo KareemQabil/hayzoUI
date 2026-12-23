@@ -26,12 +26,12 @@ import '@hayzo/styles/components/text/text.css'
 import { bidiContent, gapOf, plainText, tashkeelOf } from './bidi-content'
 import { highlightOf } from './highlight'
 
-export type TextTone = 'neutral' | 'muted' | 'accent' | 'danger'
+export type TextTone = 'neutral' | 'muted' | 'accent' | 'info' | 'success' | 'warning' | 'danger'
 export type TextWeight = 'regular' | 'medium' | 'strong'
 
 interface SharedOwnProps {
   children?: ReactNode
-  /** `neutral` (default), `muted` for secondary text, `accent`, or `danger`. Say the state in words too. */
+  /** `neutral` (default), `muted` for secondary text, `accent`, or a status: `info`, `success`, `warning`, `danger`. Say the state in words too. */
   tone?: TextTone
   /**
    * `true`: one line, with an ellipsis where it stops fitting. A number: at most that many characters, ellipsis

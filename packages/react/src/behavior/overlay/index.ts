@@ -19,6 +19,7 @@ export {
 } from './position'
 export { activateFocusScope, focusScopeDepth, getTabbables, nextTabbableAfter, useFocusScope, type FocusScopeHandle, type FocusScopeOptions } from './focus-scope'
 export {
+  blockingLayerCount,
   layerCount,
   lockScroll,
   pushLayer,

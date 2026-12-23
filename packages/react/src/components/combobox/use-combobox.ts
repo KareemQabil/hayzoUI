@@ -28,7 +28,8 @@ import {
 import { fieldControlAria, hasMessage, useFieldIds, type FieldIds } from '../../behavior/field'
 import { displayNumerals, isArabicLocale } from '../../internal/locale'
 import { mergeProps, mergeRefs } from '../../internal/props'
-import { useExperience, type ExperienceValue } from '../../platform/experience'
+import { warnOnce } from '../../internal/warn-once'
+import { useOptionalExperience } from '../../platform/experience'
 import { comboboxLabels, type ComboboxLabels } from './labels'
 import { comboboxTextParts, createOptionList, normalizeOptions, sameOptions, type ComboboxFilter, type ComboboxOption, type ComboboxOptionInput, type ComboboxOptionList, type ComboboxTextPart } from './options'
 
@@ -183,21 +184,26 @@ export interface UseComboboxResult {
   getHiddenInputProps: () => InputProps
 }
 
-const warned = new Set<string>()
-function warnOnce(message: string): void {
-  if (warned.has(message)) return
-  warned.add(message)
-  console.error(message)
+/** What names the list: the ids of the field's own label, or a text when the label cannot be pointed at. */
+type ListName = { 'aria-labelledby': string } | { 'aria-label': string }
+
+/**
+ * The list has the name of the field, wherever the application took it from: a hook cannot know whether its label was
+ * rendered with `getLabelProps`, and an id that is not on the page names nothing.
+ */
+function nameOfField(input: HTMLInputElement | null, labelId: string, fallback: string): ListName {
+  const byId = (ids: string | null | undefined) => (ids && ids.split(/\s+/).some((id) => input?.ownerDocument.getElementById(id)) ? ids : null)
+  const label = input?.labels?.[0]
+  const ids = byId(input?.getAttribute('aria-labelledby')) ?? byId(labelId)
+  if (ids !== null) return { 'aria-labelledby': ids }
+  const text = input?.getAttribute('aria-label')?.trim()
+  if (text) return { 'aria-label': text }
+  if (label?.id) return { 'aria-labelledby': label.id }
+  return { 'aria-label': label?.textContent?.trim() || fallback }
 }
 
-/** `useExperience` reads one context and then throws without a provider, so the hook order is the same either way. */
-function useScopeOrNull(): ExperienceValue | null {
-  try {
-    return useExperience()
-  } catch {
-    return null
-  }
-}
+/** Part of the list is dropped, so it is an error and not advice. */
+const reportOption = (message: string): void => warnOnce(message, { level: 'error' })
 
 /** The last options that were really different, so inline arrays keep one identity. */
 function useStableOptions(options: readonly ComboboxOptionInput[] | undefined): readonly ComboboxOptionInput[] | undefined {
@@ -244,7 +250,7 @@ export function useCombobox(props: UseComboboxOptions = {}): UseComboboxResult {
   const { loadOptions, loadDelay = 250, selectedOption, value, defaultValue = null, open, defaultOpen = false, filter = 'arabic', allowCustomValue = false, onCreate, clearable = true, blurBehavior, autoHighlight, openOnFocus = false, disabled = false, readOnly = false, required = false, invalid = false, error, description, loading: hostLoading = false, name, id } = props
 
   // --- Environment: explicit options, then the scope, then Arabic ---
-  const scope = useScopeOrNull()
+  const scope = useOptionalExperience()
   const locale = props.locale ?? scope?.locale ?? 'ar-EG'
   const direction = props.direction ?? (props.locale === undefined ? scope?.direction : undefined) ?? (isArabicLocale(locale) ? 'rtl' : 'ltr')
   const numerals = props.numerals ?? (scope ? displayNumerals(scope) : 'latn')
@@ -258,7 +264,7 @@ export function useCombobox(props: UseComboboxOptions = {}): UseComboboxResult {
   const remote = loadOptions !== undefined
   const inputs = useStableOptions(props.options)
   const listFilter: ComboboxFilter = remote ? 'none' : filter
-  const given = useMemo(() => createOptionList(normalizeOptions(inputs ?? NONE, warnOnce), listFilter), [inputs, listFilter])
+  const given = useMemo(() => createOptionList(normalizeOptions(inputs ?? NONE, reportOption), listFilter), [inputs, listFilter])
   const [loaded, setLoaded] = useState<ComboboxOptionList | null>(null)
   const list = remote ? (loaded ?? given) : given
   /** The last chosen option: it may leave the list (the next answer of the server) and still be the value. */
@@ -325,7 +331,7 @@ export function useCombobox(props: UseComboboxOptions = {}): UseComboboxResult {
         const answer = await latest.current.props.loadOptions!(query, { signal: controller.signal })
         // The engine is the judge of staleness; nothing of a late answer reaches the list.
         if (controller.signal.aborted || !isCurrentRequest(current.current, requestId)) return
-        const next = createOptionList(normalizeOptions(answer, warnOnce), 'none')
+        const next = createOptionList(normalizeOptions(answer, reportOption), 'none')
         latest.current = { ...latest.current, list: next }
         setLoaded(next)
         dispatchRef.current({ type: 'loaded', requestId })
@@ -518,6 +524,14 @@ export function useCombobox(props: UseComboboxOptions = {}): UseComboboxResult {
     const { isComposing } = event.nativeEvent as Partial<InputEvent>
     dispatch({ type: 'input', text: event.target.value, ...(isComposing === undefined ? {} : { composing: isComposing }) })
   }
+  const [listName, setListName] = useState<ListName>({ 'aria-labelledby': ids.label })
+  // After the commit that shows the list and before it is painted: by then the page says what the field is called.
+  useLayoutEffect(() => {
+    if (!state.open) return
+    const next = nameOfField(inputElement(), ids.label, labels.list)
+    setListName((name) => (JSON.stringify(name) === JSON.stringify(next) ? name : next))
+  }, [state.open, ids.label, labels.list])
+
   const onCompositionEnd = (event: CompositionEvent<HTMLInputElement>) => {
     // A composition we already ended (an option was pressed during it) must not bring its text back.
     if (current.current.composing) dispatch({ type: 'compositionEnd', text: event.currentTarget.value })
@@ -626,7 +640,7 @@ export function useCombobox(props: UseComboboxOptions = {}): UseComboboxResult {
         role: 'listbox' as const,
         // Browsers put a scrollable box in the tab order; the options are reached from the input.
         tabIndex: -1,
-        'aria-labelledby': ids.label,
+        ...listName,
         'aria-busy': loading || undefined,
         onMouseDown: keepFocus,
       }),

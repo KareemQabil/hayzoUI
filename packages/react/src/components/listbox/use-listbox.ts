@@ -12,7 +12,7 @@ import { useRef, type FocusEvent, type KeyboardEvent, type MouseEvent, type Reac
 import type { ListboxStatus } from '@hayzo/headless/listbox'
 import { useFieldIds, type FieldIds } from '../../behavior/field'
 import { isHeldActivation, useListboxCore, reasonOfKey, toListboxKey, type ListboxCore, type ListboxMultipleValue, type ListboxOptionProps, type ListboxSingleValue, type ListboxValueProps } from './core'
-import { useListboxEnvironment, type ListboxEnvironmentOptions } from './environment'
+import { useListboxEnvironment, type ListboxEnvironmentOptions } from '../../internal/environment'
 import { useListboxField, type ListboxFieldOptions, type ListboxInputProps, type ListboxField } from './field'
 import type { ListboxNode, ListboxOption, ListboxOptionInput } from './options'
 

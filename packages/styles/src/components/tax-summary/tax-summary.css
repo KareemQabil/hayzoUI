@@ -6,6 +6,7 @@
 @layer hayzo {
   [data-hz='tax-summary'] {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--hz-component-tax-summary-gap);
     margin: 0;
     font-family: var(--hz-component-tax-summary-font-family);
@@ -15,9 +16,10 @@
     color: var(--hz-component-tax-summary-foreground);
   }
   [data-hz='tax-summary'][hidden] { display: none; }
-  [data-hz='tax-summary'] [data-slot='row'] { display: flex; justify-content: space-between; align-items: baseline; gap: var(--hz-component-tax-summary-column-gap); }
+  [data-hz='tax-summary'] [data-slot='row'] { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--hz-component-tax-summary-column-gap); }
   [data-hz='tax-summary'] [data-slot='label'] { min-inline-size: 0; color: var(--hz-component-tax-summary-muted); }
-  [data-hz='tax-summary'] [data-slot='amount'] { flex: none; margin: 0; white-space: nowrap; }
+  [data-hz='tax-summary'] [data-slot='amount'] { flex: none; max-inline-size: 100%; margin: 0; margin-inline-start: auto; white-space: nowrap; }
+  /* An amount that does not fit beside its label goes under it, inside the width, and is never cut or pushed out. */
   [data-hz='tax-summary'] [data-row='total'] {
     padding-block-start: var(--hz-component-tax-summary-gap);
     border-block-start: var(--hz-component-tax-summary-divider-thickness) solid var(--hz-component-tax-summary-divider-color);

@@ -67,7 +67,7 @@ const city = useCombobox({ options: ['القاهرة', 'الإسكندرية', '
 ```
 
 يعمل على أي `<input>` بلا `ExperienceScope`: عربي وأرقام لاتينية ما لم تذكر `locale` و`direction` و`numerals`. الصفوف
-ثلاثة أنواع: `group` و`option` و`create`. وللتظليل استعمل `row.labelParts`. وبقية الدوال: `getLabelProps` و`getTriggerProps`
+ثلاثة أنواع: `group` و`option` و`create`. واسم القائمة لقارئ الشاشة هو اسم الحقل أيًّا كانت طريقة تسميته (`getLabelProps` أو `<label>` أو `aria-label`)، وإن لم يكن له اسم فهو `labels.list` (`WF-04`). وللتظليل استعمل `row.labelParts`. وبقية الدوال: `getLabelProps` و`getTriggerProps`
 و`getClearProps` و`getDescriptionProps` و`getErrorProps` و`getStatusProps` (منطقة الإعلان) و`getHiddenInputProps`.
 يشغّله `CB-34` على حقل وقائمة عاديين.
 

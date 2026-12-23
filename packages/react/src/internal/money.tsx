@@ -6,8 +6,8 @@ import type { ComponentPropsWithoutRef } from 'react'
 import type { DisplayNumerals } from '@hayzo/arabic'
 import { formatMoney, type Money, type MoneyLocale } from '@hayzo/arabic/money'
 import { decimal, formatNumber, type DecimalInput } from '@hayzo/arabic/number'
-import { displayNumerals, labelLanguage, type LabelLanguage } from '../../internal/locale'
-import { useExperience } from '../../platform/experience'
+import { displayNumerals, labelLanguage, type LabelLanguage } from './locale'
+import { useExperience } from '../platform/experience'
 
 export interface MoneyEnvironment {
   language: LabelLanguage

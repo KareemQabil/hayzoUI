@@ -11,7 +11,7 @@ import { isZero, negate, type Money, type Rate, type RoundingMode } from '@hayzo
 import { pickLabels } from '../../internal/locale'
 import { MixedText } from '../../internal/mixed-text'
 import type { RootDomProps } from '../../internal/props'
-import { Amount, useMoneyEnvironment } from '../order-line/money'
+import { Amount, useMoneyEnvironment } from '../../internal/money'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/tax-summary/tax-summary.css'
 

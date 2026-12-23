@@ -13,7 +13,7 @@ import { pickLabels } from '../../internal/locale'
 import { useExperience } from '../../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/text-area/text-area.css'
-import { FieldShell, splitRest } from '../phone-field/field-kit'
+import { FieldShell, splitRest } from '../../internal/field-kit'
 import { TEXT_AREA_LABELS, useTextArea, type TextAreaLabels, type UseTextAreaOptions } from './use-text-area'
 
 interface TextAreaOwnProps extends Omit<UseTextAreaOptions, 'locale' | 'numerals'> {

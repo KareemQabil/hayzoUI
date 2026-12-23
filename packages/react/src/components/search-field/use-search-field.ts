@@ -16,7 +16,7 @@ import { counted, selectPlural } from '@hayzo/arabic/plural'
 import { formatNumber } from '@hayzo/arabic/number'
 import { pickLabels } from '../../internal/locale'
 import { useControllableState } from '../../platform/controllable'
-import { controlProps, isComposing, typedDirection, useFieldChrome, useFieldSettings, useFormReset, useMergedRef, type FieldChromeOptions, type FieldSettingsOptions } from '../phone-field/field-kit'
+import { controlProps, isComposing, typedDirection, useFieldChrome, useFieldSettings, useFormReset, useMergedRef, type FieldChromeOptions, type FieldSettingsOptions } from '../../internal/field-kit'
 
 export interface SearchFieldLabels {
   required: string

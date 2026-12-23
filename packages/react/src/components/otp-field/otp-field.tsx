@@ -12,7 +12,7 @@ import { pickLabels } from '../../internal/locale'
 import { useExperience } from '../../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/otp-field/otp-field.css'
-import { FieldShell, splitRest } from '../phone-field/field-kit'
+import { FieldShell, splitRest } from '../../internal/field-kit'
 import { OTP_FIELD_LABELS, useOtpField, type OtpFieldLabels, type UseOtpFieldOptions } from './use-otp-field'
 
 interface OtpFieldOwnProps extends Omit<UseOtpFieldOptions, 'locale' | 'numerals'> {

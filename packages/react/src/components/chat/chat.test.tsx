@@ -8,7 +8,7 @@ import { checkContrast, type ContrastPair } from '@hayzo/styles'
 import { safeLineHeight } from '@hayzo/styles/typography'
 import { EVERY_SELECTION_TIMEOUT, expectContractMatchesDom, expectIdenticalBehaviorDom, expectRecipeReadsOnlyOwnTokens, expectTokenNamesFollowOwnership, inScope, readStyles, resolveWithComponentLayer } from '../../testing'
 import { ExperienceScope } from '../../platform/experience'
-import { pasteText, type as typeIn } from '../phone-field/field-kit.testing'
+import { pasteText, type as typeIn } from '../../internal/field-kit.testing'
 import { inlineNodes, isolateInline, plainInline, safeHref } from './inline'
 import { MessageModel, type MessageBlock } from './message-model'
 import { CHAT_MESSAGE_CONTRACT, CHAT_THREAD_CONTRACT, ChatMessage, ChatThread, MARKDOWN_MESSAGE_CONTRACT, MarkdownMessage, PROMPT_INPUT_CONTRACT, PromptInput, STREAMING_TEXT_CONTRACT, StreamingText, usePromptInput, useStreamedText } from './index'
@@ -165,6 +165,26 @@ describe('MarkdownMessage', () => {
     expect(visualOrder('التاريخ 2026-12-23', 'rtl')).toContain('23-12-2026')
     shown('من 10-20 وCOVID-19')
     expect(slots('number').map((el) => el.textContent)).toEqual(['10-20'])
+  })
+
+  test('CH-57 sums, ranges and ISO dates read left to right in every digit system, also through emphasis and in an English line', () => {
+    const line = (text: string, base: 'rtl' | 'ltr' = 'rtl') => {
+      const result = seen(slot('paragraph', shown(text))!, base)
+      cleanup()
+      return result
+    }
+    for (const value of ['2+3=5', '2 + 3 = 5', '7 - 2 = 5', '٢+٣=٥', '٢ + ٣ = ٥', '٤×٥=٢٠', '١٠-٢٠', '١٠–٢٠', '۱۰-۲۰', '٢٠٢٦-١٢-٢٣', '۲۰۲۶-۱۲-۲۳', '٪٣-٪٥'.replace(/٪(.)/g, '$1٪'), '٠١٠ ١٢٣٤ ٥٦٧٨']) {
+      expect(line(`القيمة ${value} هنا`), value).toContain(value)
+      expect(line(`The value ${value} here`, 'ltr'), value).toContain(value)
+    }
+    expect(line('من **١٠**-٢٠ يومًا')).toContain('١٠-٢٠')
+    // Already in order, or a choice that is not ours to make: no isolate.
+    for (const text of ['بتاريخ ٢٣/١٢/٢٠٢٦', 'الساعة ١٢:٣٠', 'خصم ٢٥٪', 'الرصيد -٥', 'الفصل ٣ - الدرس ٥', 'الصفحات 3 - 5 طلاب']) {
+      expect(shown(text).querySelectorAll('bdi'), text).toHaveLength(0)
+      cleanup()
+    }
+    // The control: without isolates this is what the browser draws, and one isolate around the whole is not enough.
+    expect(visualOrder('التاريخ \u2066٢٠٢٦-١٢-٢٣\u2069', 'rtl')).toContain('٢٣-١٢-٢٠٢٦')
   })
 
   test('CH-13 format="plain" keeps what a person typed: no markup, every line with its own direction', () => {

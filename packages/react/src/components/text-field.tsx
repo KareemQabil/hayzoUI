@@ -13,6 +13,7 @@
 import type { ReactNode, Ref } from 'react'
 import { fieldControlAria, hasMessage, useFieldIds } from '../behavior/field'
 import type { RootDomProps } from '../internal/props'
+import { RequiredMark } from '../internal/required-mark'
 import { useControllableState } from '../platform/controllable'
 import { useExperience } from '../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
@@ -62,7 +63,7 @@ export function TextField({ label, value, defaultValue = null, onValueChange, de
     <div {...rest} id={id} data-hz="field" data-invalid={markInvalid ? '' : undefined} data-disabled={disabled ? '' : undefined} data-readonly={readOnly ? '' : undefined}>
       <label data-slot="label" id={ids.label} htmlFor={ids.control}>
         {label}
-        {required ? <span data-slot="required">({text.required})</span> : null}
+        <RequiredMark required={required} text={text.required} />
       </label>
       <div data-slot="control">
         <input

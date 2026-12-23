@@ -55,4 +55,4 @@ const pages = usePagination({ total: 95 })
 - على شاشة ضيقة تلتف الأزرار على سطرين. استعمل `compact`.
 - لا اختصارات بالأسهم: دليل APG لا يعرّفها.
 
-ملفات الأسلوب: `packages/styles/src/components/pagination/`. وفي هذا المجلد `nav-kit.tsx`: أدوات داخلية تشترك فيها عائلة التنقّل.
+ملفات الأسلوب: `packages/styles/src/components/pagination/`. والأدوات الداخلية التي تشترك فيها عائلة التنقّل في `src/internal/nav-kit.tsx`.

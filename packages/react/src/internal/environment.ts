@@ -4,8 +4,8 @@
  * from the page itself (the nearest `dir`), because direction is not language.
  */
 import type { DisplayNumerals } from '@hayzo/arabic'
-import { displayNumerals } from '../../internal/locale'
-import { useExperience, type ExperienceValue } from '../../platform/experience'
+import { displayNumerals } from './locale'
+import { useOptionalExperience } from '../platform/experience'
 
 export type ListboxDirection = 'rtl' | 'ltr'
 
@@ -23,15 +23,6 @@ export interface ListboxEnvironment {
   numerals: DisplayNumerals
   /** Undefined without a scope or an option: read it from the element with `directionOf`. */
   direction: ListboxDirection | undefined
-}
-
-/** `useExperience` throws outside a scope, after its only hook has run, so catching keeps the hook order the same. */
-function useOptionalExperience(): ExperienceValue | null {
-  try {
-    return useExperience()
-  } catch {
-    return null
-  }
 }
 
 export function useListboxEnvironment(options: ListboxEnvironmentOptions): ListboxEnvironment {

@@ -10,7 +10,7 @@ import { VisuallyHidden, visuallyHiddenStyle } from '../../internal/visually-hid
 import { useExperience } from '../../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/tree-view/tree-view.css'
-import { Chevron, content, joinIds, splitRootProps } from '../pagination/nav-kit'
+import { Chevron, content, joinIds, splitRootProps } from '../../internal/nav-kit'
 import { useTreeView, type TreeViewMultipleOptions, type TreeViewSingleOptions, type UseTreeViewOptions } from './use-tree-view'
 
 /** Internal strings of TreeView. Override any of them through `labels`. */

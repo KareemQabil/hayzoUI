@@ -7,7 +7,7 @@ import type { RootDomProps } from '../../internal/props'
 import { useExperience } from '../../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/accordion/accordion.css'
-import { Chevron, content } from '../pagination/nav-kit'
+import { Chevron, content } from '../../internal/nav-kit'
 import { useAccordion, type AccordionMultipleOptions, type AccordionSingleOptions } from './use-accordion'
 
 export interface AccordionItem {

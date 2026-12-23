@@ -73,7 +73,7 @@ describe('defineBrand: bring your own brand', () => {
     expect(brandLayerId('acme', 'dark', 'more')).toBe('brand-acme-dark-contrast-more')
     for (const layer of [acme.layers.light!, acme.layers.dark!, acme.contrastLayers.light!, acme.contrastLayers.dark!]) {
       expect(layer.type).toBe('theme')
-      expect(layer.tokens.map((token) => token.path)).toEqual(['color.action.on-primary', 'color.action.primary', 'color.action.primary-hover', 'color.action.primary-soft', 'color.focus.ring', 'color.status.danger', 'color.status.danger-hover', 'color.status.on-danger'])
+      expect(layer.tokens.map((token) => token.path)).toEqual(['color.action.on-primary', 'color.action.primary', 'color.action.primary-hover', 'color.action.primary-soft', 'color.focus.ring', 'color.status.danger', 'color.status.danger-hover', 'color.status.danger-soft', 'color.status.on-danger'])
       expect(layer.tokens.every((token) => token.type === 'color' && /^#[0-9A-F]{6}$/.test(String(token.value)))).toBe(true)
       expect(resolveTokens([...BASE_LAYERS, layer]).isValid).toBe(true)
     }

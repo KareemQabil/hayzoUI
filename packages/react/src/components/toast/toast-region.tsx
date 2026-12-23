@@ -5,13 +5,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type FocusEvent, type PointerEvent, type Ref } from 'react'
 import type { DisplayNumerals } from '@hayzo/arabic'
 import { formatNumber } from '@hayzo/arabic/number'
-import { queuedToasts, toastSwipe, visibleToasts, type Toaster, type ToastItem, type ToastState } from '@hayzo/headless/toast'
+import { toastSwipe, type Toaster, type ToastItem, type ToastState } from '@hayzo/headless/toast'
 import { activateFocusScope, pushLayer, type FocusScopeHandle, type LayerHandle } from '../../behavior/overlay'
 import { hasMessage } from '../../behavior/field'
 import { mergeProps, useMergedRefs } from '../../internal/props'
 import { VisuallyHidden } from '../../internal/visually-hidden'
 import { useExperience } from '../../platform/experience'
-import { messageText } from '../alert/message-text'
+import { messageText } from '../../internal/message-text'
 import { CloseIcon, ToneIcon } from '../alert/tone-icon'
 import { Button } from '../button'
 import { Spinner } from '../spinner'
@@ -38,12 +38,26 @@ export interface ToastRegionProps {
   rest: ComponentPropsWithoutRef<'section'>
 }
 
+/** The toasts to draw, oldest first, each in the place it first took. */
+function onScreen(state: ToastState<ToastPayload>, places: { current: ReadonlyMap<string, number> }): ToastItem<ToastPayload>[] {
+  const held = places.current
+  const shown = state.toasts
+    .filter((toast) => toast.visible || toast.tone === 'danger' || held.has(toast.id))
+    .sort((a, b) => (held.get(a.id) ?? Infinity) - (held.get(b.id) ?? Infinity) || (a.shownOrder ?? a.seq) - (b.shownOrder ?? b.seq))
+  let next = Math.max(0, ...held.values())
+  places.current = new Map(shown.map((toast) => [toast.id, held.get(toast.id) ?? ++next]))
+  return shown
+}
+
 const toastOf = (node: Element | null | undefined) => node?.closest<HTMLElement>("[data-hz='toast']") ?? null
 
 export function ToastRegion({ toaster, state, labels, numerals, side, align, hotkey, announce, origin, rootRef, forwardedRef, rest }: ToastRegionProps) {
   const ref = useMergedRefs(rootRef, forwardedRef)
-  const visible = visibleToasts(state)
-  const waiting = queuedToasts(state).length
+  // The queue fills free places in turn and never pushes a toast out, so an error would wait behind three messages that
+  // someone has to close. Danger is shown as soon as it exists, beyond the limit, and what is on screen stays there.
+  const places = useRef(new Map<string, number>())
+  const visible = onScreen(state, places)
+  const waiting = state.toasts.length - visible.length
   const hovered = useRef<string | null>(null)
   const inside = useRef({ hover: false, focus: false, pointer: false, index: 0 })
   const engaged = useRef<{ layer: LayerHandle; scope: FocusScopeHandle } | null>(null)

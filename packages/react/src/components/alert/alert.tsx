@@ -20,7 +20,7 @@ import { useControllableState } from '../../platform/controllable'
 import { useExperience } from '../../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/alert/alert.css'
-import { messageText } from './message-text'
+import { messageText } from '../../internal/message-text'
 import { CloseIcon, ToneIcon, type AlertTone } from './tone-icon'
 
 export const ALERT_LABELS = {

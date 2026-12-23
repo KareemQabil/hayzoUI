@@ -34,14 +34,14 @@ export const TEXT_CONTRACT: AtomContract = {
   element: 'p by default; `as` chooses another',
   accessibleName: 'Its full text, also when it is cut.',
   anatomy: ['root', 'short', 'full'],
-  variants: { size: ['sm', 'md', 'lg'], weight: ['regular', 'medium', 'strong'], tone: ['neutral', 'muted', 'accent', 'danger'], truncate: ['line', 'lines', 'characters'] },
+  variants: { size: ['sm', 'md', 'lg'], weight: ['regular', 'medium', 'strong'], tone: ['neutral', 'muted', 'accent', 'info', 'success', 'warning', 'danger'], truncate: ['line', 'lines', 'characters'] },
   states: ['whole', 'cut', 'data-tashkeel some | full'],
   keyboard: [],
   aria: ['cut by characters: the short form is aria-hidden and the full text is visually hidden'],
   direction: '`dir` on the root from the dominant script of string children; alignment from the scope’s mixedScriptAlignment. Without letters it inherits.',
   recipe: RECIPE,
   supportedContexts: CONTEXTS,
-  limitations: [EVIDENCE, ...CUTTING, 'Element children take the interface’s direction: use AutoText for a foreign part among them', 'No `success` and `warning` tones: the semantic tokens have no colour for them'],
+  limitations: [EVIDENCE, ...CUTTING, 'Element children take the interface’s direction: use AutoText for a foreign part among them'],
   tests: ['TX-01', 'TX-02', 'TX-03', 'TX-04', 'TX-05', 'TX-06', 'TX-07', 'TX-08', 'TX-09', 'TX-10', 'TX-40', 'TX-41', 'TX-42', 'TX-43', 'TX-32', 'TX-34', 'TX-35', 'TX-39', 'TX-44'],
 }
 

@@ -5,11 +5,11 @@
  */
 import type { ReactNode } from 'react'
 import type { DisplayNumerals } from '@hayzo/arabic'
-import { labelLanguage, type LabelLanguage } from '../../internal/locale'
-import { MixedText } from '../../internal/mixed-text'
-import { directionOf, useListboxEnvironment, type ListboxDirection } from '../listbox/environment'
+import { labelLanguage, type LabelLanguage } from './locale'
+import { MixedText } from './mixed-text'
+import { directionOf, useListboxEnvironment, type ListboxDirection } from './environment'
 
-export { joinIds, splitRootProps } from '../listbox/root-props'
+export { joinIds, splitRootProps } from './root-props'
 
 export type NavigationDirection = ListboxDirection
 

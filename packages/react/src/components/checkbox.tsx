@@ -14,6 +14,7 @@
 import { useLayoutEffect, useRef, type ReactNode, type Ref } from 'react'
 import { fieldControlAria, hasMessage, useFieldIds } from '../behavior/field'
 import { useMergedRefs, type RootDomProps } from '../internal/props'
+import { RequiredMark } from '../internal/required-mark'
 import { useControllableState } from '../platform/controllable'
 import { useExperience } from '../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
@@ -85,7 +86,7 @@ export function Checkbox({ label, checked, defaultChecked = false, onCheckedChan
       <span data-slot="text">
         <label data-slot="label" id={ids.label} htmlFor={ids.control}>
           {label}
-          {required ? <span data-slot="required">({text.required})</span> : null}
+          <RequiredMark required={required} text={text.required} />
         </label>
         {hasError ? <span data-slot="error" id={ids.error}>{error}</span> : null}
         {description ? <span data-slot="description" id={ids.description}>{description}</span> : null}
