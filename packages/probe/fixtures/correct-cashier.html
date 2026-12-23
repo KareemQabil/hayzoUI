@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- The same form done right, with one field that takes local numbers only and says so. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الكاشير</title>
+<style>
+  body { font: 16px/1.8 "DejaVu Sans", sans-serif; margin: 16px; }
+  label { display: block; margin-block: 12px; }
+  input { font: inherit; padding: 6px 10px; max-width: 100%; box-sizing: border-box; }
+</style>
+</head>
+<body>
+  <h1>الكاشير</h1>
+  <label>رقم الموبايل <input id="mobile" type="tel" dir="ltr"></label>
+  <label>هاتف الفرع <input id="branch" type="tel" dir="ltr"></label>
+  <p id="branch-error" role="alert"></p>
+  <label>المبلغ المدفوع <input id="cash" inputmode="decimal"></label>
+  <label>قيمة الخصم <input id="off" inputmode="decimal"></label>
+  <label>اسم العميل <input id="who" role="combobox" aria-expanded="false" aria-haspopup="listbox"></label>
+<script>
+  const $ = (id) => document.getElementById(id)
+  const latin = (s) => s.replace(/[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069\s]/g, '').replace(/[٠-٩۰-۹]/g, (d) => d.charCodeAt(0) & 15).replace(/٫/g, '.').replace(/٬/g, '')
+  $('mobile').addEventListener('blur', (e) => { e.target.value = latin(e.target.value).replace(/^(?:\+|00)20/, '0') })
+  // Local numbers only: it cuts, and it says what to write.
+  $('branch').addEventListener('input', (e) => {
+    const digits = latin(e.target.value).replace(/\D/g, '')
+    e.target.value = digits.slice(0, 11)
+    if (digits.length > 11) $('branch-error').textContent = 'اكتب الرقم المحلي من 11 رقمًا يبدأ بـ 01'
+    else if (/^01/.test(digits) || !digits) $('branch-error').textContent = ''
+  })
+  const amount = (s) => { s = latin(s); const d = Math.max(s.lastIndexOf('.'), s.lastIndexOf(',')); return d < 0 ? s : s.slice(0, d).replace(/[.,]/g, '') + '.' + s.slice(d + 1) }
+  for (const id of ['cash', 'off']) {
+    $(id).addEventListener('input', (e) => {
+      const at = latin(e.target.value.slice(0, e.target.selectionStart)).length
+      e.target.value = latin(e.target.value)
+      e.target.setSelectionRange(at, at)
+    })
+    $(id).addEventListener('blur', (e) => { e.target.value = amount(e.target.value) })
+  }
+</script>
+</body>
+</html>

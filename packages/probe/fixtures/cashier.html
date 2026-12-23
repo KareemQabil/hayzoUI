@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- A cashier form that looks careful: it converts Arabic digits. Each field has one mistake left. See defects.ts. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الكاشير</title>
+<style>
+  body { font: 16px/1.8 "DejaVu Sans", sans-serif; margin: 16px; }
+  label { display: block; margin-block: 12px; }
+  input { font: inherit; padding: 6px 10px; max-width: 100%; box-sizing: border-box; }
+</style>
+</head>
+<body>
+  <h1>الكاشير</h1>
+  <label>رقم الموبايل <input id="mobile" type="tel" inputmode="numeric" maxlength="11" dir="ltr"></label>
+  <label>المبلغ المدفوع <input id="cash" inputmode="decimal"></label>
+  <label>قيمة الخصم <input id="off" inputmode="decimal"></label>
+  <button id="edit" type="button" aria-haspopup="dialog">تعديل العميل</button>
+  <dialog id="customer" aria-label="بيانات العميل"><label>هاتف العميل <input id="second" type="tel" maxlength="11"></label></dialog>
+<script>
+  const $ = (id) => document.getElementById(id)
+  const latin = (s) => s.replace(/[٠-٩۰-۹]/g, (d) => d.charCodeAt(0) & 15).replace(/٫/g, '.')
+  const number = (s) => s.replace(/[^\d.]/g, '').match(/^\d*(?:\.\d{0,2})?/)[0]
+  // The + goes, the country code stays, and maxlength drops the last digit.
+  $('mobile').addEventListener('input', (e) => { e.target.value = latin(e.target.value).replace(/\D/g, '') })
+  $('mobile').addEventListener('paste', (e) => { e.preventDefault(); e.target.value = latin(e.clipboardData.getData('text')).replace(/\D/g, '').slice(0, 11) })
+  // Every comma becomes a decimal point. The caret is looked after.
+  $('cash').addEventListener('input', (e) => {
+    const at = e.target.selectionStart
+    e.target.value = number(latin(e.target.value).replace(/,/g, '.'))
+    e.target.setSelectionRange(at, at)
+  })
+  // The value is right and the caret is forgotten: it only moves when the value really changes, so never with 0-9.
+  $('off').addEventListener('input', (e) => { e.target.value = number(latin(e.target.value)) })
+  $('edit').addEventListener('click', () => $('customer').showModal())
+</script>
+</body>
+</html>

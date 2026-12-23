@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Fields that are not <input>: a contenteditable amount, one that filters keys, and a div that handles keys itself. -->
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة</title>
+<style>
+  body { font: 16px/1.8 'DejaVu Sans', sans-serif; margin: 16px; }
+  .box { display: block; width: 240px; min-height: 34px; border: 1px solid #888; padding: 2px 8px; }
+</style>
+<body>
+  <p id="l1">المبلغ المطلوب</p>
+  <div class="box" id="good" role="textbox" contenteditable="true" aria-labelledby="l1"></div>
+  <p id="l2">مبلغ الخصم</p>
+  <div class="box" id="bad" role="textbox" contenteditable="true" aria-labelledby="l2"></div>
+  <p id="l3">عدد الضيوف</p>
+  <div class="box" id="keys" role="spinbutton" tabindex="0" aria-labelledby="l3" aria-valuenow="0"></div>
+  <p id="l4">ملاحظات للتوصيل</p>
+  <div class="box" id="note" role="textbox" aria-multiline="true" contenteditable="true" aria-labelledby="l4"></div>
+<script>
+  const $ = (id) => document.getElementById(id)
+  $('bad').addEventListener('beforeinput', (e) => { if (e.data && /[^0-9.,]/.test(e.data)) e.preventDefault() })
+  $('keys').addEventListener('keydown', (e) => {
+    if (/^[0-9]$/.test(e.key)) e.target.textContent += e.key
+    else if (e.key === 'Backspace') e.target.textContent = e.target.textContent.slice(0, -1)
+    else if (e.key === 'Delete') e.target.textContent = ''
+  })
+</script>
+</body>
+</html>
