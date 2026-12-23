@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- A shop with planted defects. Every one is listed in defects.ts with the element that carries it. -->
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متجر الحي</title>
+<style>
+  @font-face { font-family: 'Shop Latin'; src: url(shop-latin.ttf); }
+  body { font: 16px/1.8 'DejaVu Sans', sans-serif; margin: 0; padding: 16px; }
+  section { margin-block: 24px; }
+  #gradient { font-size: 40px; line-height: 1; margin: 0; background: linear-gradient(90deg, #a33e2c, #0438b0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #clipped { font: inherit; font-size: 24px; line-height: 1; height: 20px; padding: 0 12px; border: 0; overflow: hidden; background: #0438b0; color: #fff; }
+  #spaced { letter-spacing: 2px; font-weight: bold; }
+  #letters i { display: inline-block; font-style: normal; font-size: 28px; }
+  #badge { display: block; width: 70px; background: #fbc74f; white-space: nowrap; }
+  #latin-font { font-family: 'Shop Latin', sans-serif; }
+  .field { display: block; margin-block: 12px; }
+  .field span { display: block; }
+  #actions { display: flex; flex-direction: row-reverse; gap: 8px; width: 300px; }
+  #promo { width: 520px; background: #f3ecdd; }
+  #offer { position: relative; right: -48px; width: 220px; }
+  .tabs { display: flex; gap: 4px; }
+  #track { position: relative; width: 200px; height: 20px; background: #ddd; }
+  #thumb { position: absolute; top: 0; width: 20px; height: 20px; background: #0438b0; }
+</style>
+<body>
+  <h1 id="gradient">فراغ بليغ</h1>
+  <p id="spaced">تخفيضات نهاية الأسبوع</p>
+  <p id="letters"><i>م</i><i>س</i><i>ت</i><i>ق</i><i>ب</i><i>ل</i></p>
+  <p id="badge">شحن مجاني لكل الطلبات</p>
+  <p id="latin-font">نص بلا خط عربي</p>
+  <p id="phone">اتصل بنا ٠١٠ ١٢٣٤ ٥٦٧٨</p>
+  <p id="intl">واتساب +201012345678</p>
+  <p id="english">Free returns within 14 days.</p>
+  <p id="offer">عرض اليوم ينتهي قريبًا</p>
+  <p id="count">في السلة 3 منتج</p>
+  <p id="mixed-digits">رقم الطلب 10٢٥</p>
+  <p id="nan">NaN ج.م</p>
+  <p id="date">يصل طلبك Dec 23, 2026</p>
+
+  <button id="clipped" type="button">فراغ بليغ</button>
+
+  <section>
+    <label class="field"><span>المبلغ</span><input id="amount" name="amount" type="number" step="any"></label>
+    <label class="field"><span>عدد القطع</span><input id="qty" name="qty" inputmode="numeric"></label>
+    <label class="field"><span>السعر المقترح</span><input id="offer-price" name="offerPrice" inputmode="decimal"></label>
+    <label class="field"><span>ميزانية الهدية</span><input id="budget" name="budget" inputmode="decimal"></label>
+    <p id="total">الإجمالي بعد الضريبة: 0</p>
+    <label class="field"><span>الراتب الشهري</span><input id="salary" name="salary" inputmode="numeric"></label>
+    <label class="field"><span>رقم الهاتف</span><input id="tel" name="tel" type="tel" maxlength="11" pattern="[0-9]{11}" placeholder="٠١٠ ١٢٣٤ ٥٦٧٨"></label>
+    <label class="field"><span>الرقم الضريبي</span><input id="tax" name="tax" maxlength="6"></label>
+    <p id="tax-error" role="alert"></p>
+    <label class="field"><span>الاسم الكامل</span><input id="name" name="fullName"></label>
+  </section>
+
+  <section>
+    <label class="field"><span>ابحث في المنتجات</span><input id="q" type="search"></label>
+    <ul id="list">
+      <li>قميص أحمر</li>
+      <li>حقيبة مدرسة</li>
+      <li>عطر ليلى</li>
+      <li>شاحن 20 واط</li>
+      <li>عَسَل جبلي</li>
+    </ul>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="تفاصيل المنتج">
+    <button role="tab" type="button" aria-selected="true">الوصف</button>
+    <button role="tab" type="button" aria-selected="false" tabindex="-1">المواصفات</button>
+    <button role="tab" type="button" aria-selected="false" tabindex="-1">التقييمات</button>
+  </div>
+  <p>السعر الأقصى</p>
+  <div id="track"><div id="thumb" role="slider" tabindex="0" aria-label="السعر الأقصى" aria-valuemin="0" aria-valuemax="10" aria-valuenow="5"></div></div>
+  <div id="actions"><button type="button">التالي</button><button type="button">السابق</button><button type="button">الرئيسية</button></div>
+  <p id="promo">خصومات الموسم على كل الأقسام</p>
+
+  <form id="order" action="/order" method="post"><button>إتمام الشراء</button></form>
+
+<script>
+  const $ = (id) => document.getElementById(id)
+  // Writes the page makes by itself.
+  fetch('/analytics', { method: 'POST', body: 'open' }).catch(() => {})
+  // Only ASCII digit keys.
+  $('qty').addEventListener('keydown', (e) => { if (e.key.length === 1 && !/[0-9]/.test(e.key)) e.preventDefault() })
+  // Reads the value on blur and drops what it cannot read.
+  $('offer-price').addEventListener('blur', (e) => { const n = parseFloat(e.target.value); e.target.value = Number.isNaN(n) ? '' : String(n) })
+  // Computes with parseFloat.
+  $('budget').addEventListener('input', (e) => { $('total').textContent = 'الإجمالي بعد الضريبة: ' + (parseFloat(e.target.value || '0') * 1.14).toFixed(2) })
+  // Reformats on every key and leaves the caret at the end. Converts Arabic digits, so only the caret is wrong.
+  $('salary').addEventListener('input', (e) => {
+    const digits = e.target.value.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) & 15).replace(/[۰-۹]/g, (d) => d.charCodeAt(0) & 15).replace(/\D/g, '')
+    e.target.value = digits.replace(/\B(?=(\d{3})+$)/g, ',')
+  })
+  $('tax').addEventListener('blur', (e) => { $('tax-error').textContent = /^\d*$/.test(e.target.value) ? '' : 'Please enter a valid number' })
+  $('name').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/[^A-Za-z ]/g, '') })
+  $('q').addEventListener('input', (e) => { for (const li of $('list').children) li.hidden = !li.textContent.includes(e.target.value) })
+  // The arrows of a left-to-right page.
+  const tabs = [...document.querySelectorAll('[role=tab]')]
+  document.querySelector('[role=tablist]').addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+    if (step) tabs[(tabs.indexOf(document.activeElement) + step + tabs.length) % tabs.length].focus()
+  })
+  let v = 5
+  const draw = () => { $('thumb').style.right = v * 18 + 'px'; $('thumb').setAttribute('aria-valuenow', v) }
+  $('thumb').addEventListener('keydown', (e) => { v = Math.max(0, Math.min(10, v + ({ ArrowRight: 1, ArrowLeft: -1 }[e.key] ?? 0))); draw() })
+  draw()
+</script>
+</body>
+</html>

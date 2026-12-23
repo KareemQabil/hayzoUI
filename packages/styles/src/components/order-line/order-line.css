@@ -1,0 +1,74 @@
+/*
+ * Recipe: order-line (S3) — OrderLine and OrderSummary. Reads only --hz-component-order-line-* tokens.
+ * Line:    [data-slot=quantity] [data-slot=name] [data-slot=unit-price] [data-slot=total] [data-slot=note]
+ *          [data-slot=discount] [data-slot=actions]
+ * Summary: [data-slot=heading] · [data-slot=lines] > lines | [data-slot=empty] · [data-slot=totals] (a tax-summary)
+ */
+@layer hayzo {
+  [data-hz='order-line'] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'quantity name total'
+      '. price price'
+      '. note note'
+      '. discount discount'
+      'actions actions actions';
+    column-gap: var(--hz-component-order-line-gap);
+    list-style: none;
+    padding-block: var(--hz-component-order-line-padding);
+    border-block-end: var(--hz-component-order-line-divider-thickness) solid var(--hz-component-order-line-divider-color);
+    font-family: var(--hz-component-order-line-font-family);
+    font-size: var(--hz-component-order-line-font-size);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.92;
+    color: var(--hz-component-order-line-foreground);
+  }
+  [data-hz='order-line'][hidden] { display: none; }
+  [data-hz='order-line'] [data-slot='quantity'] { grid-area: quantity; min-inline-size: 3ch; font-weight: var(--hz-component-order-line-total-weight); white-space: nowrap; }
+  /* Long names wrap at spaces; only a word longer than the line (a code, a link) is broken. */
+  [data-hz='order-line'] [data-slot='name'] { grid-area: name; min-inline-size: 0; font-weight: var(--hz-component-order-line-name-weight); overflow-wrap: break-word; }
+  [data-hz='order-line'] [data-slot='total'] { grid-area: total; font-weight: var(--hz-component-order-line-total-weight); white-space: nowrap; }
+  [data-hz='order-line'] [data-slot='unit-price'] { grid-area: price; }
+  [data-hz='order-line'] [data-slot='note'] { grid-area: note; min-inline-size: 0; overflow-wrap: break-word; }
+  [data-hz='order-line'] [data-slot='discount'] { grid-area: discount; }
+  [data-hz='order-line'] [data-slot='unit-price'],
+  [data-hz='order-line'] [data-slot='note'],
+  [data-hz='order-line'] [data-slot='discount'] { font-size: var(--hz-component-order-line-help-size); color: var(--hz-component-order-line-muted); }
+  [data-hz='order-line'] [data-slot='actions'] {
+    grid-area: actions;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--hz-component-order-line-gap);
+    padding-block-start: var(--hz-component-order-line-row-gap);
+  }
+
+  [data-hz='order-summary'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--hz-component-order-line-gap);
+    font-family: var(--hz-component-order-line-font-family);
+    color: var(--hz-component-order-line-foreground);
+  }
+  [data-hz='order-summary'][hidden] { display: none; }
+  [data-hz='order-summary'] > [data-slot='heading'] {
+    margin: 0;
+    font-size: var(--hz-component-order-line-title-size);
+    font-weight: var(--hz-component-order-line-total-weight);
+    line-height: 1.92;
+  }
+  /* One set of columns for the whole order, so the names start in one place whatever the quantities are. */
+  [data-hz='order-summary'] > [data-slot='lines'] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--hz-component-order-line-gap); margin: 0; padding: 0; list-style: none; }
+  [data-hz='order-summary'] > [data-slot='lines'] > [data-hz='order-line'] { grid-column: 1 / -1; grid-template-columns: subgrid; }
+  /* The total brings its own line: not two in a row. */
+  [data-hz='order-summary']:has([data-row='total']:only-child) > [data-slot='lines'] > :last-child { border-block-end-color: transparent; }
+  [data-hz='order-summary'] > [data-slot='empty'] {
+    margin: 0;
+    padding-block: var(--hz-component-order-line-padding);
+    font-size: var(--hz-component-order-line-font-size);
+    line-height: 1.92;
+    color: var(--hz-component-order-line-muted);
+  }
+}

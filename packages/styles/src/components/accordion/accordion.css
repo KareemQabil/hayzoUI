@@ -1,0 +1,80 @@
+/*
+ * Recipe: accordion (S3). Reads only --hz-component-accordion-* tokens.
+ * Anatomy: [data-hz=accordion] > [data-slot=item] > [data-slot=header] > [data-slot=heading] > [data-slot=trigger]
+ *          > [data-slot=text] ([data-slot=label] [data-slot=description]) [data-slot=indicator] · [data-slot=extra]; [data-slot=panel]
+ * Variants: data-variant (outline|plain). States: item [data-state=open|closed] [data-disabled].
+ */
+@layer hayzo {
+  [data-hz='accordion'] {
+    --_line: var(--hz-component-accordion-border-width) solid var(--hz-component-accordion-border-color);
+    --_inset: var(--hz-component-accordion-padding-inline);
+
+    min-inline-size: 0;
+    font-family: var(--hz-component-accordion-font-family);
+    font-size: var(--hz-component-accordion-font-size);
+    line-height: 1.92;
+    color: var(--hz-component-accordion-foreground);
+  }
+  [data-hz='accordion'][data-variant='outline'] { border: var(--_line); border-radius: var(--hz-component-accordion-radius); background: var(--hz-component-accordion-background); }
+  [data-hz='accordion'][data-variant='plain'] { --_inset: 0px; border-block-end: var(--_line); }
+  [data-hz='accordion'][data-variant='plain'] > [data-slot='item'],
+  [data-hz='accordion'] > [data-slot='item'] + [data-slot='item'] { border-block-start: var(--_line); }
+
+  [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] { display: flex; align-items: center; gap: var(--hz-component-accordion-gap); }
+  [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] > [data-slot='heading'] { flex: 1 1 auto; min-inline-size: 0; margin: 0; font: inherit; }
+  [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] > [data-slot='heading'] > [data-slot='trigger'] {
+    display: flex;
+    align-items: center;
+    gap: var(--hz-component-accordion-gap);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: max(var(--hz-component-accordion-height), var(--hz-component-accordion-target-min));
+    margin: 0;
+    padding-block: var(--hz-component-accordion-gap);
+    padding-inline: var(--_inset);
+    border: 0;
+    border-radius: var(--hz-component-accordion-radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: background-color var(--hz-component-accordion-transition-duration) var(--hz-component-accordion-transition-easing);
+  }
+  [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] > [data-slot='heading'] > [data-slot='trigger'] > [data-slot='text'] { flex: 1 1 auto; display: grid; min-inline-size: 0; overflow-wrap: anywhere; }
+  [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] > [data-slot='heading'] > [data-slot='trigger'] > [data-slot='text'] > [data-slot='label'] { font-weight: var(--hz-component-accordion-font-weight); }
+  [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] > [data-slot='heading'] > [data-slot='trigger'] > [data-slot='text'] > [data-slot='description'] { font-size: var(--hz-component-accordion-help-size); color: var(--hz-component-accordion-muted); }
+  [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] > [data-slot='heading'] > [data-slot='trigger'] > [data-slot='indicator'] {
+    flex: none;
+    inline-size: var(--hz-component-accordion-icon-size);
+    block-size: var(--hz-component-accordion-icon-size);
+    color: var(--hz-component-accordion-muted);
+    transition: transform var(--hz-component-accordion-transition-duration) var(--hz-component-accordion-transition-easing);
+  }
+  [data-hz='accordion'] > [data-slot='item'][data-state='open'] > [data-slot='header'] > [data-slot='heading'] > [data-slot='trigger'] > [data-slot='indicator'] { transform: rotate(180deg); }
+  [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] > [data-slot='extra'] { flex: none; padding-inline-end: var(--_inset); }
+  @media (hover: hover) {
+    [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] > [data-slot='heading'] > [data-slot='trigger']:hover:not(:disabled, [aria-disabled='true']) { background: var(--hz-component-accordion-background-hover); }
+  }
+  [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] > [data-slot='heading'] > [data-slot='trigger']:focus-visible {
+    outline: var(--hz-component-accordion-focus-width) solid var(--hz-component-accordion-focus-color);
+    outline-offset: calc(var(--hz-component-accordion-focus-width) * -1);
+  }
+  [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] > [data-slot='heading'] > [data-slot='trigger']:disabled { cursor: not-allowed; }
+  [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] > [data-slot='heading'] > [data-slot='trigger']:disabled > * { opacity: var(--hz-component-accordion-disabled-opacity); }
+  [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] > [data-slot='heading'] > [data-slot='trigger'][aria-disabled='true'] { cursor: default; }
+  [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] > [data-slot='heading'] > [data-slot='trigger'][aria-disabled='true'] > [data-slot='indicator'] { visibility: hidden; }
+
+  [data-hz='accordion'] > [data-slot='item'] > [data-slot='panel'] { padding-block: 0 var(--hz-component-accordion-panel-padding); padding-inline: var(--_inset); overflow-wrap: anywhere; }
+  [data-hz='accordion'] > [data-slot='item'] > [data-slot='panel'][hidden] { display: none; }
+
+  @media (prefers-reduced-motion: reduce) { [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] > [data-slot='heading'] :is([data-slot='trigger'], [data-slot='indicator']) { transition: none; } }
+  [data-motion='reduced'] [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] > [data-slot='heading'] :is([data-slot='trigger'], [data-slot='indicator']) { transition: none; }
+
+  @media (forced-colors: active) {
+    [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] > [data-slot='heading'] > [data-slot='trigger']:disabled { color: GrayText; }
+    [data-hz='accordion'] > [data-slot='item'] > [data-slot='header'] > [data-slot='heading'] > [data-slot='trigger']:disabled > * { opacity: 1; }
+  }
+}

@@ -1,0 +1,133 @@
+/*
+ * Recipe: date-field (S3). Reads only --hz-component-date-field-* tokens.
+ * Anatomy: [data-hz=date-field] > [data-slot=label] ([data-slot=required]) · [data-slot=control] > [data-slot=segments]
+ *          ([data-slot=segment] [data-slot=separator]) [data-slot=calendar] [data-slot=suffix] · [data-slot=dual-date]
+ *          · [data-slot=error] ([data-slot=error-icon]) · [data-slot=description]
+ * States on the root: [data-invalid], [data-disabled], [data-readonly]. Logical properties only.
+ * The parts are flex items in reading order, so day / month / year run right to left in an RTL scope without a
+ * bidi mark between them; each part is its own input and cannot reorder its neighbours.
+ */
+@layer hayzo {
+  [data-hz='date-field'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--hz-component-date-field-gap);
+    min-inline-size: 0;
+    font-family: var(--hz-component-date-field-font-family);
+  }
+  [data-hz='date-field'] [data-slot='label'] {
+    font-size: var(--hz-component-date-field-label-size);
+    font-weight: var(--hz-component-date-field-label-weight);
+    line-height: 1.75;
+    color: var(--hz-component-date-field-label-color);
+  }
+  [data-hz='date-field'] [data-slot='required'] {
+    margin-inline-start: 0.4em;
+    font-size: var(--hz-component-date-field-help-size);
+    font-weight: 400;
+    color: var(--hz-component-date-field-help-color);
+  }
+
+  [data-hz='date-field'] [data-slot='control'] {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    box-sizing: border-box;
+    min-block-size: max(var(--hz-component-date-field-height), var(--hz-component-date-field-target-min));
+    padding-inline: var(--hz-component-date-field-field-padding);
+    background: var(--hz-component-date-field-background);
+    border-style: solid;
+    border-color: var(--hz-component-date-field-border-color);
+    border-inline-width: var(--hz-component-date-field-border-width-inline);
+    border-block-start-width: var(--hz-component-date-field-border-width-block-start);
+    border-block-end-width: var(--hz-component-date-field-border-width-block-end);
+    border-radius: var(--hz-component-date-field-radius);
+    font-size: var(--hz-component-date-field-font-size);
+    line-height: 1.75;
+    color: var(--hz-component-date-field-foreground);
+  }
+  [data-hz='date-field'] [data-slot='segments'] { flex: 1; display: flex; align-items: center; min-inline-size: 0; }
+  [data-hz='date-field'] [data-slot='segment'] {
+    box-sizing: content-box;
+    inline-size: 2.2em;
+    min-block-size: var(--hz-component-date-field-target-min);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: 0.15em;
+    border: 0;
+    border-radius: var(--hz-component-date-field-part-radius);
+    background: transparent;
+    font: inherit;
+    line-height: 1.75;
+    color: inherit;
+    text-align: center;
+    outline: none;
+  }
+  [data-hz='date-field'] [data-slot='segment'][data-segment='year'] { inline-size: 2.8em; }
+  [data-hz='date-field'] [data-slot='segment']::placeholder { color: var(--hz-component-date-field-placeholder); opacity: 1; }
+  [data-hz='date-field'] [data-slot='segment']:focus {
+    background: var(--hz-component-date-field-part-background);
+    color: var(--hz-component-date-field-part-foreground);
+  }
+  [data-hz='date-field'] [data-slot='segment']:focus::placeholder { color: inherit; }
+  [data-hz='date-field'] [data-slot='segment']::selection { background: transparent; color: inherit; }
+  [data-hz='date-field'] [data-slot='separator'] { color: var(--hz-component-date-field-placeholder); }
+
+  [data-hz='date-field'] [data-slot='calendar'] {
+    flex: none;
+    font-size: var(--hz-component-date-field-help-size);
+    color: var(--hz-component-date-field-help-color);
+  }
+  [data-hz='date-field'] [data-slot='calendar'][data-switch] {
+    min-block-size: var(--hz-component-date-field-target-min);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: 0.4em;
+    border: 0;
+    border-radius: var(--hz-component-date-field-part-radius);
+    background: transparent;
+    font-family: inherit;
+    line-height: 1.75;
+    color: var(--hz-component-date-field-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+    cursor: pointer;
+  }
+  [data-hz='date-field'] [data-slot='calendar'][data-switch]:focus-visible {
+    outline: var(--hz-component-date-field-focus-width) solid var(--hz-component-date-field-focus-color);
+    outline-offset: 0;
+  }
+  [data-hz='date-field'] [data-slot='suffix'] { flex: none; display: inline-flex; }
+
+  @media (hover: hover) {
+    [data-hz='date-field']:not([data-disabled]):not([data-readonly]):not([data-invalid]) [data-slot='control']:hover { border-color: var(--hz-component-date-field-border-color-hover); }
+  }
+  [data-hz='date-field'] [data-slot='control']:has([data-slot='segment']:focus) {
+    outline: var(--hz-component-date-field-focus-width) solid var(--hz-component-date-field-focus-color);
+    outline-offset: 2px;
+  }
+
+  [data-hz='date-field'][data-invalid] [data-slot='control'] { border-color: var(--hz-component-date-field-border-color-invalid); }
+  [data-hz='date-field'][data-disabled] [data-slot='control'],
+  [data-hz='date-field'][data-readonly] [data-slot='control'] { background: var(--hz-component-date-field-background-disabled); }
+  [data-hz='date-field'][data-disabled] :is([data-slot='segment'], [data-slot='calendar']) { cursor: not-allowed; }
+  [data-hz='date-field'][data-disabled] :is([data-slot='segments'], [data-slot='calendar'], [data-slot='label']) { opacity: var(--hz-component-date-field-disabled-opacity); }
+
+  [data-hz='date-field'] [data-slot='description'],
+  [data-hz='date-field'] [data-slot='dual-date'],
+  [data-hz='date-field'] [data-slot='error'] {
+    margin: 0;
+    font-size: var(--hz-component-date-field-help-size);
+    line-height: 1.9;
+    color: var(--hz-component-date-field-help-color);
+  }
+  [data-hz='date-field'] [data-slot='error'] { display: flex; align-items: flex-start; gap: 0.35em; color: var(--hz-component-date-field-error-color); }
+  [data-hz='date-field'] [data-slot='error-icon'] { flex: none; inline-size: 1.15em; block-size: 1.9em; }
+
+  /* The focused part is marked by its fill; forced colours drop the fill, so it gets an outline there. */
+  @media (forced-colors: active) {
+    [data-hz='date-field'] [data-slot='segment']:focus { outline: 2px solid Highlight; }
+  }
+}

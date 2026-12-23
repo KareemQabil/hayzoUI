@@ -18,9 +18,10 @@ export interface SitePrefs {
   calendar: 'gregory' | 'islamic-umalqura'
   appearance: 'light' | 'dark'
   density: 'comfortable' | 'compact'
+  motion: 'full' | 'reduced'
 }
 
-export const DEFAULT_PREFS: SitePrefs = { language: 'ar', numerals: 'latn', calendar: 'gregory', appearance: 'light', density: 'comfortable' }
+export const DEFAULT_PREFS: SitePrefs = { language: 'ar', numerals: 'latn', calendar: 'gregory', appearance: 'light', density: 'comfortable', motion: 'full' }
 const KEY = 'hz.site.v1'
 /** The workbench's own preferences: its numerals choice carries over until the site has one of its own. */
 const WORKBENCH_KEY = 'ax.prefs.v0'
@@ -31,6 +32,7 @@ const CHOICES: { [K in keyof SitePrefs]: readonly SitePrefs[K][] } = {
   calendar: ['gregory', 'islamic-umalqura'],
   appearance: ['light', 'dark'],
   density: ['comfortable', 'compact'],
+  motion: ['full', 'reduced'],
 }
 
 /** Keeps only known values from stored text; anything else falls back to `base`. */
@@ -70,6 +72,10 @@ export interface SiteValue {
   prefs: SitePrefs
   setPrefs: (patch: Partial<SitePrefs>) => void
   dir: 'rtl' | 'ltr'
+  /** The operating system asks for reduced motion. It wins over the page's own choice. */
+  systemStill: boolean
+  /** What the page actually does: `reduced` when either the system or the visitor asks for it. */
+  motion: SitePrefs['motion']
   /** Locale of the regional examples: Egypt in Arabic, US English for the interface language. */
   locale: 'ar-EG' | 'en-US'
   t: (text: Bi) => string
@@ -84,8 +90,24 @@ export function useSite(): SiteValue {
   return value
 }
 
+const STILL = '(prefers-reduced-motion: reduce)'
+function useSystemStill(): boolean {
+  const query = () => typeof window.matchMedia === 'function' && window.matchMedia(STILL).matches
+  const [still, setStill] = useState(query)
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return
+    const media = window.matchMedia(STILL)
+    const on = () => setStill(media.matches)
+    media.addEventListener('change', on)
+    return () => media.removeEventListener('change', on)
+  }, [])
+  return still
+}
+
 export function SiteProvider({ children, initial }: { children: ReactNode; initial?: Partial<SitePrefs> }) {
   const [prefs, set] = useState<SitePrefs>(() => ({ ...initialPrefs(), ...initial }))
+  const systemStill = useSystemStill()
+  const motion = systemStill ? 'reduced' : prefs.motion
   const setPrefs = useCallback((patch: Partial<SitePrefs>) => set((old) => ({ ...old, ...patch })), [])
 
   useEffect(() => {
@@ -98,26 +120,30 @@ export function SiteProvider({ children, initial }: { children: ReactNode; initi
     root.lang = prefs.language
     root.dir = prefs.language === 'ar' ? 'rtl' : 'ltr'
     root.dataset.siteAppearance = prefs.appearance
+    root.dataset.siteMotion = motion
     document.title = prefs.language === 'ar' ? 'hayzoUI — لكلّ منتجٍ حيّزُه' : 'hayzoUI — a space of its own for every product'
     return () => {
       delete root.dataset.siteAppearance
+      delete root.dataset.siteMotion
     }
-  }, [prefs])
+  }, [prefs, motion])
 
   const value = useMemo<SiteValue>(
     () => ({
       prefs,
       setPrefs,
       dir: prefs.language === 'ar' ? 'rtl' : 'ltr',
+      systemStill,
+      motion,
       locale: prefs.language === 'ar' ? 'ar-EG' : 'en-US',
       t: (text) => pickText(text, prefs),
       n: (v) => formatNumber(v, { numerals: prefs.numerals }),
     }),
-    [prefs, setPrefs],
+    [prefs, setPrefs, systemStill, motion],
   )
   return (
     <SiteContext.Provider value={value}>
-      <div className="hzs" lang={prefs.language} dir={value.dir} data-numerals={prefs.numerals} data-appearance={prefs.appearance} data-density={prefs.density} data-calendar={prefs.calendar}>
+      <div className="hzs" lang={prefs.language} dir={value.dir} data-numerals={prefs.numerals} data-appearance={prefs.appearance} data-density={prefs.density} data-calendar={prefs.calendar} data-motion={motion}>
         {children}
       </div>
     </SiteContext.Provider>

@@ -122,11 +122,20 @@ importers:
         specifier: workspace:*
         version: link:../arabic
 
+  packages/probe:
+    dependencies:
+      playwright-core:
+        specifier: '>=1.48.0'
+        version: 1.64.1
+
   packages/react:
     dependencies:
       '@hayzo/arabic':
         specifier: workspace:*
         version: link:../arabic
+      '@hayzo/experience':
+        specifier: workspace:*
+        version: link:../experience
       '@hayzo/headless':
         specifier: workspace:*
         version: link:../headless

@@ -35,15 +35,20 @@ describe('normalizeNameForMatch', () => {
     for (const c of NAMES) expect(normalizeNameForMatch(c.text, { search: DUPLICATE_CHECK, punctuation: 'keep' }), c.id).toBe(c.duplicateCheck)
   })
 
-  test('NAM-03 the default key never separates two names the corpus key joins, and it joins the Persian-keyboard spelling too', () => {
+  test('NAM-03 the default key never separates two names the corpus key joins — except «آل حمدان» from «الحمدان» — and it joins the Persian-keyboard spelling too', () => {
+    // The corpus key (needs-review) reads the family «آل حمدان» as the name «الحمدان»; blind spot N4 (a fixed fact)
+    // says they are two names. FIX-40 holds the rule.
+    const article = 'NM-024'
+    const family = ['NM-022', 'NM-023']
     for (const a of NAMES) {
       for (const b of NAMES) {
-        if (a.duplicateCheck === b.duplicateCheck) expect(normalizeNameForMatch(a.text), `${a.id} ~ ${b.id}`).toBe(normalizeNameForMatch(b.text))
+        if ((a.id === article && family.includes(b.id)) || (b.id === article && family.includes(a.id))) expect(normalizeNameForMatch(a.text), `${a.id} ≠ ${b.id}`).not.toBe(normalizeNameForMatch(b.text))
+        else if (a.duplicateCheck === b.duplicateCheck) expect(normalizeNameForMatch(a.text), `${a.id} ~ ${b.id}`).toBe(normalizeNameForMatch(b.text))
       }
     }
     for (const [group, [members, duplicateKeys]] of Object.entries(NAME_GROUPS)) {
       const keys = new Set(members.map((id) => normalizeNameForMatch(NAMES.find((c) => c.id === id)!.text)))
-      expect(keys.size, group).toBeLessThanOrEqual(duplicateKeys)
+      expect(keys.size, group).toBeLessThanOrEqual(group === 'aal-hamdan' ? 2 : duplicateKeys)
     }
     // علي / على / علی (U+06CC): two keys in arabic.search.v1, one here.
     expect(new Set(['علي', 'على', 'علی'].map((n) => normalizeNameForMatch(n))).size).toBe(1)
@@ -375,5 +380,19 @@ describe('detectNameScript', () => {
       else if (c.tags.includes('latin')) expect(script, c.id).toBe('latin')
       else expect(script, c.id).toBe('arabic')
     }
+  })
+})
+
+describe('everyday titles', () => {
+  test('NAM-29 كابتن, مدام, باشمهندس and a bare «د» before a name are titles', () => {
+    for (const [name, title, first] of [['كابتن هاني رمزي', 'كابتن', 'هاني'], ['مدام سعاد حسن', 'مدام', 'سعاد'], ['الباشمهندس شريف نجيب', 'الباشمهندس', 'شريف'], ['مستر عادل فهمي', 'مستر', 'عادل'], ['د سامي الحلبي', 'د', 'سامي'], ['Captain Hany Ramzy', 'Captain', 'Hany']] as const) {
+      const s = splitName(name)
+      expect([s.honorifics.map((h) => h.text), s.first]).toEqual([[title], first])
+    }
+    expect(splitName('باش مهندس شريف نجيب').first).toBe('شريف')
+  })
+
+  test('NAM-30 a title does not eat a name: alone, as a last name, as an initial or as a word that is a name too', () => {
+    for (const name of ['كابتن', 'مدام', 'محمد كابتن', 'د ع السيد', 'د', 'م خالد', 'حاج محمود', 'عم حسن', 'رائد سمير', 'ميس محمد', 'اللواء أحمد']) expect([name, splitName(name).honorifics]).toEqual([name, []])
   })
 })

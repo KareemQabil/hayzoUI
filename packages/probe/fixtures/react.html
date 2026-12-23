@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- React controlled inputs that reformat on every key: one that only knows ASCII, one done right. -->
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحويل</title>
+<body style="font: 16px/1.8 'DejaVu Sans', sans-serif">
+  <div id="root"></div>
+<script src="/vendor/react.js"></script>
+<script>
+  const { createElement: h, useState, useRef, useLayoutEffect } = React
+  const group = (d) => d.replace(/\B(?=(\d{3})+$)/g, ',')
+  const ascii = (s) => s.replace(/[٠-٩۰-۹]/g, (d) => d.charCodeAt(0) & 15)
+  function Naive() {
+    const [v, set] = useState('')
+    return h('label', null, 'مبلغ التحويل ', h('input', { id: 'naive', inputMode: 'numeric', value: v, onChange: (e) => set(group(e.target.value.replace(/[^0-9]/g, ''))) }))
+  }
+  function Careful() {
+    const [v, set] = useState('')
+    const ref = useRef(null)
+    const digits = useRef(null)
+    useLayoutEffect(() => {
+      if (digits.current === null) return
+      let at = 0
+      for (let seen = 0; seen < digits.current && at < v.length; at++) if (/\d/.test(v[at])) seen++
+      ref.current.setSelectionRange(at, at)
+    })
+    return h('label', null, 'مبلغ الزكاة ', h('input', { id: 'careful', ref, inputMode: 'numeric', dir: 'ltr', value: v, onChange: (e) => {
+      digits.current = ascii(e.target.value.slice(0, e.target.selectionStart)).replace(/\D/g, '').length
+      set(group(ascii(e.target.value).replace(/\D/g, '')))
+    } }))
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h('form', null, h('p', null, h(Naive)), h('p', null, h(Careful))))
+</script>
+</body>
+</html>

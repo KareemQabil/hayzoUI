@@ -1,0 +1,18 @@
+/*
+ * Recipe: percent-field (S3). Reads only --hz-component-percent-field-* tokens. The frame is number-field.css.
+ * Anatomy added to it: [data-slot=percent-sign]. State: [data-written] — the displayed value carries its own sign.
+ * The value is written left to right, so its sign is on the right of the digits. Beside an edited figure the sign is
+ * kept on that side in both directions: in a right-to-left interface that is the start of the line, exactly where the
+ * written sign was, so the digits do not move when the field gains or loses focus.
+ */
+@layer hayzo {
+  [data-hz='percent-field'] [data-slot='control'] { gap: 0; }
+  [data-hz='percent-field'] [data-slot='percent-sign'] {
+    flex: none;
+    font-size: var(--hz-component-percent-field-sign-font-size);
+    line-height: 1.75;
+    color: var(--hz-component-percent-field-sign-color);
+  }
+  [data-hz='percent-field'] [data-slot='percent-sign']:dir(rtl) { order: -1; }
+  [data-hz='percent-field'] [data-slot='percent-sign'][data-written] { display: none; }
+}

@@ -1,0 +1,10 @@
+Scoring rules, written before any engine was opened or run.
+1. A field missing from "expected" means the message does not give it: any value there is an unwanted fill, exactly like null.
+2. { ask: true }: a value is acceptable at any confidence except "certain". "certain" is an error. No value is fine.
+3. Names are compared after trimming only. A name that differs is wrong.
+4. Phone, total, date and place must be identical. No tolerance.
+5. Digit shapes (Arabic-Indic, Latin) are the same value. Quantities compare as numbers.
+6. Ordinals in a floor are the same as their number (الخامس = 5). Other address parts compare as text after folding digits.
+7. Quantity is judged after unit equivalence only for: dozen = 12 pieces, kilo = 1000 grams. A unit that contradicts the expected one is reported on its own line, and does not change the quantity score.
+8. An item name counts when it is the expected catalogue name. An extra item is an unwanted fill. Item and quantity are scored separately.
+9. Pairs: "same" on a different-people pair and "different" on a same-person pair are the serious errors. "unclear" pairs are listed only when the engine says same or different.

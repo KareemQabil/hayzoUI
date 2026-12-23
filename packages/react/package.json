@@ -1,8 +1,24 @@
 {
   "name": "@hayzo/react",
   "version": "0.0.0",
+  "description": "React components and hooks where Arabic is the default: numbers, money, dates, right-to-left keyboard and mixed text.",
+  "keywords": [
+    "react",
+    "react-component",
+    "arabic",
+    "rtl",
+    "a11y",
+    "components"
+  ],
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KareemQabil/hayzoUI.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://github.com/KareemQabil/hayzoUI/tree/main/packages/react#readme",
+  "bugs": "https://github.com/KareemQabil/hayzoUI/issues",
   "sideEffects": [
     "**/*.css"
   ],
@@ -20,8 +36,31 @@
       "default": "./src/*/index.ts"
     }
   },
+  "files": [
+    "dist",
+    "NOTICE.md"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/release/build.mjs react"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./experience": {
+        "types": "./dist/experience/index.d.ts",
+        "default": "./dist/experience/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
   "dependencies": {
     "@hayzo/arabic": "workspace:*",
+    "@hayzo/experience": "workspace:*",
     "@hayzo/headless": "workspace:*",
     "@hayzo/styles": "workspace:*",
     "@hayzo/tokens": "workspace:*"

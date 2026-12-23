@@ -259,7 +259,9 @@ export function analyzeJsWithRegex(ctx: FileContext, source: string, baseOffset 
   }
 
   // ── calls ──
-  const callRe = /([A-Za-z_$][\w$]*)\s*(?:<[\w\s,.<>\[\]|]*>)?\s*\(/g
+  // Whitespace is bounded on purpose: comments are blanked to spaces in the masked text, and an unbounded `\s*`
+  // before an optional group backtracks quadratically over a long commented-out block.
+  const callRe = /(?<![\w$])([A-Za-z_$][\w$]*)\s{0,40}(?:<[\w\s,.<>\[\]|]{0,200}>)?\s{0,40}\(/g
   while ((mt = callRe.exec(m))) {
     const name = mt[1] as string
     if (KEYWORDS.has(name)) continue
@@ -286,7 +288,7 @@ export function analyzeJsWithRegex(ctx: FileContext, source: string, baseOffset 
   }
 
   // ── unary plus on an input value ──
-  const plusRe = /(?:^|[=(,:?\[{;]|\breturn|=>)\s*\+(?![+=])/gm
+  const plusRe = /(?:^|[=(,:?\[{;]|\breturn|=>)\s{0,80}\+(?![+=])/gm
   while ((mt = plusRe.exec(m))) {
     const plus = mt.index + mt[0].length - 1
     const end = w.operandEndAfter(plus + 1)
@@ -327,7 +329,8 @@ export function analyzeJsWithRegex(ctx: FileContext, source: string, baseOffset 
   }
 
   // ── count === 1 ? 'a' : 'b' ──
-  const condRe = /([\w$.\])]+)\s*(?:===?|!==?|>|<=)\s*1\s*\?/g
+  // The lookbehind makes a match start only at the beginning of an operand, which keeps the scan linear.
+  const condRe = /(?<![\w$.\])])([\w$.\])]+)\s*(?:===?|!==?|>|<=)\s*1\s*\?/g
   while ((mt = condRe.exec(m))) {
     const q = mt.index + mt[0].length - 1
     const testStart = w.operandStartBefore(mt.index + (mt[1] as string).length)

@@ -39,17 +39,16 @@ describe('parseAmount: decimal mark together with a comma (AM-044)', () => {
     }
   })
 
-  test('MNY-03 a comma on the integer side of a decimal mark still gets its one grouping suggestion', () => {
-    const r = parseAmount('1,234.56', { currency: 'EGP' })
-    expect(r.status).toBe('invalid')
-    expect(r.error?.code).toBe('ambiguous-comma')
-    expect(r.suggestions).toEqual([{ kind: 'comma-as-grouping', minor: 123456, canonical: '1234.56' }])
-    const arabic = parseAmount('١،٢٣٤٫٥٦', { currency: 'EGP' })
-    expect(arabic.suggestions).toEqual([{ kind: 'comma-as-grouping', minor: 123456, canonical: '1234.56' }])
+  test('MNY-03 a comma on the integer side of a decimal mark can only group, so the amount is read', () => {
+    for (const text of ['1,234.56', '١،٢٣٤٫٥٦', '۱,۲۳۴٫۵۶']) {
+      const r = parseAmount(text, { currency: 'EGP' })
+      expect(r, text).toMatchObject({ status: 'valid', minor: 123456, canonical: '1234.56', error: null, suggestions: [] })
+      expect(r.steps, text).toContainEqual({ kind: 'grouping', count: 1 })
+    }
   })
 
-  test('MNY-04 the suggestions that existed before the fix are unchanged (corpus AM-043, AM-045)', () => {
-    expect(parseAmount('1,234,567', { currency: 'EGP' }).suggestions.map((s) => s.canonical)).toEqual(['1234567.00'])
+  test('MNY-04 one comma on its own is still a question with its readings on offer (corpus AM-041, AM-042, AM-045)', () => {
+    expect(parseAmount('1,234,567', { currency: 'EGP' })).toMatchObject({ status: 'valid', canonical: '1234567.00' }) // ADR 0011
     expect(parseAmount('12,5', { currency: 'EGP' }).suggestions).toEqual([{ kind: 'comma-as-decimal', minor: 1250, canonical: '12.50' }])
     // EGP has two minor digits, so "1.234" is not a reading of "1,234"; only the grouping reading is left.
     expect(parseAmount('1,234', { currency: 'EGP' }).suggestions).toEqual([{ kind: 'comma-as-grouping', minor: 123400, canonical: '1234.00' }])
@@ -59,8 +58,9 @@ describe('parseAmount: decimal mark together with a comma (AM-044)', () => {
     ])
   })
 
-  test('MNY-05 seed 20261223, 2000 strings of digits, marks and commas: parseAmount never throws and never accepts a comma', () => {
+  test('MNY-05 seed 20261223, 2000 strings of digits, marks and commas: parseAmount never throws and accepts a comma only when it cannot be the decimal mark', () => {
     const r = rng(20261223)
+    let accepted = 0
     const alphabet = ['0', '1', '2', '5', '9', '.', ',', '\u066b', '\u060c', '\u066c', ' ', '-', '٣', '۴']
     for (let i = 0; i < 2000; i++) {
       const length = 1 + Math.floor(r() * 9)
@@ -68,12 +68,19 @@ describe('parseAmount: decimal mark together with a comma (AM-044)', () => {
       for (let k = 0; k < length; k++) text += alphabet[Math.floor(r() * alphabet.length)]
       const result = parseAmount(text, { currency: i % 2 ? 'EGP' : 'KWD', allowNegative: true })
       if (/[,\u060c]/.test(text) && result.status !== 'empty') {
-        expect(result.status, JSON.stringify(text)).toBe('invalid')
+        // Written without the parser's own rule: split at the decimal mark, then count and measure the groups.
+        const [integer = '', ...fraction] = text.trim().replace(/^-/, '').trim().split(/[.\u066b]/)
+        const groups = integer.split(/[,\u060c]/)
+        const onlyGroups = groups.length > 1 && groups.every((g, k) => /^[0-9٣۴]+$/.test(g) && (k === 0 ? g.length <= 3 : g.length === 3))
+        const canOnlyGroup = onlyGroups && fraction.length <= 1 && (fraction.length === 1 || groups.length > 2)
+        if (!canOnlyGroup) expect(result.status, JSON.stringify(text)).toBe('invalid')
+        if (result.status === 'valid') accepted++
       }
       for (const s of result.suggestions) {
         expect(Number.isSafeInteger(s.minor), JSON.stringify(text)).toBe(true)
         expect(s.canonical, JSON.stringify(text)).toMatch(/^-?\d+(\.\d+)?$/)
       }
     }
+    expect(accepted).toBeGreaterThan(0)
   })
 })

@@ -12,7 +12,7 @@ import { createRequire } from 'node:module'
 import { cleanup, render, type RenderResult } from '@testing-library/react'
 import type { ComponentProps, ReactNode } from 'react'
 import { expect } from 'vitest'
-import { ALL_APPEARANCE_SELECTIONS, ALL_SELECTIONS, BASE_LAYERS, DEFAULT_SELECTION, resolveExperienceStyle, type ExperienceCatalogue, type ExperienceSelection } from '@hayzo/styles'
+import { ALL_APPEARANCE_SELECTIONS, ALL_SELECTIONS, BASE_LAYERS, COMPONENT_ALIASES, DEFAULT_SELECTION, resolveExperienceStyle, type ExperienceCatalogue, type ExperienceSelection } from '@hayzo/styles'
 import type { TokenLayer } from '@hayzo/tokens'
 import type { AtomContract } from '../components/contracts'
 import { ExperienceScope } from '../platform/experience'
@@ -37,6 +37,17 @@ export function scopeElement(container: Element): HTMLElement {
   const scope = container.querySelector<HTMLElement>('[data-hz-experience]')
   if (!scope) throw new Error('No experience scope in this render: use inScope(ui), and check that the selection resolves.')
   return scope
+}
+
+/**
+ * The value a custom property has on a scope or portal element: what the element states itself, else the shared rule
+ * for component tokens (`componentAliasCss`), followed to a stated value. `''` when neither knows the name.
+ */
+export function tokenOn(element: Element, name: string): string {
+  const { style } = element as HTMLElement
+  const stated = style.getPropertyValue(name).trim()
+  const alias = COMPONENT_ALIASES.get(name)
+  return stated !== '' || alias === undefined ? stated : tokenOn(element, alias)
 }
 
 /** Reads a stylesheet through the package exports (`@hayzo/styles/recipes/button.css`), so any cwd works. */

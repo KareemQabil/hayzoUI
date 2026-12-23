@@ -1,0 +1,111 @@
+/*
+ * Recipe: alert (S3) — Alert and InlineMessage. Reads only --hz-component-alert-* tokens.
+ * Anatomy: [data-hz=alert] > [data-slot=icon]
+ *                            [data-slot=content] > [data-slot=tone] [data-slot=title] [data-slot=description] [data-slot=body] [data-slot=actions]
+ *                            [data-slot=dismiss]
+ * Variants: data-tone (info|success|warning|danger), data-variant (box|banner|inline).
+ * The icon is at the start of the line and the close button at its end, in both directions. [data-slot=tone] is text for
+ * assistive technology only (hidden inline by the component).
+ * Private variables carry the component's name: they are inherited, and Button (an action inside a message) reads
+ * --_bg and --_border when it sets none of its own.
+ */
+@layer hayzo {
+  [data-hz='alert'] {
+    --_alert-tone: var(--hz-component-alert-info-color);
+    --_alert-bg: var(--hz-component-alert-info-background);
+    --_alert-border: var(--hz-component-alert-info-border);
+    /* Room for tashkeel between two lines (safeLineHeight, sparse marks). */
+    --_alert-line: 1.95;
+
+    display: flex;
+    align-items: flex-start;
+    gap: var(--hz-component-alert-gap);
+    box-sizing: border-box;
+    padding: var(--hz-component-alert-padding);
+    font-family: var(--hz-component-alert-font-family);
+    font-size: var(--hz-component-alert-font-size);
+    line-height: var(--_alert-line);
+    color: var(--hz-component-alert-foreground);
+    background: var(--_alert-bg);
+    border: var(--hz-component-alert-border-width) solid var(--_alert-border);
+    border-radius: var(--hz-component-alert-radius);
+    overflow-wrap: break-word;
+  }
+  [data-hz='alert'][data-tone='info'] { --_alert-tone: var(--hz-component-alert-info-color); }
+  [data-hz='alert'][data-tone='success'] {
+    --_alert-tone: var(--hz-component-alert-success-color);
+    --_alert-bg: var(--hz-component-alert-success-background);
+    --_alert-border: var(--hz-component-alert-success-border);
+  }
+  [data-hz='alert'][data-tone='warning'] {
+    --_alert-tone: var(--hz-component-alert-warning-color);
+    --_alert-bg: var(--hz-component-alert-warning-background);
+    --_alert-border: var(--hz-component-alert-warning-border);
+  }
+  [data-hz='alert'][data-tone='danger'] {
+    --_alert-tone: var(--hz-component-alert-danger-color);
+    --_alert-bg: var(--hz-component-alert-danger-background);
+    --_alert-border: var(--hz-component-alert-danger-border);
+  }
+
+  [data-hz='alert'][data-variant='box'] { inline-size: 100%; }
+  [data-hz='alert'][data-variant='banner'] { inline-size: 100%; border-inline-width: 0; border-radius: 0; }
+  [data-hz='alert'][data-variant='inline'] {
+    gap: var(--hz-component-alert-stack-gap);
+    padding: 0;
+    font-size: var(--hz-component-alert-inline-font-size);
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  /* Centred on the first line, whatever the number of lines. */
+  [data-hz='alert'] > [data-slot='icon'] {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    block-size: calc(1em * var(--_alert-line));
+    color: var(--_alert-tone);
+  }
+  [data-hz='alert'] > [data-slot='icon'] > svg { inline-size: 1.35em; block-size: 1.35em; }
+  [data-hz='alert'] > [data-slot='content'] { flex: 1 1 auto; min-inline-size: 0; }
+  [data-hz='alert'] > [data-slot='content'] > [data-slot='title'] { font-weight: var(--hz-component-alert-title-weight); }
+  [data-hz='alert'] > [data-slot='content'] > [data-slot='title'] ~ [data-slot='description'] { color: var(--hz-component-alert-muted); }
+  [data-hz='alert'] > [data-slot='content'] > [data-slot='description'],
+  [data-hz='alert'] > [data-slot='content'] > [data-slot='body'] { min-inline-size: 0; }
+  [data-hz='alert'] > [data-slot='content'] > [data-slot='actions'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--hz-component-alert-gap);
+    margin-block-start: var(--hz-component-alert-stack-gap);
+  }
+
+  [data-hz='alert'] > [data-slot='dismiss'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    box-sizing: border-box;
+    /* As tall as its target, but centred on the first line without making the message taller. */
+    inline-size: max(var(--hz-component-alert-dismiss-size), var(--hz-component-alert-dismiss-target-min));
+    block-size: max(var(--hz-component-alert-dismiss-size), var(--hz-component-alert-dismiss-target-min));
+    margin-block: calc((1em * var(--_alert-line) - max(var(--hz-component-alert-dismiss-size), var(--hz-component-alert-dismiss-target-min))) / 2);
+    padding: 0;
+    border: 0;
+    border-radius: var(--hz-component-alert-dismiss-radius);
+    background: none;
+    color: var(--hz-component-alert-muted);
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  [data-hz='alert'] > [data-slot='dismiss'] > svg { inline-size: 1.2em; block-size: 1.2em; }
+  @media (hover: hover) {
+    [data-hz='alert'] > [data-slot='dismiss']:hover { background: var(--hz-component-alert-dismiss-background-hover); color: var(--hz-component-alert-foreground); }
+  }
+  [data-hz='alert'] > [data-slot='dismiss']:focus-visible {
+    outline: var(--hz-component-alert-focus-width) solid var(--hz-component-alert-focus-color);
+    outline-offset: 0;
+  }
+}

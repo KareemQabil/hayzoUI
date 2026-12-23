@@ -52,18 +52,21 @@ export default function Engines() {
       {mountsAll(window.location.hash) ? (
         <div className="hzs-stack">{ready.map((e) => <Playground key={e.id} engine={e} />)}</div>
       ) : (
-        <div className="hzs-split">
-          <nav className="hzs-list" aria-label={t({ ar: 'المحركات', en: 'Engines' })}>
-            {(['arabic', 'headless', 'styles'] as const).map((g) => (
-              <div key={g}>
-                <p className="hzs-list__group"><T text={GROUPS[g]} /></p>
-                <ul>{ready.filter((e) => e.group === g).map((e) => <li key={e.id}><button type="button" aria-current={e.id === current.id || undefined} onClick={() => setId(e.id)}><span><T text={e.title} /></span></button></li>)}</ul>
-              </div>
-            ))}
+        <div className="hzs-index">
+          <nav className="hzs-index__names" aria-label={t({ ar: 'المحركات', en: 'Engines' })}>
+            <div className="hzs-index__groups">{(['arabic', 'headless', 'styles'] as const).map((g) => {
+              const list = ready.filter((e) => e.group === g)
+              return (
+                <div key={g} className="hzs-index__group" role="group" aria-label={t(GROUPS[g])}>
+                  <p><T text={GROUPS[g]} /> <span className="hzs-num">{n(list.length)}</span></p>
+                  <div>{list.map((e) => <button key={e.id} type="button" className="hzs-tile" aria-pressed={e.id === current.id} onClick={() => setId(e.id)}><T text={e.title} /></button>)}</div>
+                </div>
+              )
+            })}</div>
           </nav>
-          <div>
-            <Playground key={current.id} engine={current} />
-            <p className="hzs-more"><a href={'#/site/engines/' + current.id}><T text={{ ar: 'هذه التجربة في صفحة مستقلة', en: 'This playground on its own page' }} /></a></p>
+          <div className="hzs-index__stage">
+            <div key={current.id} className="hzs-opens"><Playground engine={current} /></div>
+            <p><a href={'#/site/engines/' + current.id}><T text={{ ar: 'هذه التجربة في صفحة مستقلة', en: 'This playground on its own page' }} /></a></p>
           </div>
         </div>
       )}

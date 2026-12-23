@@ -6,7 +6,7 @@
  *
  * Reconstruction from the 2026-11-07 headless engine contract. Evidence level: unit-verified only.
  */
-import { normalizeForSearch, type SearchOptions } from '@hayzo/arabic'
+import { searchKeys, type SearchOptions } from '@hayzo/arabic'
 
 /** Milliseconds of silence after which the next keystroke starts a new buffer. */
 export const DEFAULT_TYPEAHEAD_TIMEOUT_MS = 500
@@ -15,7 +15,8 @@ export const DEFAULT_TYPEAHEAD_TIMEOUT_MS = 500
  * The `@hayzo/arabic` tolerance profile used for both labels and typed characters:
  * hamza/alef forms (أ إ آ ٱ → ا, ؤ → و, ئ → ي, ء dropped), ى → ي, ة → ه. Spaces are kept (collapsed),
  * because a multi-word prefix such as «عبد ا» must be typeable. Diacritics, tatweel, digit systems and
- * Latin case are always folded by `normalizeForSearch`, whatever the options.
+ * Latin case are always folded by `normalizeForSearch`, whatever the options. Typeahead ignores invisible
+ * characters as well.
  */
 export const TYPEAHEAD_SEARCH: Readonly<SearchOptions> = Object.freeze({
   hamza: true,
@@ -24,9 +25,17 @@ export const TYPEAHEAD_SEARCH: Readonly<SearchOptions> = Object.freeze({
   ignoreSpaces: false,
 })
 
+/** Bidi-safe data often starts a label with a mark (RLM, FSI) that nobody can see and nobody types. */
+const PREFIX_SEARCH: SearchOptions = { ...TYPEAHEAD_SEARCH, ignoreBidiControls: true, ignoreZeroWidth: true }
+
 /** Normalise a string exactly as typeahead compares it. Whitespace is collapsed, not trimmed. */
 export function normalizeTypeaheadText(text: string): string {
-  return normalizeForSearch(text, TYPEAHEAD_SEARCH).text
+  return searchKeys(text, PREFIX_SEARCH)[0] ?? ''
+}
+
+/** The prefix keys of a text: one, or two when it has two readings («شئون» is «شوون» and «شيون»). */
+function prefixKeys(text: string): readonly string[] {
+  return searchKeys(text, PREFIX_SEARCH).map(stripLeadingSpaces)
 }
 
 export interface TypeaheadOptions {
@@ -53,7 +62,8 @@ export interface Typeahead {
 
 interface LabelCache {
   readonly keys: readonly string[]
-  readonly labels: readonly string[]
+  /** For each key, the prefix keys of its label. */
+  readonly labels: readonly (readonly string[])[]
 }
 
 function stripLeadingSpaces(text: string): string {
@@ -63,11 +73,11 @@ function stripLeadingSpaces(text: string): string {
 }
 
 function buildCache(keys: readonly string[], textOf: (key: string) => string): LabelCache {
-  const labels: string[] = new Array<string>(keys.length)
+  const labels: (readonly string[])[] = new Array<readonly string[]>(keys.length)
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i]
     const raw: unknown = key === undefined ? '' : textOf(key)
-    labels[i] = typeof raw === 'string' ? stripLeadingSpaces(normalizeTypeaheadText(raw)) : ''
+    labels[i] = typeof raw === 'string' ? prefixKeys(raw) : []
   }
   return { keys, labels }
 }
@@ -88,7 +98,7 @@ function cycleChar(buffer: string): string | null {
 
 function findMatch(
   cache: LabelCache,
-  needle: string,
+  needles: readonly string[],
   from: string | null,
   currentFirst: boolean,
 ): string | null {
@@ -97,7 +107,9 @@ function findMatch(
   if (count === 0) return null
   const hit = (i: number): boolean => {
     const label = labels[i]
-    return label !== undefined && label.startsWith(needle)
+    if (label === undefined || label.length === 0) return false
+    if ((label[0] as string).startsWith(needles[0] as string)) return true
+    return (label.length > 1 || needles.length > 1) && (label[label.length - 1] as string).startsWith(needles[needles.length - 1] as string)
   }
   const at = from === null ? -1 : keys.indexOf(from)
   if (at < 0) {
@@ -118,6 +130,7 @@ export function createTypeahead(o: { timeoutMs?: number; now: () => number }): T
   const timeoutMs =
     typeof requested !== 'number' || Number.isNaN(requested) ? DEFAULT_TYPEAHEAD_TIMEOUT_MS : Math.max(0, requested)
 
+  /** What was typed, as typed: how a character folds can depend on the one after it. */
   let buffer = ''
   let lastAt = 0
   let cache: LabelCache | null = null
@@ -134,24 +147,22 @@ export function createTypeahead(o: { timeoutMs?: number; now: () => number }): T
       const at = now()
       if (buffer !== '' && at - lastAt > timeoutMs) buffer = ''
 
-      let typed = typeof char === 'string' ? normalizeTypeaheadText(char) : ''
-      // A buffer never starts with whitespace, and never holds two spaces in a row (labels do not either).
-      if (buffer === '') typed = stripLeadingSpaces(typed)
-      else if (buffer.endsWith(' ') && typed.startsWith(' ')) typed = typed.slice(1)
-
-      const ignored = typed === ''
+      // Leading and doubled spaces, bare diacritics, tatweel and invisible marks change nothing once normalised.
+      const next = typeof char === 'string' ? buffer + char : buffer
+      const needles = prefixKeys(next)
+      const ignored = needles[0] === prefixKeys(buffer)[0]
       if (!ignored) {
-        buffer += typed
+        buffer = next
         lastAt = at
       }
       if (buffer === '') return null
 
-      const repeated = cycleChar(buffer)
-      const needle = repeated ?? buffer
+      // «ئو» has a reading in which it is «و» twice, and another in which it is not: only one reading cycles.
+      const repeated = needles.length === 1 ? cycleChar(needles[0] as string) : null
       // One distinct character advances past the current item (cycling). A longer prefix, or a keystroke
       // that added nothing (bare diacritic, tatweel), may stay on the current item.
       const currentFirst = repeated === null || ignored
-      return findMatch(labelsFor(keys, textOf), needle, from, currentFirst)
+      return findMatch(labelsFor(keys, textOf), repeated === null ? needles : [repeated], from, currentFirst)
     },
     reset() {
       buffer = ''

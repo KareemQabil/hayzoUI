@@ -1,0 +1,45 @@
+/** S2 component tokens of the on-screen keypad. Pure aliases of semantic tokens. */
+import type { TokenDefinition, TokenLayer } from '@hayzo/tokens'
+
+const alias = (path: string, type: TokenDefinition['type'], target: string): TokenDefinition => ({ path: `component.numeric-keypad.${path}`, type, value: { $ref: target }, overridableBy: [] }) as TokenDefinition
+
+export const layer: TokenLayer = {
+  id: 'hz-components-numeric-keypad',
+  type: 'component',
+  tokens: [
+    alias('key-sm-height', 'dimension', 'control.height.md'),
+    alias('key-md-height', 'dimension', 'control.height.lg'),
+    alias('target-min', 'dimension', 'control.target-min'),
+    alias('padding', 'dimension', 'control.padding-inline'),
+    alias('gap', 'dimension', 'control.gap'),
+    alias('stack-gap', 'dimension', 'control.stack-gap'),
+    alias('font-size', 'dimension', 'control.font-size'),
+    alias('digit-size', 'dimension', 'control.title-size'),
+    alias('label-size', 'dimension', 'control.label-size'),
+    alias('help-size', 'dimension', 'control.help-size'),
+    alias('font-family', 'font-family', 'typography.family.ui'),
+    alias('digit-weight', 'font-weight', 'typography.weight.action'),
+    alias('label-weight', 'font-weight', 'typography.weight.label'),
+    alias('radius', 'dimension', 'shape.radius.action'),
+    alias('border-width', 'dimension', 'shape.border.width'),
+    alias('foreground', 'color', 'color.text.primary'),
+    alias('key-background', 'color', 'color.surface.sunken'),
+    alias('key-background-hover', 'color', 'color.surface.hover'),
+    alias('key-border-hover', 'color', 'color.border.strong'),
+    alias('quick-background', 'color', 'color.surface.raised'),
+    alias('quick-border', 'color', 'color.border.strong'),
+    alias('display-background', 'color', 'color.field.surface'),
+    alias('display-border', 'color', 'color.field.border'),
+    alias('display-radius', 'dimension', 'shape.radius.field'),
+    alias('label-color', 'color', 'color.text.primary'),
+    alias('muted', 'color', 'color.text.secondary'),
+    alias('placeholder', 'color', 'color.text.placeholder'),
+    alias('message-color', 'color', 'color.status.danger'),
+    alias('focus-color', 'color', 'color.focus.ring'),
+    alias('focus-width', 'dimension', 'shape.focus.width'),
+    alias('focus-offset', 'dimension', 'shape.focus.offset'),
+    alias('disabled-opacity', 'opacity', 'opacity.disabled'),
+    alias('transition-duration', 'duration', 'motion.duration.fast'),
+    alias('transition-easing', 'easing', 'motion.easing.standard'),
+  ],
+}

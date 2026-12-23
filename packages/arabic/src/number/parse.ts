@@ -7,12 +7,14 @@
  * - Digits: Latin 0-9, Arabic-Indic ٠-٩ and Extended Arabic-Indic ۰-۹, in any mix.
  * - Decimal: "." or "٫" (U+066B). Grouping: "٬" (U+066C), U+00A0, U+202F, U+2009 and the ASCII space, only in
  *   groups of three in the integer part.
- * - "," and "،" are ambiguous and never read silently: the result is `ambiguous-comma` with the valid readings as
- *   suggestions, unless `decimalSeparator` / `groupSeparator` pins the convention.
+ * - "," and "،" group thousands when they cannot be the decimal mark: «1,250.50», «1,234,567» (`../comma`).
+ *   Any other comma is ambiguous and never read silently: the result is `ambiguous-comma` with the valid readings
+ *   as suggestions, unless `decimalSeparator` / `groupSeparator` pins the convention.
  * - Sign: "+", "-" or U+2212, before the number or (the common Arabic habit) after it.
  * - Percent: "%" or "٪" on either side. The value is the figure as written (12.5 for «١٢٫٥٪»), with `percent: true`.
  * - Bidi controls are removed and counted. Nothing else is removed, guessed or rounded.
  */
+import { isCommaGrouping } from '../comma'
 import { normalizeDigits, stripBidiControls } from '../digits'
 import { NumberUsageError, assertDigitCount, buildDecimal, compareDecimal, decimal, toCanonical, type Decimal, type DecimalInput } from './decimal'
 
@@ -198,12 +200,13 @@ function resolve(body: string, convention: Exclude<Convention, 'auto'>, negative
  *
  * ```ts
  * parseNumber('١٬٢٥٠٫٥٠').canonical            // "1250.50"
+ * parseNumber('1,250.50').canonical            // "1250.50"
  * parseNumber('1,250').error?.code             // "ambiguous-comma" (+ two suggestions)
  * parseNumber('1.250,50', { decimalSeparator: ',' }).canonical // "1250.50"
  * ```
  */
 export function parseNumber(input: string | null | undefined, options: ParseNumberOptions = {}): NumberParseResult {
-  const convention = separatorConvention(options)
+  const pinned = separatorConvention(options)
   const maxFractionDigits = options.maxFractionDigits ?? DEFAULT_MAX_FRACTION_DIGITS
   const maxIntegerDigits = options.maxIntegerDigits ?? DEFAULT_MAX_INTEGER_DIGITS
   assertDigitCount('maxFractionDigits', maxFractionDigits)
@@ -274,6 +277,7 @@ export function parseNumber(input: string | null | undefined, options: ParseNumb
     } else break
   }
 
+  const convention: Convention = pinned === 'auto' && isCommaGrouping(body) ? 'dot' : pinned
   let hasDigit = false
   let hasAmbiguous: string | null = null
   let decimals = 0

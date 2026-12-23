@@ -212,6 +212,8 @@ export function detectReorderedDigitGroups(text: string, direction: ParagraphDir
     }
 
     const visual = drawn(decoded, start, end, () => true)
+    // The message is itself shown in a line of text: quoted with its ordinary spaces, the number would be reversed there.
+    const quoted = logical.replace(/ /g, '\u00a0')
     findings.push({
       code: 'bidi/reordered-digit-groups',
       start,
@@ -222,14 +224,14 @@ export function detectReorderedDigitGroups(text: string, direction: ParagraphDir
       fix,
       message: {
         ar:
-          `مجموعات الأرقام «${logical}» تُرسم بترتيب مختلف عن ترتيب كتابتها. ` +
+          `مجموعات الأرقام «${quoted}» تُرسم بترتيب مختلف عن ترتيب كتابتها. ` +
           (fix === null
             ? 'لا المسافة غير المنكسرة ولا العزل يصلحان الترتيب هنا: استخدم فاصلًا واحدًا من U+00A0 أو U+202F بين كل مجموعتين، أو أرقامًا لاتينية داخل عزل LTR.'
             : fix.kind === 'no-break-space'
               ? 'استبدل المسافة العادية بين المجموعات بـU+00A0 (أو U+202F في المبالغ).'
               : 'اعزل الرقم كله باتجاه LTR (‏LRI…PDI أو <bdi dir="ltr">).'),
         en:
-          `The digit groups "${logical}" are drawn in a different order than they are written. ` +
+          `The digit groups "${quoted}" are drawn in a different order than they are written. ` +
           (fix === null
             ? 'Neither a no-break space nor an isolate restores the order here: use a single U+00A0 or U+202F between groups, or Latin digits inside an LTR isolate.'
             : fix.kind === 'no-break-space'

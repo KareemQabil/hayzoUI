@@ -1,0 +1,46 @@
+/*
+ * Recipe: date-picker (S3). Reads only --hz-component-date-picker-* tokens.
+ * Two parts around atoms that style themselves (DateField, Popover, Calendar):
+ *   [data-hz=date-picker][data-part=trigger] > [data-slot=trigger-icon]   the button inside the field
+ *   [data-hz=date-picker][data-part=panel]   > calendar · [data-slot=footer]
+ * Logical properties only.
+ */
+@layer hayzo {
+  [data-hz='date-picker'][data-part='trigger'] {
+    --_size: max(var(--hz-component-date-picker-trigger-size), var(--hz-component-date-picker-target-min));
+
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    /* The icon, not its touch area, lines up with the padding of the field. */
+    margin-block: -2px;
+    margin-inline-end: calc((var(--hz-component-date-picker-icon-size) - var(--_size)) / 2);
+    padding: 0;
+    border: 0;
+    border-radius: var(--hz-component-date-picker-radius);
+    background: transparent;
+    color: var(--hz-component-date-picker-foreground);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  [data-hz='date-picker'] [data-slot='trigger-icon'] { inline-size: calc(var(--hz-component-date-picker-icon-size) * 1.15); block-size: calc(var(--hz-component-date-picker-icon-size) * 1.15); }
+  @media (hover: hover) {
+    [data-hz='date-picker'][data-part='trigger']:hover:not(:disabled) { color: var(--hz-component-date-picker-foreground-hover); }
+  }
+  [data-hz='date-picker'][data-part='trigger']:focus-visible {
+    outline: var(--hz-component-date-picker-focus-width) solid var(--hz-component-date-picker-focus-color);
+    outline-offset: -2px;
+  }
+  [data-hz='date-picker'][data-part='trigger']:disabled { opacity: var(--hz-component-date-picker-disabled-opacity); cursor: not-allowed; }
+
+  [data-hz='date-picker'][data-part='panel'] { display: grid; gap: var(--hz-component-date-picker-gap); }
+  [data-hz='date-picker'] [data-slot='footer'] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--hz-component-date-picker-gap);
+    padding-block-start: var(--hz-component-date-picker-gap);
+    border-block-start: var(--hz-component-date-picker-separator-width) solid var(--hz-component-date-picker-separator-color);
+  }
+}

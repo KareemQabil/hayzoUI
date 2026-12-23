@@ -14,9 +14,10 @@
  */
 import { resolveExperienceTokens, type VersionedTokenAsset } from '@hayzo/tokens/integration'
 import type { ExperienceContext, ExperienceProfileDefinition } from '@hayzo/tokens/foundations'
-import { generateCssVariables, resolveTokens, validateTokenLayers, type TokenLayer } from '@hayzo/tokens'
+import { generateCssVariables, resolveTokens, toCssVariableName, validateTokenLayers, type TokenLayer } from '@hayzo/tokens'
 import { CONTRAST_MORE_LAYERS, appearanceDarkLayer, contrastForcedLayer, type Appearance, type ContrastLevel } from './appearance'
 import { BRAND_VERSION } from './brand'
+import { COMPONENT_ALIASES } from './component-aliases'
 import { CONTEXTS, DEFAULT_BRAND_ID, VISUAL_SYSTEMS, resolveCatalogue, type CatalogueIssue, type ContextId, type ExperienceCatalogue, type VisualSystemId } from './catalogue'
 import { LANGUAGES, resolveEnvironment, type EnvironmentIssue, type ExperiencePreferences, type HourCycle, type LanguageId, type RegionalDefaults } from './environment'
 
@@ -111,6 +112,11 @@ export interface ExperienceStyle {
   regional: RegionalDefaults
   /** CSS custom properties to apply on the scope element (component, semantic and primitive tokens). */
   variables: Readonly<Record<string, string>>
+  /**
+   * The part of `variables` that `ExperienceScope` writes on its element. Left out: component tokens that are plain
+   * aliases of a semantic token, which `componentAliasCss()` supplies once for the whole page.
+   */
+  scopeVariables: Readonly<Record<string, string>>
   /** Exact asset versions and engine layers that produced the variables — what a visual baseline must identify. */
   layers: readonly string[]
   recipes: readonly string[]
@@ -294,6 +300,9 @@ export function resolveExperienceStyle(selection: OpenExperienceSelection = DEFA
   const css = generateCssVariables(result.resolution)
   if (!css.isValid) return { ok: false, stage: 'css', issues: normalise(css.issues) }
   const { plan } = result
+  // An alias stays out only while the component layer still owns it: a theme's authorised override is written.
+  const shared = new Set(Object.values(result.resolution.tokens).filter((token) => token.sourceLayer.type === 'component').map((token) => toCssVariableName(token.path)))
+  const scopeVariables = Object.fromEntries(Object.entries(css.variables).filter(([name]) => !(shared.has(name) && COMPONENT_ALIASES.has(name))))
   const dark = composed.appearance === 'dark'
   return {
     ok: true,
@@ -305,6 +314,7 @@ export function resolveExperienceStyle(selection: OpenExperienceSelection = DEFA
       ...(composed.hourCycle !== undefined ? { hourCycle: composed.hourCycle } : {}),
       regional: composed.regional,
       variables: css.variables,
+      scopeVariables,
       layers: [
         ...composed.baseLayers.map((layer) => layer.id),
         ...plan.tokenLayers.map((request) => `${request.id}@${request.version}${dark && `${request.id}@${request.version}` === composed.brandRef ? '#dark' : ''}`),

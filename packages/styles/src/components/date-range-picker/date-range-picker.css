@@ -1,0 +1,67 @@
+/*
+ * Recipe: date-range-picker (S3). Reads only --hz-component-date-range-picker-* tokens.
+ * Anatomy: [data-hz=date-range-picker] > [data-slot=label] · [data-slot=fields] (two date fields)
+ *          · [data-slot=error] ([data-slot=error-icon]) · [data-slot=description]
+ *          [data-hz=date-range-picker][data-part=presets] > [data-slot=preset], inside the panel
+ * States on the root: [data-invalid], [data-disabled], [data-readonly]. Logical properties only.
+ */
+@layer hayzo {
+  [data-hz='date-range-picker'] {
+    display: grid;
+    gap: var(--hz-component-date-range-picker-gap);
+    min-inline-size: 0;
+    font-family: var(--hz-component-date-range-picker-font-family);
+  }
+  [data-hz='date-range-picker'] > [data-slot='label'] {
+    font-size: var(--hz-component-date-range-picker-label-size);
+    font-weight: var(--hz-component-date-range-picker-label-weight);
+    line-height: 1.75;
+    color: var(--hz-component-date-range-picker-label-color);
+  }
+  [data-hz='date-range-picker'][data-disabled] > [data-slot='label'] { opacity: var(--hz-component-date-range-picker-disabled-opacity); }
+
+  /* Side by side while each date has room, one under the other when it has not. */
+  [data-hz='date-range-picker'] > [data-slot='fields'] { display: flex; flex-wrap: wrap; gap: var(--hz-component-date-range-picker-fields-gap); }
+  [data-hz='date-range-picker'] > [data-slot='fields'] > * { flex: 1 1 13em; }
+
+  [data-hz='date-range-picker'] > [data-slot='error'],
+  [data-hz='date-range-picker'] > [data-slot='description'] {
+    margin: 0;
+    font-size: var(--hz-component-date-range-picker-help-size);
+    line-height: 1.9;
+    color: var(--hz-component-date-range-picker-help-color);
+  }
+  [data-hz='date-range-picker'] > [data-slot='error'] { display: flex; align-items: flex-start; gap: 0.35em; color: var(--hz-component-date-range-picker-error-color); }
+  [data-hz='date-range-picker'] > [data-slot='error'] > [data-slot='error-icon'] { flex: none; inline-size: 1.15em; block-size: 1.9em; }
+
+  [data-hz='date-range-picker'][data-part='presets'] { display: flex; flex-wrap: wrap; gap: var(--hz-component-date-range-picker-fields-gap); }
+  [data-hz='date-range-picker'] [data-slot='preset'] {
+    min-block-size: var(--hz-component-date-range-picker-preset-height);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--hz-component-date-range-picker-preset-padding);
+    border: var(--hz-component-date-range-picker-preset-border-width) solid var(--hz-component-date-range-picker-preset-border-color);
+    border-radius: var(--hz-component-date-range-picker-preset-radius);
+    background: transparent;
+    font: inherit;
+    font-size: var(--hz-component-date-range-picker-help-size);
+    line-height: 1.75;
+    color: var(--hz-component-date-range-picker-preset-foreground);
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    [data-hz='date-range-picker'] [data-slot='preset']:hover:not([aria-pressed='true']) { background: var(--hz-component-date-range-picker-preset-background-hover); }
+  }
+  [data-hz='date-range-picker'] [data-slot='preset'][aria-pressed='true'] {
+    border-color: var(--hz-component-date-range-picker-preset-accent);
+    background: var(--hz-component-date-range-picker-preset-accent);
+    color: var(--hz-component-date-range-picker-preset-on-accent);
+  }
+  [data-hz='date-range-picker'] [data-slot='preset']:focus-visible {
+    outline: var(--hz-component-date-range-picker-focus-width) solid var(--hz-component-date-range-picker-focus-color);
+    outline-offset: 1px;
+  }
+  @media (forced-colors: active) {
+    [data-hz='date-range-picker'] [data-slot='preset'][aria-pressed='true'] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
+  }
+}

@@ -1,0 +1,5621 @@
+@hayzo/experience — public API. Generated from the built .d.ts by scripts/checks/api.mjs; do not edit.
+After an intended change: node scripts/release/build.mjs && node scripts/checks/api.mjs --update
+
+====================================================================================================
+@hayzo/experience   [experimental]   205 exports
+====================================================================================================
+
+[const] ACTION_EMPHASIS
+const ACTION_EMPHASIS: Readonly<Record<ActionSpec['importance'], Emphasis>>
+
+[const] ACTION_IMPORTANCES
+const ACTION_IMPORTANCES: readonly [
+    "primary",
+    "secondary",
+    "tertiary"
+]
+
+[const] ACTION_IMPORTANCE_RANK
+const ACTION_IMPORTANCE_RANK: Readonly<Record<ActionImportance, number>>
+
+[const] ACTION_TREATMENTS
+const ACTION_TREATMENTS: Readonly<Record<Emphasis, Treatment>>
+
+[type] Accelerator
+type Accelerator = {
+    readonly kind: 'intent';
+    readonly intent: ShortcutIntent;
+    readonly shown: boolean;
+} | {
+    readonly kind: 'position';
+    readonly index: number;
+    readonly shown: boolean;
+};
+
+[interface] AcceleratorClause
+interface AcceleratorClause {
+    readonly modality?: readonly InputModality[];
+    readonly expertise?: readonly Expertise[];
+}
+
+[interface] ActionAvailabilityConstraint
+interface ActionAvailabilityConstraint extends ConstraintBase<'action-availability'> {
+    readonly action: string;
+    readonly state: string;
+    readonly available: boolean;
+}
+
+[type] ActionImportance
+type ActionImportance = (typeof ACTION_IMPORTANCES)[number];
+
+[interface] ActionInput
+interface ActionInput {
+    readonly id: string;
+    readonly label: MessageCode;
+    readonly importance: ActionImportance;
+    readonly frequency: Frequency;
+    readonly risk: Risk;
+    readonly needs?: readonly string[];
+    readonly shortcut?: ShortcutIntent | null;
+    readonly confirmation?: Confirmation;
+}
+
+[interface] ActionReachConstraint
+interface ActionReachConstraint extends ConstraintBase<'action-reach'> {
+    readonly action: string;
+    readonly atMost: 'always' | 'one-step';
+}
+
+[interface] ActionSlot
+interface ActionSlot {
+    readonly type: 'action';
+    readonly action: string;
+    readonly emphasis: Emphasis;
+    readonly reach: Reach;
+    readonly accelerator: Accelerator | null;
+    readonly confirmation: Confirmation;
+    readonly trace: readonly TraceStep[];
+}
+
+[interface] ActionSpec
+interface ActionSpec {
+    readonly id: string;
+    readonly label: MessageCode;
+    readonly importance: ActionImportance;
+    readonly frequency: Frequency;
+    readonly risk: Risk;
+    readonly needs: readonly string[];
+    readonly shortcut: ShortcutIntent | null;
+    readonly confirmation: Confirmation;
+}
+
+[interface] AlwaysVisibleConstraint
+interface AlwaysVisibleConstraint extends ConstraintBase<'always-visible'> {
+    readonly item: string;
+    readonly while?: readonly string[];
+}
+
+[type] Axis
+type Axis = 'block' | 'inline';
+
+[const] BALANCED_RESPONSIVE
+const BALANCED_RESPONSIVE: GrammarProfile
+
+[interface] BeforeConstraint
+interface BeforeConstraint extends ConstraintBase<'before'> {
+    readonly first: string;
+    readonly then: string;
+}
+
+[interface] Bilingual
+interface Bilingual {
+    readonly en: string;
+    readonly ar: string;
+}
+
+[const] CAPTURES
+const CAPTURES: readonly [
+    "type",
+    "scan",
+    "pick"
+]
+
+[const] CONFIRMATIONS
+const CONFIRMATIONS: readonly [
+    "none",
+    "inline",
+    "explicit"
+]
+
+[const] CONSTRAINT_KINDS
+const CONSTRAINT_KINDS: readonly [
+    "always-visible",
+    "action-reach",
+    "together",
+    "before",
+    "not-adjacent",
+    "min-emphasis",
+    "action-availability"
+]
+
+[type] Capture
+type Capture = (typeof CAPTURES)[number];
+
+[interface] CardinalityHint
+interface CardinalityHint {
+    readonly typical: number;
+    readonly max?: number | null;
+}
+
+[interface] CheckOptions
+interface CheckOptions {
+    readonly grammars?: readonly GrammarProfile[];
+}
+
+[type] CollectionArrangement
+type CollectionArrangement = 'grid' | 'list' | 'table';
+
+[interface] ComposeOptions
+interface ComposeOptions {
+    readonly grammar?: GrammarId;
+    readonly situation?: Partial<Situation> | null;
+}
+
+[type] Confirmation
+type Confirmation = (typeof CONFIRMATIONS)[number];
+
+[type] ConstraintKind
+type ConstraintKind = (typeof CONSTRAINT_KINDS)[number];
+
+[type] ContainmentRole
+type ContainmentRole = 'none' | 'outlined' | 'tinted' | 'filled' | 'surface';
+
+[type] ContentDirection
+type ContentDirection = 'ltr' | 'auto' | 'inherit';
+
+[interface] ContentTreatment
+interface ContentTreatment {
+    readonly direction: ContentDirection;
+    readonly align: 'start' | 'end';
+}
+
+[const] DATA_TYPES
+const DATA_TYPES: readonly [
+    "money",
+    "quantity",
+    "percent",
+    "text",
+    "date",
+    "datetime",
+    "identifier",
+    "phone",
+    "choice",
+    "boolean",
+    "record"
+]
+
+[const] DATA_TYPE_TRAITS
+const DATA_TYPE_TRAITS: Readonly<Record<DataType, DataTypeTraits>>
+
+[const] DENSITIES
+const DENSITIES: readonly [
+    "compact",
+    "default",
+    "touch"
+]
+
+[const] DIRECTIONS
+const DIRECTIONS: readonly [
+    "rtl",
+    "ltr"
+]
+
+[type] DataType
+type DataType = (typeof DATA_TYPES)[number];
+
+[interface] DataTypeTraits
+interface DataTypeTraits {
+    readonly canonical: string;
+    readonly numeric: boolean;
+    readonly direction: ContentDirection;
+}
+
+[type] Density
+type Density = (typeof DENSITIES)[number];
+
+[type] DifferenceAspect
+type DifferenceAspect = 'region' | 'presence' | 'reach' | 'emphasis' | 'arrangement' | 'accelerator' | 'presentation';
+
+[type] Direction
+type Direction = (typeof DIRECTIONS)[number];
+
+[const] EXPERTISES
+const EXPERTISES: readonly [
+    "novice",
+    "intermediate",
+    "expert"
+]
+
+[interface] EmbodiedLayer
+interface EmbodiedLayer {
+    readonly grammar: {
+        readonly id: string;
+        readonly version: string;
+    };
+    readonly situation: Situation;
+    readonly root: EmbodiedNode;
+    readonly onDemand: readonly EmbodiedRegion[];
+    readonly states: readonly (Omit<StatePlacement, 'trace'> & {
+        readonly label: string;
+    })[];
+    readonly initialFocus: SlotRef | null;
+}
+
+[type] EmbodiedNode
+type EmbodiedNode = EmbodiedRegion | {
+    readonly type: 'stack';
+    readonly axis: 'block' | 'inline';
+    readonly children: readonly EmbodiedNode[];
+} | {
+    readonly type: 'split';
+    readonly axis: 'inline';
+    readonly start: EmbodiedNode;
+    readonly end: EmbodiedNode;
+    readonly ratio: {
+        readonly start: number;
+        readonly end: number;
+    };
+};
+
+[interface] EmbodiedRegion
+interface EmbodiedRegion {
+    readonly type: 'region';
+    readonly id: RegionKey;
+    readonly role: RegionRole;
+    readonly presence: Presence;
+    readonly axis: 'block' | 'inline';
+    readonly slots: readonly EmbodiedSlot[];
+}
+
+[type] EmbodiedSlot
+type EmbodiedSlot = {
+    readonly type: 'information';
+    readonly id: string;
+    readonly label: string;
+    readonly emphasis: Emphasis;
+    readonly reach: Reach;
+    readonly treatment: Treatment;
+    readonly arrangement: CollectionArrangement | null;
+    readonly fields: readonly (FieldPlacement & {
+        readonly label: string;
+    })[];
+    readonly content: ContentTreatment;
+} | {
+    readonly type: 'action';
+    readonly id: string;
+    readonly label: string;
+    readonly emphasis: Emphasis;
+    readonly reach: Reach;
+    readonly treatment: Treatment;
+    readonly accelerator: Accelerator | null;
+    readonly confirmation: Confirmation;
+} | {
+    readonly type: 'separator';
+};
+
+[type] Emphasis
+type Emphasis = 0 | 1 | 2 | 3 | 4;
+
+[interface] EquivalenceReport
+interface EquivalenceReport {
+    readonly equivalent: boolean;
+    readonly differences: readonly Finding[];
+}
+
+[interface] ExperienceDifference
+interface ExperienceDifference {
+    readonly subject: {
+        readonly type: 'information' | 'action' | 'state';
+        readonly id: string;
+    };
+    readonly aspect: DifferenceAspect;
+    readonly a: string;
+    readonly b: string;
+}
+
+[class] ExperienceError
+class ExperienceError extends Error {
+    readonly code: ExperienceErrorCode;
+    readonly fix: string;
+    readonly en: Explained;
+    readonly ar: Explained;
+    readonly issues: readonly Issue[];
+    constructor(code: ExperienceErrorCode, issues: readonly Issue[], en: Explained, ar: Explained);
+}
+
+[type] ExperienceErrorCode
+type ExperienceErrorCode = 'invalid-task' | 'invalid-situation' | 'invalid-grammar' | 'unknown-grammar';
+
+[interface] ExperienceLayers
+interface ExperienceLayers {
+    readonly information: InformationLayer;
+    readonly structure: StructureLayer;
+    readonly embodied: EmbodiedLayer;
+}
+
+[interface] ExperienceTree
+interface ExperienceTree {
+    readonly schema: typeof TREE_SCHEMA;
+    readonly task: {
+        readonly id: string;
+        readonly version: string;
+    };
+    readonly grammar: {
+        readonly id: string;
+        readonly version: string;
+    };
+    readonly situation: Situation;
+    readonly root: LayoutNode;
+    readonly onDemand: readonly RegionNode[];
+    readonly states: readonly StatePlacement[];
+    readonly initialFocus: SlotRef | null;
+    readonly focusTrace: readonly TraceStep[];
+}
+
+[type] Expertise
+type Expertise = (typeof EXPERTISES)[number];
+
+[interface] ExplainOptions
+interface ExplainOptions {
+    readonly grammars?: readonly GrammarProfile[];
+}
+
+[interface] Explained
+interface Explained {
+    readonly message: string;
+    readonly fix: string;
+}
+
+[interface] ExplainedStep
+interface ExplainedStep {
+    readonly aspect: TraceAspect;
+    readonly rule: RuleId;
+    readonly scope: RuleScope | 'unknown';
+    readonly layer: RuleLayer | 'unknown';
+    readonly statement: Bilingual;
+    readonly value: string;
+}
+
+[type] ExplainedSubject
+type ExplainedSubject = {
+    readonly type: 'information';
+    readonly id: string;
+} | {
+    readonly type: 'action';
+    readonly id: string;
+} | {
+    readonly type: 'separator';
+    readonly id: string;
+} | {
+    readonly type: 'region';
+    readonly id: string;
+} | {
+    readonly type: 'state';
+    readonly id: string;
+} | {
+    readonly type: 'focus';
+    readonly id: string;
+};
+
+[interface] Explanation
+interface Explanation {
+    readonly subject: ExplainedSubject;
+    readonly region: {
+        readonly id: RegionKey;
+        readonly role: RegionRole;
+        readonly presence: Presence;
+    } | null;
+    readonly emphasis: Emphasis | null;
+    readonly reach: Reach | null;
+    readonly steps: readonly ExplainedStep[];
+}
+
+[const] FACETS
+const FACETS: readonly [
+    "status",
+    "filter",
+    "selector",
+    "source",
+    "working-set",
+    "subject",
+    "outcome",
+    "detail"
+]
+
+[const] FREQUENCIES
+const FREQUENCIES: readonly [
+    "every-time",
+    "often",
+    "rare"
+]
+
+[const] FREQUENCY_RANK
+const FREQUENCY_RANK: Readonly<Record<Frequency, number>>
+
+[type] Facet
+type Facet = (typeof FACETS)[number];
+
+[type] FacetReason
+type FacetReason = 'status-kind' | 'filters-a-collection' | 'feeds-a-collection' | 'fed-by-a-source' | 'others-depend-on-it' | 'summarises' | 'worked-on' | 'plain-value' | 'follows-group-lead';
+
+[interface] FieldPlacement
+interface FieldPlacement {
+    readonly field: string;
+    readonly visibility: 'shown' | 'detail';
+    readonly content: ContentTreatment;
+}
+
+[interface] Finding
+interface Finding {
+    readonly code: RuleId;
+    readonly scope: RuleScope;
+    readonly subjects: readonly string[];
+    readonly constraint: string | null;
+    readonly message: string;
+    readonly fix: string;
+    readonly ar: Explained;
+}
+
+[type] Frequency
+type Frequency = (typeof FREQUENCIES)[number];
+
+[const] GRAMMARS
+const GRAMMARS: Readonly<Record<GrammarId, GrammarProfile>>
+
+[const] GRAMMAR_CLAIMS
+const GRAMMAR_CLAIMS: readonly [
+    "every-action-accelerated",
+    "no-grid",
+    "no-table",
+    "primary-anchored-end",
+    "destructive-guarded",
+    "workspace-persistent"
+]
+
+[const] GRAMMAR_IDS
+const GRAMMAR_IDS: readonly [
+    "operator-dense",
+    "touch-guided",
+    "balanced-responsive"
+]
+
+[const] GRAMMAR_RULE_KEYS
+const GRAMMAR_RULE_KEYS: readonly [
+    "REGIONS",
+    "PRESENCE",
+    "LAYOUT",
+    "COLLECTIONS",
+    "DISCLOSURE",
+    "ACTIONS",
+    "ACCELERATORS",
+    "FOCUS",
+    "STATES"
+]
+
+[type] GrammarClaim
+type GrammarClaim = (typeof GRAMMAR_CLAIMS)[number];
+
+[type] GrammarId
+type GrammarId = (typeof GRAMMAR_IDS)[number];
+
+[interface] GrammarProfile
+interface GrammarProfile {
+    readonly id: string;
+    readonly version: string;
+    readonly prefix: string;
+    readonly name: {
+        readonly en: string;
+        readonly ar: string;
+    };
+    readonly summary: {
+        readonly en: string;
+        readonly ar: string;
+    };
+    readonly defaults: Situation;
+    readonly regions: Readonly<Record<Facet, RegionTarget>>;
+    readonly presence: {
+        readonly budget: Readonly<Record<Viewport, number>>;
+        readonly keepOrder: readonly ('navigator' | 'summary' | 'inspector')[];
+        readonly alwaysOnDemand: readonly ('navigator' | 'summary' | 'inspector')[];
+    };
+    readonly layout: Readonly<Record<Viewport, LayoutTemplate>>;
+    readonly commandBarAxis: Axis;
+    readonly collections: {
+        readonly threshold: number;
+        readonly fieldsForLarge: number | null;
+        readonly large: Readonly<Record<Viewport, CollectionArrangement>>;
+        readonly small: CollectionArrangement;
+        readonly fieldFloor: Readonly<Record<CollectionArrangement, Importance>>;
+    };
+    readonly disclosure: {
+        readonly byViewport: Readonly<Record<Viewport, Importance>> | null;
+        readonly byExpertise: Readonly<Record<Expertise, Importance>> | null;
+    };
+    readonly actions: {
+        readonly budget: Readonly<Record<Viewport, number>>;
+        readonly tertiary: 'budget' | 'overflow';
+        readonly rareSecondary: 'budget' | 'one-step';
+        readonly guardDestructive: boolean;
+    };
+    readonly accelerators: {
+        readonly assign: 'all' | 'declared';
+        readonly showWhen: readonly AcceleratorClause[];
+    };
+    readonly initialFocus: {
+        readonly target: 'first-input' | 'none';
+        readonly unlessModality: readonly InputModality[];
+        readonly unlessViewport: readonly Viewport[];
+    };
+    readonly states: Readonly<Record<Exclude<StateKind, 'ready'>, {
+        readonly presentation: StatePresentation;
+        readonly region: 'workspace' | 'status';
+    }>>;
+    readonly hierarchy: {
+        readonly maxSizeStep: number;
+    };
+    readonly statements: Readonly<Record<GrammarRuleKey, Bilingual>>;
+    readonly claims: readonly GrammarClaim[];
+}
+
+[type] GrammarRuleId
+type GrammarRuleId = `${string}-${GrammarRuleKey}`;
+
+[type] GrammarRuleKey
+type GrammarRuleKey = (typeof GRAMMAR_RULE_KEYS)[number];
+
+[const] HIERARCHY_CHANNELS
+const HIERARCHY_CHANNELS: readonly [
+    "size",
+    "weight",
+    "tone",
+    "containment",
+    "position"
+]
+
+[type] HierarchyChannel
+type HierarchyChannel = (typeof HIERARCHY_CHANNELS)[number];
+
+[const] IMPORTANCES
+const IMPORTANCES: readonly [
+    "critical",
+    "primary",
+    "secondary",
+    "tertiary"
+]
+
+[const] IMPORTANCE_RANK
+const IMPORTANCE_RANK: Readonly<Record<Importance, number>>
+
+[const] INFORMATION_EMPHASIS
+const INFORMATION_EMPHASIS: Readonly<Record<Importance, Emphasis>>
+
+[const] INFORMATION_KINDS
+const INFORMATION_KINDS: readonly [
+    "value",
+    "collection",
+    "status",
+    "input",
+    "summary"
+]
+
+[const] INFORMATION_TREATMENTS
+const INFORMATION_TREATMENTS: Readonly<Record<Emphasis, Treatment>>
+
+[const] INPUT_MODALITIES
+const INPUT_MODALITIES: readonly [
+    "unknown",
+    "pointer",
+    "touch",
+    "keyboard",
+    "assistive"
+]
+
+[type] Importance
+type Importance = (typeof IMPORTANCES)[number];
+
+[interface] InformationItem
+interface InformationItem {
+    readonly id: string;
+    readonly kind: InformationKind;
+    readonly dataType: DataType;
+    readonly importance: Importance;
+    readonly volatility: Volatility;
+    readonly label: MessageCode;
+    readonly group: string | null;
+    readonly dependsOn: readonly string[];
+    readonly summarises: readonly string[];
+    readonly feeds: readonly string[];
+    readonly cardinality: {
+        readonly typical: number;
+        readonly max: number | null;
+    } | null;
+    readonly fields: readonly ItemField[];
+    readonly capture: readonly Capture[];
+}
+
+[interface] InformationItemInput
+interface InformationItemInput {
+    readonly id: string;
+    readonly kind: InformationKind;
+    readonly dataType: DataType;
+    readonly importance: Importance;
+    readonly volatility: Volatility;
+    readonly label: MessageCode;
+    readonly group?: string | null;
+    readonly dependsOn?: readonly string[];
+    readonly summarises?: readonly string[];
+    readonly feeds?: readonly string[];
+    readonly cardinality?: CardinalityHint | null;
+    readonly fields?: readonly ItemFieldInput[];
+    readonly capture?: readonly Capture[];
+}
+
+[type] InformationKind
+type InformationKind = (typeof INFORMATION_KINDS)[number];
+
+[interface] InformationLayer
+interface InformationLayer {
+    readonly task: {
+        readonly id: string;
+        readonly version: string;
+    };
+    readonly intent: TaskIntent;
+    readonly items: readonly (InformationItem & {
+        readonly facet: Facet;
+        readonly facetReason: FacetReason;
+        readonly facetVia: string | null;
+    })[];
+    readonly actions: readonly ActionSpec[];
+    readonly states: readonly TaskState[];
+    readonly transitions: readonly Transition[];
+    readonly constraints: readonly TaskConstraint[];
+}
+
+[interface] InformationSlot
+interface InformationSlot {
+    readonly type: 'information';
+    readonly item: string;
+    readonly emphasis: Emphasis;
+    readonly reach: Reach;
+    readonly arrangement: CollectionArrangement | null;
+    readonly fields: readonly FieldPlacement[];
+    readonly content: ContentTreatment;
+    readonly trace: readonly TraceStep[];
+}
+
+[type] InputModality
+type InputModality = (typeof INPUT_MODALITIES)[number];
+
+[interface] Issue
+interface Issue<Code extends string = string> {
+    readonly code: Code;
+    readonly path: string;
+    readonly message: string;
+    readonly fix: string;
+    readonly ar: Explained;
+}
+
+[interface] ItemAnalysis
+interface ItemAnalysis {
+    readonly id: string;
+    readonly facet: Facet;
+    readonly reason: FacetReason;
+    readonly via: string | null;
+}
+
+[interface] ItemField
+interface ItemField extends Required<ItemFieldInput> {
+}
+
+[interface] ItemFieldInput
+interface ItemFieldInput {
+    readonly id: string;
+    readonly dataType: DataType;
+    readonly importance: Importance;
+    readonly label: MessageCode;
+    readonly editable?: boolean;
+}
+
+[type] LayoutNode
+type LayoutNode = RegionNode | StackNode | SplitNode;
+
+[type] LayoutTemplate
+type LayoutTemplate = RegionKey | {
+    readonly stack: readonly LayoutTemplate[];
+} | {
+    readonly split: {
+        readonly start: LayoutTemplate;
+        readonly end: LayoutTemplate;
+    };
+    readonly ratio: readonly [
+        start: number,
+        end: number
+    ];
+};
+
+[type] MessageCode
+type MessageCode = string;
+
+[interface] MinEmphasisConstraint
+interface MinEmphasisConstraint extends ConstraintBase<'min-emphasis'> {
+    readonly item: string;
+    readonly level: Emphasis;
+}
+
+[interface] MoneySample
+interface MoneySample {
+    readonly minor: number;
+    readonly currency: string;
+}
+
+[interface] NotAdjacentConstraint
+interface NotAdjacentConstraint extends ConstraintBase<'not-adjacent'> {
+    readonly actions: readonly [
+        string,
+        string
+    ];
+}
+
+[const] OPERATOR_DENSE
+const OPERATOR_DENSE: GrammarProfile
+
+[interface] PlacedSlot
+interface PlacedSlot<S extends Slot = Slot> {
+    readonly slot: S;
+    readonly region: RegionNode;
+    readonly index: number;
+}
+
+[type] Presence
+type Presence = 'persistent' | 'on-demand';
+
+[const] REACHES
+const REACHES: readonly [
+    "always",
+    "one-step",
+    "overflow"
+]
+
+[const] REACH_RANK
+const REACH_RANK: Readonly<Record<Reach, number>>
+
+[const] REGION_KEYS
+const REGION_KEYS: readonly [
+    "status",
+    "command-bar",
+    "navigator",
+    "navigator.lookup",
+    "workspace",
+    "summary",
+    "summary.pinned",
+    "inspector"
+]
+
+[const] REGION_ROLES
+const REGION_ROLES: readonly [
+    "workspace",
+    "summary",
+    "command-bar",
+    "navigator",
+    "inspector",
+    "status"
+]
+
+[const] REGION_ROLE_OF
+const REGION_ROLE_OF: Readonly<Record<RegionKey, RegionRole>>
+
+[const] RISKS
+const RISKS: readonly [
+    "safe",
+    "reversible",
+    "destructive"
+]
+
+[const] RULES
+const RULES: Readonly<Record<string, Rule>>
+
+[type] Reach
+type Reach = (typeof REACHES)[number];
+
+[type] RegionKey
+type RegionKey = (typeof REGION_KEYS)[number];
+
+[interface] RegionNode
+interface RegionNode {
+    readonly type: 'region';
+    readonly id: RegionKey;
+    readonly role: RegionRole;
+    readonly presence: Presence;
+    readonly arrangement: 'stack';
+    readonly axis: Axis;
+    readonly slots: readonly Slot[];
+    readonly trace: readonly TraceStep[];
+}
+
+[type] RegionRole
+type RegionRole = (typeof REGION_ROLES)[number];
+
+[type] RegionTarget
+type RegionTarget = Exclude<RegionKey, 'summary.pinned'> | 'with-target';
+
+[type] Risk
+type Risk = (typeof RISKS)[number];
+
+[interface] Rule
+interface Rule {
+    readonly id: RuleId;
+    readonly scope: RuleScope;
+    readonly grammar: string | null;
+    readonly layer: RuleLayer;
+    readonly statement: Bilingual;
+    readonly fix: Bilingual | null;
+}
+
+[type] RuleId
+type RuleId = StaticRuleId | GrammarRuleId;
+
+[type] RuleLayer
+type RuleLayer = 'information-architecture' | 'interaction' | 'composition' | 'visual-hierarchy';
+
+[type] RuleScope
+type RuleScope = 'generic' | 'composition' | 'hierarchy' | 'grammar' | 'task' | 'equivalence';
+
+[const] SHORTCUT_INTENTS
+const SHORTCUT_INTENTS: readonly [
+    "confirm",
+    "cancel",
+    "search",
+    "new",
+    "save",
+    "delete",
+    "print",
+    "hold",
+    "assign",
+    "adjust",
+    "export",
+    "refresh",
+    "open",
+    "help"
+]
+
+[const] STATE_KINDS
+const STATE_KINDS: readonly [
+    "ready",
+    "empty",
+    "loading",
+    "error",
+    "offline",
+    "partial"
+]
+
+[const] STATIC_RULES
+const STATIC_RULES: Readonly<Record<StaticRuleId, Rule>>
+
+[interface] SeparatorSlot
+interface SeparatorSlot {
+    readonly type: 'separator';
+    readonly trace: readonly TraceStep[];
+}
+
+[interface] ShiftCloseSample
+interface ShiftCloseSample {
+    readonly task: 'pos.shift-close';
+    readonly denominations: readonly {
+        readonly denomination: MoneySample;
+        readonly count: number;
+        readonly amount: MoneySample;
+    }[];
+    readonly expectedCash: MoneySample;
+    readonly countedCash: MoneySample;
+    readonly variance: MoneySample;
+}
+
+[type] ShortcutIntent
+type ShortcutIntent = (typeof SHORTCUT_INTENTS)[number];
+
+[interface] Situation
+interface Situation {
+    readonly density: Density;
+    readonly inputModality: InputModality;
+    readonly viewport: Viewport;
+    readonly direction: Direction;
+    readonly expertise: Expertise;
+}
+
+[type] SizeStep
+type SizeStep = -1 | 0 | 1 | 2;
+
+[type] Slot
+type Slot = InformationSlot | ActionSlot | SeparatorSlot;
+
+[type] SlotRef
+type SlotRef = {
+    readonly type: 'information';
+    readonly id: string;
+} | {
+    readonly type: 'action';
+    readonly id: string;
+};
+
+[interface] SplitNode
+interface SplitNode {
+    readonly type: 'split';
+    readonly arrangement: 'split';
+    readonly axis: 'inline';
+    readonly start: LayoutNode;
+    readonly end: LayoutNode;
+    readonly ratio: {
+        readonly start: number;
+        readonly end: number;
+    };
+}
+
+[interface] StackNode
+interface StackNode {
+    readonly type: 'stack';
+    readonly arrangement: 'stack';
+    readonly axis: Axis;
+    readonly children: readonly LayoutNode[];
+}
+
+[type] StateKind
+type StateKind = (typeof STATE_KINDS)[number];
+
+[interface] StatePlacement
+interface StatePlacement {
+    readonly state: string;
+    readonly kind: StateKind;
+    readonly presentation: StatePresentation;
+    readonly region: RegionKey;
+    readonly trace: readonly TraceStep[];
+}
+
+[type] StatePresentation
+type StatePresentation = 'placeholder' | 'banner' | 'inline' | 'blocking';
+
+[type] StaticRuleId
+type StaticRuleId = keyof typeof STATIC;
+
+[interface] StructureLayer
+interface StructureLayer {
+    readonly grammar: {
+        readonly id: string;
+        readonly version: string;
+    };
+    readonly root: StructureNode;
+    readonly onDemand: readonly StructureRegion[];
+}
+
+[type] StructureNode
+type StructureNode = StructureRegion | {
+    readonly type: 'stack';
+    readonly axis: 'block' | 'inline';
+    readonly children: readonly StructureNode[];
+} | {
+    readonly type: 'split';
+    readonly axis: 'inline';
+    readonly start: StructureNode;
+    readonly end: StructureNode;
+    readonly ratio: {
+        readonly start: number;
+        readonly end: number;
+    };
+};
+
+[interface] StructureRegion
+interface StructureRegion {
+    readonly type: 'region';
+    readonly id: RegionKey;
+    readonly role: RegionRole;
+    readonly presence: Presence;
+    readonly axis: 'block' | 'inline';
+    readonly slots: readonly StructureSlot[];
+}
+
+[type] StructureSlot
+type StructureSlot = {
+    readonly type: 'information';
+    readonly id: string;
+} | {
+    readonly type: 'action';
+    readonly id: string;
+} | {
+    readonly type: 'separator';
+};
+
+[const] TASKS
+const TASKS: Readonly<Record<TaskId, TaskSpec>>
+
+[const] TASK_IDS
+const TASK_IDS: readonly [
+    "pos.checkout",
+    "pos.shift-close",
+    "erp.customer-ledger"
+]
+
+[const] TASK_ISSUE_TEXT
+const TASK_ISSUE_TEXT: {
+    readonly 'task.shape': {
+        readonly en: readonly [
+            "{path} must be {expected}.",
+            "Pass a task spec object; see the README of @hayzo/experience/task for the shape."
+        ];
+        readonly ar: readonly [
+            "القيمة في {path} يجب أن تكون {expected}.",
+            "يُمرَّر وصف المهمة كائنًا بالشكل المبيَّن في دليل الوحدة."
+        ];
+    };
+    readonly 'task.unknown-field': {
+        readonly en: readonly [
+            "{path} is not a field of a task spec.",
+            "Remove it or correct its spelling; a misspelt optional field would otherwise be ignored. Fields allowed here: {allowed}."
+        ];
+        readonly ar: readonly [
+            "الحقل {path} ليس من حقول وصف المهمة.",
+            "يُحذف الحقل أو يُصحَّح إملاؤه، وإلا أُهمل الحقل الاختياري المكتوب خطأً. الحقول المقبولة هنا: {allowed}."
+        ];
+    };
+    readonly 'task.empty': {
+        readonly en: readonly [
+            "{path} is empty.",
+            "A task needs at least one information item, one action and one state."
+        ];
+        readonly ar: readonly [
+            "القائمة {path} فارغة.",
+            "تحتاج المهمة إلى معلومة واحدة وإجراء واحد وحالة واحدة على الأقل."
+        ];
+    };
+    readonly 'task.id': {
+        readonly en: readonly [
+            "{path} is {value}, which is not a valid id.",
+            "Use lower-case words joined by hyphens (order-lines); a task id adds dots (pos.checkout)."
+        ];
+        readonly ar: readonly [
+            "المعرِّف {value} في {path} غير صالح.",
+            "يُكتب المعرِّف بحروف لاتينية صغيرة تفصلها شَرطة، مثل order-lines، ويُضاف إلى معرِّف المهمة نقطة، مثل pos.checkout."
+        ];
+    };
+    readonly 'task.version': {
+        readonly en: readonly [
+            "{path} is {value}, which is not a version.",
+            "Use major.minor.patch, for example 0.1.0."
+        ];
+        readonly ar: readonly [
+            "القيمة {value} في {path} ليست رقم إصدار.",
+            "يُكتب الإصدار على صورة ثلاثة أعداد تفصلها نقطتان، مثل 0.1.0."
+        ];
+    };
+    readonly 'task.label': {
+        readonly en: readonly [
+            "{path} is {value}, which is display text or malformed; labels are message codes.",
+            "Put the Arabic and English text in a message catalogue and write its code here, for example pos.checkout.total."
+        ];
+        readonly ar: readonly [
+            "القيمة {value} في {path} نص معروض أو رمز غير صالح، والتسميات هنا رموز رسائل.",
+            "يوضع النص العربي والإنجليزي في فهرس الرسائل ويُكتب هنا رمزه، مثل pos.checkout.total."
+        ];
+    };
+    readonly 'task.value': {
+        readonly en: readonly [
+            "{path} is {value}.",
+            "Use one of: {allowed}."
+        ];
+        readonly ar: readonly [
+            "القيمة {value} في {path} غير مقبولة.",
+            "القيم المقبولة: {allowed}."
+        ];
+    };
+    readonly 'task.duplicate-id': {
+        readonly en: readonly [
+            "{path} repeats the id {value}.",
+            "Give every information item, action, field, state and constraint its own id; items and actions share one namespace."
+        ];
+        readonly ar: readonly [
+            "المعرِّف {value} مكرَّر في {path}.",
+            "يأخذ كل عنصر معرِّفًا خاصًّا به، والمعلومات والإجراءات تتشاركان فضاء أسماء واحدًا."
+        ];
+    };
+    readonly 'task.unknown-reference': {
+        readonly en: readonly [
+            "{path} refers to {value}, which is not {expected} of this task.",
+            "Fix the id or add the missing entry."
+        ];
+        readonly ar: readonly [
+            "يشير {path} إلى {value}، وهو ليس {expected} في هذه المهمة.",
+            "يُصحَّح المعرِّف أو يُضاف العنصر الناقص."
+        ];
+    };
+    readonly 'task.self-reference': {
+        readonly en: readonly [
+            "{path} refers to its own item {value}.",
+            "Remove the reference; an item cannot depend on, summarise or feed itself."
+        ];
+        readonly ar: readonly [
+            "يشير {path} إلى العنصر نفسه {value}.",
+            "تُحذف الإشارة؛ فلا يعتمد العنصر على نفسه ولا يلخِّصها ولا يغذِّيها."
+        ];
+    };
+    readonly 'task.dependency-cycle': {
+        readonly en: readonly [
+            "dependsOn forms a cycle: {value}.",
+            "Break the cycle; dependencies must lead back to items that depend on nothing."
+        ];
+        readonly ar: readonly [
+            "علاقة الاعتماد تشكِّل حلقة: {value}.",
+            "تُكسر الحلقة؛ فسلسلة الاعتماد يجب أن تنتهي عند عناصر لا تعتمد على شيء."
+        ];
+    };
+    readonly 'task.summary-sources': {
+        readonly en: readonly [
+            "{path} is a summary that summarises nothing.",
+            "List the items it is computed from in summarises, or change its kind to value."
+        ];
+        readonly ar: readonly [
+            "العنصر في {path} ملخَّص لا يلخِّص شيئًا.",
+            "تُذكر في summarises العناصر التي يُحسب منها، أو يُغيَّر نوعه إلى value."
+        ];
+    };
+    readonly 'task.collection-only': {
+        readonly en: readonly [
+            "{path} is only allowed on a collection (and feeds must point at collections).",
+            "Remove it, or change the kind to collection."
+        ];
+        readonly ar: readonly [
+            "الحقل {path} لا يُقبل إلا في المجموعات، ولا يشير feeds إلا إلى مجموعات.",
+            "يُحذف الحقل أو يُغيَّر النوع إلى collection."
+        ];
+    };
+    readonly 'task.input-only': {
+        readonly en: readonly [
+            "{path} is only allowed on an input.",
+            "Remove capture, or change the kind to input."
+        ];
+        readonly ar: readonly [
+            "الحقل {path} لا يُقبل إلا في حقول الإدخال.",
+            "يُحذف capture أو يُغيَّر النوع إلى input."
+        ];
+    };
+    readonly 'task.cardinality': {
+        readonly en: readonly [
+            "{path} is {value}.",
+            "typical must be a positive integer and max, when given, an integer not below typical."
+        ];
+        readonly ar: readonly [
+            "القيمة {value} في {path} غير مقبولة.",
+            "يجب أن يكون typical عددًا صحيحًا موجبًا، وألّا يقل max عنه إن ذُكر."
+        ];
+    };
+    readonly 'task.primary-action': {
+        readonly en: readonly [
+            "The task has {value} primary actions.",
+            "Mark exactly one action as primary: the one that completes the task. Make the others secondary."
+        ];
+        readonly ar: readonly [
+            "عدد الإجراءات الأساسية في المهمة {value}.",
+            "يُجعل إجراء واحد فقط أساسيًّا، وهو الذي يُتم المهمة، وتُجعل البقية ثانوية."
+        ];
+    };
+    readonly 'task.intent-action': {
+        readonly en: readonly [
+            "intent.completedBy is {value}, which is not the primary action.",
+            "Point completedBy at the primary action, or make that action primary."
+        ];
+        readonly ar: readonly [
+            "القيمة {value} في intent.completedBy ليست الإجراء الأساسي.",
+            "يشير completedBy إلى الإجراء الأساسي، أو يُجعل ذلك الإجراء أساسيًّا."
+        ];
+    };
+    readonly 'task.destructive-unconfirmed': {
+        readonly en: readonly [
+            "{path} is destructive and has no confirmation.",
+            "Set confirmation to inline or explicit; if the action can be undone, its risk is reversible."
+        ];
+        readonly ar: readonly [
+            "الإجراء في {path} مُتلِف ولا تأكيد له.",
+            "يُضبط confirmation على inline أو explicit؛ وإن أمكن التراجع عن الإجراء فخطورته reversible."
+        ];
+    };
+    readonly 'task.shortcut-duplicate': {
+        readonly en: readonly [
+            "{path} reuses the shortcut intent {value}.",
+            "Give each action its own shortcut intent, or leave it out."
+        ];
+        readonly ar: readonly [
+            "غرض الاختصار {value} مكرَّر في {path}.",
+            "يأخذ كل إجراء غرض اختصار خاصًّا به، أو يُترك بلا اختصار."
+        ];
+    };
+    readonly 'task.initial-state': {
+        readonly en: readonly [
+            "initial is {value}, which is not a state of this task.",
+            "Set initial to the id of the state the task opens in."
+        ];
+        readonly ar: readonly [
+            "القيمة {value} في initial ليست حالة من حالات المهمة.",
+            "يُضبط initial على معرِّف الحالة التي تبدأ بها المهمة."
+        ];
+    };
+    readonly 'task.unreachable-state': {
+        readonly en: readonly [
+            "The state {value} cannot be reached from the initial state.",
+            "Add a transition that leads to it, or remove the state."
+        ];
+        readonly ar: readonly [
+            "لا يمكن الوصول إلى الحالة {value} من الحالة الأولى.",
+            "يُضاف انتقال يؤدي إليها أو تُحذف الحالة."
+        ];
+    };
+    readonly 'task.constraint': {
+        readonly en: readonly [
+            "{path} is not a usable constraint: {value}.",
+            "See the constraint kinds in the README of @hayzo/experience/task."
+        ];
+        readonly ar: readonly [
+            "القيد في {path} غير صالح: {value}.",
+            "تُراجع أنواع القيود في دليل الوحدة."
+        ];
+    };
+}
+
+[const] TASK_MESSAGES
+const TASK_MESSAGES: Readonly<Record<string, TaskMessage>>
+
+[const] TOUCH_GUIDED
+const TOUCH_GUIDED: GrammarProfile
+
+[const] TREE_SCHEMA
+const TREE_SCHEMA = "hayzo.experience.tree/1"
+
+[interface] TaskAnalysis
+interface TaskAnalysis {
+    readonly task: {
+        readonly id: string;
+        readonly version: string;
+    };
+    readonly primaryAction: string;
+    readonly items: readonly ItemAnalysis[];
+}
+
+[type] TaskConstraint
+type TaskConstraint = AlwaysVisibleConstraint | ActionReachConstraint | TogetherConstraint | BeforeConstraint | NotAdjacentConstraint | MinEmphasisConstraint | ActionAvailabilityConstraint;
+
+[type] TaskId
+type TaskId = (typeof TASK_IDS)[number];
+
+[interface] TaskInput
+interface TaskInput {
+    readonly id: string;
+    readonly version: string;
+    readonly intent: TaskIntent;
+    readonly information: readonly InformationItemInput[];
+    readonly actions: readonly ActionInput[];
+    readonly states: readonly TaskStateInput[];
+    readonly initial: string;
+    readonly transitions?: readonly Transition[];
+    readonly constraints?: readonly TaskConstraint[];
+}
+
+[interface] TaskIntent
+interface TaskIntent {
+    readonly goal: MessageCode;
+    readonly success: MessageCode;
+    readonly completedBy: string;
+}
+
+[type] TaskIssue
+type TaskIssue = Issue<TaskIssueCode>;
+
+[type] TaskIssueCode
+type TaskIssueCode = keyof typeof TASK_ISSUE_TEXT;
+
+[interface] TaskMessage
+interface TaskMessage {
+    readonly ar: string;
+    readonly en: string;
+}
+
+[interface] TaskSpec
+interface TaskSpec {
+    readonly id: string;
+    readonly version: string;
+    readonly intent: TaskIntent;
+    readonly information: readonly InformationItem[];
+    readonly actions: readonly ActionSpec[];
+    readonly states: readonly TaskState[];
+    readonly initial: string;
+    readonly transitions: readonly Transition[];
+    readonly constraints: readonly TaskConstraint[];
+}
+
+[interface] TaskState
+interface TaskState extends Required<TaskStateInput> {
+}
+
+[interface] TaskStateInput
+interface TaskStateInput {
+    readonly id: string;
+    readonly kind: StateKind;
+    readonly label: MessageCode;
+    readonly unavailableActions?: readonly string[];
+    readonly hiddenInformation?: readonly string[];
+    readonly staleInformation?: readonly string[];
+}
+
+[interface] TogetherConstraint
+interface TogetherConstraint extends ConstraintBase<'together'> {
+    readonly items: readonly string[];
+}
+
+[type] ToneRole
+type ToneRole = 'muted' | 'subtle' | 'default' | 'strong' | 'accent' | 'danger';
+
+[type] TraceAspect
+type TraceAspect = 'facet' | 'region' | 'presence' | 'reach' | 'emphasis' | 'arrangement' | 'fields' | 'order' | 'accelerator' | 'state' | 'focus' | 'content';
+
+[interface] TraceStep
+interface TraceStep {
+    readonly aspect: TraceAspect;
+    readonly rule: RuleId;
+    readonly value: string;
+}
+
+[interface] Transition
+interface Transition {
+    readonly from: string;
+    readonly to: string;
+    readonly on: TransitionTrigger;
+}
+
+[type] TransitionTrigger
+type TransitionTrigger = {
+    readonly action: string;
+} | {
+    readonly event: MessageCode;
+};
+
+[interface] Treatment
+interface Treatment {
+    readonly sizeStep: SizeStep;
+    readonly weightStep: WeightStep;
+    readonly tone: ToneRole;
+    readonly containment: ContainmentRole;
+    readonly positionPriority: Emphasis;
+}
+
+[interface] TreatmentOptions
+interface TreatmentOptions {
+    readonly destructive?: boolean;
+    readonly maxSizeStep?: number;
+}
+
+[const] VIEWPORTS
+const VIEWPORTS: readonly [
+    "narrow",
+    "medium",
+    "wide"
+]
+
+[const] VOLATILITIES
+const VOLATILITIES: readonly [
+    "static",
+    "session",
+    "live"
+]
+
+[type] Viewport
+type Viewport = (typeof VIEWPORTS)[number];
+
+[type] Violation
+type Violation = Finding;
+
+[type] Volatility
+type Volatility = (typeof VOLATILITIES)[number];
+
+[type] WeightStep
+type WeightStep = 0 | 1 | 2;
+
+[function] actionSlots
+function actionSlots(tree: ExperienceTree): PlacedSlot<ActionSlot>[];
+
+[function] analyseTask
+function analyseTask(task: TaskSpec): TaskAnalysis;
+
+[const] balancedResponsive
+const balancedResponsive: (task: TaskSpec | TaskInput, situation?: Partial<Situation>) => ExperienceTree
+
+[function] checkEquivalence
+function checkEquivalence(taskInput: TaskSpec | TaskInput, a: ExperienceTree, b: ExperienceTree, options?: CheckOptions): EquivalenceReport;
+
+[function] checkExperience
+function checkExperience(taskInput: TaskSpec | TaskInput, tree: ExperienceTree, options?: CheckOptions): Violation[];
+
+[function] compose
+function compose(task: TaskSpec | TaskInput, options?: ComposeOptions | null): ExperienceTree;
+
+[function] composeWith
+function composeWith(profile: GrammarProfile, taskInput: TaskSpec | TaskInput, situationInput?: Partial<Situation> | null): ExperienceTree;
+
+[function] defineGrammar
+function defineGrammar(profile: GrammarProfile): GrammarProfile;
+
+[function] defineTask
+function defineTask(input: TaskInput): TaskSpec;
+
+[function] diffExperience
+function diffExperience(a: ExperienceTree, b: ExperienceTree): ExperienceDifference[];
+
+[const] erpCustomerLedger
+const erpCustomerLedger: TaskSpec
+
+[function] explain
+function explain(tree: ExperienceTree, options?: ExplainOptions): Explanation[];
+
+[function] findSlot
+function findSlot(tree: ExperienceTree, ref: SlotRef): PlacedSlot<InformationSlot | ActionSlot> | null;
+
+[function] grammarRuleId
+function grammarRuleId(prefix: string, key: GrammarRuleKey): GrammarRuleId;
+
+[function] informationSlots
+function informationSlots(tree: ExperienceTree): PlacedSlot<InformationSlot>[];
+
+[function] isDefinedTask
+function isDefinedTask(value: unknown): value is TaskSpec;
+
+[function] isInView
+function isInView(placed: PlacedSlot<InformationSlot | ActionSlot>): boolean;
+
+[function] labelOf
+function labelOf(code: string, locale?: 'ar' | 'en'): string | null;
+
+[function] layersOf
+function layersOf(taskInput: TaskSpec | TaskInput, tree: ExperienceTree, options?: ExplainOptions): ExperienceLayers;
+
+[function] messageCodesOf
+function messageCodesOf(task: TaskSpec): string[];
+
+[const] operatorDense
+const operatorDense: (task: TaskSpec | TaskInput, situation?: Partial<Situation>) => ExperienceTree
+
+[function] persistentRegions
+function persistentRegions(tree: ExperienceTree): RegionNode[];
+
+[function] physicalSide
+function physicalSide(side: 'start' | 'end', direction: Direction): 'left' | 'right';
+
+[const] posCheckout
+const posCheckout: TaskSpec
+
+[const] posShiftClose
+const posShiftClose: TaskSpec
+
+[const] posShiftCloseSample
+const posShiftCloseSample: ShiftCloseSample
+
+[function] primaryActionOf
+function primaryActionOf(tree: ExperienceTree): string | null;
+
+[function] regionsOf
+function regionsOf(tree: ExperienceTree): RegionNode[];
+
+[function] resolveSituation
+function resolveSituation(profile: GrammarProfile, input?: Partial<Situation> | null): Situation;
+
+[function] ruleOf
+function ruleOf(id: RuleId | string, grammars?: readonly GrammarProfile[]): Rule | null;
+
+[function] rulesOfGrammar
+function rulesOfGrammar(grammar: {
+    readonly id: string;
+    readonly prefix: string;
+    readonly statements: Readonly<Record<GrammarRuleKey, Bilingual>>;
+}): Rule[];
+
+[function] slotsOf
+function slotsOf(tree: ExperienceTree): PlacedSlot[];
+
+[const] touchGuided
+const touchGuided: (task: TaskSpec | TaskInput, situation?: Partial<Situation>) => ExperienceTree
+
+[function] treatmentOf
+function treatmentOf(kind: 'information' | 'action', emphasis: number, options?: TreatmentOptions): Treatment;
+
+[function] validateTask
+function validateTask(input: unknown): TaskIssue[];
+
+-- mentioned above, not exported --
+
+[interface] ConstraintBase
+interface ConstraintBase<K extends ConstraintKind> {
+    readonly kind: K;
+    readonly id: string;
+    readonly label: MessageCode;
+}
+
+[const] STATIC
+const STATIC: {
+    readonly 'G-COMPLETE': StaticRule;
+    readonly 'G-WELL-FORMED': StaticRule;
+    readonly 'G-CRITICAL-EMPHASIS': StaticRule;
+    readonly 'G-CRITICAL-VISIBLE': StaticRule;
+    readonly 'G-PRIMARY-UNIQUE': StaticRule;
+    readonly 'G-PRIMARY-HIGHEST': StaticRule;
+    readonly 'G-DESTRUCTIVE-APART': StaticRule;
+    readonly 'G-REACH-MONOTONE': StaticRule;
+    readonly 'G-LOGICAL-ONLY': StaticRule;
+    readonly 'G-STATES-PRESENTED': StaticRule;
+    readonly 'G-ACCELERATOR-UNIQUE': StaticRule;
+    readonly 'C-FACET': StaticRule;
+    readonly 'C-GROUP-FOLLOWS-LEAD': StaticRule;
+    readonly 'C-FILTER-BEFORE-TARGET': StaticRule;
+    readonly 'C-ORDER-SPEC': StaticRule;
+    readonly 'C-ACTION-ORDER': StaticRule;
+    readonly 'C-SEPARATOR': StaticRule;
+    readonly 'C-DISCLOSURE-DISTANCE': StaticRule;
+    readonly 'C-ON-DEMAND-REACH': StaticRule;
+    readonly 'C-WORKSPACE-STAYS': StaticRule;
+    readonly 'C-CONTENT-DIRECTION': StaticRule;
+    readonly 'C-LAYOUT-PRUNE': StaticRule;
+    readonly 'C-STATE-FALLBACK': StaticRule;
+    readonly 'C-FOCUS-FIRST-INPUT': StaticRule;
+    readonly 'E-BASE': StaticRule;
+    readonly 'E-STATIC-TERTIARY': StaticRule;
+    readonly 'E-ACTION-BASE': StaticRule;
+    readonly 'E-FREQUENCY': StaticRule;
+    readonly 'E-DESTRUCTIVE-CAP': StaticRule;
+    readonly 'K-ALWAYS-VISIBLE': StaticRule;
+    readonly 'K-ACTION-REACH': StaticRule;
+    readonly 'K-TOGETHER': StaticRule;
+    readonly 'K-BEFORE': StaticRule;
+    readonly 'K-NOT-ADJACENT': StaticRule;
+    readonly 'K-MIN-EMPHASIS': StaticRule;
+    readonly 'K-ACTION-AVAILABILITY': StaticRule;
+    readonly 'Q-SAME-TASK': StaticRule;
+    readonly 'Q-INFORMATION': StaticRule;
+    readonly 'Q-ACTIONS': StaticRule;
+    readonly 'Q-PRIMARY': StaticRule;
+    readonly 'Q-CRITICAL': StaticRule;
+}
+
+[type] StaticRule
+type StaticRule = Omit<Rule, 'id' | 'grammar'>;
+
+====================================================================================================
+@hayzo/experience/check   [experimental]   10 exports
+====================================================================================================
+
+[interface] CheckOptions
+interface CheckOptions {
+    readonly grammars?: readonly GrammarProfile[];
+}
+
+[type] DifferenceAspect
+type DifferenceAspect = 'region' | 'presence' | 'reach' | 'emphasis' | 'arrangement' | 'accelerator' | 'presentation';
+
+[interface] EquivalenceReport
+interface EquivalenceReport {
+    readonly equivalent: boolean;
+    readonly differences: readonly Finding[];
+}
+
+[interface] ExperienceDifference
+interface ExperienceDifference {
+    readonly subject: {
+        readonly type: 'information' | 'action' | 'state';
+        readonly id: string;
+    };
+    readonly aspect: DifferenceAspect;
+    readonly a: string;
+    readonly b: string;
+}
+
+[interface] Finding
+interface Finding {
+    readonly code: RuleId;
+    readonly scope: RuleScope;
+    readonly subjects: readonly string[];
+    readonly constraint: string | null;
+    readonly message: string;
+    readonly fix: string;
+    readonly ar: Explained;
+}
+
+[type] Violation
+type Violation = Finding;
+
+[function] checkEquivalence
+function checkEquivalence(taskInput: TaskSpec | TaskInput, a: ExperienceTree, b: ExperienceTree, options?: CheckOptions): EquivalenceReport;
+
+[function] checkExperience
+function checkExperience(taskInput: TaskSpec | TaskInput, tree: ExperienceTree, options?: CheckOptions): Violation[];
+
+[function] diffExperience
+function diffExperience(a: ExperienceTree, b: ExperienceTree): ExperienceDifference[];
+
+[function] primaryActionOf
+function primaryActionOf(tree: ExperienceTree): string | null;
+
+-- mentioned above, not exported --
+
+[const] ACTION_IMPORTANCES
+const ACTION_IMPORTANCES: readonly [
+    "primary",
+    "secondary",
+    "tertiary"
+]
+
+[type] Accelerator
+type Accelerator = {
+    readonly kind: 'intent';
+    readonly intent: ShortcutIntent;
+    readonly shown: boolean;
+} | {
+    readonly kind: 'position';
+    readonly index: number;
+    readonly shown: boolean;
+};
+
+[interface] AcceleratorClause
+interface AcceleratorClause {
+    readonly modality?: readonly InputModality[];
+    readonly expertise?: readonly Expertise[];
+}
+
+[interface] ActionAvailabilityConstraint
+interface ActionAvailabilityConstraint extends ConstraintBase<'action-availability'> {
+    readonly action: string;
+    readonly state: string;
+    readonly available: boolean;
+}
+
+[type] ActionImportance
+type ActionImportance = (typeof ACTION_IMPORTANCES)[number];
+
+[interface] ActionInput
+interface ActionInput {
+    readonly id: string;
+    readonly label: MessageCode;
+    readonly importance: ActionImportance;
+    readonly frequency: Frequency;
+    readonly risk: Risk;
+    readonly needs?: readonly string[];
+    readonly shortcut?: ShortcutIntent | null;
+    readonly confirmation?: Confirmation;
+}
+
+[interface] ActionReachConstraint
+interface ActionReachConstraint extends ConstraintBase<'action-reach'> {
+    readonly action: string;
+    readonly atMost: 'always' | 'one-step';
+}
+
+[interface] ActionSlot
+interface ActionSlot {
+    readonly type: 'action';
+    readonly action: string;
+    readonly emphasis: Emphasis;
+    readonly reach: Reach;
+    readonly accelerator: Accelerator | null;
+    readonly confirmation: Confirmation;
+    readonly trace: readonly TraceStep[];
+}
+
+[interface] ActionSpec
+interface ActionSpec {
+    readonly id: string;
+    readonly label: MessageCode;
+    readonly importance: ActionImportance;
+    readonly frequency: Frequency;
+    readonly risk: Risk;
+    readonly needs: readonly string[];
+    readonly shortcut: ShortcutIntent | null;
+    readonly confirmation: Confirmation;
+}
+
+[interface] AlwaysVisibleConstraint
+interface AlwaysVisibleConstraint extends ConstraintBase<'always-visible'> {
+    readonly item: string;
+    readonly while?: readonly string[];
+}
+
+[type] Axis
+type Axis = 'block' | 'inline';
+
+[interface] BeforeConstraint
+interface BeforeConstraint extends ConstraintBase<'before'> {
+    readonly first: string;
+    readonly then: string;
+}
+
+[interface] Bilingual
+interface Bilingual {
+    readonly en: string;
+    readonly ar: string;
+}
+
+[const] CAPTURES
+const CAPTURES: readonly [
+    "type",
+    "scan",
+    "pick"
+]
+
+[const] CONFIRMATIONS
+const CONFIRMATIONS: readonly [
+    "none",
+    "inline",
+    "explicit"
+]
+
+[const] CONSTRAINT_KINDS
+const CONSTRAINT_KINDS: readonly [
+    "always-visible",
+    "action-reach",
+    "together",
+    "before",
+    "not-adjacent",
+    "min-emphasis",
+    "action-availability"
+]
+
+[type] Capture
+type Capture = (typeof CAPTURES)[number];
+
+[interface] CardinalityHint
+interface CardinalityHint {
+    readonly typical: number;
+    readonly max?: number | null;
+}
+
+[type] CollectionArrangement
+type CollectionArrangement = 'grid' | 'list' | 'table';
+
+[type] Confirmation
+type Confirmation = (typeof CONFIRMATIONS)[number];
+
+[interface] ConstraintBase
+interface ConstraintBase<K extends ConstraintKind> {
+    readonly kind: K;
+    readonly id: string;
+    readonly label: MessageCode;
+}
+
+[type] ConstraintKind
+type ConstraintKind = (typeof CONSTRAINT_KINDS)[number];
+
+[type] ContentDirection
+type ContentDirection = 'ltr' | 'auto' | 'inherit';
+
+[interface] ContentTreatment
+interface ContentTreatment {
+    readonly direction: ContentDirection;
+    readonly align: 'start' | 'end';
+}
+
+[const] DATA_TYPES
+const DATA_TYPES: readonly [
+    "money",
+    "quantity",
+    "percent",
+    "text",
+    "date",
+    "datetime",
+    "identifier",
+    "phone",
+    "choice",
+    "boolean",
+    "record"
+]
+
+[const] DENSITIES
+const DENSITIES: readonly [
+    "compact",
+    "default",
+    "touch"
+]
+
+[const] DIRECTIONS
+const DIRECTIONS: readonly [
+    "rtl",
+    "ltr"
+]
+
+[type] DataType
+type DataType = (typeof DATA_TYPES)[number];
+
+[type] Density
+type Density = (typeof DENSITIES)[number];
+
+[type] Direction
+type Direction = (typeof DIRECTIONS)[number];
+
+[const] EXPERTISES
+const EXPERTISES: readonly [
+    "novice",
+    "intermediate",
+    "expert"
+]
+
+[type] Emphasis
+type Emphasis = 0 | 1 | 2 | 3 | 4;
+
+[interface] ExperienceTree
+interface ExperienceTree {
+    readonly schema: typeof TREE_SCHEMA;
+    readonly task: {
+        readonly id: string;
+        readonly version: string;
+    };
+    readonly grammar: {
+        readonly id: string;
+        readonly version: string;
+    };
+    readonly situation: Situation;
+    readonly root: LayoutNode;
+    readonly onDemand: readonly RegionNode[];
+    readonly states: readonly StatePlacement[];
+    readonly initialFocus: SlotRef | null;
+    readonly focusTrace: readonly TraceStep[];
+}
+
+[type] Expertise
+type Expertise = (typeof EXPERTISES)[number];
+
+[interface] Explained
+interface Explained {
+    readonly message: string;
+    readonly fix: string;
+}
+
+[const] FACETS
+const FACETS: readonly [
+    "status",
+    "filter",
+    "selector",
+    "source",
+    "working-set",
+    "subject",
+    "outcome",
+    "detail"
+]
+
+[const] FREQUENCIES
+const FREQUENCIES: readonly [
+    "every-time",
+    "often",
+    "rare"
+]
+
+[type] Facet
+type Facet = (typeof FACETS)[number];
+
+[interface] FieldPlacement
+interface FieldPlacement {
+    readonly field: string;
+    readonly visibility: 'shown' | 'detail';
+    readonly content: ContentTreatment;
+}
+
+[type] Frequency
+type Frequency = (typeof FREQUENCIES)[number];
+
+[const] GRAMMAR_CLAIMS
+const GRAMMAR_CLAIMS: readonly [
+    "every-action-accelerated",
+    "no-grid",
+    "no-table",
+    "primary-anchored-end",
+    "destructive-guarded",
+    "workspace-persistent"
+]
+
+[const] GRAMMAR_RULE_KEYS
+const GRAMMAR_RULE_KEYS: readonly [
+    "REGIONS",
+    "PRESENCE",
+    "LAYOUT",
+    "COLLECTIONS",
+    "DISCLOSURE",
+    "ACTIONS",
+    "ACCELERATORS",
+    "FOCUS",
+    "STATES"
+]
+
+[type] GrammarClaim
+type GrammarClaim = (typeof GRAMMAR_CLAIMS)[number];
+
+[interface] GrammarProfile
+interface GrammarProfile {
+    readonly id: string;
+    readonly version: string;
+    readonly prefix: string;
+    readonly name: {
+        readonly en: string;
+        readonly ar: string;
+    };
+    readonly summary: {
+        readonly en: string;
+        readonly ar: string;
+    };
+    readonly defaults: Situation;
+    readonly regions: Readonly<Record<Facet, RegionTarget>>;
+    readonly presence: {
+        readonly budget: Readonly<Record<Viewport, number>>;
+        readonly keepOrder: readonly ('navigator' | 'summary' | 'inspector')[];
+        readonly alwaysOnDemand: readonly ('navigator' | 'summary' | 'inspector')[];
+    };
+    readonly layout: Readonly<Record<Viewport, LayoutTemplate>>;
+    readonly commandBarAxis: Axis;
+    readonly collections: {
+        readonly threshold: number;
+        readonly fieldsForLarge: number | null;
+        readonly large: Readonly<Record<Viewport, CollectionArrangement>>;
+        readonly small: CollectionArrangement;
+        readonly fieldFloor: Readonly<Record<CollectionArrangement, Importance>>;
+    };
+    readonly disclosure: {
+        readonly byViewport: Readonly<Record<Viewport, Importance>> | null;
+        readonly byExpertise: Readonly<Record<Expertise, Importance>> | null;
+    };
+    readonly actions: {
+        readonly budget: Readonly<Record<Viewport, number>>;
+        readonly tertiary: 'budget' | 'overflow';
+        readonly rareSecondary: 'budget' | 'one-step';
+        readonly guardDestructive: boolean;
+    };
+    readonly accelerators: {
+        readonly assign: 'all' | 'declared';
+        readonly showWhen: readonly AcceleratorClause[];
+    };
+    readonly initialFocus: {
+        readonly target: 'first-input' | 'none';
+        readonly unlessModality: readonly InputModality[];
+        readonly unlessViewport: readonly Viewport[];
+    };
+    readonly states: Readonly<Record<Exclude<StateKind, 'ready'>, {
+        readonly presentation: StatePresentation;
+        readonly region: 'workspace' | 'status';
+    }>>;
+    readonly hierarchy: {
+        readonly maxSizeStep: number;
+    };
+    readonly statements: Readonly<Record<GrammarRuleKey, Bilingual>>;
+    readonly claims: readonly GrammarClaim[];
+}
+
+[type] GrammarRuleId
+type GrammarRuleId = `${string}-${GrammarRuleKey}`;
+
+[type] GrammarRuleKey
+type GrammarRuleKey = (typeof GRAMMAR_RULE_KEYS)[number];
+
+[const] IMPORTANCES
+const IMPORTANCES: readonly [
+    "critical",
+    "primary",
+    "secondary",
+    "tertiary"
+]
+
+[const] INFORMATION_KINDS
+const INFORMATION_KINDS: readonly [
+    "value",
+    "collection",
+    "status",
+    "input",
+    "summary"
+]
+
+[const] INPUT_MODALITIES
+const INPUT_MODALITIES: readonly [
+    "unknown",
+    "pointer",
+    "touch",
+    "keyboard",
+    "assistive"
+]
+
+[type] Importance
+type Importance = (typeof IMPORTANCES)[number];
+
+[interface] InformationItem
+interface InformationItem {
+    readonly id: string;
+    readonly kind: InformationKind;
+    readonly dataType: DataType;
+    readonly importance: Importance;
+    readonly volatility: Volatility;
+    readonly label: MessageCode;
+    readonly group: string | null;
+    readonly dependsOn: readonly string[];
+    readonly summarises: readonly string[];
+    readonly feeds: readonly string[];
+    readonly cardinality: {
+        readonly typical: number;
+        readonly max: number | null;
+    } | null;
+    readonly fields: readonly ItemField[];
+    readonly capture: readonly Capture[];
+}
+
+[interface] InformationItemInput
+interface InformationItemInput {
+    readonly id: string;
+    readonly kind: InformationKind;
+    readonly dataType: DataType;
+    readonly importance: Importance;
+    readonly volatility: Volatility;
+    readonly label: MessageCode;
+    readonly group?: string | null;
+    readonly dependsOn?: readonly string[];
+    readonly summarises?: readonly string[];
+    readonly feeds?: readonly string[];
+    readonly cardinality?: CardinalityHint | null;
+    readonly fields?: readonly ItemFieldInput[];
+    readonly capture?: readonly Capture[];
+}
+
+[type] InformationKind
+type InformationKind = (typeof INFORMATION_KINDS)[number];
+
+[interface] InformationSlot
+interface InformationSlot {
+    readonly type: 'information';
+    readonly item: string;
+    readonly emphasis: Emphasis;
+    readonly reach: Reach;
+    readonly arrangement: CollectionArrangement | null;
+    readonly fields: readonly FieldPlacement[];
+    readonly content: ContentTreatment;
+    readonly trace: readonly TraceStep[];
+}
+
+[type] InputModality
+type InputModality = (typeof INPUT_MODALITIES)[number];
+
+[interface] ItemField
+interface ItemField extends Required<ItemFieldInput> {
+}
+
+[interface] ItemFieldInput
+interface ItemFieldInput {
+    readonly id: string;
+    readonly dataType: DataType;
+    readonly importance: Importance;
+    readonly label: MessageCode;
+    readonly editable?: boolean;
+}
+
+[type] LayoutNode
+type LayoutNode = RegionNode | StackNode | SplitNode;
+
+[type] LayoutTemplate
+type LayoutTemplate = RegionKey | {
+    readonly stack: readonly LayoutTemplate[];
+} | {
+    readonly split: {
+        readonly start: LayoutTemplate;
+        readonly end: LayoutTemplate;
+    };
+    readonly ratio: readonly [
+        start: number,
+        end: number
+    ];
+};
+
+[type] MessageCode
+type MessageCode = string;
+
+[interface] MinEmphasisConstraint
+interface MinEmphasisConstraint extends ConstraintBase<'min-emphasis'> {
+    readonly item: string;
+    readonly level: Emphasis;
+}
+
+[interface] NotAdjacentConstraint
+interface NotAdjacentConstraint extends ConstraintBase<'not-adjacent'> {
+    readonly actions: readonly [
+        string,
+        string
+    ];
+}
+
+[type] Presence
+type Presence = 'persistent' | 'on-demand';
+
+[const] REACHES
+const REACHES: readonly [
+    "always",
+    "one-step",
+    "overflow"
+]
+
+[const] REGION_KEYS
+const REGION_KEYS: readonly [
+    "status",
+    "command-bar",
+    "navigator",
+    "navigator.lookup",
+    "workspace",
+    "summary",
+    "summary.pinned",
+    "inspector"
+]
+
+[const] REGION_ROLES
+const REGION_ROLES: readonly [
+    "workspace",
+    "summary",
+    "command-bar",
+    "navigator",
+    "inspector",
+    "status"
+]
+
+[const] RISKS
+const RISKS: readonly [
+    "safe",
+    "reversible",
+    "destructive"
+]
+
+[type] Reach
+type Reach = (typeof REACHES)[number];
+
+[type] RegionKey
+type RegionKey = (typeof REGION_KEYS)[number];
+
+[interface] RegionNode
+interface RegionNode {
+    readonly type: 'region';
+    readonly id: RegionKey;
+    readonly role: RegionRole;
+    readonly presence: Presence;
+    readonly arrangement: 'stack';
+    readonly axis: Axis;
+    readonly slots: readonly Slot[];
+    readonly trace: readonly TraceStep[];
+}
+
+[type] RegionRole
+type RegionRole = (typeof REGION_ROLES)[number];
+
+[type] RegionTarget
+type RegionTarget = Exclude<RegionKey, 'summary.pinned'> | 'with-target';
+
+[type] Risk
+type Risk = (typeof RISKS)[number];
+
+[interface] Rule
+interface Rule {
+    readonly id: RuleId;
+    readonly scope: RuleScope;
+    readonly grammar: string | null;
+    readonly layer: RuleLayer;
+    readonly statement: Bilingual;
+    readonly fix: Bilingual | null;
+}
+
+[type] RuleId
+type RuleId = StaticRuleId | GrammarRuleId;
+
+[type] RuleLayer
+type RuleLayer = 'information-architecture' | 'interaction' | 'composition' | 'visual-hierarchy';
+
+[type] RuleScope
+type RuleScope = 'generic' | 'composition' | 'hierarchy' | 'grammar' | 'task' | 'equivalence';
+
+[const] SHORTCUT_INTENTS
+const SHORTCUT_INTENTS: readonly [
+    "confirm",
+    "cancel",
+    "search",
+    "new",
+    "save",
+    "delete",
+    "print",
+    "hold",
+    "assign",
+    "adjust",
+    "export",
+    "refresh",
+    "open",
+    "help"
+]
+
+[const] STATE_KINDS
+const STATE_KINDS: readonly [
+    "ready",
+    "empty",
+    "loading",
+    "error",
+    "offline",
+    "partial"
+]
+
+[const] STATIC
+const STATIC: {
+    readonly 'G-COMPLETE': StaticRule;
+    readonly 'G-WELL-FORMED': StaticRule;
+    readonly 'G-CRITICAL-EMPHASIS': StaticRule;
+    readonly 'G-CRITICAL-VISIBLE': StaticRule;
+    readonly 'G-PRIMARY-UNIQUE': StaticRule;
+    readonly 'G-PRIMARY-HIGHEST': StaticRule;
+    readonly 'G-DESTRUCTIVE-APART': StaticRule;
+    readonly 'G-REACH-MONOTONE': StaticRule;
+    readonly 'G-LOGICAL-ONLY': StaticRule;
+    readonly 'G-STATES-PRESENTED': StaticRule;
+    readonly 'G-ACCELERATOR-UNIQUE': StaticRule;
+    readonly 'C-FACET': StaticRule;
+    readonly 'C-GROUP-FOLLOWS-LEAD': StaticRule;
+    readonly 'C-FILTER-BEFORE-TARGET': StaticRule;
+    readonly 'C-ORDER-SPEC': StaticRule;
+    readonly 'C-ACTION-ORDER': StaticRule;
+    readonly 'C-SEPARATOR': StaticRule;
+    readonly 'C-DISCLOSURE-DISTANCE': StaticRule;
+    readonly 'C-ON-DEMAND-REACH': StaticRule;
+    readonly 'C-WORKSPACE-STAYS': StaticRule;
+    readonly 'C-CONTENT-DIRECTION': StaticRule;
+    readonly 'C-LAYOUT-PRUNE': StaticRule;
+    readonly 'C-STATE-FALLBACK': StaticRule;
+    readonly 'C-FOCUS-FIRST-INPUT': StaticRule;
+    readonly 'E-BASE': StaticRule;
+    readonly 'E-STATIC-TERTIARY': StaticRule;
+    readonly 'E-ACTION-BASE': StaticRule;
+    readonly 'E-FREQUENCY': StaticRule;
+    readonly 'E-DESTRUCTIVE-CAP': StaticRule;
+    readonly 'K-ALWAYS-VISIBLE': StaticRule;
+    readonly 'K-ACTION-REACH': StaticRule;
+    readonly 'K-TOGETHER': StaticRule;
+    readonly 'K-BEFORE': StaticRule;
+    readonly 'K-NOT-ADJACENT': StaticRule;
+    readonly 'K-MIN-EMPHASIS': StaticRule;
+    readonly 'K-ACTION-AVAILABILITY': StaticRule;
+    readonly 'Q-SAME-TASK': StaticRule;
+    readonly 'Q-INFORMATION': StaticRule;
+    readonly 'Q-ACTIONS': StaticRule;
+    readonly 'Q-PRIMARY': StaticRule;
+    readonly 'Q-CRITICAL': StaticRule;
+}
+
+[interface] SeparatorSlot
+interface SeparatorSlot {
+    readonly type: 'separator';
+    readonly trace: readonly TraceStep[];
+}
+
+[type] ShortcutIntent
+type ShortcutIntent = (typeof SHORTCUT_INTENTS)[number];
+
+[interface] Situation
+interface Situation {
+    readonly density: Density;
+    readonly inputModality: InputModality;
+    readonly viewport: Viewport;
+    readonly direction: Direction;
+    readonly expertise: Expertise;
+}
+
+[type] Slot
+type Slot = InformationSlot | ActionSlot | SeparatorSlot;
+
+[type] SlotRef
+type SlotRef = {
+    readonly type: 'information';
+    readonly id: string;
+} | {
+    readonly type: 'action';
+    readonly id: string;
+};
+
+[interface] SplitNode
+interface SplitNode {
+    readonly type: 'split';
+    readonly arrangement: 'split';
+    readonly axis: 'inline';
+    readonly start: LayoutNode;
+    readonly end: LayoutNode;
+    readonly ratio: {
+        readonly start: number;
+        readonly end: number;
+    };
+}
+
+[interface] StackNode
+interface StackNode {
+    readonly type: 'stack';
+    readonly arrangement: 'stack';
+    readonly axis: Axis;
+    readonly children: readonly LayoutNode[];
+}
+
+[type] StateKind
+type StateKind = (typeof STATE_KINDS)[number];
+
+[interface] StatePlacement
+interface StatePlacement {
+    readonly state: string;
+    readonly kind: StateKind;
+    readonly presentation: StatePresentation;
+    readonly region: RegionKey;
+    readonly trace: readonly TraceStep[];
+}
+
+[type] StatePresentation
+type StatePresentation = 'placeholder' | 'banner' | 'inline' | 'blocking';
+
+[type] StaticRule
+type StaticRule = Omit<Rule, 'id' | 'grammar'>;
+
+[type] StaticRuleId
+type StaticRuleId = keyof typeof STATIC;
+
+[const] TREE_SCHEMA
+const TREE_SCHEMA = "hayzo.experience.tree/1"
+
+[type] TaskConstraint
+type TaskConstraint = AlwaysVisibleConstraint | ActionReachConstraint | TogetherConstraint | BeforeConstraint | NotAdjacentConstraint | MinEmphasisConstraint | ActionAvailabilityConstraint;
+
+[interface] TaskInput
+interface TaskInput {
+    readonly id: string;
+    readonly version: string;
+    readonly intent: TaskIntent;
+    readonly information: readonly InformationItemInput[];
+    readonly actions: readonly ActionInput[];
+    readonly states: readonly TaskStateInput[];
+    readonly initial: string;
+    readonly transitions?: readonly Transition[];
+    readonly constraints?: readonly TaskConstraint[];
+}
+
+[interface] TaskIntent
+interface TaskIntent {
+    readonly goal: MessageCode;
+    readonly success: MessageCode;
+    readonly completedBy: string;
+}
+
+[interface] TaskSpec
+interface TaskSpec {
+    readonly id: string;
+    readonly version: string;
+    readonly intent: TaskIntent;
+    readonly information: readonly InformationItem[];
+    readonly actions: readonly ActionSpec[];
+    readonly states: readonly TaskState[];
+    readonly initial: string;
+    readonly transitions: readonly Transition[];
+    readonly constraints: readonly TaskConstraint[];
+}
+
+[interface] TaskState
+interface TaskState extends Required<TaskStateInput> {
+}
+
+[interface] TaskStateInput
+interface TaskStateInput {
+    readonly id: string;
+    readonly kind: StateKind;
+    readonly label: MessageCode;
+    readonly unavailableActions?: readonly string[];
+    readonly hiddenInformation?: readonly string[];
+    readonly staleInformation?: readonly string[];
+}
+
+[interface] TogetherConstraint
+interface TogetherConstraint extends ConstraintBase<'together'> {
+    readonly items: readonly string[];
+}
+
+[type] TraceAspect
+type TraceAspect = 'facet' | 'region' | 'presence' | 'reach' | 'emphasis' | 'arrangement' | 'fields' | 'order' | 'accelerator' | 'state' | 'focus' | 'content';
+
+[interface] TraceStep
+interface TraceStep {
+    readonly aspect: TraceAspect;
+    readonly rule: RuleId;
+    readonly value: string;
+}
+
+[interface] Transition
+interface Transition {
+    readonly from: string;
+    readonly to: string;
+    readonly on: TransitionTrigger;
+}
+
+[type] TransitionTrigger
+type TransitionTrigger = {
+    readonly action: string;
+} | {
+    readonly event: MessageCode;
+};
+
+[const] VIEWPORTS
+const VIEWPORTS: readonly [
+    "narrow",
+    "medium",
+    "wide"
+]
+
+[const] VOLATILITIES
+const VOLATILITIES: readonly [
+    "static",
+    "session",
+    "live"
+]
+
+[type] Viewport
+type Viewport = (typeof VIEWPORTS)[number];
+
+[type] Volatility
+type Volatility = (typeof VOLATILITIES)[number];
+
+====================================================================================================
+@hayzo/experience/explain   [experimental]   16 exports
+====================================================================================================
+
+[interface] EmbodiedLayer
+interface EmbodiedLayer {
+    readonly grammar: {
+        readonly id: string;
+        readonly version: string;
+    };
+    readonly situation: Situation;
+    readonly root: EmbodiedNode;
+    readonly onDemand: readonly EmbodiedRegion[];
+    readonly states: readonly (Omit<StatePlacement, 'trace'> & {
+        readonly label: string;
+    })[];
+    readonly initialFocus: SlotRef | null;
+}
+
+[type] EmbodiedNode
+type EmbodiedNode = EmbodiedRegion | {
+    readonly type: 'stack';
+    readonly axis: 'block' | 'inline';
+    readonly children: readonly EmbodiedNode[];
+} | {
+    readonly type: 'split';
+    readonly axis: 'inline';
+    readonly start: EmbodiedNode;
+    readonly end: EmbodiedNode;
+    readonly ratio: {
+        readonly start: number;
+        readonly end: number;
+    };
+};
+
+[interface] EmbodiedRegion
+interface EmbodiedRegion {
+    readonly type: 'region';
+    readonly id: RegionKey;
+    readonly role: RegionRole;
+    readonly presence: Presence;
+    readonly axis: 'block' | 'inline';
+    readonly slots: readonly EmbodiedSlot[];
+}
+
+[type] EmbodiedSlot
+type EmbodiedSlot = {
+    readonly type: 'information';
+    readonly id: string;
+    readonly label: string;
+    readonly emphasis: Emphasis;
+    readonly reach: Reach;
+    readonly treatment: Treatment;
+    readonly arrangement: CollectionArrangement | null;
+    readonly fields: readonly (FieldPlacement & {
+        readonly label: string;
+    })[];
+    readonly content: ContentTreatment;
+} | {
+    readonly type: 'action';
+    readonly id: string;
+    readonly label: string;
+    readonly emphasis: Emphasis;
+    readonly reach: Reach;
+    readonly treatment: Treatment;
+    readonly accelerator: Accelerator | null;
+    readonly confirmation: Confirmation;
+} | {
+    readonly type: 'separator';
+};
+
+[interface] ExperienceLayers
+interface ExperienceLayers {
+    readonly information: InformationLayer;
+    readonly structure: StructureLayer;
+    readonly embodied: EmbodiedLayer;
+}
+
+[interface] ExplainOptions
+interface ExplainOptions {
+    readonly grammars?: readonly GrammarProfile[];
+}
+
+[interface] ExplainedStep
+interface ExplainedStep {
+    readonly aspect: TraceAspect;
+    readonly rule: RuleId;
+    readonly scope: RuleScope | 'unknown';
+    readonly layer: RuleLayer | 'unknown';
+    readonly statement: Bilingual;
+    readonly value: string;
+}
+
+[type] ExplainedSubject
+type ExplainedSubject = {
+    readonly type: 'information';
+    readonly id: string;
+} | {
+    readonly type: 'action';
+    readonly id: string;
+} | {
+    readonly type: 'separator';
+    readonly id: string;
+} | {
+    readonly type: 'region';
+    readonly id: string;
+} | {
+    readonly type: 'state';
+    readonly id: string;
+} | {
+    readonly type: 'focus';
+    readonly id: string;
+};
+
+[interface] Explanation
+interface Explanation {
+    readonly subject: ExplainedSubject;
+    readonly region: {
+        readonly id: RegionKey;
+        readonly role: RegionRole;
+        readonly presence: Presence;
+    } | null;
+    readonly emphasis: Emphasis | null;
+    readonly reach: Reach | null;
+    readonly steps: readonly ExplainedStep[];
+}
+
+[interface] InformationLayer
+interface InformationLayer {
+    readonly task: {
+        readonly id: string;
+        readonly version: string;
+    };
+    readonly intent: TaskIntent;
+    readonly items: readonly (InformationItem & {
+        readonly facet: Facet;
+        readonly facetReason: FacetReason;
+        readonly facetVia: string | null;
+    })[];
+    readonly actions: readonly ActionSpec[];
+    readonly states: readonly TaskState[];
+    readonly transitions: readonly Transition[];
+    readonly constraints: readonly TaskConstraint[];
+}
+
+[interface] StructureLayer
+interface StructureLayer {
+    readonly grammar: {
+        readonly id: string;
+        readonly version: string;
+    };
+    readonly root: StructureNode;
+    readonly onDemand: readonly StructureRegion[];
+}
+
+[type] StructureNode
+type StructureNode = StructureRegion | {
+    readonly type: 'stack';
+    readonly axis: 'block' | 'inline';
+    readonly children: readonly StructureNode[];
+} | {
+    readonly type: 'split';
+    readonly axis: 'inline';
+    readonly start: StructureNode;
+    readonly end: StructureNode;
+    readonly ratio: {
+        readonly start: number;
+        readonly end: number;
+    };
+};
+
+[interface] StructureRegion
+interface StructureRegion {
+    readonly type: 'region';
+    readonly id: RegionKey;
+    readonly role: RegionRole;
+    readonly presence: Presence;
+    readonly axis: 'block' | 'inline';
+    readonly slots: readonly StructureSlot[];
+}
+
+[type] StructureSlot
+type StructureSlot = {
+    readonly type: 'information';
+    readonly id: string;
+} | {
+    readonly type: 'action';
+    readonly id: string;
+} | {
+    readonly type: 'separator';
+};
+
+[function] explain
+function explain(tree: ExperienceTree, options?: ExplainOptions): Explanation[];
+
+[function] layersOf
+function layersOf(taskInput: TaskSpec | TaskInput, tree: ExperienceTree, options?: ExplainOptions): ExperienceLayers;
+
+-- mentioned above, not exported --
+
+[const] ACTION_IMPORTANCES
+const ACTION_IMPORTANCES: readonly [
+    "primary",
+    "secondary",
+    "tertiary"
+]
+
+[type] Accelerator
+type Accelerator = {
+    readonly kind: 'intent';
+    readonly intent: ShortcutIntent;
+    readonly shown: boolean;
+} | {
+    readonly kind: 'position';
+    readonly index: number;
+    readonly shown: boolean;
+};
+
+[interface] AcceleratorClause
+interface AcceleratorClause {
+    readonly modality?: readonly InputModality[];
+    readonly expertise?: readonly Expertise[];
+}
+
+[interface] ActionAvailabilityConstraint
+interface ActionAvailabilityConstraint extends ConstraintBase<'action-availability'> {
+    readonly action: string;
+    readonly state: string;
+    readonly available: boolean;
+}
+
+[type] ActionImportance
+type ActionImportance = (typeof ACTION_IMPORTANCES)[number];
+
+[interface] ActionInput
+interface ActionInput {
+    readonly id: string;
+    readonly label: MessageCode;
+    readonly importance: ActionImportance;
+    readonly frequency: Frequency;
+    readonly risk: Risk;
+    readonly needs?: readonly string[];
+    readonly shortcut?: ShortcutIntent | null;
+    readonly confirmation?: Confirmation;
+}
+
+[interface] ActionReachConstraint
+interface ActionReachConstraint extends ConstraintBase<'action-reach'> {
+    readonly action: string;
+    readonly atMost: 'always' | 'one-step';
+}
+
+[interface] ActionSlot
+interface ActionSlot {
+    readonly type: 'action';
+    readonly action: string;
+    readonly emphasis: Emphasis;
+    readonly reach: Reach;
+    readonly accelerator: Accelerator | null;
+    readonly confirmation: Confirmation;
+    readonly trace: readonly TraceStep[];
+}
+
+[interface] ActionSpec
+interface ActionSpec {
+    readonly id: string;
+    readonly label: MessageCode;
+    readonly importance: ActionImportance;
+    readonly frequency: Frequency;
+    readonly risk: Risk;
+    readonly needs: readonly string[];
+    readonly shortcut: ShortcutIntent | null;
+    readonly confirmation: Confirmation;
+}
+
+[interface] AlwaysVisibleConstraint
+interface AlwaysVisibleConstraint extends ConstraintBase<'always-visible'> {
+    readonly item: string;
+    readonly while?: readonly string[];
+}
+
+[type] Axis
+type Axis = 'block' | 'inline';
+
+[interface] BeforeConstraint
+interface BeforeConstraint extends ConstraintBase<'before'> {
+    readonly first: string;
+    readonly then: string;
+}
+
+[interface] Bilingual
+interface Bilingual {
+    readonly en: string;
+    readonly ar: string;
+}
+
+[const] CAPTURES
+const CAPTURES: readonly [
+    "type",
+    "scan",
+    "pick"
+]
+
+[const] CONFIRMATIONS
+const CONFIRMATIONS: readonly [
+    "none",
+    "inline",
+    "explicit"
+]
+
+[const] CONSTRAINT_KINDS
+const CONSTRAINT_KINDS: readonly [
+    "always-visible",
+    "action-reach",
+    "together",
+    "before",
+    "not-adjacent",
+    "min-emphasis",
+    "action-availability"
+]
+
+[type] Capture
+type Capture = (typeof CAPTURES)[number];
+
+[interface] CardinalityHint
+interface CardinalityHint {
+    readonly typical: number;
+    readonly max?: number | null;
+}
+
+[type] CollectionArrangement
+type CollectionArrangement = 'grid' | 'list' | 'table';
+
+[type] Confirmation
+type Confirmation = (typeof CONFIRMATIONS)[number];
+
+[interface] ConstraintBase
+interface ConstraintBase<K extends ConstraintKind> {
+    readonly kind: K;
+    readonly id: string;
+    readonly label: MessageCode;
+}
+
+[type] ConstraintKind
+type ConstraintKind = (typeof CONSTRAINT_KINDS)[number];
+
+[type] ContainmentRole
+type ContainmentRole = 'none' | 'outlined' | 'tinted' | 'filled' | 'surface';
+
+[type] ContentDirection
+type ContentDirection = 'ltr' | 'auto' | 'inherit';
+
+[interface] ContentTreatment
+interface ContentTreatment {
+    readonly direction: ContentDirection;
+    readonly align: 'start' | 'end';
+}
+
+[const] DATA_TYPES
+const DATA_TYPES: readonly [
+    "money",
+    "quantity",
+    "percent",
+    "text",
+    "date",
+    "datetime",
+    "identifier",
+    "phone",
+    "choice",
+    "boolean",
+    "record"
+]
+
+[const] DENSITIES
+const DENSITIES: readonly [
+    "compact",
+    "default",
+    "touch"
+]
+
+[const] DIRECTIONS
+const DIRECTIONS: readonly [
+    "rtl",
+    "ltr"
+]
+
+[type] DataType
+type DataType = (typeof DATA_TYPES)[number];
+
+[type] Density
+type Density = (typeof DENSITIES)[number];
+
+[type] Direction
+type Direction = (typeof DIRECTIONS)[number];
+
+[const] EXPERTISES
+const EXPERTISES: readonly [
+    "novice",
+    "intermediate",
+    "expert"
+]
+
+[type] Emphasis
+type Emphasis = 0 | 1 | 2 | 3 | 4;
+
+[interface] ExperienceTree
+interface ExperienceTree {
+    readonly schema: typeof TREE_SCHEMA;
+    readonly task: {
+        readonly id: string;
+        readonly version: string;
+    };
+    readonly grammar: {
+        readonly id: string;
+        readonly version: string;
+    };
+    readonly situation: Situation;
+    readonly root: LayoutNode;
+    readonly onDemand: readonly RegionNode[];
+    readonly states: readonly StatePlacement[];
+    readonly initialFocus: SlotRef | null;
+    readonly focusTrace: readonly TraceStep[];
+}
+
+[type] Expertise
+type Expertise = (typeof EXPERTISES)[number];
+
+[const] FACETS
+const FACETS: readonly [
+    "status",
+    "filter",
+    "selector",
+    "source",
+    "working-set",
+    "subject",
+    "outcome",
+    "detail"
+]
+
+[const] FREQUENCIES
+const FREQUENCIES: readonly [
+    "every-time",
+    "often",
+    "rare"
+]
+
+[type] Facet
+type Facet = (typeof FACETS)[number];
+
+[type] FacetReason
+type FacetReason = 'status-kind' | 'filters-a-collection' | 'feeds-a-collection' | 'fed-by-a-source' | 'others-depend-on-it' | 'summarises' | 'worked-on' | 'plain-value' | 'follows-group-lead';
+
+[interface] FieldPlacement
+interface FieldPlacement {
+    readonly field: string;
+    readonly visibility: 'shown' | 'detail';
+    readonly content: ContentTreatment;
+}
+
+[type] Frequency
+type Frequency = (typeof FREQUENCIES)[number];
+
+[const] GRAMMAR_CLAIMS
+const GRAMMAR_CLAIMS: readonly [
+    "every-action-accelerated",
+    "no-grid",
+    "no-table",
+    "primary-anchored-end",
+    "destructive-guarded",
+    "workspace-persistent"
+]
+
+[const] GRAMMAR_RULE_KEYS
+const GRAMMAR_RULE_KEYS: readonly [
+    "REGIONS",
+    "PRESENCE",
+    "LAYOUT",
+    "COLLECTIONS",
+    "DISCLOSURE",
+    "ACTIONS",
+    "ACCELERATORS",
+    "FOCUS",
+    "STATES"
+]
+
+[type] GrammarClaim
+type GrammarClaim = (typeof GRAMMAR_CLAIMS)[number];
+
+[interface] GrammarProfile
+interface GrammarProfile {
+    readonly id: string;
+    readonly version: string;
+    readonly prefix: string;
+    readonly name: {
+        readonly en: string;
+        readonly ar: string;
+    };
+    readonly summary: {
+        readonly en: string;
+        readonly ar: string;
+    };
+    readonly defaults: Situation;
+    readonly regions: Readonly<Record<Facet, RegionTarget>>;
+    readonly presence: {
+        readonly budget: Readonly<Record<Viewport, number>>;
+        readonly keepOrder: readonly ('navigator' | 'summary' | 'inspector')[];
+        readonly alwaysOnDemand: readonly ('navigator' | 'summary' | 'inspector')[];
+    };
+    readonly layout: Readonly<Record<Viewport, LayoutTemplate>>;
+    readonly commandBarAxis: Axis;
+    readonly collections: {
+        readonly threshold: number;
+        readonly fieldsForLarge: number | null;
+        readonly large: Readonly<Record<Viewport, CollectionArrangement>>;
+        readonly small: CollectionArrangement;
+        readonly fieldFloor: Readonly<Record<CollectionArrangement, Importance>>;
+    };
+    readonly disclosure: {
+        readonly byViewport: Readonly<Record<Viewport, Importance>> | null;
+        readonly byExpertise: Readonly<Record<Expertise, Importance>> | null;
+    };
+    readonly actions: {
+        readonly budget: Readonly<Record<Viewport, number>>;
+        readonly tertiary: 'budget' | 'overflow';
+        readonly rareSecondary: 'budget' | 'one-step';
+        readonly guardDestructive: boolean;
+    };
+    readonly accelerators: {
+        readonly assign: 'all' | 'declared';
+        readonly showWhen: readonly AcceleratorClause[];
+    };
+    readonly initialFocus: {
+        readonly target: 'first-input' | 'none';
+        readonly unlessModality: readonly InputModality[];
+        readonly unlessViewport: readonly Viewport[];
+    };
+    readonly states: Readonly<Record<Exclude<StateKind, 'ready'>, {
+        readonly presentation: StatePresentation;
+        readonly region: 'workspace' | 'status';
+    }>>;
+    readonly hierarchy: {
+        readonly maxSizeStep: number;
+    };
+    readonly statements: Readonly<Record<GrammarRuleKey, Bilingual>>;
+    readonly claims: readonly GrammarClaim[];
+}
+
+[type] GrammarRuleId
+type GrammarRuleId = `${string}-${GrammarRuleKey}`;
+
+[type] GrammarRuleKey
+type GrammarRuleKey = (typeof GRAMMAR_RULE_KEYS)[number];
+
+[const] IMPORTANCES
+const IMPORTANCES: readonly [
+    "critical",
+    "primary",
+    "secondary",
+    "tertiary"
+]
+
+[const] INFORMATION_KINDS
+const INFORMATION_KINDS: readonly [
+    "value",
+    "collection",
+    "status",
+    "input",
+    "summary"
+]
+
+[const] INPUT_MODALITIES
+const INPUT_MODALITIES: readonly [
+    "unknown",
+    "pointer",
+    "touch",
+    "keyboard",
+    "assistive"
+]
+
+[type] Importance
+type Importance = (typeof IMPORTANCES)[number];
+
+[interface] InformationItem
+interface InformationItem {
+    readonly id: string;
+    readonly kind: InformationKind;
+    readonly dataType: DataType;
+    readonly importance: Importance;
+    readonly volatility: Volatility;
+    readonly label: MessageCode;
+    readonly group: string | null;
+    readonly dependsOn: readonly string[];
+    readonly summarises: readonly string[];
+    readonly feeds: readonly string[];
+    readonly cardinality: {
+        readonly typical: number;
+        readonly max: number | null;
+    } | null;
+    readonly fields: readonly ItemField[];
+    readonly capture: readonly Capture[];
+}
+
+[interface] InformationItemInput
+interface InformationItemInput {
+    readonly id: string;
+    readonly kind: InformationKind;
+    readonly dataType: DataType;
+    readonly importance: Importance;
+    readonly volatility: Volatility;
+    readonly label: MessageCode;
+    readonly group?: string | null;
+    readonly dependsOn?: readonly string[];
+    readonly summarises?: readonly string[];
+    readonly feeds?: readonly string[];
+    readonly cardinality?: CardinalityHint | null;
+    readonly fields?: readonly ItemFieldInput[];
+    readonly capture?: readonly Capture[];
+}
+
+[type] InformationKind
+type InformationKind = (typeof INFORMATION_KINDS)[number];
+
+[interface] InformationSlot
+interface InformationSlot {
+    readonly type: 'information';
+    readonly item: string;
+    readonly emphasis: Emphasis;
+    readonly reach: Reach;
+    readonly arrangement: CollectionArrangement | null;
+    readonly fields: readonly FieldPlacement[];
+    readonly content: ContentTreatment;
+    readonly trace: readonly TraceStep[];
+}
+
+[type] InputModality
+type InputModality = (typeof INPUT_MODALITIES)[number];
+
+[interface] ItemField
+interface ItemField extends Required<ItemFieldInput> {
+}
+
+[interface] ItemFieldInput
+interface ItemFieldInput {
+    readonly id: string;
+    readonly dataType: DataType;
+    readonly importance: Importance;
+    readonly label: MessageCode;
+    readonly editable?: boolean;
+}
+
+[type] LayoutNode
+type LayoutNode = RegionNode | StackNode | SplitNode;
+
+[type] LayoutTemplate
+type LayoutTemplate = RegionKey | {
+    readonly stack: readonly LayoutTemplate[];
+} | {
+    readonly split: {
+        readonly start: LayoutTemplate;
+        readonly end: LayoutTemplate;
+    };
+    readonly ratio: readonly [
+        start: number,
+        end: number
+    ];
+};
+
+[type] MessageCode
+type MessageCode = string;
+
+[interface] MinEmphasisConstraint
+interface MinEmphasisConstraint extends ConstraintBase<'min-emphasis'> {
+    readonly item: string;
+    readonly level: Emphasis;
+}
+
+[interface] NotAdjacentConstraint
+interface NotAdjacentConstraint extends ConstraintBase<'not-adjacent'> {
+    readonly actions: readonly [
+        string,
+        string
+    ];
+}
+
+[type] Presence
+type Presence = 'persistent' | 'on-demand';
+
+[const] REACHES
+const REACHES: readonly [
+    "always",
+    "one-step",
+    "overflow"
+]
+
+[const] REGION_KEYS
+const REGION_KEYS: readonly [
+    "status",
+    "command-bar",
+    "navigator",
+    "navigator.lookup",
+    "workspace",
+    "summary",
+    "summary.pinned",
+    "inspector"
+]
+
+[const] REGION_ROLES
+const REGION_ROLES: readonly [
+    "workspace",
+    "summary",
+    "command-bar",
+    "navigator",
+    "inspector",
+    "status"
+]
+
+[const] RISKS
+const RISKS: readonly [
+    "safe",
+    "reversible",
+    "destructive"
+]
+
+[type] Reach
+type Reach = (typeof REACHES)[number];
+
+[type] RegionKey
+type RegionKey = (typeof REGION_KEYS)[number];
+
+[interface] RegionNode
+interface RegionNode {
+    readonly type: 'region';
+    readonly id: RegionKey;
+    readonly role: RegionRole;
+    readonly presence: Presence;
+    readonly arrangement: 'stack';
+    readonly axis: Axis;
+    readonly slots: readonly Slot[];
+    readonly trace: readonly TraceStep[];
+}
+
+[type] RegionRole
+type RegionRole = (typeof REGION_ROLES)[number];
+
+[type] RegionTarget
+type RegionTarget = Exclude<RegionKey, 'summary.pinned'> | 'with-target';
+
+[type] Risk
+type Risk = (typeof RISKS)[number];
+
+[interface] Rule
+interface Rule {
+    readonly id: RuleId;
+    readonly scope: RuleScope;
+    readonly grammar: string | null;
+    readonly layer: RuleLayer;
+    readonly statement: Bilingual;
+    readonly fix: Bilingual | null;
+}
+
+[type] RuleId
+type RuleId = StaticRuleId | GrammarRuleId;
+
+[type] RuleLayer
+type RuleLayer = 'information-architecture' | 'interaction' | 'composition' | 'visual-hierarchy';
+
+[type] RuleScope
+type RuleScope = 'generic' | 'composition' | 'hierarchy' | 'grammar' | 'task' | 'equivalence';
+
+[const] SHORTCUT_INTENTS
+const SHORTCUT_INTENTS: readonly [
+    "confirm",
+    "cancel",
+    "search",
+    "new",
+    "save",
+    "delete",
+    "print",
+    "hold",
+    "assign",
+    "adjust",
+    "export",
+    "refresh",
+    "open",
+    "help"
+]
+
+[const] STATE_KINDS
+const STATE_KINDS: readonly [
+    "ready",
+    "empty",
+    "loading",
+    "error",
+    "offline",
+    "partial"
+]
+
+[const] STATIC
+const STATIC: {
+    readonly 'G-COMPLETE': StaticRule;
+    readonly 'G-WELL-FORMED': StaticRule;
+    readonly 'G-CRITICAL-EMPHASIS': StaticRule;
+    readonly 'G-CRITICAL-VISIBLE': StaticRule;
+    readonly 'G-PRIMARY-UNIQUE': StaticRule;
+    readonly 'G-PRIMARY-HIGHEST': StaticRule;
+    readonly 'G-DESTRUCTIVE-APART': StaticRule;
+    readonly 'G-REACH-MONOTONE': StaticRule;
+    readonly 'G-LOGICAL-ONLY': StaticRule;
+    readonly 'G-STATES-PRESENTED': StaticRule;
+    readonly 'G-ACCELERATOR-UNIQUE': StaticRule;
+    readonly 'C-FACET': StaticRule;
+    readonly 'C-GROUP-FOLLOWS-LEAD': StaticRule;
+    readonly 'C-FILTER-BEFORE-TARGET': StaticRule;
+    readonly 'C-ORDER-SPEC': StaticRule;
+    readonly 'C-ACTION-ORDER': StaticRule;
+    readonly 'C-SEPARATOR': StaticRule;
+    readonly 'C-DISCLOSURE-DISTANCE': StaticRule;
+    readonly 'C-ON-DEMAND-REACH': StaticRule;
+    readonly 'C-WORKSPACE-STAYS': StaticRule;
+    readonly 'C-CONTENT-DIRECTION': StaticRule;
+    readonly 'C-LAYOUT-PRUNE': StaticRule;
+    readonly 'C-STATE-FALLBACK': StaticRule;
+    readonly 'C-FOCUS-FIRST-INPUT': StaticRule;
+    readonly 'E-BASE': StaticRule;
+    readonly 'E-STATIC-TERTIARY': StaticRule;
+    readonly 'E-ACTION-BASE': StaticRule;
+    readonly 'E-FREQUENCY': StaticRule;
+    readonly 'E-DESTRUCTIVE-CAP': StaticRule;
+    readonly 'K-ALWAYS-VISIBLE': StaticRule;
+    readonly 'K-ACTION-REACH': StaticRule;
+    readonly 'K-TOGETHER': StaticRule;
+    readonly 'K-BEFORE': StaticRule;
+    readonly 'K-NOT-ADJACENT': StaticRule;
+    readonly 'K-MIN-EMPHASIS': StaticRule;
+    readonly 'K-ACTION-AVAILABILITY': StaticRule;
+    readonly 'Q-SAME-TASK': StaticRule;
+    readonly 'Q-INFORMATION': StaticRule;
+    readonly 'Q-ACTIONS': StaticRule;
+    readonly 'Q-PRIMARY': StaticRule;
+    readonly 'Q-CRITICAL': StaticRule;
+}
+
+[interface] SeparatorSlot
+interface SeparatorSlot {
+    readonly type: 'separator';
+    readonly trace: readonly TraceStep[];
+}
+
+[type] ShortcutIntent
+type ShortcutIntent = (typeof SHORTCUT_INTENTS)[number];
+
+[interface] Situation
+interface Situation {
+    readonly density: Density;
+    readonly inputModality: InputModality;
+    readonly viewport: Viewport;
+    readonly direction: Direction;
+    readonly expertise: Expertise;
+}
+
+[type] SizeStep
+type SizeStep = -1 | 0 | 1 | 2;
+
+[type] Slot
+type Slot = InformationSlot | ActionSlot | SeparatorSlot;
+
+[type] SlotRef
+type SlotRef = {
+    readonly type: 'information';
+    readonly id: string;
+} | {
+    readonly type: 'action';
+    readonly id: string;
+};
+
+[interface] SplitNode
+interface SplitNode {
+    readonly type: 'split';
+    readonly arrangement: 'split';
+    readonly axis: 'inline';
+    readonly start: LayoutNode;
+    readonly end: LayoutNode;
+    readonly ratio: {
+        readonly start: number;
+        readonly end: number;
+    };
+}
+
+[interface] StackNode
+interface StackNode {
+    readonly type: 'stack';
+    readonly arrangement: 'stack';
+    readonly axis: Axis;
+    readonly children: readonly LayoutNode[];
+}
+
+[type] StateKind
+type StateKind = (typeof STATE_KINDS)[number];
+
+[interface] StatePlacement
+interface StatePlacement {
+    readonly state: string;
+    readonly kind: StateKind;
+    readonly presentation: StatePresentation;
+    readonly region: RegionKey;
+    readonly trace: readonly TraceStep[];
+}
+
+[type] StatePresentation
+type StatePresentation = 'placeholder' | 'banner' | 'inline' | 'blocking';
+
+[type] StaticRule
+type StaticRule = Omit<Rule, 'id' | 'grammar'>;
+
+[type] StaticRuleId
+type StaticRuleId = keyof typeof STATIC;
+
+[const] TREE_SCHEMA
+const TREE_SCHEMA = "hayzo.experience.tree/1"
+
+[type] TaskConstraint
+type TaskConstraint = AlwaysVisibleConstraint | ActionReachConstraint | TogetherConstraint | BeforeConstraint | NotAdjacentConstraint | MinEmphasisConstraint | ActionAvailabilityConstraint;
+
+[interface] TaskInput
+interface TaskInput {
+    readonly id: string;
+    readonly version: string;
+    readonly intent: TaskIntent;
+    readonly information: readonly InformationItemInput[];
+    readonly actions: readonly ActionInput[];
+    readonly states: readonly TaskStateInput[];
+    readonly initial: string;
+    readonly transitions?: readonly Transition[];
+    readonly constraints?: readonly TaskConstraint[];
+}
+
+[interface] TaskIntent
+interface TaskIntent {
+    readonly goal: MessageCode;
+    readonly success: MessageCode;
+    readonly completedBy: string;
+}
+
+[interface] TaskSpec
+interface TaskSpec {
+    readonly id: string;
+    readonly version: string;
+    readonly intent: TaskIntent;
+    readonly information: readonly InformationItem[];
+    readonly actions: readonly ActionSpec[];
+    readonly states: readonly TaskState[];
+    readonly initial: string;
+    readonly transitions: readonly Transition[];
+    readonly constraints: readonly TaskConstraint[];
+}
+
+[interface] TaskState
+interface TaskState extends Required<TaskStateInput> {
+}
+
+[interface] TaskStateInput
+interface TaskStateInput {
+    readonly id: string;
+    readonly kind: StateKind;
+    readonly label: MessageCode;
+    readonly unavailableActions?: readonly string[];
+    readonly hiddenInformation?: readonly string[];
+    readonly staleInformation?: readonly string[];
+}
+
+[interface] TogetherConstraint
+interface TogetherConstraint extends ConstraintBase<'together'> {
+    readonly items: readonly string[];
+}
+
+[type] ToneRole
+type ToneRole = 'muted' | 'subtle' | 'default' | 'strong' | 'accent' | 'danger';
+
+[type] TraceAspect
+type TraceAspect = 'facet' | 'region' | 'presence' | 'reach' | 'emphasis' | 'arrangement' | 'fields' | 'order' | 'accelerator' | 'state' | 'focus' | 'content';
+
+[interface] TraceStep
+interface TraceStep {
+    readonly aspect: TraceAspect;
+    readonly rule: RuleId;
+    readonly value: string;
+}
+
+[interface] Transition
+interface Transition {
+    readonly from: string;
+    readonly to: string;
+    readonly on: TransitionTrigger;
+}
+
+[type] TransitionTrigger
+type TransitionTrigger = {
+    readonly action: string;
+} | {
+    readonly event: MessageCode;
+};
+
+[interface] Treatment
+interface Treatment {
+    readonly sizeStep: SizeStep;
+    readonly weightStep: WeightStep;
+    readonly tone: ToneRole;
+    readonly containment: ContainmentRole;
+    readonly positionPriority: Emphasis;
+}
+
+[const] VIEWPORTS
+const VIEWPORTS: readonly [
+    "narrow",
+    "medium",
+    "wide"
+]
+
+[const] VOLATILITIES
+const VOLATILITIES: readonly [
+    "static",
+    "session",
+    "live"
+]
+
+[type] Viewport
+type Viewport = (typeof VIEWPORTS)[number];
+
+[type] Volatility
+type Volatility = (typeof VOLATILITIES)[number];
+
+[type] WeightStep
+type WeightStep = 0 | 1 | 2;
+
+====================================================================================================
+@hayzo/experience/grammar   [experimental]   73 exports
+====================================================================================================
+
+[const] ACTION_EMPHASIS
+const ACTION_EMPHASIS: Readonly<Record<ActionSpec['importance'], Emphasis>>
+
+[type] Accelerator
+type Accelerator = {
+    readonly kind: 'intent';
+    readonly intent: ShortcutIntent;
+    readonly shown: boolean;
+} | {
+    readonly kind: 'position';
+    readonly index: number;
+    readonly shown: boolean;
+};
+
+[interface] AcceleratorClause
+interface AcceleratorClause {
+    readonly modality?: readonly InputModality[];
+    readonly expertise?: readonly Expertise[];
+}
+
+[interface] ActionSlot
+interface ActionSlot {
+    readonly type: 'action';
+    readonly action: string;
+    readonly emphasis: Emphasis;
+    readonly reach: Reach;
+    readonly accelerator: Accelerator | null;
+    readonly confirmation: Confirmation;
+    readonly trace: readonly TraceStep[];
+}
+
+[type] Axis
+type Axis = 'block' | 'inline';
+
+[const] BALANCED_RESPONSIVE
+const BALANCED_RESPONSIVE: GrammarProfile
+
+[type] CollectionArrangement
+type CollectionArrangement = 'grid' | 'list' | 'table';
+
+[interface] ComposeOptions
+interface ComposeOptions {
+    readonly grammar?: GrammarId;
+    readonly situation?: Partial<Situation> | null;
+}
+
+[interface] ContentTreatment
+interface ContentTreatment {
+    readonly direction: ContentDirection;
+    readonly align: 'start' | 'end';
+}
+
+[const] DENSITIES
+const DENSITIES: readonly [
+    "compact",
+    "default",
+    "touch"
+]
+
+[const] DIRECTIONS
+const DIRECTIONS: readonly [
+    "rtl",
+    "ltr"
+]
+
+[type] Density
+type Density = (typeof DENSITIES)[number];
+
+[type] Direction
+type Direction = (typeof DIRECTIONS)[number];
+
+[const] EXPERTISES
+const EXPERTISES: readonly [
+    "novice",
+    "intermediate",
+    "expert"
+]
+
+[interface] ExperienceTree
+interface ExperienceTree {
+    readonly schema: typeof TREE_SCHEMA;
+    readonly task: {
+        readonly id: string;
+        readonly version: string;
+    };
+    readonly grammar: {
+        readonly id: string;
+        readonly version: string;
+    };
+    readonly situation: Situation;
+    readonly root: LayoutNode;
+    readonly onDemand: readonly RegionNode[];
+    readonly states: readonly StatePlacement[];
+    readonly initialFocus: SlotRef | null;
+    readonly focusTrace: readonly TraceStep[];
+}
+
+[type] Expertise
+type Expertise = (typeof EXPERTISES)[number];
+
+[interface] FieldPlacement
+interface FieldPlacement {
+    readonly field: string;
+    readonly visibility: 'shown' | 'detail';
+    readonly content: ContentTreatment;
+}
+
+[const] GRAMMARS
+const GRAMMARS: Readonly<Record<GrammarId, GrammarProfile>>
+
+[const] GRAMMAR_CLAIMS
+const GRAMMAR_CLAIMS: readonly [
+    "every-action-accelerated",
+    "no-grid",
+    "no-table",
+    "primary-anchored-end",
+    "destructive-guarded",
+    "workspace-persistent"
+]
+
+[const] GRAMMAR_IDS
+const GRAMMAR_IDS: readonly [
+    "operator-dense",
+    "touch-guided",
+    "balanced-responsive"
+]
+
+[type] GrammarClaim
+type GrammarClaim = (typeof GRAMMAR_CLAIMS)[number];
+
+[type] GrammarId
+type GrammarId = (typeof GRAMMAR_IDS)[number];
+
+[interface] GrammarProfile
+interface GrammarProfile {
+    readonly id: string;
+    readonly version: string;
+    readonly prefix: string;
+    readonly name: {
+        readonly en: string;
+        readonly ar: string;
+    };
+    readonly summary: {
+        readonly en: string;
+        readonly ar: string;
+    };
+    readonly defaults: Situation;
+    readonly regions: Readonly<Record<Facet, RegionTarget>>;
+    readonly presence: {
+        readonly budget: Readonly<Record<Viewport, number>>;
+        readonly keepOrder: readonly ('navigator' | 'summary' | 'inspector')[];
+        readonly alwaysOnDemand: readonly ('navigator' | 'summary' | 'inspector')[];
+    };
+    readonly layout: Readonly<Record<Viewport, LayoutTemplate>>;
+    readonly commandBarAxis: Axis;
+    readonly collections: {
+        readonly threshold: number;
+        readonly fieldsForLarge: number | null;
+        readonly large: Readonly<Record<Viewport, CollectionArrangement>>;
+        readonly small: CollectionArrangement;
+        readonly fieldFloor: Readonly<Record<CollectionArrangement, Importance>>;
+    };
+    readonly disclosure: {
+        readonly byViewport: Readonly<Record<Viewport, Importance>> | null;
+        readonly byExpertise: Readonly<Record<Expertise, Importance>> | null;
+    };
+    readonly actions: {
+        readonly budget: Readonly<Record<Viewport, number>>;
+        readonly tertiary: 'budget' | 'overflow';
+        readonly rareSecondary: 'budget' | 'one-step';
+        readonly guardDestructive: boolean;
+    };
+    readonly accelerators: {
+        readonly assign: 'all' | 'declared';
+        readonly showWhen: readonly AcceleratorClause[];
+    };
+    readonly initialFocus: {
+        readonly target: 'first-input' | 'none';
+        readonly unlessModality: readonly InputModality[];
+        readonly unlessViewport: readonly Viewport[];
+    };
+    readonly states: Readonly<Record<Exclude<StateKind, 'ready'>, {
+        readonly presentation: StatePresentation;
+        readonly region: 'workspace' | 'status';
+    }>>;
+    readonly hierarchy: {
+        readonly maxSizeStep: number;
+    };
+    readonly statements: Readonly<Record<GrammarRuleKey, Bilingual>>;
+    readonly claims: readonly GrammarClaim[];
+}
+
+[const] INFORMATION_EMPHASIS
+const INFORMATION_EMPHASIS: Readonly<Record<Importance, Emphasis>>
+
+[const] INPUT_MODALITIES
+const INPUT_MODALITIES: readonly [
+    "unknown",
+    "pointer",
+    "touch",
+    "keyboard",
+    "assistive"
+]
+
+[interface] InformationSlot
+interface InformationSlot {
+    readonly type: 'information';
+    readonly item: string;
+    readonly emphasis: Emphasis;
+    readonly reach: Reach;
+    readonly arrangement: CollectionArrangement | null;
+    readonly fields: readonly FieldPlacement[];
+    readonly content: ContentTreatment;
+    readonly trace: readonly TraceStep[];
+}
+
+[type] InputModality
+type InputModality = (typeof INPUT_MODALITIES)[number];
+
+[type] LayoutNode
+type LayoutNode = RegionNode | StackNode | SplitNode;
+
+[type] LayoutTemplate
+type LayoutTemplate = RegionKey | {
+    readonly stack: readonly LayoutTemplate[];
+} | {
+    readonly split: {
+        readonly start: LayoutTemplate;
+        readonly end: LayoutTemplate;
+    };
+    readonly ratio: readonly [
+        start: number,
+        end: number
+    ];
+};
+
+[const] OPERATOR_DENSE
+const OPERATOR_DENSE: GrammarProfile
+
+[interface] PlacedSlot
+interface PlacedSlot<S extends Slot = Slot> {
+    readonly slot: S;
+    readonly region: RegionNode;
+    readonly index: number;
+}
+
+[type] Presence
+type Presence = 'persistent' | 'on-demand';
+
+[const] REACHES
+const REACHES: readonly [
+    "always",
+    "one-step",
+    "overflow"
+]
+
+[const] REACH_RANK
+const REACH_RANK: Readonly<Record<Reach, number>>
+
+[const] REGION_KEYS
+const REGION_KEYS: readonly [
+    "status",
+    "command-bar",
+    "navigator",
+    "navigator.lookup",
+    "workspace",
+    "summary",
+    "summary.pinned",
+    "inspector"
+]
+
+[const] REGION_ROLES
+const REGION_ROLES: readonly [
+    "workspace",
+    "summary",
+    "command-bar",
+    "navigator",
+    "inspector",
+    "status"
+]
+
+[const] REGION_ROLE_OF
+const REGION_ROLE_OF: Readonly<Record<RegionKey, RegionRole>>
+
+[const] RULES
+const RULES: Readonly<Record<string, Rule>>
+
+[type] Reach
+type Reach = (typeof REACHES)[number];
+
+[type] RegionKey
+type RegionKey = (typeof REGION_KEYS)[number];
+
+[interface] RegionNode
+interface RegionNode {
+    readonly type: 'region';
+    readonly id: RegionKey;
+    readonly role: RegionRole;
+    readonly presence: Presence;
+    readonly arrangement: 'stack';
+    readonly axis: Axis;
+    readonly slots: readonly Slot[];
+    readonly trace: readonly TraceStep[];
+}
+
+[type] RegionRole
+type RegionRole = (typeof REGION_ROLES)[number];
+
+[type] RegionTarget
+type RegionTarget = Exclude<RegionKey, 'summary.pinned'> | 'with-target';
+
+[interface] SeparatorSlot
+interface SeparatorSlot {
+    readonly type: 'separator';
+    readonly trace: readonly TraceStep[];
+}
+
+[interface] Situation
+interface Situation {
+    readonly density: Density;
+    readonly inputModality: InputModality;
+    readonly viewport: Viewport;
+    readonly direction: Direction;
+    readonly expertise: Expertise;
+}
+
+[type] Slot
+type Slot = InformationSlot | ActionSlot | SeparatorSlot;
+
+[type] SlotRef
+type SlotRef = {
+    readonly type: 'information';
+    readonly id: string;
+} | {
+    readonly type: 'action';
+    readonly id: string;
+};
+
+[interface] SplitNode
+interface SplitNode {
+    readonly type: 'split';
+    readonly arrangement: 'split';
+    readonly axis: 'inline';
+    readonly start: LayoutNode;
+    readonly end: LayoutNode;
+    readonly ratio: {
+        readonly start: number;
+        readonly end: number;
+    };
+}
+
+[interface] StackNode
+interface StackNode {
+    readonly type: 'stack';
+    readonly arrangement: 'stack';
+    readonly axis: Axis;
+    readonly children: readonly LayoutNode[];
+}
+
+[interface] StatePlacement
+interface StatePlacement {
+    readonly state: string;
+    readonly kind: StateKind;
+    readonly presentation: StatePresentation;
+    readonly region: RegionKey;
+    readonly trace: readonly TraceStep[];
+}
+
+[type] StatePresentation
+type StatePresentation = 'placeholder' | 'banner' | 'inline' | 'blocking';
+
+[const] TOUCH_GUIDED
+const TOUCH_GUIDED: GrammarProfile
+
+[const] TREE_SCHEMA
+const TREE_SCHEMA = "hayzo.experience.tree/1"
+
+[type] TraceAspect
+type TraceAspect = 'facet' | 'region' | 'presence' | 'reach' | 'emphasis' | 'arrangement' | 'fields' | 'order' | 'accelerator' | 'state' | 'focus' | 'content';
+
+[interface] TraceStep
+interface TraceStep {
+    readonly aspect: TraceAspect;
+    readonly rule: RuleId;
+    readonly value: string;
+}
+
+[const] VIEWPORTS
+const VIEWPORTS: readonly [
+    "narrow",
+    "medium",
+    "wide"
+]
+
+[type] Viewport
+type Viewport = (typeof VIEWPORTS)[number];
+
+[function] actionSlots
+function actionSlots(tree: ExperienceTree): PlacedSlot<ActionSlot>[];
+
+[const] balancedResponsive
+const balancedResponsive: (task: TaskSpec | TaskInput, situation?: Partial<Situation>) => ExperienceTree
+
+[function] compose
+function compose(task: TaskSpec | TaskInput, options?: ComposeOptions | null): ExperienceTree;
+
+[function] composeWith
+function composeWith(profile: GrammarProfile, taskInput: TaskSpec | TaskInput, situationInput?: Partial<Situation> | null): ExperienceTree;
+
+[function] defineGrammar
+function defineGrammar(profile: GrammarProfile): GrammarProfile;
+
+[function] findSlot
+function findSlot(tree: ExperienceTree, ref: SlotRef): PlacedSlot<InformationSlot | ActionSlot> | null;
+
+[function] informationSlots
+function informationSlots(tree: ExperienceTree): PlacedSlot<InformationSlot>[];
+
+[function] isInView
+function isInView(placed: PlacedSlot<InformationSlot | ActionSlot>): boolean;
+
+[const] operatorDense
+const operatorDense: (task: TaskSpec | TaskInput, situation?: Partial<Situation>) => ExperienceTree
+
+[function] persistentRegions
+function persistentRegions(tree: ExperienceTree): RegionNode[];
+
+[function] physicalSide
+function physicalSide(side: 'start' | 'end', direction: Direction): 'left' | 'right';
+
+[function] regionsOf
+function regionsOf(tree: ExperienceTree): RegionNode[];
+
+[function] resolveSituation
+function resolveSituation(profile: GrammarProfile, input?: Partial<Situation> | null): Situation;
+
+[function] ruleOf
+function ruleOf(id: RuleId | string, grammars?: readonly GrammarProfile[]): Rule | null;
+
+[function] slotsOf
+function slotsOf(tree: ExperienceTree): PlacedSlot[];
+
+[const] touchGuided
+const touchGuided: (task: TaskSpec | TaskInput, situation?: Partial<Situation>) => ExperienceTree
+
+-- mentioned above, not exported --
+
+[const] ACTION_IMPORTANCES
+const ACTION_IMPORTANCES: readonly [
+    "primary",
+    "secondary",
+    "tertiary"
+]
+
+[interface] ActionAvailabilityConstraint
+interface ActionAvailabilityConstraint extends ConstraintBase<'action-availability'> {
+    readonly action: string;
+    readonly state: string;
+    readonly available: boolean;
+}
+
+[type] ActionImportance
+type ActionImportance = (typeof ACTION_IMPORTANCES)[number];
+
+[interface] ActionInput
+interface ActionInput {
+    readonly id: string;
+    readonly label: MessageCode;
+    readonly importance: ActionImportance;
+    readonly frequency: Frequency;
+    readonly risk: Risk;
+    readonly needs?: readonly string[];
+    readonly shortcut?: ShortcutIntent | null;
+    readonly confirmation?: Confirmation;
+}
+
+[interface] ActionReachConstraint
+interface ActionReachConstraint extends ConstraintBase<'action-reach'> {
+    readonly action: string;
+    readonly atMost: 'always' | 'one-step';
+}
+
+[interface] ActionSpec
+interface ActionSpec {
+    readonly id: string;
+    readonly label: MessageCode;
+    readonly importance: ActionImportance;
+    readonly frequency: Frequency;
+    readonly risk: Risk;
+    readonly needs: readonly string[];
+    readonly shortcut: ShortcutIntent | null;
+    readonly confirmation: Confirmation;
+}
+
+[interface] AlwaysVisibleConstraint
+interface AlwaysVisibleConstraint extends ConstraintBase<'always-visible'> {
+    readonly item: string;
+    readonly while?: readonly string[];
+}
+
+[interface] BeforeConstraint
+interface BeforeConstraint extends ConstraintBase<'before'> {
+    readonly first: string;
+    readonly then: string;
+}
+
+[interface] Bilingual
+interface Bilingual {
+    readonly en: string;
+    readonly ar: string;
+}
+
+[const] CAPTURES
+const CAPTURES: readonly [
+    "type",
+    "scan",
+    "pick"
+]
+
+[const] CONFIRMATIONS
+const CONFIRMATIONS: readonly [
+    "none",
+    "inline",
+    "explicit"
+]
+
+[const] CONSTRAINT_KINDS
+const CONSTRAINT_KINDS: readonly [
+    "always-visible",
+    "action-reach",
+    "together",
+    "before",
+    "not-adjacent",
+    "min-emphasis",
+    "action-availability"
+]
+
+[type] Capture
+type Capture = (typeof CAPTURES)[number];
+
+[interface] CardinalityHint
+interface CardinalityHint {
+    readonly typical: number;
+    readonly max?: number | null;
+}
+
+[type] Confirmation
+type Confirmation = (typeof CONFIRMATIONS)[number];
+
+[interface] ConstraintBase
+interface ConstraintBase<K extends ConstraintKind> {
+    readonly kind: K;
+    readonly id: string;
+    readonly label: MessageCode;
+}
+
+[type] ConstraintKind
+type ConstraintKind = (typeof CONSTRAINT_KINDS)[number];
+
+[type] ContentDirection
+type ContentDirection = 'ltr' | 'auto' | 'inherit';
+
+[const] DATA_TYPES
+const DATA_TYPES: readonly [
+    "money",
+    "quantity",
+    "percent",
+    "text",
+    "date",
+    "datetime",
+    "identifier",
+    "phone",
+    "choice",
+    "boolean",
+    "record"
+]
+
+[type] DataType
+type DataType = (typeof DATA_TYPES)[number];
+
+[type] Emphasis
+type Emphasis = 0 | 1 | 2 | 3 | 4;
+
+[const] FACETS
+const FACETS: readonly [
+    "status",
+    "filter",
+    "selector",
+    "source",
+    "working-set",
+    "subject",
+    "outcome",
+    "detail"
+]
+
+[const] FREQUENCIES
+const FREQUENCIES: readonly [
+    "every-time",
+    "often",
+    "rare"
+]
+
+[type] Facet
+type Facet = (typeof FACETS)[number];
+
+[type] Frequency
+type Frequency = (typeof FREQUENCIES)[number];
+
+[const] GRAMMAR_RULE_KEYS
+const GRAMMAR_RULE_KEYS: readonly [
+    "REGIONS",
+    "PRESENCE",
+    "LAYOUT",
+    "COLLECTIONS",
+    "DISCLOSURE",
+    "ACTIONS",
+    "ACCELERATORS",
+    "FOCUS",
+    "STATES"
+]
+
+[type] GrammarRuleId
+type GrammarRuleId = `${string}-${GrammarRuleKey}`;
+
+[type] GrammarRuleKey
+type GrammarRuleKey = (typeof GRAMMAR_RULE_KEYS)[number];
+
+[const] IMPORTANCES
+const IMPORTANCES: readonly [
+    "critical",
+    "primary",
+    "secondary",
+    "tertiary"
+]
+
+[const] INFORMATION_KINDS
+const INFORMATION_KINDS: readonly [
+    "value",
+    "collection",
+    "status",
+    "input",
+    "summary"
+]
+
+[type] Importance
+type Importance = (typeof IMPORTANCES)[number];
+
+[interface] InformationItem
+interface InformationItem {
+    readonly id: string;
+    readonly kind: InformationKind;
+    readonly dataType: DataType;
+    readonly importance: Importance;
+    readonly volatility: Volatility;
+    readonly label: MessageCode;
+    readonly group: string | null;
+    readonly dependsOn: readonly string[];
+    readonly summarises: readonly string[];
+    readonly feeds: readonly string[];
+    readonly cardinality: {
+        readonly typical: number;
+        readonly max: number | null;
+    } | null;
+    readonly fields: readonly ItemField[];
+    readonly capture: readonly Capture[];
+}
+
+[interface] InformationItemInput
+interface InformationItemInput {
+    readonly id: string;
+    readonly kind: InformationKind;
+    readonly dataType: DataType;
+    readonly importance: Importance;
+    readonly volatility: Volatility;
+    readonly label: MessageCode;
+    readonly group?: string | null;
+    readonly dependsOn?: readonly string[];
+    readonly summarises?: readonly string[];
+    readonly feeds?: readonly string[];
+    readonly cardinality?: CardinalityHint | null;
+    readonly fields?: readonly ItemFieldInput[];
+    readonly capture?: readonly Capture[];
+}
+
+[type] InformationKind
+type InformationKind = (typeof INFORMATION_KINDS)[number];
+
+[interface] ItemField
+interface ItemField extends Required<ItemFieldInput> {
+}
+
+[interface] ItemFieldInput
+interface ItemFieldInput {
+    readonly id: string;
+    readonly dataType: DataType;
+    readonly importance: Importance;
+    readonly label: MessageCode;
+    readonly editable?: boolean;
+}
+
+[type] MessageCode
+type MessageCode = string;
+
+[interface] MinEmphasisConstraint
+interface MinEmphasisConstraint extends ConstraintBase<'min-emphasis'> {
+    readonly item: string;
+    readonly level: Emphasis;
+}
+
+[interface] NotAdjacentConstraint
+interface NotAdjacentConstraint extends ConstraintBase<'not-adjacent'> {
+    readonly actions: readonly [
+        string,
+        string
+    ];
+}
+
+[const] RISKS
+const RISKS: readonly [
+    "safe",
+    "reversible",
+    "destructive"
+]
+
+[type] Risk
+type Risk = (typeof RISKS)[number];
+
+[interface] Rule
+interface Rule {
+    readonly id: RuleId;
+    readonly scope: RuleScope;
+    readonly grammar: string | null;
+    readonly layer: RuleLayer;
+    readonly statement: Bilingual;
+    readonly fix: Bilingual | null;
+}
+
+[type] RuleId
+type RuleId = StaticRuleId | GrammarRuleId;
+
+[type] RuleLayer
+type RuleLayer = 'information-architecture' | 'interaction' | 'composition' | 'visual-hierarchy';
+
+[type] RuleScope
+type RuleScope = 'generic' | 'composition' | 'hierarchy' | 'grammar' | 'task' | 'equivalence';
+
+[const] SHORTCUT_INTENTS
+const SHORTCUT_INTENTS: readonly [
+    "confirm",
+    "cancel",
+    "search",
+    "new",
+    "save",
+    "delete",
+    "print",
+    "hold",
+    "assign",
+    "adjust",
+    "export",
+    "refresh",
+    "open",
+    "help"
+]
+
+[const] STATE_KINDS
+const STATE_KINDS: readonly [
+    "ready",
+    "empty",
+    "loading",
+    "error",
+    "offline",
+    "partial"
+]
+
+[const] STATIC
+const STATIC: {
+    readonly 'G-COMPLETE': StaticRule;
+    readonly 'G-WELL-FORMED': StaticRule;
+    readonly 'G-CRITICAL-EMPHASIS': StaticRule;
+    readonly 'G-CRITICAL-VISIBLE': StaticRule;
+    readonly 'G-PRIMARY-UNIQUE': StaticRule;
+    readonly 'G-PRIMARY-HIGHEST': StaticRule;
+    readonly 'G-DESTRUCTIVE-APART': StaticRule;
+    readonly 'G-REACH-MONOTONE': StaticRule;
+    readonly 'G-LOGICAL-ONLY': StaticRule;
+    readonly 'G-STATES-PRESENTED': StaticRule;
+    readonly 'G-ACCELERATOR-UNIQUE': StaticRule;
+    readonly 'C-FACET': StaticRule;
+    readonly 'C-GROUP-FOLLOWS-LEAD': StaticRule;
+    readonly 'C-FILTER-BEFORE-TARGET': StaticRule;
+    readonly 'C-ORDER-SPEC': StaticRule;
+    readonly 'C-ACTION-ORDER': StaticRule;
+    readonly 'C-SEPARATOR': StaticRule;
+    readonly 'C-DISCLOSURE-DISTANCE': StaticRule;
+    readonly 'C-ON-DEMAND-REACH': StaticRule;
+    readonly 'C-WORKSPACE-STAYS': StaticRule;
+    readonly 'C-CONTENT-DIRECTION': StaticRule;
+    readonly 'C-LAYOUT-PRUNE': StaticRule;
+    readonly 'C-STATE-FALLBACK': StaticRule;
+    readonly 'C-FOCUS-FIRST-INPUT': StaticRule;
+    readonly 'E-BASE': StaticRule;
+    readonly 'E-STATIC-TERTIARY': StaticRule;
+    readonly 'E-ACTION-BASE': StaticRule;
+    readonly 'E-FREQUENCY': StaticRule;
+    readonly 'E-DESTRUCTIVE-CAP': StaticRule;
+    readonly 'K-ALWAYS-VISIBLE': StaticRule;
+    readonly 'K-ACTION-REACH': StaticRule;
+    readonly 'K-TOGETHER': StaticRule;
+    readonly 'K-BEFORE': StaticRule;
+    readonly 'K-NOT-ADJACENT': StaticRule;
+    readonly 'K-MIN-EMPHASIS': StaticRule;
+    readonly 'K-ACTION-AVAILABILITY': StaticRule;
+    readonly 'Q-SAME-TASK': StaticRule;
+    readonly 'Q-INFORMATION': StaticRule;
+    readonly 'Q-ACTIONS': StaticRule;
+    readonly 'Q-PRIMARY': StaticRule;
+    readonly 'Q-CRITICAL': StaticRule;
+}
+
+[type] ShortcutIntent
+type ShortcutIntent = (typeof SHORTCUT_INTENTS)[number];
+
+[type] StateKind
+type StateKind = (typeof STATE_KINDS)[number];
+
+[type] StaticRule
+type StaticRule = Omit<Rule, 'id' | 'grammar'>;
+
+[type] StaticRuleId
+type StaticRuleId = keyof typeof STATIC;
+
+[type] TaskConstraint
+type TaskConstraint = AlwaysVisibleConstraint | ActionReachConstraint | TogetherConstraint | BeforeConstraint | NotAdjacentConstraint | MinEmphasisConstraint | ActionAvailabilityConstraint;
+
+[interface] TaskInput
+interface TaskInput {
+    readonly id: string;
+    readonly version: string;
+    readonly intent: TaskIntent;
+    readonly information: readonly InformationItemInput[];
+    readonly actions: readonly ActionInput[];
+    readonly states: readonly TaskStateInput[];
+    readonly initial: string;
+    readonly transitions?: readonly Transition[];
+    readonly constraints?: readonly TaskConstraint[];
+}
+
+[interface] TaskIntent
+interface TaskIntent {
+    readonly goal: MessageCode;
+    readonly success: MessageCode;
+    readonly completedBy: string;
+}
+
+[interface] TaskSpec
+interface TaskSpec {
+    readonly id: string;
+    readonly version: string;
+    readonly intent: TaskIntent;
+    readonly information: readonly InformationItem[];
+    readonly actions: readonly ActionSpec[];
+    readonly states: readonly TaskState[];
+    readonly initial: string;
+    readonly transitions: readonly Transition[];
+    readonly constraints: readonly TaskConstraint[];
+}
+
+[interface] TaskState
+interface TaskState extends Required<TaskStateInput> {
+}
+
+[interface] TaskStateInput
+interface TaskStateInput {
+    readonly id: string;
+    readonly kind: StateKind;
+    readonly label: MessageCode;
+    readonly unavailableActions?: readonly string[];
+    readonly hiddenInformation?: readonly string[];
+    readonly staleInformation?: readonly string[];
+}
+
+[interface] TogetherConstraint
+interface TogetherConstraint extends ConstraintBase<'together'> {
+    readonly items: readonly string[];
+}
+
+[interface] Transition
+interface Transition {
+    readonly from: string;
+    readonly to: string;
+    readonly on: TransitionTrigger;
+}
+
+[type] TransitionTrigger
+type TransitionTrigger = {
+    readonly action: string;
+} | {
+    readonly event: MessageCode;
+};
+
+[const] VOLATILITIES
+const VOLATILITIES: readonly [
+    "static",
+    "session",
+    "live"
+]
+
+[type] Volatility
+type Volatility = (typeof VOLATILITIES)[number];
+
+====================================================================================================
+@hayzo/experience/hierarchy   [experimental]   11 exports
+====================================================================================================
+
+[const] ACTION_TREATMENTS
+const ACTION_TREATMENTS: Readonly<Record<Emphasis, Treatment>>
+
+[type] ContainmentRole
+type ContainmentRole = 'none' | 'outlined' | 'tinted' | 'filled' | 'surface';
+
+[const] HIERARCHY_CHANNELS
+const HIERARCHY_CHANNELS: readonly [
+    "size",
+    "weight",
+    "tone",
+    "containment",
+    "position"
+]
+
+[type] HierarchyChannel
+type HierarchyChannel = (typeof HIERARCHY_CHANNELS)[number];
+
+[const] INFORMATION_TREATMENTS
+const INFORMATION_TREATMENTS: Readonly<Record<Emphasis, Treatment>>
+
+[type] SizeStep
+type SizeStep = -1 | 0 | 1 | 2;
+
+[type] ToneRole
+type ToneRole = 'muted' | 'subtle' | 'default' | 'strong' | 'accent' | 'danger';
+
+[interface] Treatment
+interface Treatment {
+    readonly sizeStep: SizeStep;
+    readonly weightStep: WeightStep;
+    readonly tone: ToneRole;
+    readonly containment: ContainmentRole;
+    readonly positionPriority: Emphasis;
+}
+
+[interface] TreatmentOptions
+interface TreatmentOptions {
+    readonly destructive?: boolean;
+    readonly maxSizeStep?: number;
+}
+
+[type] WeightStep
+type WeightStep = 0 | 1 | 2;
+
+[function] treatmentOf
+function treatmentOf(kind: 'information' | 'action', emphasis: number, options?: TreatmentOptions): Treatment;
+
+-- mentioned above, not exported --
+
+[type] Emphasis
+type Emphasis = 0 | 1 | 2 | 3 | 4;
+
+====================================================================================================
+@hayzo/experience/rules   [experimental]   11 exports
+====================================================================================================
+
+[const] GRAMMAR_RULE_KEYS
+const GRAMMAR_RULE_KEYS: readonly [
+    "REGIONS",
+    "PRESENCE",
+    "LAYOUT",
+    "COLLECTIONS",
+    "DISCLOSURE",
+    "ACTIONS",
+    "ACCELERATORS",
+    "FOCUS",
+    "STATES"
+]
+
+[type] GrammarRuleId
+type GrammarRuleId = `${string}-${GrammarRuleKey}`;
+
+[type] GrammarRuleKey
+type GrammarRuleKey = (typeof GRAMMAR_RULE_KEYS)[number];
+
+[interface] Rule
+interface Rule {
+    readonly id: RuleId;
+    readonly scope: RuleScope;
+    readonly grammar: string | null;
+    readonly layer: RuleLayer;
+    readonly statement: Bilingual;
+    readonly fix: Bilingual | null;
+}
+
+[type] RuleId
+type RuleId = StaticRuleId | GrammarRuleId;
+
+[type] RuleLayer
+type RuleLayer = 'information-architecture' | 'interaction' | 'composition' | 'visual-hierarchy';
+
+[type] RuleScope
+type RuleScope = 'generic' | 'composition' | 'hierarchy' | 'grammar' | 'task' | 'equivalence';
+
+[const] STATIC_RULES
+const STATIC_RULES: Readonly<Record<StaticRuleId, Rule>>
+
+[type] StaticRuleId
+type StaticRuleId = keyof typeof STATIC;
+
+[function] grammarRuleId
+function grammarRuleId(prefix: string, key: GrammarRuleKey): GrammarRuleId;
+
+[function] rulesOfGrammar
+function rulesOfGrammar(grammar: {
+    readonly id: string;
+    readonly prefix: string;
+    readonly statements: Readonly<Record<GrammarRuleKey, Bilingual>>;
+}): Rule[];
+
+-- mentioned above, not exported --
+
+[interface] Bilingual
+interface Bilingual {
+    readonly en: string;
+    readonly ar: string;
+}
+
+[const] STATIC
+const STATIC: {
+    readonly 'G-COMPLETE': StaticRule;
+    readonly 'G-WELL-FORMED': StaticRule;
+    readonly 'G-CRITICAL-EMPHASIS': StaticRule;
+    readonly 'G-CRITICAL-VISIBLE': StaticRule;
+    readonly 'G-PRIMARY-UNIQUE': StaticRule;
+    readonly 'G-PRIMARY-HIGHEST': StaticRule;
+    readonly 'G-DESTRUCTIVE-APART': StaticRule;
+    readonly 'G-REACH-MONOTONE': StaticRule;
+    readonly 'G-LOGICAL-ONLY': StaticRule;
+    readonly 'G-STATES-PRESENTED': StaticRule;
+    readonly 'G-ACCELERATOR-UNIQUE': StaticRule;
+    readonly 'C-FACET': StaticRule;
+    readonly 'C-GROUP-FOLLOWS-LEAD': StaticRule;
+    readonly 'C-FILTER-BEFORE-TARGET': StaticRule;
+    readonly 'C-ORDER-SPEC': StaticRule;
+    readonly 'C-ACTION-ORDER': StaticRule;
+    readonly 'C-SEPARATOR': StaticRule;
+    readonly 'C-DISCLOSURE-DISTANCE': StaticRule;
+    readonly 'C-ON-DEMAND-REACH': StaticRule;
+    readonly 'C-WORKSPACE-STAYS': StaticRule;
+    readonly 'C-CONTENT-DIRECTION': StaticRule;
+    readonly 'C-LAYOUT-PRUNE': StaticRule;
+    readonly 'C-STATE-FALLBACK': StaticRule;
+    readonly 'C-FOCUS-FIRST-INPUT': StaticRule;
+    readonly 'E-BASE': StaticRule;
+    readonly 'E-STATIC-TERTIARY': StaticRule;
+    readonly 'E-ACTION-BASE': StaticRule;
+    readonly 'E-FREQUENCY': StaticRule;
+    readonly 'E-DESTRUCTIVE-CAP': StaticRule;
+    readonly 'K-ALWAYS-VISIBLE': StaticRule;
+    readonly 'K-ACTION-REACH': StaticRule;
+    readonly 'K-TOGETHER': StaticRule;
+    readonly 'K-BEFORE': StaticRule;
+    readonly 'K-NOT-ADJACENT': StaticRule;
+    readonly 'K-MIN-EMPHASIS': StaticRule;
+    readonly 'K-ACTION-AVAILABILITY': StaticRule;
+    readonly 'Q-SAME-TASK': StaticRule;
+    readonly 'Q-INFORMATION': StaticRule;
+    readonly 'Q-ACTIONS': StaticRule;
+    readonly 'Q-PRIMARY': StaticRule;
+    readonly 'Q-CRITICAL': StaticRule;
+}
+
+[type] StaticRule
+type StaticRule = Omit<Rule, 'id' | 'grammar'>;
+
+====================================================================================================
+@hayzo/experience/task   [experimental]   66 exports
+====================================================================================================
+
+[const] ACTION_IMPORTANCES
+const ACTION_IMPORTANCES: readonly [
+    "primary",
+    "secondary",
+    "tertiary"
+]
+
+[const] ACTION_IMPORTANCE_RANK
+const ACTION_IMPORTANCE_RANK: Readonly<Record<ActionImportance, number>>
+
+[interface] ActionAvailabilityConstraint
+interface ActionAvailabilityConstraint extends ConstraintBase<'action-availability'> {
+    readonly action: string;
+    readonly state: string;
+    readonly available: boolean;
+}
+
+[type] ActionImportance
+type ActionImportance = (typeof ACTION_IMPORTANCES)[number];
+
+[interface] ActionInput
+interface ActionInput {
+    readonly id: string;
+    readonly label: MessageCode;
+    readonly importance: ActionImportance;
+    readonly frequency: Frequency;
+    readonly risk: Risk;
+    readonly needs?: readonly string[];
+    readonly shortcut?: ShortcutIntent | null;
+    readonly confirmation?: Confirmation;
+}
+
+[interface] ActionReachConstraint
+interface ActionReachConstraint extends ConstraintBase<'action-reach'> {
+    readonly action: string;
+    readonly atMost: 'always' | 'one-step';
+}
+
+[interface] ActionSpec
+interface ActionSpec {
+    readonly id: string;
+    readonly label: MessageCode;
+    readonly importance: ActionImportance;
+    readonly frequency: Frequency;
+    readonly risk: Risk;
+    readonly needs: readonly string[];
+    readonly shortcut: ShortcutIntent | null;
+    readonly confirmation: Confirmation;
+}
+
+[interface] AlwaysVisibleConstraint
+interface AlwaysVisibleConstraint extends ConstraintBase<'always-visible'> {
+    readonly item: string;
+    readonly while?: readonly string[];
+}
+
+[interface] BeforeConstraint
+interface BeforeConstraint extends ConstraintBase<'before'> {
+    readonly first: string;
+    readonly then: string;
+}
+
+[const] CAPTURES
+const CAPTURES: readonly [
+    "type",
+    "scan",
+    "pick"
+]
+
+[const] CONFIRMATIONS
+const CONFIRMATIONS: readonly [
+    "none",
+    "inline",
+    "explicit"
+]
+
+[const] CONSTRAINT_KINDS
+const CONSTRAINT_KINDS: readonly [
+    "always-visible",
+    "action-reach",
+    "together",
+    "before",
+    "not-adjacent",
+    "min-emphasis",
+    "action-availability"
+]
+
+[type] Capture
+type Capture = (typeof CAPTURES)[number];
+
+[interface] CardinalityHint
+interface CardinalityHint {
+    readonly typical: number;
+    readonly max?: number | null;
+}
+
+[type] Confirmation
+type Confirmation = (typeof CONFIRMATIONS)[number];
+
+[type] ConstraintKind
+type ConstraintKind = (typeof CONSTRAINT_KINDS)[number];
+
+[type] ContentDirection
+type ContentDirection = 'ltr' | 'auto' | 'inherit';
+
+[const] DATA_TYPES
+const DATA_TYPES: readonly [
+    "money",
+    "quantity",
+    "percent",
+    "text",
+    "date",
+    "datetime",
+    "identifier",
+    "phone",
+    "choice",
+    "boolean",
+    "record"
+]
+
+[const] DATA_TYPE_TRAITS
+const DATA_TYPE_TRAITS: Readonly<Record<DataType, DataTypeTraits>>
+
+[type] DataType
+type DataType = (typeof DATA_TYPES)[number];
+
+[interface] DataTypeTraits
+interface DataTypeTraits {
+    readonly canonical: string;
+    readonly numeric: boolean;
+    readonly direction: ContentDirection;
+}
+
+[type] Emphasis
+type Emphasis = 0 | 1 | 2 | 3 | 4;
+
+[const] FACETS
+const FACETS: readonly [
+    "status",
+    "filter",
+    "selector",
+    "source",
+    "working-set",
+    "subject",
+    "outcome",
+    "detail"
+]
+
+[const] FREQUENCIES
+const FREQUENCIES: readonly [
+    "every-time",
+    "often",
+    "rare"
+]
+
+[const] FREQUENCY_RANK
+const FREQUENCY_RANK: Readonly<Record<Frequency, number>>
+
+[type] Facet
+type Facet = (typeof FACETS)[number];
+
+[type] FacetReason
+type FacetReason = 'status-kind' | 'filters-a-collection' | 'feeds-a-collection' | 'fed-by-a-source' | 'others-depend-on-it' | 'summarises' | 'worked-on' | 'plain-value' | 'follows-group-lead';
+
+[type] Frequency
+type Frequency = (typeof FREQUENCIES)[number];
+
+[const] IMPORTANCES
+const IMPORTANCES: readonly [
+    "critical",
+    "primary",
+    "secondary",
+    "tertiary"
+]
+
+[const] IMPORTANCE_RANK
+const IMPORTANCE_RANK: Readonly<Record<Importance, number>>
+
+[const] INFORMATION_KINDS
+const INFORMATION_KINDS: readonly [
+    "value",
+    "collection",
+    "status",
+    "input",
+    "summary"
+]
+
+[type] Importance
+type Importance = (typeof IMPORTANCES)[number];
+
+[interface] InformationItem
+interface InformationItem {
+    readonly id: string;
+    readonly kind: InformationKind;
+    readonly dataType: DataType;
+    readonly importance: Importance;
+    readonly volatility: Volatility;
+    readonly label: MessageCode;
+    readonly group: string | null;
+    readonly dependsOn: readonly string[];
+    readonly summarises: readonly string[];
+    readonly feeds: readonly string[];
+    readonly cardinality: {
+        readonly typical: number;
+        readonly max: number | null;
+    } | null;
+    readonly fields: readonly ItemField[];
+    readonly capture: readonly Capture[];
+}
+
+[interface] InformationItemInput
+interface InformationItemInput {
+    readonly id: string;
+    readonly kind: InformationKind;
+    readonly dataType: DataType;
+    readonly importance: Importance;
+    readonly volatility: Volatility;
+    readonly label: MessageCode;
+    readonly group?: string | null;
+    readonly dependsOn?: readonly string[];
+    readonly summarises?: readonly string[];
+    readonly feeds?: readonly string[];
+    readonly cardinality?: CardinalityHint | null;
+    readonly fields?: readonly ItemFieldInput[];
+    readonly capture?: readonly Capture[];
+}
+
+[type] InformationKind
+type InformationKind = (typeof INFORMATION_KINDS)[number];
+
+[interface] ItemAnalysis
+interface ItemAnalysis {
+    readonly id: string;
+    readonly facet: Facet;
+    readonly reason: FacetReason;
+    readonly via: string | null;
+}
+
+[interface] ItemField
+interface ItemField extends Required<ItemFieldInput> {
+}
+
+[interface] ItemFieldInput
+interface ItemFieldInput {
+    readonly id: string;
+    readonly dataType: DataType;
+    readonly importance: Importance;
+    readonly label: MessageCode;
+    readonly editable?: boolean;
+}
+
+[type] MessageCode
+type MessageCode = string;
+
+[interface] MinEmphasisConstraint
+interface MinEmphasisConstraint extends ConstraintBase<'min-emphasis'> {
+    readonly item: string;
+    readonly level: Emphasis;
+}
+
+[interface] NotAdjacentConstraint
+interface NotAdjacentConstraint extends ConstraintBase<'not-adjacent'> {
+    readonly actions: readonly [
+        string,
+        string
+    ];
+}
+
+[const] RISKS
+const RISKS: readonly [
+    "safe",
+    "reversible",
+    "destructive"
+]
+
+[type] Risk
+type Risk = (typeof RISKS)[number];
+
+[const] SHORTCUT_INTENTS
+const SHORTCUT_INTENTS: readonly [
+    "confirm",
+    "cancel",
+    "search",
+    "new",
+    "save",
+    "delete",
+    "print",
+    "hold",
+    "assign",
+    "adjust",
+    "export",
+    "refresh",
+    "open",
+    "help"
+]
+
+[const] STATE_KINDS
+const STATE_KINDS: readonly [
+    "ready",
+    "empty",
+    "loading",
+    "error",
+    "offline",
+    "partial"
+]
+
+[type] ShortcutIntent
+type ShortcutIntent = (typeof SHORTCUT_INTENTS)[number];
+
+[type] StateKind
+type StateKind = (typeof STATE_KINDS)[number];
+
+[const] TASK_ISSUE_TEXT
+const TASK_ISSUE_TEXT: {
+    readonly 'task.shape': {
+        readonly en: readonly [
+            "{path} must be {expected}.",
+            "Pass a task spec object; see the README of @hayzo/experience/task for the shape."
+        ];
+        readonly ar: readonly [
+            "القيمة في {path} يجب أن تكون {expected}.",
+            "يُمرَّر وصف المهمة كائنًا بالشكل المبيَّن في دليل الوحدة."
+        ];
+    };
+    readonly 'task.unknown-field': {
+        readonly en: readonly [
+            "{path} is not a field of a task spec.",
+            "Remove it or correct its spelling; a misspelt optional field would otherwise be ignored. Fields allowed here: {allowed}."
+        ];
+        readonly ar: readonly [
+            "الحقل {path} ليس من حقول وصف المهمة.",
+            "يُحذف الحقل أو يُصحَّح إملاؤه، وإلا أُهمل الحقل الاختياري المكتوب خطأً. الحقول المقبولة هنا: {allowed}."
+        ];
+    };
+    readonly 'task.empty': {
+        readonly en: readonly [
+            "{path} is empty.",
+            "A task needs at least one information item, one action and one state."
+        ];
+        readonly ar: readonly [
+            "القائمة {path} فارغة.",
+            "تحتاج المهمة إلى معلومة واحدة وإجراء واحد وحالة واحدة على الأقل."
+        ];
+    };
+    readonly 'task.id': {
+        readonly en: readonly [
+            "{path} is {value}, which is not a valid id.",
+            "Use lower-case words joined by hyphens (order-lines); a task id adds dots (pos.checkout)."
+        ];
+        readonly ar: readonly [
+            "المعرِّف {value} في {path} غير صالح.",
+            "يُكتب المعرِّف بحروف لاتينية صغيرة تفصلها شَرطة، مثل order-lines، ويُضاف إلى معرِّف المهمة نقطة، مثل pos.checkout."
+        ];
+    };
+    readonly 'task.version': {
+        readonly en: readonly [
+            "{path} is {value}, which is not a version.",
+            "Use major.minor.patch, for example 0.1.0."
+        ];
+        readonly ar: readonly [
+            "القيمة {value} في {path} ليست رقم إصدار.",
+            "يُكتب الإصدار على صورة ثلاثة أعداد تفصلها نقطتان، مثل 0.1.0."
+        ];
+    };
+    readonly 'task.label': {
+        readonly en: readonly [
+            "{path} is {value}, which is display text or malformed; labels are message codes.",
+            "Put the Arabic and English text in a message catalogue and write its code here, for example pos.checkout.total."
+        ];
+        readonly ar: readonly [
+            "القيمة {value} في {path} نص معروض أو رمز غير صالح، والتسميات هنا رموز رسائل.",
+            "يوضع النص العربي والإنجليزي في فهرس الرسائل ويُكتب هنا رمزه، مثل pos.checkout.total."
+        ];
+    };
+    readonly 'task.value': {
+        readonly en: readonly [
+            "{path} is {value}.",
+            "Use one of: {allowed}."
+        ];
+        readonly ar: readonly [
+            "القيمة {value} في {path} غير مقبولة.",
+            "القيم المقبولة: {allowed}."
+        ];
+    };
+    readonly 'task.duplicate-id': {
+        readonly en: readonly [
+            "{path} repeats the id {value}.",
+            "Give every information item, action, field, state and constraint its own id; items and actions share one namespace."
+        ];
+        readonly ar: readonly [
+            "المعرِّف {value} مكرَّر في {path}.",
+            "يأخذ كل عنصر معرِّفًا خاصًّا به، والمعلومات والإجراءات تتشاركان فضاء أسماء واحدًا."
+        ];
+    };
+    readonly 'task.unknown-reference': {
+        readonly en: readonly [
+            "{path} refers to {value}, which is not {expected} of this task.",
+            "Fix the id or add the missing entry."
+        ];
+        readonly ar: readonly [
+            "يشير {path} إلى {value}، وهو ليس {expected} في هذه المهمة.",
+            "يُصحَّح المعرِّف أو يُضاف العنصر الناقص."
+        ];
+    };
+    readonly 'task.self-reference': {
+        readonly en: readonly [
+            "{path} refers to its own item {value}.",
+            "Remove the reference; an item cannot depend on, summarise or feed itself."
+        ];
+        readonly ar: readonly [
+            "يشير {path} إلى العنصر نفسه {value}.",
+            "تُحذف الإشارة؛ فلا يعتمد العنصر على نفسه ولا يلخِّصها ولا يغذِّيها."
+        ];
+    };
+    readonly 'task.dependency-cycle': {
+        readonly en: readonly [
+            "dependsOn forms a cycle: {value}.",
+            "Break the cycle; dependencies must lead back to items that depend on nothing."
+        ];
+        readonly ar: readonly [
+            "علاقة الاعتماد تشكِّل حلقة: {value}.",
+            "تُكسر الحلقة؛ فسلسلة الاعتماد يجب أن تنتهي عند عناصر لا تعتمد على شيء."
+        ];
+    };
+    readonly 'task.summary-sources': {
+        readonly en: readonly [
+            "{path} is a summary that summarises nothing.",
+            "List the items it is computed from in summarises, or change its kind to value."
+        ];
+        readonly ar: readonly [
+            "العنصر في {path} ملخَّص لا يلخِّص شيئًا.",
+            "تُذكر في summarises العناصر التي يُحسب منها، أو يُغيَّر نوعه إلى value."
+        ];
+    };
+    readonly 'task.collection-only': {
+        readonly en: readonly [
+            "{path} is only allowed on a collection (and feeds must point at collections).",
+            "Remove it, or change the kind to collection."
+        ];
+        readonly ar: readonly [
+            "الحقل {path} لا يُقبل إلا في المجموعات، ولا يشير feeds إلا إلى مجموعات.",
+            "يُحذف الحقل أو يُغيَّر النوع إلى collection."
+        ];
+    };
+    readonly 'task.input-only': {
+        readonly en: readonly [
+            "{path} is only allowed on an input.",
+            "Remove capture, or change the kind to input."
+        ];
+        readonly ar: readonly [
+            "الحقل {path} لا يُقبل إلا في حقول الإدخال.",
+            "يُحذف capture أو يُغيَّر النوع إلى input."
+        ];
+    };
+    readonly 'task.cardinality': {
+        readonly en: readonly [
+            "{path} is {value}.",
+            "typical must be a positive integer and max, when given, an integer not below typical."
+        ];
+        readonly ar: readonly [
+            "القيمة {value} في {path} غير مقبولة.",
+            "يجب أن يكون typical عددًا صحيحًا موجبًا، وألّا يقل max عنه إن ذُكر."
+        ];
+    };
+    readonly 'task.primary-action': {
+        readonly en: readonly [
+            "The task has {value} primary actions.",
+            "Mark exactly one action as primary: the one that completes the task. Make the others secondary."
+        ];
+        readonly ar: readonly [
+            "عدد الإجراءات الأساسية في المهمة {value}.",
+            "يُجعل إجراء واحد فقط أساسيًّا، وهو الذي يُتم المهمة، وتُجعل البقية ثانوية."
+        ];
+    };
+    readonly 'task.intent-action': {
+        readonly en: readonly [
+            "intent.completedBy is {value}, which is not the primary action.",
+            "Point completedBy at the primary action, or make that action primary."
+        ];
+        readonly ar: readonly [
+            "القيمة {value} في intent.completedBy ليست الإجراء الأساسي.",
+            "يشير completedBy إلى الإجراء الأساسي، أو يُجعل ذلك الإجراء أساسيًّا."
+        ];
+    };
+    readonly 'task.destructive-unconfirmed': {
+        readonly en: readonly [
+            "{path} is destructive and has no confirmation.",
+            "Set confirmation to inline or explicit; if the action can be undone, its risk is reversible."
+        ];
+        readonly ar: readonly [
+            "الإجراء في {path} مُتلِف ولا تأكيد له.",
+            "يُضبط confirmation على inline أو explicit؛ وإن أمكن التراجع عن الإجراء فخطورته reversible."
+        ];
+    };
+    readonly 'task.shortcut-duplicate': {
+        readonly en: readonly [
+            "{path} reuses the shortcut intent {value}.",
+            "Give each action its own shortcut intent, or leave it out."
+        ];
+        readonly ar: readonly [
+            "غرض الاختصار {value} مكرَّر في {path}.",
+            "يأخذ كل إجراء غرض اختصار خاصًّا به، أو يُترك بلا اختصار."
+        ];
+    };
+    readonly 'task.initial-state': {
+        readonly en: readonly [
+            "initial is {value}, which is not a state of this task.",
+            "Set initial to the id of the state the task opens in."
+        ];
+        readonly ar: readonly [
+            "القيمة {value} في initial ليست حالة من حالات المهمة.",
+            "يُضبط initial على معرِّف الحالة التي تبدأ بها المهمة."
+        ];
+    };
+    readonly 'task.unreachable-state': {
+        readonly en: readonly [
+            "The state {value} cannot be reached from the initial state.",
+            "Add a transition that leads to it, or remove the state."
+        ];
+        readonly ar: readonly [
+            "لا يمكن الوصول إلى الحالة {value} من الحالة الأولى.",
+            "يُضاف انتقال يؤدي إليها أو تُحذف الحالة."
+        ];
+    };
+    readonly 'task.constraint': {
+        readonly en: readonly [
+            "{path} is not a usable constraint: {value}.",
+            "See the constraint kinds in the README of @hayzo/experience/task."
+        ];
+        readonly ar: readonly [
+            "القيد في {path} غير صالح: {value}.",
+            "تُراجع أنواع القيود في دليل الوحدة."
+        ];
+    };
+}
+
+[interface] TaskAnalysis
+interface TaskAnalysis {
+    readonly task: {
+        readonly id: string;
+        readonly version: string;
+    };
+    readonly primaryAction: string;
+    readonly items: readonly ItemAnalysis[];
+}
+
+[type] TaskConstraint
+type TaskConstraint = AlwaysVisibleConstraint | ActionReachConstraint | TogetherConstraint | BeforeConstraint | NotAdjacentConstraint | MinEmphasisConstraint | ActionAvailabilityConstraint;
+
+[interface] TaskInput
+interface TaskInput {
+    readonly id: string;
+    readonly version: string;
+    readonly intent: TaskIntent;
+    readonly information: readonly InformationItemInput[];
+    readonly actions: readonly ActionInput[];
+    readonly states: readonly TaskStateInput[];
+    readonly initial: string;
+    readonly transitions?: readonly Transition[];
+    readonly constraints?: readonly TaskConstraint[];
+}
+
+[interface] TaskIntent
+interface TaskIntent {
+    readonly goal: MessageCode;
+    readonly success: MessageCode;
+    readonly completedBy: string;
+}
+
+[type] TaskIssue
+type TaskIssue = Issue<TaskIssueCode>;
+
+[type] TaskIssueCode
+type TaskIssueCode = keyof typeof TASK_ISSUE_TEXT;
+
+[interface] TaskSpec
+interface TaskSpec {
+    readonly id: string;
+    readonly version: string;
+    readonly intent: TaskIntent;
+    readonly information: readonly InformationItem[];
+    readonly actions: readonly ActionSpec[];
+    readonly states: readonly TaskState[];
+    readonly initial: string;
+    readonly transitions: readonly Transition[];
+    readonly constraints: readonly TaskConstraint[];
+}
+
+[interface] TaskState
+interface TaskState extends Required<TaskStateInput> {
+}
+
+[interface] TaskStateInput
+interface TaskStateInput {
+    readonly id: string;
+    readonly kind: StateKind;
+    readonly label: MessageCode;
+    readonly unavailableActions?: readonly string[];
+    readonly hiddenInformation?: readonly string[];
+    readonly staleInformation?: readonly string[];
+}
+
+[interface] TogetherConstraint
+interface TogetherConstraint extends ConstraintBase<'together'> {
+    readonly items: readonly string[];
+}
+
+[interface] Transition
+interface Transition {
+    readonly from: string;
+    readonly to: string;
+    readonly on: TransitionTrigger;
+}
+
+[type] TransitionTrigger
+type TransitionTrigger = {
+    readonly action: string;
+} | {
+    readonly event: MessageCode;
+};
+
+[const] VOLATILITIES
+const VOLATILITIES: readonly [
+    "static",
+    "session",
+    "live"
+]
+
+[type] Volatility
+type Volatility = (typeof VOLATILITIES)[number];
+
+[function] analyseTask
+function analyseTask(task: TaskSpec): TaskAnalysis;
+
+[function] defineTask
+function defineTask(input: TaskInput): TaskSpec;
+
+[function] isDefinedTask
+function isDefinedTask(value: unknown): value is TaskSpec;
+
+[function] validateTask
+function validateTask(input: unknown): TaskIssue[];
+
+-- mentioned above, not exported --
+
+[interface] ConstraintBase
+interface ConstraintBase<K extends ConstraintKind> {
+    readonly kind: K;
+    readonly id: string;
+    readonly label: MessageCode;
+}
+
+[interface] Explained
+interface Explained {
+    readonly message: string;
+    readonly fix: string;
+}
+
+[interface] Issue
+interface Issue<Code extends string = string> {
+    readonly code: Code;
+    readonly path: string;
+    readonly message: string;
+    readonly fix: string;
+    readonly ar: Explained;
+}
+
+====================================================================================================
+@hayzo/experience/tasks   [experimental]   13 exports
+====================================================================================================
+
+[interface] MoneySample
+interface MoneySample {
+    readonly minor: number;
+    readonly currency: string;
+}
+
+[interface] ShiftCloseSample
+interface ShiftCloseSample {
+    readonly task: 'pos.shift-close';
+    readonly denominations: readonly {
+        readonly denomination: MoneySample;
+        readonly count: number;
+        readonly amount: MoneySample;
+    }[];
+    readonly expectedCash: MoneySample;
+    readonly countedCash: MoneySample;
+    readonly variance: MoneySample;
+}
+
+[const] TASKS
+const TASKS: Readonly<Record<TaskId, TaskSpec>>
+
+[const] TASK_IDS
+const TASK_IDS: readonly [
+    "pos.checkout",
+    "pos.shift-close",
+    "erp.customer-ledger"
+]
+
+[const] TASK_MESSAGES
+const TASK_MESSAGES: Readonly<Record<string, TaskMessage>>
+
+[type] TaskId
+type TaskId = (typeof TASK_IDS)[number];
+
+[interface] TaskMessage
+interface TaskMessage {
+    readonly ar: string;
+    readonly en: string;
+}
+
+[const] erpCustomerLedger
+const erpCustomerLedger: TaskSpec
+
+[function] labelOf
+function labelOf(code: string, locale?: 'ar' | 'en'): string | null;
+
+[function] messageCodesOf
+function messageCodesOf(task: TaskSpec): string[];
+
+[const] posCheckout
+const posCheckout: TaskSpec
+
+[const] posShiftClose
+const posShiftClose: TaskSpec
+
+[const] posShiftCloseSample
+const posShiftCloseSample: ShiftCloseSample
+
+-- mentioned above, not exported --
+
+[const] ACTION_IMPORTANCES
+const ACTION_IMPORTANCES: readonly [
+    "primary",
+    "secondary",
+    "tertiary"
+]
+
+[interface] ActionAvailabilityConstraint
+interface ActionAvailabilityConstraint extends ConstraintBase<'action-availability'> {
+    readonly action: string;
+    readonly state: string;
+    readonly available: boolean;
+}
+
+[type] ActionImportance
+type ActionImportance = (typeof ACTION_IMPORTANCES)[number];
+
+[interface] ActionReachConstraint
+interface ActionReachConstraint extends ConstraintBase<'action-reach'> {
+    readonly action: string;
+    readonly atMost: 'always' | 'one-step';
+}
+
+[interface] ActionSpec
+interface ActionSpec {
+    readonly id: string;
+    readonly label: MessageCode;
+    readonly importance: ActionImportance;
+    readonly frequency: Frequency;
+    readonly risk: Risk;
+    readonly needs: readonly string[];
+    readonly shortcut: ShortcutIntent | null;
+    readonly confirmation: Confirmation;
+}
+
+[interface] AlwaysVisibleConstraint
+interface AlwaysVisibleConstraint extends ConstraintBase<'always-visible'> {
+    readonly item: string;
+    readonly while?: readonly string[];
+}
+
+[interface] BeforeConstraint
+interface BeforeConstraint extends ConstraintBase<'before'> {
+    readonly first: string;
+    readonly then: string;
+}
+
+[const] CAPTURES
+const CAPTURES: readonly [
+    "type",
+    "scan",
+    "pick"
+]
+
+[const] CONFIRMATIONS
+const CONFIRMATIONS: readonly [
+    "none",
+    "inline",
+    "explicit"
+]
+
+[const] CONSTRAINT_KINDS
+const CONSTRAINT_KINDS: readonly [
+    "always-visible",
+    "action-reach",
+    "together",
+    "before",
+    "not-adjacent",
+    "min-emphasis",
+    "action-availability"
+]
+
+[type] Capture
+type Capture = (typeof CAPTURES)[number];
+
+[type] Confirmation
+type Confirmation = (typeof CONFIRMATIONS)[number];
+
+[interface] ConstraintBase
+interface ConstraintBase<K extends ConstraintKind> {
+    readonly kind: K;
+    readonly id: string;
+    readonly label: MessageCode;
+}
+
+[type] ConstraintKind
+type ConstraintKind = (typeof CONSTRAINT_KINDS)[number];
+
+[const] DATA_TYPES
+const DATA_TYPES: readonly [
+    "money",
+    "quantity",
+    "percent",
+    "text",
+    "date",
+    "datetime",
+    "identifier",
+    "phone",
+    "choice",
+    "boolean",
+    "record"
+]
+
+[type] DataType
+type DataType = (typeof DATA_TYPES)[number];
+
+[type] Emphasis
+type Emphasis = 0 | 1 | 2 | 3 | 4;
+
+[const] FREQUENCIES
+const FREQUENCIES: readonly [
+    "every-time",
+    "often",
+    "rare"
+]
+
+[type] Frequency
+type Frequency = (typeof FREQUENCIES)[number];
+
+[const] IMPORTANCES
+const IMPORTANCES: readonly [
+    "critical",
+    "primary",
+    "secondary",
+    "tertiary"
+]
+
+[const] INFORMATION_KINDS
+const INFORMATION_KINDS: readonly [
+    "value",
+    "collection",
+    "status",
+    "input",
+    "summary"
+]
+
+[type] Importance
+type Importance = (typeof IMPORTANCES)[number];
+
+[interface] InformationItem
+interface InformationItem {
+    readonly id: string;
+    readonly kind: InformationKind;
+    readonly dataType: DataType;
+    readonly importance: Importance;
+    readonly volatility: Volatility;
+    readonly label: MessageCode;
+    readonly group: string | null;
+    readonly dependsOn: readonly string[];
+    readonly summarises: readonly string[];
+    readonly feeds: readonly string[];
+    readonly cardinality: {
+        readonly typical: number;
+        readonly max: number | null;
+    } | null;
+    readonly fields: readonly ItemField[];
+    readonly capture: readonly Capture[];
+}
+
+[type] InformationKind
+type InformationKind = (typeof INFORMATION_KINDS)[number];
+
+[interface] ItemField
+interface ItemField extends Required<ItemFieldInput> {
+}
+
+[interface] ItemFieldInput
+interface ItemFieldInput {
+    readonly id: string;
+    readonly dataType: DataType;
+    readonly importance: Importance;
+    readonly label: MessageCode;
+    readonly editable?: boolean;
+}
+
+[type] MessageCode
+type MessageCode = string;
+
+[interface] MinEmphasisConstraint
+interface MinEmphasisConstraint extends ConstraintBase<'min-emphasis'> {
+    readonly item: string;
+    readonly level: Emphasis;
+}
+
+[interface] NotAdjacentConstraint
+interface NotAdjacentConstraint extends ConstraintBase<'not-adjacent'> {
+    readonly actions: readonly [
+        string,
+        string
+    ];
+}
+
+[const] RISKS
+const RISKS: readonly [
+    "safe",
+    "reversible",
+    "destructive"
+]
+
+[type] Risk
+type Risk = (typeof RISKS)[number];
+
+[const] SHORTCUT_INTENTS
+const SHORTCUT_INTENTS: readonly [
+    "confirm",
+    "cancel",
+    "search",
+    "new",
+    "save",
+    "delete",
+    "print",
+    "hold",
+    "assign",
+    "adjust",
+    "export",
+    "refresh",
+    "open",
+    "help"
+]
+
+[const] STATE_KINDS
+const STATE_KINDS: readonly [
+    "ready",
+    "empty",
+    "loading",
+    "error",
+    "offline",
+    "partial"
+]
+
+[type] ShortcutIntent
+type ShortcutIntent = (typeof SHORTCUT_INTENTS)[number];
+
+[type] StateKind
+type StateKind = (typeof STATE_KINDS)[number];
+
+[type] TaskConstraint
+type TaskConstraint = AlwaysVisibleConstraint | ActionReachConstraint | TogetherConstraint | BeforeConstraint | NotAdjacentConstraint | MinEmphasisConstraint | ActionAvailabilityConstraint;
+
+[interface] TaskIntent
+interface TaskIntent {
+    readonly goal: MessageCode;
+    readonly success: MessageCode;
+    readonly completedBy: string;
+}
+
+[interface] TaskSpec
+interface TaskSpec {
+    readonly id: string;
+    readonly version: string;
+    readonly intent: TaskIntent;
+    readonly information: readonly InformationItem[];
+    readonly actions: readonly ActionSpec[];
+    readonly states: readonly TaskState[];
+    readonly initial: string;
+    readonly transitions: readonly Transition[];
+    readonly constraints: readonly TaskConstraint[];
+}
+
+[interface] TaskState
+interface TaskState extends Required<TaskStateInput> {
+}
+
+[interface] TaskStateInput
+interface TaskStateInput {
+    readonly id: string;
+    readonly kind: StateKind;
+    readonly label: MessageCode;
+    readonly unavailableActions?: readonly string[];
+    readonly hiddenInformation?: readonly string[];
+    readonly staleInformation?: readonly string[];
+}
+
+[interface] TogetherConstraint
+interface TogetherConstraint extends ConstraintBase<'together'> {
+    readonly items: readonly string[];
+}
+
+[interface] Transition
+interface Transition {
+    readonly from: string;
+    readonly to: string;
+    readonly on: TransitionTrigger;
+}
+
+[type] TransitionTrigger
+type TransitionTrigger = {
+    readonly action: string;
+} | {
+    readonly event: MessageCode;
+};
+
+[const] VOLATILITIES
+const VOLATILITIES: readonly [
+    "static",
+    "session",
+    "live"
+]
+
+[type] Volatility
+type Volatility = (typeof VOLATILITIES)[number];

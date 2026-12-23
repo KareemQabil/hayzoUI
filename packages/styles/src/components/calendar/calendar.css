@@ -1,0 +1,209 @@
+/*
+ * Recipe: calendar (S3). Reads only --hz-component-calendar-* tokens.
+ * Anatomy: [data-hz=calendar] > [data-slot=switcher] ([data-slot=switch]) · [data-slot=navigation] ([data-slot=page]
+ *          [data-slot=page-icon] [data-slot=heading] [data-slot=select] [data-slot=select-icon]) · [data-slot=secondary-heading]
+ *          · [data-slot=weeks] > [data-slot=grid] ([data-slot=weekday] [data-slot=day] [data-slot=day-number]
+ *          [data-slot=secondary-day]) · [data-slot=hint] · [data-slot=notice]
+ * Modes: data-mode (single|range). Days: [data-selected] [data-in-range] [data-range-start] [data-range-end]
+ *          [data-range-anchor] [data-today] [data-weekend] [data-disabled] [data-unavailable] [data-outside].
+ * No state is colour alone: today has a bar, an unavailable day is struck through, and forced colours keep the
+ * selection and the range visible. Logical properties only.
+ */
+@layer hayzo {
+  [data-hz='calendar'] {
+    --_cell: max(var(--hz-component-calendar-cell-size), var(--hz-component-calendar-target-min));
+    --_row: var(--_cell);
+    --_ring: var(--hz-component-calendar-focus-width) solid var(--hz-component-calendar-focus-color);
+
+    display: grid;
+    justify-items: stretch;
+    gap: var(--hz-component-calendar-gap);
+    box-sizing: border-box;
+    inline-size: calc(var(--_cell) * 7);
+    /* Compact cells can be narrower together than a long month name with its two buttons. */
+    min-inline-size: min-content;
+    max-inline-size: 100%;
+    font-family: var(--hz-component-calendar-font-family);
+    font-size: var(--hz-component-calendar-font-size);
+    line-height: 1.75;
+    color: var(--hz-component-calendar-foreground);
+  }
+  /* A second number under the day needs a second line. */
+  [data-hz='calendar'][data-dual] { --_row: calc(var(--_cell) + 1.1em); }
+
+  /* ---------- Calendar switcher ---------- */
+  [data-hz='calendar'] [data-slot='switcher'] {
+    display: flex;
+    border: var(--hz-component-calendar-border-width) solid var(--hz-component-calendar-border-color);
+    border-radius: var(--hz-component-calendar-radius);
+  }
+  [data-hz='calendar'] [data-slot='switch'] {
+    flex: 1;
+    min-block-size: var(--_cell);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--hz-component-calendar-radius) - var(--hz-component-calendar-border-width));
+    background: transparent;
+    font: inherit;
+    font-size: var(--hz-component-calendar-small-size);
+    color: var(--hz-component-calendar-foreground);
+    cursor: pointer;
+  }
+  [data-hz='calendar'] [data-slot='switch'][aria-pressed='true'] {
+    background: var(--hz-component-calendar-accent);
+    color: var(--hz-component-calendar-on-accent);
+  }
+
+  /* ---------- Header ---------- */
+  [data-hz='calendar'] [data-slot='navigation'] { display: flex; align-items: center; justify-content: space-between; }
+  [data-hz='calendar'] [data-slot='heading'] { display: flex; align-items: center; min-inline-size: 0; }
+  [data-hz='calendar'] [data-slot='page'] {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--_cell);
+    block-size: var(--_cell);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--hz-component-calendar-radius);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  [data-hz='calendar'] [data-slot='page'][aria-disabled] { opacity: var(--hz-component-calendar-disabled-opacity); cursor: not-allowed; }
+  [data-hz='calendar'] [data-slot='page-icon'] { inline-size: 1.25em; block-size: 1.25em; }
+  [data-hz='calendar'] [data-slot='select'] { position: relative; display: inline-flex; align-items: center; min-inline-size: 0; }
+  [data-hz='calendar'] [data-slot='select'] select {
+    appearance: none;
+    field-sizing: content;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: var(--_cell);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: 0.3em 1.15em;
+    border: 0;
+    border-radius: var(--hz-component-calendar-radius);
+    background: transparent;
+    font: inherit;
+    font-weight: var(--hz-component-calendar-title-weight);
+    color: inherit;
+    cursor: pointer;
+  }
+  /* The open list is drawn by the platform on its own surface. */
+  [data-hz='calendar'] [data-slot='select'] option { font-weight: 400; }
+  [data-hz='calendar'] [data-slot='select-icon'] { position: absolute; inset-inline-end: 0.2em; inline-size: 0.8em; block-size: 0.8em; pointer-events: none; }
+  [data-hz='calendar'] [data-slot='secondary-heading'] {
+    margin: 0;
+    font-size: var(--hz-component-calendar-small-size);
+    color: var(--hz-component-calendar-muted);
+    text-align: center;
+  }
+
+  /* ---------- Grid ---------- */
+  /* Always room for six weeks, so the buttons above and below never move while months go by. */
+  [data-hz='calendar'] [data-slot='weeks'] { min-block-size: calc(var(--_cell) + (var(--_row) + 2px) * 6 + 2px); }
+  [data-hz='calendar'] [data-slot='grid'] { inline-size: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 2px; }
+  [data-hz='calendar'] [data-slot='weekday'] {
+    block-size: calc(var(--_cell) - 2px);
+    padding: 0;
+    font-size: var(--hz-component-calendar-small-size);
+    font-weight: 400;
+    text-align: center;
+    color: var(--hz-component-calendar-muted);
+  }
+  [data-hz='calendar'] [data-slot='day'] {
+    position: relative;
+    box-sizing: border-box;
+    block-size: var(--_row);
+    padding: 0;
+    line-height: 1.25;
+    text-align: center;
+    vertical-align: middle;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    border-radius: var(--hz-component-calendar-radius);
+    transition: background-color var(--hz-component-calendar-transition-duration) var(--hz-component-calendar-transition-easing);
+  }
+  [data-hz='calendar'] [data-slot='day'][data-outside] { cursor: default; }
+  [data-hz='calendar'] [data-slot='day-number'],
+  [data-hz='calendar'] [data-slot='secondary-day'] { display: block; }
+  [data-hz='calendar'] [data-slot='secondary-day'] { font-size: 0.75em; color: var(--hz-component-calendar-muted); }
+  [data-hz='calendar'] [data-slot='day'][data-weekend] { color: var(--hz-component-calendar-muted); }
+
+  [data-hz='calendar'] [data-slot='day'][data-today]::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 2px;
+    inset-inline: 30%;
+    border-block-end: 2px solid var(--hz-component-calendar-accent);
+  }
+
+  @media (hover: hover) {
+    [data-hz='calendar'] [data-slot='page']:hover:not([aria-disabled]),
+    [data-hz='calendar'] [data-slot='switch']:hover:not(:disabled):not([aria-pressed='true']),
+    [data-hz='calendar'] [data-slot='select'] select:hover:not(:disabled) { background: var(--hz-component-calendar-background-hover); }
+    [data-hz='calendar']:not([data-readonly]) [data-slot='day'][data-date]:hover:not([aria-disabled]):not([data-in-range]) { background: var(--hz-component-calendar-background-hover); }
+  }
+
+  /* The band of a range is continuous; only its two ends are rounded, on their own side of the line. */
+  [data-hz='calendar'] [data-slot='day'][data-in-range] {
+    border-radius: 0;
+    background: var(--hz-component-calendar-range-background);
+    color: var(--hz-component-calendar-foreground);
+  }
+  [data-hz='calendar'] [data-slot='day'][data-range-start] {
+    border-start-start-radius: var(--hz-component-calendar-radius);
+    border-end-start-radius: var(--hz-component-calendar-radius);
+  }
+  [data-hz='calendar'] [data-slot='day'][data-range-end] {
+    border-start-end-radius: var(--hz-component-calendar-radius);
+    border-end-end-radius: var(--hz-component-calendar-radius);
+  }
+  [data-hz='calendar'] [data-slot='day'][data-selected] {
+    background: var(--hz-component-calendar-accent);
+    color: var(--hz-component-calendar-on-accent);
+  }
+  [data-hz='calendar'] [data-slot='day'][data-selected] [data-slot='secondary-day'] { color: inherit; }
+  [data-hz='calendar'] [data-slot='day'][data-selected]::after { border-color: currentColor; }
+
+  [data-hz='calendar'] [data-slot='day'][data-disabled],
+  [data-hz='calendar'] [data-slot='day'][data-unavailable] { opacity: var(--hz-component-calendar-disabled-opacity); cursor: not-allowed; }
+  [data-hz='calendar'] [data-slot='day'][data-unavailable] [data-slot='day-number'] { text-decoration: line-through; }
+  [data-hz='calendar'][data-readonly] [data-slot='day'] { cursor: default; }
+  [data-hz='calendar'][data-disabled] { opacity: var(--hz-component-calendar-disabled-opacity); }
+  [data-hz='calendar'][data-disabled] :is([data-slot='day'], [data-slot='page'], [data-slot='switch'], select) { opacity: 1; cursor: not-allowed; }
+
+  [data-hz='calendar'] :is([data-slot='day'], [data-slot='page'], [data-slot='switch'], select):focus-visible {
+    z-index: 1;
+    outline: var(--_ring);
+    outline-offset: 1px;
+  }
+
+  [data-hz='calendar'] [data-slot='hint'],
+  [data-hz='calendar'] [data-slot='notice'] {
+    margin: 0;
+    font-size: var(--hz-component-calendar-small-size);
+    line-height: 1.9;
+    color: var(--hz-component-calendar-muted);
+  }
+
+  /* Windows high contrast drops author backgrounds: the selection and the range are redrawn in system colours. */
+  @media (forced-colors: active) {
+    [data-hz='calendar'] [data-slot='day'][data-in-range] { border-block: 2px solid Highlight; }
+    [data-hz='calendar'] [data-slot='day'][data-selected],
+    [data-hz='calendar'] [data-slot='switch'][aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    [data-hz='calendar'] [data-slot='day'][data-selected] [data-slot='secondary-day'] { color: HighlightText; }
+    [data-hz='calendar'] [data-slot='day']:is([data-disabled], [data-unavailable]) { opacity: 1; color: GrayText; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-hz='calendar'] [data-slot='day'] { transition: none; }
+  }
+  [data-motion='reduced'] [data-hz='calendar'] [data-slot='day'] { transition: none; }
+}

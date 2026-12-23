@@ -13,7 +13,8 @@
  *   data-hz-experience      — the style key; also the selector of the stylesheet form (`experienceCss`)
  *   data-hz-layers          — the exact layers, for evidence
  *   data-hz-paint           — present when the scope paints its own canvas and text colour (default: dark only)
- *   style                   — the resolved CSS custom properties, and nothing else (inline delivery)
+ *   style                   — the CSS custom properties that differ between experiences, and nothing else (inline
+ *                             delivery). Component tokens are constant aliases: one shared rule holds them (`componentAliasCss`)
  *
  * `color-scheme` and the paint are attribute rules (`EXPERIENCE_BASE_CSS`), rendered once as a hoisted, de-duplicated
  * `<style href precedence>` in inline delivery and included in `experienceCss` for stylesheet delivery. Being
@@ -29,6 +30,7 @@ import type { ExperienceContext } from '@hayzo/tokens/foundations'
 import {
   DEFAULT_SELECTION,
   EXPERIENCE_BASE_CSS,
+  componentAliasCss,
   mergeSelection,
   resolveExperienceStyle,
   selectionKey,
@@ -62,6 +64,11 @@ interface ScopeState {
 }
 
 const ExperienceContextReact = createContext<ScopeState | null>(null)
+
+/** `useExperience()` for a hook that also works without a scope: null instead of an error outside one. */
+export function useOptionalExperience(): ExperienceValue | null {
+  return useContext(ExperienceContextReact)?.value ?? null
+}
 
 /** The resolved context of the nearest scope. Components read locale and direction here, never from props. */
 export function useExperience(): ExperienceValue {
@@ -186,12 +193,13 @@ function Scope({ experience, delivery, paint, hostStyle, children, ref, ...rest 
   // Only custom properties are written inline (so a portal that copies `--*` copies everything). `color-scheme` and
   // paint come from attribute rules; stylesheet delivery writes nothing: the host's experienceCss supplies it all.
   const inline = useMemo<CSSProperties | undefined>(
-    () => (delivery === 'stylesheet' ? hostStyle : { ...(experience.variables as CSSProperties), ...hostStyle }),
+    () => (delivery === 'stylesheet' ? hostStyle : { ...(experience.scopeVariables as CSSProperties), ...hostStyle }),
     [experience, delivery, hostStyle],
   )
   return (
     <>
       {delivery === 'inline' ? <style href="hayzo-experience-base" precedence="hayzo">{EXPERIENCE_BASE_CSS}</style> : null}
+      {delivery === 'inline' ? <style href="hayzo-component-aliases" precedence="hayzo">{componentAliasCss()}</style> : null}
       <div
         {...rest}
         ref={ref}

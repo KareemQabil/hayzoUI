@@ -5,7 +5,7 @@
 //   hayzo-audit-disable-file HZ-ICO-001 -- reason
 //   hayzo-audit-disable HZ-NUM … hayzo-audit-enable
 //
-// A selector is a rule id, an area (`HZ-CSS`) or `all`.
+// A selector is a rule id, an area (`HZ-CSS`) or `all`. Selectors come first; any other word starts the reason.
 import { expandRuleSelector, RULES } from './rules.ts'
 
 export interface Suppressions {
@@ -23,6 +23,9 @@ interface Directive {
 const DIRECTIVE = /hayzo-audit-(disable-next-line|disable-line|disable-file|disable|enable)\b([^\n]*)/g
 const NONE: Suppressions = { check: () => ({ suppressed: false, hasReason: false }) }
 
+/** `HZ-CSS-001` or the area `HZ-CSS`. Ordinary words are never selectors. */
+const SELECTOR = /^HZ-[A-Za-z]+(?:-\d+)?$/i
+
 function parseSelectors(rest: string): { rules: Set<string>; hasReason: boolean } {
   let text = rest.replace(/\*\/.*$|-->.*$/, '')
   let hasReason = false
@@ -33,10 +36,21 @@ function parseSelectors(rest: string): { rules: Set<string>; hasReason: boolean 
   }
   const rules = new Set<string>()
   const tokens = text.split(/[\s,]+/).filter(Boolean)
-  if (tokens.length === 0 || tokens.some((t) => t === 'all' || t === '*')) {
+  // No selector at all, or `all` / `*` in first place, means every rule.
+  if (tokens.length === 0 || tokens[0] === 'all' || tokens[0] === '*') {
     for (const r of RULES) rules.add(r.id)
-  } else {
-    for (const t of tokens) for (const id of expandRuleSelector(t.replace(/[}*/]+$/, ''))) rules.add(id)
+    if (tokens.length > 1) hasReason = true
+    return { rules, hasReason }
+  }
+  for (const raw of tokens) {
+    const t = raw.replace(/[}*/]+$/, '')
+    // The first word that is not a selector starts a reason written without `--`: "HZ-TW-001 legacy css" names one
+    // rule, and the words "css" or "all" in that sentence must not widen the suppression.
+    if (!SELECTOR.test(t)) {
+      hasReason = true
+      break
+    }
+    for (const id of expandRuleSelector(t)) rules.add(id)
   }
   return { rules, hasReason }
 }

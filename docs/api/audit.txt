@@ -1,0 +1,271 @@
+@hayzo/audit — public API. Generated from the built .d.ts by scripts/checks/api.mjs; do not edit.
+After an intended change: node scripts/release/build.mjs && node scripts/checks/api.mjs --update
+
+====================================================================================================
+@hayzo/audit   [alpha]   45 exports
+====================================================================================================
+
+[interface] AuditConfig
+interface AuditConfig {
+    include?: string[];
+    exclude?: string[];
+    rules?: Record<string, 'off' | Severity>;
+    failOn?: Severity | 'never';
+    lang?: Lang;
+    baseline?: string;
+    includeTests?: boolean;
+    thresholds?: {
+        minLineHeight?: number;
+        maxFileBytes?: number;
+    };
+    arabicFonts?: string[];
+}
+
+[class] AuditError
+class AuditError extends Error {
+    readonly code: AuditErrorCode;
+    readonly messages: Bilingual;
+    readonly fix: Bilingual;
+    constructor(code: AuditErrorCode, messages: Bilingual, fix: Bilingual);
+}
+
+[type] AuditErrorCode
+type AuditErrorCode = 'HZA-E001' | 'HZA-E002' | 'HZA-E003' | 'HZA-E004' | 'HZA-E005' | 'HZA-E006' | 'HZA-E007';
+
+[interface] AuditOptions
+interface AuditOptions {
+    root?: string;
+    rules?: readonly string[];
+    ignore?: readonly string[];
+    config?: string | false;
+    baseline?: string | false;
+    jsMode?: JsModeOption;
+    includeTests?: boolean;
+    exclude?: readonly string[];
+    files?: Readonly<Record<string, string>>;
+}
+
+[interface] AuditResult
+interface AuditResult {
+    readonly findings: readonly Finding[];
+    readonly baselined: readonly Finding[];
+    readonly summary: AuditSummary;
+    readonly root: string;
+    readonly js: {
+        readonly mode: JsMode;
+        readonly typescriptVersion: string | null;
+        readonly resolvedFrom: 'project' | 'tool' | null;
+    };
+    readonly skipped: readonly {
+        readonly file: string;
+        readonly reason: string;
+    }[];
+    readonly tailwindMajor: number | null;
+}
+
+[interface] AuditSummary
+interface AuditSummary {
+    readonly filesScanned: number;
+    readonly filesWithFindings: number;
+    readonly filesByKind: {
+        readonly css: number;
+        readonly js: number;
+        readonly markup: number;
+    };
+    readonly total: number;
+    readonly bySeverity: Readonly<Record<Severity, number>>;
+    readonly byConfidence: Readonly<Record<Confidence, number>>;
+    readonly byRule: Readonly<Record<string, number>>;
+    readonly fixable: number;
+    readonly suppressed: number;
+    readonly suppressedWithoutReason: number;
+    readonly baselined: number;
+    readonly heuristicScore: number;
+    readonly durationMs: number;
+}
+
+[interface] BaselineFile
+interface BaselineFile {
+    readonly version: 1;
+    readonly tool: '@hayzo/audit';
+    readonly findings: Record<string, Record<string, string[]>>;
+}
+
+[interface] Bilingual
+interface Bilingual {
+    readonly ar: string;
+    readonly en: string;
+}
+
+[interface] CliIo
+interface CliIo {
+    stdout: (text: string) => void;
+    stderr: (text: string) => void;
+    isTTY?: boolean;
+    env?: Readonly<Record<string, string | undefined>>;
+}
+
+[type] Confidence
+type Confidence = 'certain' | 'likely' | 'review';
+
+[interface] Finding
+interface Finding {
+    readonly ruleId: string;
+    readonly severity: Severity;
+    readonly confidence: Confidence;
+    readonly file: string;
+    readonly line: number;
+    readonly column: number;
+    readonly endLine: number;
+    readonly endColumn: number;
+    readonly message: Bilingual;
+    readonly match: string;
+    readonly suggestion?: string;
+    readonly note?: Bilingual;
+    readonly snippet: string;
+    readonly snippetStart?: number;
+    readonly fix?: TextEdit;
+    readonly fingerprint: string;
+    readonly baselined: boolean;
+}
+
+[interface] FixOptions
+interface FixOptions extends AuditOptions {
+    dryRun?: boolean;
+}
+
+[interface] FixResult
+interface FixResult {
+    readonly files: readonly FixedFile[];
+    readonly totalEdits: number;
+    readonly diff: string;
+    readonly written: boolean;
+}
+
+[interface] FixedFile
+interface FixedFile {
+    readonly file: string;
+    readonly edits: number;
+    readonly before: string;
+    readonly after: string;
+}
+
+[type] JsMode
+type JsMode = 'typescript-ast' | 'regex-fallback';
+
+[type] JsModeOption
+type JsModeOption = 'auto' | 'ast' | 'regex';
+
+[type] Lang
+type Lang = 'ar' | 'en';
+
+[const] RULES
+const RULES: readonly Rule[]
+
+[interface] Rule
+interface Rule {
+    readonly id: string;
+    readonly area: RuleArea;
+    readonly severity: Severity;
+    readonly confidence: Confidence;
+    readonly fixable: boolean;
+    readonly title: Bilingual;
+    readonly reason: Bilingual;
+    readonly fix: Bilingual;
+    readonly example: {
+        readonly bad: string;
+        readonly good: string;
+    };
+}
+
+[type] RuleArea
+type RuleArea = 'CSS' | 'TW' | 'STY' | 'NUM' | 'FMT' | 'DATE' | 'TXT' | 'DIR' | 'ICO' | 'SRC';
+
+[interface] SarifOptions
+interface SarifOptions {
+    lang?: Lang;
+}
+
+[type] Severity
+type Severity = 'error' | 'warning' | 'info';
+
+[interface] TextEdit
+interface TextEdit {
+    readonly start: number;
+    readonly end: number;
+    readonly text: string;
+}
+
+[interface] TextReportOptions
+interface TextReportOptions {
+    lang?: Lang;
+    color?: boolean;
+    maxPerRule?: number;
+    quiet?: boolean;
+}
+
+[const] VERSION
+const VERSION: string
+
+[function] applyEdits
+function applyEdits(text: string, edits: readonly TextEdit[]): {
+    text: string;
+    applied: number;
+};
+
+[function] audit
+function audit(paths?: string | readonly string[], options?: AuditOptions): AuditResult;
+
+[function] buildBaseline
+function buildBaseline(findings: readonly Finding[]): BaselineFile;
+
+[function] expandRuleSelector
+function expandRuleSelector(selector: string): string[];
+
+[function] fix
+function fix(paths?: string | readonly string[], options?: FixOptions): FixResult;
+
+[function] formatJson
+function formatJson(result: AuditResult): string;
+
+[function] formatSarif
+function formatSarif(result: AuditResult, options?: SarifOptions): string;
+
+[function] formatText
+function formatText(result: AuditResult, options?: TextReportOptions): string;
+
+[function] getRule
+function getRule(id: string): Rule;
+
+[function] hasRule
+function hasRule(id: string): boolean;
+
+[function] heuristicScore
+function heuristicScore(findings: readonly Finding[], filesScanned: number): number;
+
+[function] isAuditError
+function isAuditError(e: unknown): e is AuditError;
+
+[function] lineDiff
+function lineDiff(file: string, before: string, after: string): string;
+
+[function] loadBaseline
+function loadBaseline(file: string): Set<string>;
+
+[function] main
+function main(argv: readonly string[], io?: CliIo): number;
+
+[function] renderRuleExplanation
+function renderRuleExplanation(id: string, lang: Lang): string;
+
+[function] renderRulesMarkdown
+function renderRulesMarkdown(lang: Lang): string;
+
+[function] renderRulesText
+function renderRulesText(lang: Lang): string;
+
+[function] toSarif
+function toSarif(result: AuditResult, options?: SarifOptions): Record<string, unknown>;
+
+[function] writeBaseline
+function writeBaseline(file: string, findings: readonly Finding[]): number;

@@ -1,0 +1,156 @@
+/*
+ * Recipe: text primitives (S3). Reads only --hz-component-text-* tokens.
+ * Roots: [data-hz=text] [data-hz=heading]            styled text
+ *        [data-hz=auto-text] [data-hz=highlight]     inherit everything; direction and marks only
+ *        [data-hz=ltr-island] [data-hz=kbd]
+ *        [data-hz=num] [data-hz=amount-text] [data-hz=date-text] [data-hz=counted]   inherit; digits line up
+ *
+ * Alignment. Text whose script differs from the interface carries its own `dir`, so its punctuation and its ellipsis
+ * land at its own end. `match-parent` then resolves start/end against the PARENT's direction: the line stays on the
+ * interface's side, and a centred parent still centres it. With data-align=content the inherited `start` follows the
+ * text's own direction.
+ *
+ * Line heights (safeLineHeight over the three interface families, IBM Plex Sans Arabic, Noto Naskh Arabic, Readex Pro):
+ *   1.75  one clipped line without tashkeel (max 1.75); also clears a paragraph (max 1.52)
+ *   1.6   a heading paragraph without tashkeel (max 1.52)
+ *   1.92  a paragraph with occasional marks (max 1.91)
+ *   2.45  a fully vocalised paragraph (max 2.44)
+ *   2.52  one clipped line with any marks (max 2.52)
+ * TX-41 recomputes them. Cascade: everything is inside `@layer hayzo` (order declared in recipes/layer.css).
+ */
+@layer hayzo {
+  [data-hz='text'],
+  [data-hz='heading'] {
+    --_size: var(--hz-component-text-font-size-md);
+    --_leading: 1.75;
+    --_overhang: 0px;
+    --_color: var(--hz-component-text-color-neutral);
+    --_weight: normal;
+
+    margin: 0;
+    padding: 0;
+    color: var(--_color);
+    font-family: var(--hz-component-text-font-family);
+    font-size: var(--_size);
+    font-weight: var(--_weight);
+    line-height: var(--_leading);
+    overflow-wrap: break-word;
+  }
+  [data-hz='text'][data-align='ui'],
+  [data-hz='heading'][data-align='ui'],
+  [data-hz='auto-text'][data-align='ui'] {
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
+
+  [data-hz='text'][data-size='sm'] { --_size: var(--hz-component-text-font-size-sm); }
+  [data-hz='text'][data-size='lg'] { --_size: var(--hz-component-text-font-size-lg); }
+  [data-hz='heading'] { --_leading: 1.6; --_scale: 1; --_size: calc(var(--hz-component-text-heading-size) * var(--_scale)); text-wrap: balance; }
+  [data-hz='heading'][data-size='md'] { --_scale: 1.25; }
+  [data-hz='heading'][data-size='lg'] { --_scale: 1.6; }
+
+  [data-hz='text'][data-weight='medium'],
+  [data-hz='heading'][data-weight='medium'] { --_weight: var(--hz-component-text-weight-medium); }
+  [data-hz='text'][data-weight='strong'],
+  [data-hz='heading'][data-weight='strong'] { --_weight: var(--hz-component-text-weight-strong); }
+
+  [data-hz='text'][data-tone='muted'],
+  [data-hz='heading'][data-tone='muted'] { --_color: var(--hz-component-text-color-muted); }
+  [data-hz='text'][data-tone='accent'],
+  [data-hz='heading'][data-tone='accent'] { --_color: var(--hz-component-text-color-accent); }
+  [data-hz='text'][data-tone='danger'],
+  [data-hz='heading'][data-tone='danger'] { --_color: var(--hz-component-text-color-danger); }
+
+  [data-hz='text'][data-tashkeel='some'],
+  [data-hz='heading'][data-tashkeel='some'] { --_leading: 1.92; }
+  [data-hz='text'][data-tashkeel='full'],
+  [data-hz='heading'][data-tashkeel='full'] { --_leading: 2.45; }
+
+  /* One line. Clip on the inline axis only: the block axis stays open, so tashkeel and deep bowls are never cut. */
+  [data-hz='text'][data-truncate='line'],
+  [data-hz='heading'][data-truncate='line'] {
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: clip;
+    overflow-y: visible;
+    text-overflow: ellipsis;
+    text-wrap: nowrap;
+    white-space: nowrap;
+  }
+  [data-hz='text'][data-truncate='line']:is(span, strong, em, small, label) { display: inline-block; }
+
+  /* Several lines. This one has to clip both axes, so each line box is tall enough to hold its own ink.
+     --_overhang: an English paragraph aligned to the right ends at the right edge, and the browser draws its ellipsis
+     after it, where this clip would hide it. The box then grows by one em over the margin; the text does not move. */
+  [data-hz='text'][data-truncate='lines'],
+  [data-hz='heading'][data-truncate='lines'] {
+    --_leading: 1.75;
+    display: -webkit-box;
+    box-sizing: border-box;
+    max-inline-size: calc(100% + var(--_overhang));
+    margin-inline-end: calc(var(--_overhang) * -1);
+    padding-inline-end: var(--_overhang);
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--_lines);
+  }
+  [data-hz='text'][data-truncate='lines'][data-tashkeel],
+  [data-hz='heading'][data-truncate='lines'][data-tashkeel] { --_leading: 2.52; }
+
+  /* Cut to a number of characters: the full text is there for assistive technology, positioned inside the root. */
+  [data-hz='text'][data-truncate='characters'],
+  [data-hz='heading'][data-truncate='characters'] { position: relative; }
+
+  /* Everything below sits inside someone else's text and inherits its font, size and colour. */
+  [data-hz='auto-text'],
+  [data-hz='highlight'],
+  [data-hz='ltr-island'],
+  [data-hz='kbd'],
+  [data-hz='num'],
+  [data-hz='amount-text'],
+  [data-hz='date-text'],
+  [data-hz='counted'] { unicode-bidi: isolate; }
+  [data-hz='num'],
+  [data-hz='amount-text'],
+  [data-hz='date-text'],
+  [data-hz='counted'] { font-variant-numeric: tabular-nums; }
+  [data-hz='num'],
+  [data-hz='amount-text'] { white-space: nowrap; }
+
+  [data-hz='ltr-island'] { white-space: nowrap; }
+  [data-hz='ltr-island'][data-wrap] { white-space: normal; overflow-wrap: anywhere; }
+  [data-hz='ltr-island'][data-mono] { font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace; font-size: 0.94em; }
+
+  /* A mark changes colour and draws a line under the text. No padding, border, font or weight: any of them inside an
+     Arabic word breaks the joining of its letters. */
+  [data-hz='highlight'] [data-slot='mark'] {
+    margin: 0;
+    padding: 0;
+    color: var(--hz-component-text-mark-color);
+    background: var(--hz-component-text-mark-background);
+    box-shadow: 0 var(--hz-component-text-mark-line-width) 0 var(--hz-component-text-mark-line-color);
+  }
+
+  [data-hz='kbd'] { font: inherit; white-space: nowrap; }
+  [data-hz='kbd'] [data-slot='key'] {
+    display: inline-block;
+    box-sizing: border-box;
+    min-inline-size: 1.7em;
+    padding-block: 0;
+    padding-inline: var(--hz-component-text-key-padding-inline);
+    border: var(--hz-component-text-key-border-width) solid var(--hz-component-text-key-border-color);
+    border-radius: var(--hz-component-text-key-radius);
+    background: var(--hz-component-text-key-background);
+    color: var(--hz-component-text-key-color);
+    font-family: var(--hz-component-text-font-family);
+    font-size: 0.86em;
+    line-height: 1.75;
+    text-align: center;
+  }
+  [data-hz='kbd'] [data-slot='plus'] { padding-inline: 0.2em; font-size: 0.86em; }
+
+  @media (forced-colors: active) {
+    [data-hz='highlight'] [data-slot='mark'] { forced-color-adjust: none; color: MarkText; background: Mark; box-shadow: none; }
+  }
+}

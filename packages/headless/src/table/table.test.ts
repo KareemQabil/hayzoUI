@@ -62,7 +62,7 @@ describe('filter', () => {
 
   test('TE-03 global filter searches text columns; mixed Latin works', () => {
     expect(ids(model({ filters: [{ type: 'global', query: 'khaled' }] }))).toEqual(['CUS-0001'])
-    expect(ids(model({ filters: [{ type: 'global', query: 'الاسكندريه' }] }))).toEqual([]) // taa marbuta is strict by default
+    expect(ids(model({ filters: [{ type: 'global', query: 'الاسكندريه' }] })).sort()).toEqual(['CUS-0002', 'CUS-0005']) // as people type it (ADR 0012)
     expect(ids(model({ filters: [{ type: 'global', query: 'الإسكندرية' }] })).sort()).toEqual(['CUS-0002', 'CUS-0005'])
   })
 

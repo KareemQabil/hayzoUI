@@ -1,0 +1,43 @@
+import type { AtomContract } from '../contracts'
+
+export const SELECT_CONTRACT: AtomContract = {
+  id: 'atomic.select',
+  version: '0.1.0',
+  purpose: 'Choose one or several options from a list that opens from a trigger showing the choice.',
+  nonGoals: ['Filtering by typing or remote search (use Combobox)', 'A list that stays visible (use Listbox)', 'Two to five options that deserve to be seen (use RadioGroup)', 'Actions (use Menu)'],
+  element: 'button[role=combobox] + div[role=listbox] in a portal',
+  accessibleName: 'The visible <label for>; the chosen option’s label is the control’s content.',
+  anatomy: ['root', 'label', 'required', 'control', 'trigger', 'value', 'icon', 'clear', 'clear-icon', 'input', 'error', 'error-icon', 'description', 'panel', 'status'],
+  variants: { size: ['sm', 'md', 'lg'] },
+  states: ['placeholder', 'filled', 'open', 'hover', 'focus-visible', 'invalid', 'disabled', 'readonly', 'loading', 'empty'],
+  keyboard: [
+    { key: 'Enter, Space, ArrowDown (closed)', action: 'Open on the chosen option, else the first' },
+    { key: 'ArrowUp (closed)', action: 'Open on the chosen option, else the last' },
+    { key: 'Home / End (closed)', action: 'Open on the first / last option' },
+    { key: 'Characters (closed)', action: 'Choose the option the text reaches without opening; with `multiple`, open and move to it' },
+    { key: 'Delete, Backspace (closed)', action: 'Clear, when `clearable`' },
+    { key: 'Arrows, Home, End, PageUp, PageDown, characters (open)', action: 'Move the active option, as in Listbox' },
+    { key: 'Enter, Space (open)', action: 'Choose and close; with `multiple`, toggle and stay open. A held key acts once' },
+    { key: 'Alt+ArrowUp (open)', action: 'Choose the active option and close; with `multiple`, only close' },
+    { key: 'Escape (open)', action: 'Close without changing the value; an overlay around the select stays open' },
+    { key: 'Tab (open)', action: 'Close and move on; the option the keyboard moved to or typing named is chosen first, unless `commitOnTab` is false or `multiple` is set' },
+  ],
+  aria: [
+    'Focus stays on the trigger; aria-activedescendant names the active option while open',
+    'aria-expanded, aria-haspopup="listbox", aria-controls while open',
+    'aria-required, aria-readonly, aria-invalid; aria-describedby = error, then description, then the caller’s own ids',
+    'The clear button is named by its own text and the field’s label',
+    'The native input is aria-hidden and out of the Tab order; focus given to it moves to the trigger',
+  ],
+  direction: 'Follows the experience direction; the popup aligns with the trigger’s reading start. No dir prop. The chosen text and the options go through MixedText; a long value in the other script loses its end, not its beginning.',
+  recipe: 'components/select/select.css (options: components/listbox/listbox.css)',
+  supportedContexts: ['erp-compact', 'pos-touch', 'saas-responsive'],
+  limitations: [
+    'The touch sheet is a layout of the same popup: it has no title, no close button and no drag to dismiss, and the page behind it can still scroll',
+    'Every option is in the DOM: no virtualisation',
+    'Several choices are summarised as a number; there are no removable tags',
+    'Press, drag to an option and release (macOS menus) is not supported; an option is chosen by a full click',
+    'Not checked with screen readers or on real touch devices',
+  ],
+  tests: Array.from({ length: 38 }, (_, i) => `SL-${String(i + 1).padStart(2, '0')}`),
+}

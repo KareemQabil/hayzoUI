@@ -15,6 +15,8 @@ export interface SiteSection {
   /** Short form for the navigation; left out of the navigation when absent. */
   nav?: Bi
   intro: Bi
+  /** The block of colour the section opens with (site.css, "grounds"). Without one it opens on the page itself. */
+  ground?: '0' | '1' | 'deep' | 'dusk'
   /** Space held before the section loads, in px, so the page does not jump. */
   reserve: number
   component: LazyExoticComponent<ComponentType>
@@ -23,6 +25,7 @@ export interface SiteSection {
 export const SECTIONS: readonly SiteSection[] = [
   {
     id: 'blind-spots',
+    ground: '1',
     title: { ar: 'ما الذي يبقى بعد «دعم RTL»؟', en: 'What is left after “RTL support”?' },
     nav: { ar: 'المشكلات', en: 'Problems' },
     intro: {
@@ -45,6 +48,7 @@ export const SECTIONS: readonly SiteSection[] = [
   },
   {
     id: 'components',
+    ground: '0',
     title: { ar: 'المكوّنات', en: 'The components' },
     nav: { ar: 'المكوّنات', en: 'Components' },
     intro: {
@@ -56,6 +60,7 @@ export const SECTIONS: readonly SiteSection[] = [
   },
   {
     id: 'layers',
+    ground: 'dusk',
     title: { ar: 'التجربة طبقات', en: 'An experience is layers' },
     nav: { ar: 'الطبقات', en: 'Layers' },
     intro: {
@@ -67,6 +72,7 @@ export const SECTIONS: readonly SiteSection[] = [
   },
   {
     id: 'adopt',
+    ground: '1',
     title: { ar: 'داخل مشروع قائم', en: 'Inside an existing project' },
     nav: { ar: 'الاستخدام', en: 'Adopt' },
     intro: {
@@ -89,6 +95,7 @@ export const SECTIONS: readonly SiteSection[] = [
   },
   {
     id: 'contribute',
+    ground: '0',
     title: { ar: 'المشاركة', en: 'Contribute' },
     intro: {
       ar: 'معلومة موثّقة أو حالة تفشل مساهمة حقيقية، مثل الكود تمامًا.',

@@ -1,0 +1,18 @@
+/*
+ * Recipe: amount-in-words (S3). Reads only --hz-component-amount-in-words-* tokens.
+ * Anatomy: [data-slot=label] [data-slot=words]. State: [data-unavailable].
+ */
+@layer hayzo {
+  [data-hz='amount-in-words'] {
+    margin: 0;
+    font-family: var(--hz-component-amount-in-words-font-family);
+    font-size: var(--hz-component-amount-in-words-font-size);
+    /* The words carry tanween («جنيهًا»). */
+    line-height: 1.92;
+    text-wrap: pretty;
+    color: var(--hz-component-amount-in-words-foreground);
+  }
+  [data-hz='amount-in-words'][hidden] { display: none; }
+  [data-hz='amount-in-words'] [data-slot='label'],
+  [data-hz='amount-in-words'][data-unavailable] [data-slot='words'] { color: var(--hz-component-amount-in-words-label-color); }
+}

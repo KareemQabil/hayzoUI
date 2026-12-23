@@ -81,11 +81,21 @@ function AuditReport() {
   )
 }
 
+/** A project's own blocks with one gap. Our piece slides into it and nothing else moves. */
+function Slot() {
+  return (
+    <div className="hzs-slotin" aria-hidden="true">
+      {Array.from({ length: 13 }, (_, i) => (i === 9 ? <b key={i}><code dir="ltr">parseNumber()</code></b> : <i key={i} />))}
+    </div>
+  )
+}
+
 export default function Adopt() {
   const { t } = useSite()
   const [example, setExample] = useState<Example>('hook')
   return (
     <>
+      <div className="hzs-band" data-ground="1"><Slot /></div>
       <div className="hzs-adopt">
         <DemoBoundary name="@hayzo/headless/numeric-input"><PlainInput /></DemoBoundary>
         <div>
