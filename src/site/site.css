@@ -1,3 +1,4 @@
+@import '../../design/typeface/dist/hayzo-display.css';
 /*
  * The public site. Theme = the variables in the first three blocks; swap them when the brand is final.
  * Rules are class-based (`hzs-*`) and never style bare elements globally: components shown inside an
@@ -17,6 +18,8 @@
   --site-warn: #745309; /* 5.98 on paper */
 
   --site-font: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  /* Our own face: headings, large numbers and the hero. Not for fully vocalised or running text (design/typeface/README.md). */
+  --site-font-heading: 'Hayzo Display', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
   --site-font-display: 'Noto Naskh Arabic', 'IBM Plex Sans Arabic', 'Times New Roman', serif;
   --site-font-mono: 'IBM Plex Mono', 'IBM Plex Sans Arabic', 'SF Mono', Menlo, Consolas, monospace;
   --site-radius: 4px;
@@ -65,10 +68,11 @@ html[data-site-appearance='light'] { background: #f3ecdd; }
 .hzs-hint { color: var(--site-muted); font-size: 0.88em; line-height: 1.75; }
 .hzs p { text-wrap: pretty; }
 .hzs h1, .hzs h2, .hzs h3, .hzs h4 { font-weight: 600; text-wrap: balance; }
+.hzs h1, .hzs h2, .hzs h3 { font-family: var(--site-font-heading); font-weight: 700; letter-spacing: 0; }
 .hzs h2 { font-size: clamp(30px, 4.2vw, 52px); line-height: 1.5; }
 .hzs h3 { font-size: clamp(20px, 1.9vw, 25px); line-height: 1.6; }
 .hzs h4 { font-size: 1em; }
-.hzs[lang='en'] h2 { line-height: 1.2; letter-spacing: -0.015em; }
+.hzs[lang='en'] h2 { line-height: 1.2; }
 .hzs a:not(.hzs-btn):not(.hzs-bar a):not([data-hz] a) { color: var(--site-ink); text-decoration: underline; text-decoration-color: var(--site-accent); text-decoration-thickness: 1.5px; text-underline-offset: 0.42em; }
 .hzs a:not(.hzs-btn):hover { color: var(--site-accent-text); }
 .hzs :is(a, button, input, select, summary, [tabindex]):focus-visible { outline: 2px solid var(--site-accent); outline-offset: 3px; }
@@ -165,8 +169,8 @@ html[data-site-appearance='light'] { background: #f3ecdd; }
 .hzs-hero__grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(36px, 5vw, 88px); align-items: center; }
 .hzs-hero h1 { margin: 0; }
 /* The line sits in the space it needs: the rules mark the room kept for marks above and descenders below. */
-.hzs-specimen { display: block; inline-size: fit-content; max-inline-size: 100%; font-family: var(--site-font-display); font-weight: 700; font-size: clamp(46px, 7.3vw, 116px); line-height: 1.72; border-block: 1px solid var(--site-accent); }
-.hzs[lang='en'] .hzs-specimen { font-family: var(--site-font); font-weight: 600; line-height: 1.12; letter-spacing: -0.035em; padding-block: 0.16em 0.2em; font-size: clamp(44px, 6.6vw, 104px); max-inline-size: 5.1em; }
+.hzs-specimen { display: block; inline-size: fit-content; max-inline-size: 100%; font-family: var(--site-font-heading); font-weight: 900; font-size: clamp(42px, 6.4vw, 100px); line-height: 1.85; /* the kasratan of منتجٍ falls 0.2em below the line box */ padding-block-end: 0.32em; border-block: 1px solid var(--site-accent); }
+.hzs[lang='en'] .hzs-specimen { font-weight: 900; line-height: 1.12; letter-spacing: 0; padding-block: 0.16em 0.2em; font-size: clamp(38px, 5.2vw, 80px); max-inline-size: 7em; }
 .hzs-lede { margin-block-start: 28px; max-inline-size: 38em; font-size: 1.13em; }
 .hzs-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 28px 20px; }
 .hzs-maturity { max-inline-size: 40em; color: var(--site-muted); font-size: 0.88em; }
@@ -218,7 +222,7 @@ html[data-site-appearance='light'] { background: #f3ecdd; }
 /* blind spots */
 .hzs-gallery { display: grid; gap: 28px; }
 .hzs-summary__line { font-size: 1.08em; }
-.hzs-summary__line strong { font-size: 2.6em; font-weight: 600; line-height: 1.3; margin-inline-end: 6px; }
+.hzs-summary__line strong { font-family: var(--site-font-heading); font-size: 2.6em; font-weight: 700; line-height: 1.3; margin-inline-end: 6px; }
 .hzs-summary__bar { display: flex; gap: 3px; block-size: 14px; margin-block: 12px; }
 .hzs-summary__bar span { min-inline-size: 4px; }
 [data-outcome] { --_o: var(--site-line-strong); }
@@ -272,7 +276,7 @@ html[data-site-appearance='light'] { background: #f3ecdd; }
 
 /* engines */
 .hzs-count { margin-block-end: 28px; }
-.hzs-count strong { font-size: 1.6em; }
+.hzs-count strong { font-family: var(--site-font-heading); font-weight: 700; font-size: 1.6em; }
 .hzs-play { display: grid; gap: 24px; min-inline-size: 0; }
 .hzs-play > header { display: grid; gap: 2px; }
 .hzs-play__body { display: grid; gap: 16px; padding: clamp(16px, 2.4vw, 32px); background: var(--site-raised); border: 1px solid var(--site-line); border-radius: calc(var(--site-radius) * 1.5); min-inline-size: 0; }
