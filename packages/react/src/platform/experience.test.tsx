@@ -4,6 +4,7 @@ import { createRef, type ReactNode } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { ALL_APPEARANCE_SELECTIONS, defineBrand, experienceCss, experienceSelector, resolveExperienceStyle, type ExperienceSelection } from '@hayzo/styles'
 import { readExperienceScope } from '../behavior/overlay/layers'
+import { tokenOn } from '../testing'
 import { ExperienceScope, useExperience, type ExperienceValue } from './experience'
 
 afterEach(cleanup)
@@ -44,7 +45,7 @@ describe('ExperienceScope', () => {
     expect(scope.textContent).toBe('مرحبًا')
     expect([scope.dir, scope.lang]).toEqual(['rtl', 'ar-EG'])
     expect({ ...scope.dataset }).toMatchObject({ numerals: 'arab', calendar: 'gregory', appearance: 'light', contrast: 'normal', brand: 'neutral-blue', density: 'default', motion: 'full', mixedScript: 'ui', region: 'EG', currency: 'EGP', timeZone: 'Africa/Cairo', weekStart: '6', hourCycle: 'h12', hzExperience: 'quiet · saas-responsive · ar-EG', hzDelivery: 'inline' })
-    expect(scope.style.getPropertyValue('--hz-component-button-height-md')).toBe('40px')
+    expect(tokenOn(scope, '--hz-component-button-height-md')).toBe('40px')
     expect(probe.last()).toMatchObject({ locale: 'ar-EG', direction: 'rtl', numberingSystem: 'arab', calendar: 'gregory', defaultCurrency: 'EGP', firstDayOfWeek: 6, timeZone: 'Africa/Cairo', hourCycle: 'h12', appearance: 'light', brand: 'neutral-blue', density: 'default' })
     expect(probe.last().regional).toMatchObject({ status: 'supported', region: 'EG' })
 
@@ -112,8 +113,11 @@ describe('ExperienceScope', () => {
       const inlineScope = scopeOf(inline.container)
       const sheetScope = scopeOf(sheet.container)
       const key = inlineScope.dataset.hzExperience!
-      expect(inlineVariables(inlineScope)).toEqual(stylesheetVariables(experienceCss(selection), experienceSelector(key)))
-      expect(Object.keys(inlineVariables(inlineScope)).length).toBeGreaterThan(300)
+      const sheetVariables = stylesheetVariables(experienceCss(selection), experienceSelector(key))
+      expect(Object.keys(sheetVariables).length).toBeGreaterThan(300)
+      // Inline delivery states the semantic values and reaches the component tokens through the shared alias rule.
+      expect(Object.fromEntries(Object.keys(sheetVariables).map((name) => [name, tokenOn(inlineScope, name)]))).toEqual(sheetVariables)
+      expect(Object.keys(inlineVariables(inlineScope)).filter((name) => !(name in sheetVariables))).toEqual([])
       expect(sheetScope.style.length).toBe(0)
       expect(sheetScope.hasAttribute('style')).toBe(false)
       // Same attributes either way (so the same selector and the same recipes apply); only the delivery marker differs.
@@ -177,7 +181,7 @@ describe('ExperienceScope', () => {
     const outer = scopeOf(container)
     expect(outer.dataset.brand).toBe('acme')
     expect(outer.dataset.hzExperience).toBe('quiet · saas-responsive · ar-EG · acme')
-    expect(outer.style.getPropertyValue('--hz-component-button-primary-background')).toBe('#7A1FA2')
+    expect(tokenOn(outer, '--hz-component-button-primary-background')).toBe('#7A1FA2')
     expect(screen.getByTestId('inner').dataset.hzExperience).toBe('quiet · saas-responsive · ar-EG · dark · acme')
     expect(probe.last()).toMatchObject({ brand: 'acme', appearance: 'dark' })
     // The brand prop is shorthand for selection.brand and wins over it.
@@ -224,7 +228,7 @@ describe('ExperienceScope', () => {
     const scope = scopeOf(container)
     expect(ref.current).toBe(scope)
     expect([scope.id, scope.className, scope.dataset.screen, scope.style.minHeight]).toEqual(['app', 'shell', 'checkout', '10px'])
-    expect(scope.style.getPropertyValue('--hz-component-button-height-md')).toBe('40px')
+    expect(tokenOn(scope, '--hz-component-button-height-md')).toBe('40px')
     // Stylesheet delivery keeps the host style and still writes no variables.
     const sheet = render(<ExperienceScope delivery="stylesheet" style={{ minHeight: '10px' }} />)
     expect(inlineVariables(scopeOf(sheet.container))).toEqual({ 'min-height': '10px' })
@@ -235,7 +239,11 @@ describe('ExperienceScope', () => {
     const resolved = resolveExperienceStyle(selection)
     if (!resolved.ok) throw new Error('unreachable')
     const { container } = render(<ExperienceScope selection={selection} />)
-    expect(inlineVariables(scopeOf(container))).toEqual(resolved.style.variables)
+    const scope = scopeOf(container)
+    expect(inlineVariables(scope)).toEqual(resolved.style.scopeVariables)
+    // Component tokens are not repeated on the element, and none is lost: each reaches its resolved value.
+    expect(Object.keys(inlineVariables(scope)).filter((name) => name.startsWith('--hz-component-'))).toEqual([])
+    for (const [name, value] of Object.entries(resolved.style.variables)) expect(tokenOn(scope, name), name).toBe(value)
     expect(scopeOf(container).dataset.hzLayers).toBe(resolved.style.layers.join(' '))
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     expect(() => render(<Probe onValue={() => {}} />)).toThrowError(/inside an <ExperienceScope>/)

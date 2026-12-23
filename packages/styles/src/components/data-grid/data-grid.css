@@ -1,0 +1,301 @@
+/*
+ * Recipe: data-grid (S3). Reads only --hz-component-data-grid-* tokens.
+ * Anatomy
+ *   [data-hz=data-grid] >
+ *     toolbar > search · actions > trigger…          selection-bar > selection-count
+ *     scroll > table >
+ *       thead > select · header-cell > sort (header-text, unit, sort-icon, sort-rank) | header-label · resizer
+ *       tbody > row > select · value | number | blank · gap      group-cell > group-label > toggle · group-name · group-count
+ *             > state > message > error
+ *       tfoot > totals > aggregate > aggregate-label
+ *     print-note · hint · status
+ * States: tr[data-selected] [data-disabled] [data-group]; th[aria-sort] [data-drop]; [data-pin] [data-pin-edge];
+ *         [data-numeric]; root [data-fill] [data-printing].
+ * From the component, inline: column widths, the insets of pinned cells, --_rows (how tall), --_digits (how wide the
+ * numbers of a column are), --_depth (level of a group).
+ * Logical properties only, except inside [data-slot=number]: digits line up by place value on a physical side.
+ * Text that does not fit ends in an ellipsis on the inline axis only (overflow-x: clip); the block axis stays open, so
+ * tashkeel and the bowls of final letters are never cut.
+ * Cascade: everything is inside `@layer hayzo` (order declared in recipes/layer.css), so host CSS can override.
+ */
+@layer hayzo {
+  [data-hz='data-grid'] {
+    --_line: var(--hz-component-data-grid-border-width) solid var(--hz-component-data-grid-border-color);
+    --_row: max(var(--hz-component-data-grid-row-height), var(--hz-component-data-grid-target-min));
+
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--hz-component-data-grid-gap);
+    min-inline-size: 0;
+    font-family: var(--hz-component-data-grid-font-family);
+    font-size: var(--hz-component-data-grid-font-size);
+    line-height: 1.75;
+    color: var(--hz-component-data-grid-foreground);
+  }
+  [data-hz='data-grid'][data-fill] { display: flex; flex-direction: column; block-size: 100%; }
+  [data-hz='data-grid'][data-fill] > [data-slot='scroll'] { flex: 1; min-block-size: 0; }
+
+  [data-hz='data-grid'] [data-slot='toolbar'] { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hz-component-data-grid-gap); }
+  [data-hz='data-grid'] [data-slot='search'] { flex: 1 1 14em; max-inline-size: 24em; }
+  [data-hz='data-grid'] [data-slot='actions'] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hz-component-data-grid-gap); }
+  [data-hz='data-grid'] [data-slot='selection-bar'] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hz-component-data-grid-gap); }
+  [data-hz='data-grid'] [data-slot='selection-count'] { font-weight: var(--hz-component-data-grid-header-weight); }
+
+  /* ── The scrolling box ── */
+  [data-hz='data-grid'] > [data-slot='scroll'] {
+    position: relative;
+    overflow: auto;
+    overscroll-behavior-inline: contain;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    /* A row is a box of exactly --_row; half a row more says there is something below. */
+    max-block-size: calc((var(--_rows, 13) + 0.5) * var(--_row));
+    border: var(--_line);
+    border-radius: var(--hz-component-data-grid-radius);
+    background: var(--hz-component-data-grid-background);
+  }
+  [data-hz='data-grid'][data-fill] > [data-slot='scroll'] { max-block-size: none; }
+
+  [data-hz='data-grid'] table { table-layout: fixed; border-collapse: separate; border-spacing: 0; margin: 0; font-variant-numeric: tabular-nums; }
+  [data-hz='data-grid'] :is(th, td) {
+    box-sizing: border-box;
+    block-size: var(--_row);
+    padding-block: 0;
+    padding-inline: var(--hz-component-data-grid-cell-padding-inline);
+    text-align: start;
+    vertical-align: middle;
+    white-space: nowrap;
+    font-weight: 400;
+    border: 0;
+    border-block-end: var(--_line);
+    background: var(--hz-component-data-grid-background);
+  }
+  [data-hz='data-grid'] tbody [data-slot='gap'] > td { padding: 0; border: 0; }
+  [data-hz='data-grid'] tr > [data-slot='gap'] { padding: 0; }
+  [data-hz='data-grid'] tbody tr[data-slot='gap'] > td { block-size: auto; }
+
+  /* ── Values ── */
+  [data-hz='data-grid'] [data-slot='value'],
+  [data-hz='data-grid'] [data-slot='header-text'] {
+    display: inline-block;
+    max-inline-size: 100%;
+    overflow-x: clip;
+    overflow-y: visible;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+  }
+  [data-hz='data-grid'] [data-numeric] { text-align: end; }
+  /* Every number of a column is as wide as the longest and flush right inside that width: the column sits at the
+     inline end, and units stay under units in RTL too, where the inline end is the left. */
+  [data-hz='data-grid'] [data-slot='number'] {
+    display: inline-block;
+    box-sizing: border-box;
+    min-inline-size: min(calc(var(--_digits, 0) * 1ch), 100%);
+    max-inline-size: 100%;
+    overflow-x: clip;
+    overflow-y: visible;
+    text-overflow: ellipsis;
+    text-align: right;
+    font-weight: 400;
+    vertical-align: middle;
+  }
+  /* Arabic-Indic amounts carry their sign on the right; the others in such a column keep the place free. */
+  [data-hz='data-grid'] [data-slot='number'][data-signed][dir='rtl']::before { content: '-'; visibility: hidden; }
+  [data-hz='data-grid'] [data-slot='blank'] { color: var(--hz-component-data-grid-muted); }
+
+  /* ── Header and totals ── */
+  [data-hz='data-grid'] thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 3;
+    font-size: var(--hz-component-data-grid-header-font-size);
+    font-weight: var(--hz-component-data-grid-header-weight);
+    color: var(--hz-component-data-grid-header-color);
+    background: var(--hz-component-data-grid-header-background);
+  }
+  [data-hz='data-grid'] thead [data-slot='gap'],
+  [data-hz='data-grid'] tfoot [data-slot='gap'] { background: var(--hz-component-data-grid-header-background); }
+  [data-hz='data-grid'] thead [data-slot='gap'] { position: sticky; inset-block-start: 0; z-index: 2; }
+  [data-hz='data-grid'] tfoot td {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 3;
+    font-weight: var(--hz-component-data-grid-header-weight);
+    border-block-start: var(--_line);
+    border-block-end: 0;
+    background: var(--hz-component-data-grid-header-background);
+  }
+  [data-hz='data-grid'] [data-slot='aggregate'] { display: flex; align-items: baseline; gap: 0.5em; }
+  [data-hz='data-grid'] [data-numeric] [data-slot='aggregate'] { justify-content: flex-end; }
+  [data-hz='data-grid'] [data-slot='aggregate-label'] { font-weight: 400; color: var(--hz-component-data-grid-muted); }
+  [data-hz='data-grid'] [data-slot='unit'] { flex: none; font-weight: 400; color: var(--hz-component-data-grid-muted); }
+
+  [data-hz='data-grid'] [data-slot='sort'],
+  [data-hz='data-grid'] [data-slot='header-label'] {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: 100%;
+    min-block-size: var(--hz-component-data-grid-target-min);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    user-select: none;
+  }
+  [data-hz='data-grid'] [data-slot='sort'] { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  [data-hz='data-grid'] [data-numeric] :is([data-slot='sort'], [data-slot='header-label']) { justify-content: flex-end; }
+  [data-hz='data-grid'] [data-slot='header-text'] { flex: 0 1 auto; min-inline-size: 0; }
+  [data-hz='data-grid'] [data-slot='sort-icon'] { flex: none; display: none; inline-size: 1em; block-size: 1em; color: var(--hz-component-data-grid-accent); }
+  [data-hz='data-grid'] :is([aria-sort='ascending'], [aria-sort='descending']) [data-slot='sort-icon'] { display: block; }
+  /* Before the text there, so the heading still ends where its numbers end. */
+  [data-hz='data-grid'] [data-numeric] :is([data-slot='sort-icon'], [data-slot='sort-rank']) { order: -1; }
+  [data-hz='data-grid'] [aria-sort='descending'] [data-slot='sort-icon'] { rotate: 180deg; }
+  [data-hz='data-grid'] [data-slot='sort-rank'] { flex: none; font-size: 0.85em; color: var(--hz-component-data-grid-accent); }
+
+  /* The handle is wider than its line, so it can be caught; it straddles the edge that moves. */
+  [data-hz='data-grid'] [data-slot='resizer'] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 10px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  [data-hz='data-grid'] [data-pin='end'] [data-slot='resizer'] { inset-inline: 0 auto; }
+  [data-hz='data-grid'] [data-slot='resizer']::after {
+    content: '';
+    position: absolute;
+    inset-block: 25%;
+    inset-inline-end: 0;
+    border-inline-end: var(--hz-component-data-grid-border-width) solid var(--hz-component-data-grid-pin-edge-color);
+  }
+  [data-hz='data-grid'] [data-pin='end'] [data-slot='resizer']::after { inset-inline: 0 auto; }
+  [data-hz='data-grid'] [data-pin-edge] [data-slot='resizer']:not(:active)::after { content: none; }
+  [data-hz='data-grid'] [data-slot='resizer']:active::after { inset-block: 0; border-inline-end: 3px solid var(--hz-component-data-grid-accent); }
+
+  /* Where a dragged column would land. */
+  [data-hz='data-grid'] [data-drop]::before { content: ''; position: absolute; inset-block: 0; border-inline-start: 3px solid var(--hz-component-data-grid-accent); }
+  [data-hz='data-grid'] [data-drop='before']::before { inset-inline-start: 0; }
+  [data-hz='data-grid'] [data-drop='after']::before { inset-inline-end: 0; }
+
+  /* ── Pinned columns: the component gives the logical inset ── */
+  [data-hz='data-grid'] tbody [data-pin] { position: sticky; z-index: 1; }
+  [data-hz='data-grid'] :is(thead, tfoot) [data-pin] { z-index: 4; }
+  [data-hz='data-grid'] [data-pin='start'][data-pin-edge] { border-inline-end: var(--hz-component-data-grid-border-width) solid var(--hz-component-data-grid-pin-edge-color); }
+  [data-hz='data-grid'] [data-pin='end'][data-pin-edge] { border-inline-start: var(--hz-component-data-grid-border-width) solid var(--hz-component-data-grid-pin-edge-color); }
+
+  /* ── Rows ── */
+  @media (hover: hover) {
+    [data-hz='data-grid'] tbody tr[aria-rowindex]:not([data-group]):hover > :is(th, td) { background: var(--hz-component-data-grid-row-hover); }
+  }
+  [data-hz='data-grid'] tbody tr[data-selected] > :is(th, td) { background: var(--hz-component-data-grid-row-selected); }
+  [data-hz='data-grid'] tbody tr[data-disabled] :is([data-slot='value'], [data-slot='number'], [data-slot='select'] input) { opacity: var(--hz-component-data-grid-disabled-opacity); }
+
+  [data-hz='data-grid'] [data-slot='select'] { padding-inline: 0; text-align: center; }
+  [data-hz='data-grid'] [data-slot='select'] label { display: grid; place-items: center; block-size: 100%; min-block-size: var(--hz-component-data-grid-target-min); cursor: pointer; }
+  [data-hz='data-grid'] [data-slot='select'] input { inline-size: var(--hz-component-data-grid-icon-size); block-size: var(--hz-component-data-grid-icon-size); margin: 0; accent-color: var(--hz-component-data-grid-accent); cursor: inherit; }
+  [data-hz='data-grid'] tr[data-disabled] [data-slot='select'] label { cursor: not-allowed; }
+
+  [data-hz='data-grid'] tr > [data-slot='group-cell'] { padding: 0; background: var(--hz-component-data-grid-group-background); }
+  /* The name of a group stays in view while the columns scroll under it. */
+  [data-hz='data-grid'] [data-slot='group-label'] {
+    position: sticky;
+    inset-inline-start: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding-inline: calc(var(--hz-component-data-grid-cell-padding-inline) * (0.5 + var(--_depth, 0) * 1.5)) var(--hz-component-data-grid-cell-padding-inline);
+  }
+  [data-hz='data-grid'] [data-slot='group-name'] { font-weight: var(--hz-component-data-grid-header-weight); }
+  [data-hz='data-grid'] [data-slot='group-count'] { color: var(--hz-component-data-grid-muted); }
+  [data-hz='data-grid'] [data-slot='toggle'] {
+    display: grid;
+    place-items: center;
+    flex: none;
+    min-inline-size: max(var(--hz-component-data-grid-target-min), 1.75em);
+    min-block-size: var(--hz-component-data-grid-target-min);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  [data-hz='data-grid'] [data-slot='toggle'] svg { inline-size: 1em; block-size: 1em; }
+
+  /* ── Loading, empty, error ── */
+  [data-hz='data-grid'] tr > [data-slot='state'] { padding: 0; block-size: calc(var(--_row) * 4); border-block-end: 0; white-space: normal; }
+  [data-hz='data-grid'] [data-slot='message'] {
+    position: sticky;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--hz-component-data-grid-gap);
+    padding: var(--hz-component-data-grid-cell-padding-inline);
+    text-align: center;
+    color: var(--hz-component-data-grid-muted);
+  }
+  [data-hz='data-grid'] [data-slot='error'] { color: var(--hz-component-data-grid-danger); }
+  [data-hz='data-grid'] [aria-busy='true'] tr[aria-rowindex]:not([aria-rowindex='1']) :is([data-slot='value'], [data-slot='number']) { opacity: var(--hz-component-data-grid-disabled-opacity); }
+
+  /* ── Focus: drawn inside the cell, or the neighbours and the box would cover it ── */
+  [data-hz='data-grid'] :is(th, td):focus-visible,
+  [data-hz='data-grid'] :is(th, td):has(> [data-slot='sort']:focus-visible),
+  [data-hz='data-grid'] [data-slot='select']:has(input:focus-visible),
+  [data-hz='data-grid'] [data-slot='group-cell']:has([data-slot='toggle']:focus-visible) {
+    outline: var(--hz-component-data-grid-focus-width) solid var(--hz-component-data-grid-focus-color);
+    outline-offset: calc(var(--hz-component-data-grid-focus-width) * -1);
+  }
+  [data-hz='data-grid'] :is([data-slot='sort'], [data-slot='toggle'], [data-slot='select'] input):focus-visible { outline: none; }
+  [data-hz='data-grid'] :is(th, td):focus { outline-width: var(--hz-component-data-grid-focus-width); }
+
+  [data-hz='data-grid'] [data-slot='print-note'] { margin: 0; font-size: var(--hz-component-data-grid-help-size); color: var(--hz-component-data-grid-muted); }
+  [data-hz='data-grid'] :is([data-slot='hint'], [data-slot='status']) { inset-block-start: 0; }
+
+  /* Backgrounds are dropped: a selected row keeps its state through a bar at its start (and its checkbox). */
+  @media (forced-colors: active) {
+    [data-hz='data-grid'] tr[data-selected] > :first-child { border-inline-start: 4px solid Highlight; }
+    [data-hz='data-grid'] tbody tr[data-disabled] :is([data-slot='value'], [data-slot='number']) { color: GrayText; opacity: 1; }
+    [data-hz='data-grid'] [data-drop]::before,
+    [data-hz='data-grid'] [data-slot='resizer']:active::after { border-color: Highlight; }
+  }
+
+  /* ── Paper: every row, the header on every page, the totals once at the end, in the ink of the page ── */
+  @media print {
+    [data-hz='data-grid'] { display: block; color-scheme: only light; color: CanvasText; font-size: 8pt; }
+    [data-hz='data-grid'] :is([data-slot='toolbar'], [data-slot='selection-bar'], [data-slot='resizer'], [data-slot='sort-icon'], [data-slot='sort-rank'], [data-slot='toggle']) { display: none; }
+    [data-hz='data-grid'] > [data-slot='scroll'] { overflow: visible; max-block-size: none; border: 0; border-radius: 0; background: none; }
+    /* Columns take the width their content asks for: the widths on screen were for a screen. */
+    [data-hz='data-grid'] table { inline-size: 100%; table-layout: auto; }
+    [data-hz='data-grid'] thead { display: table-header-group; }
+    [data-hz='data-grid'] tfoot { display: table-row-group; }
+    [data-hz='data-grid'] tr { break-inside: avoid; }
+    [data-hz='data-grid'] table tr > :is(th, td):is(th, td, [data-pin]),
+    [data-hz='data-grid'] table tr[data-selected] > :is(th, td) {
+      position: static;
+      block-size: auto;
+      padding-block: 0.15em;
+      padding-inline: 0.6em;
+      font-size: inherit;
+      white-space: normal;
+      background: none;
+      color: CanvasText;
+      border-color: GrayText;
+    }
+    [data-hz='data-grid'] table tr > [data-slot='select'] { display: none; }
+    [data-hz='data-grid'] table [data-slot] { color: CanvasText; opacity: 1; }
+    [data-hz='data-grid'] :is([data-slot='value'], [data-slot='header-text']) { overflow-x: visible; }
+    [data-hz='data-grid'] [data-slot='number'] { min-inline-size: calc(var(--_digits, 0) * 1ch); max-inline-size: none; overflow-x: visible; }
+    [data-hz='data-grid'] :is([data-slot='number'], [data-slot='value'][dir='ltr']) { white-space: nowrap; }
+  }
+}

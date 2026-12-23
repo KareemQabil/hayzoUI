@@ -1,0 +1,37 @@
+/*
+ * Recipe: spinner (S3). Reads only --hz-component-spinner-* tokens.
+ * Anatomy: [data-hz=spinner] > [data-slot=indicator] (svg) [data-slot=label]. Variant: data-size (sm|md|lg). State: data-state (visible|waiting).
+ * Drawn with strokes in currentColor, which forced colours keep; a border ring would close into a plain circle there.
+ * Clockwise in both directions. With reduced motion it does not turn: it fades slowly, so it is still seen to work.
+ */
+@layer hayzo {
+  [data-hz='spinner'] {
+    --_size: var(--hz-component-spinner-size);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--hz-component-spinner-gap);
+    vertical-align: middle;
+    font-family: var(--hz-component-spinner-font-family);
+    font-size: var(--hz-component-spinner-font-size);
+    line-height: 1.95;
+    color: var(--hz-component-spinner-color);
+  }
+  [data-hz='spinner'][data-size='sm'] { --_size: 1em; }
+  [data-hz='spinner'][data-size='md'] { --_size: calc(var(--hz-component-spinner-size) * 1.25); }
+  [data-hz='spinner'][data-size='lg'] { --_size: calc(var(--hz-component-spinner-size) * 2); }
+
+  [data-hz='spinner'] > [data-slot='indicator'] {
+    flex: none;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    animation: hz-spinner-turn 0.9s linear infinite;
+  }
+  [data-hz='spinner'] > [data-slot='label'] { color: var(--hz-component-spinner-label-color); min-inline-size: 0; }
+  @keyframes hz-spinner-turn { to { transform: rotate(360deg); } }
+  @keyframes hz-spinner-breathe { 50% { opacity: 0.4; } }
+
+  /* Reduced motion — the platform preference or the experience's own setting. */
+  @media (prefers-reduced-motion: reduce) { [data-hz='spinner'] > [data-slot='indicator'] { animation: hz-spinner-breathe 2.4s ease-in-out infinite; } }
+  [data-motion='reduced'] [data-hz='spinner'] > [data-slot='indicator'] { animation: hz-spinner-breathe 2.4s ease-in-out infinite; }
+}

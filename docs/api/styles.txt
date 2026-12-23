@@ -1,0 +1,1166 @@
+@hayzo/styles — public API. Generated from the built .d.ts by scripts/checks/api.mjs; do not edit.
+After an intended change: node scripts/release/build.mjs && node scripts/checks/api.mjs --update
+
+====================================================================================================
+@hayzo/styles   [experimental]   123 exports
+====================================================================================================
+
+[const] ALL_APPEARANCE_SELECTIONS
+const ALL_APPEARANCE_SELECTIONS: readonly ExperienceSelection[]
+
+[const] ALL_SELECTIONS
+const ALL_SELECTIONS: readonly ExperienceSelection[]
+
+[const] APPEARANCES
+const APPEARANCES: readonly [
+    "light",
+    "dark"
+]
+
+[type] Appearance
+type Appearance = (typeof APPEARANCES)[number];
+
+[interface] AppliedRegionalDefault
+interface AppliedRegionalDefault {
+    readonly value: string | number;
+    readonly confidence: CorpusConfidence;
+    readonly path: string;
+}
+
+[const] BASE_LAYERS
+const BASE_LAYERS: readonly TokenLayer[]
+
+[const] BRAND
+const BRAND: {
+    asset: BrandThemeDefinition;
+    layer: TokenLayer;
+}
+
+[const] BRANDS
+const BRANDS: {
+    readonly 'neutral-blue': BrandDefinition;
+    readonly 'nile-green': BrandDefinition;
+    readonly 'desert-amber': BrandDefinition;
+}
+
+[const] BRAND_VERSION
+const BRAND_VERSION = "0.1.0"
+
+[type] BrandColor
+type BrandColor = string | {
+    readonly light: string;
+    readonly dark: string;
+};
+
+[interface] BrandColorReport
+interface BrandColorReport {
+    readonly role: string;
+    readonly requested: string | null;
+    readonly value: string;
+    readonly adjusted: boolean;
+    readonly ratio: number;
+    readonly minimum: number;
+}
+
+[interface] BrandDefinition
+interface BrandDefinition {
+    readonly id: string;
+    readonly name: string;
+    readonly version: string;
+    readonly asset: BrandThemeDefinition;
+    readonly layers: Readonly<Partial<Record<Appearance, TokenLayer>>>;
+    readonly contrastLayers: Readonly<Partial<Record<Appearance, TokenLayer>>>;
+    readonly report?: Readonly<Partial<Record<Appearance, readonly BrandColorReport[]>>>;
+}
+
+[class] BrandError
+class BrandError extends Error {
+    readonly code: BrandIssueCode;
+    readonly issues: readonly BrandIssue[];
+    constructor(issues: readonly BrandIssue[]);
+}
+
+[type] BrandId
+type BrandId = keyof typeof BRANDS;
+
+[interface] BrandInput
+interface BrandInput {
+    readonly id: string;
+    readonly name?: string;
+    readonly accent: BrandColor;
+    readonly danger?: BrandColor;
+    readonly neutral?: string;
+    readonly strict?: boolean;
+    readonly version?: string;
+}
+
+[interface] BrandIssue
+interface BrandIssue {
+    readonly code: BrandIssueCode;
+    readonly path: string;
+    readonly message: string;
+    readonly fix: string;
+    readonly ar: string;
+    readonly received?: unknown;
+}
+
+[type] BrandIssueCode
+type BrandIssueCode = 'invalid-brand' | 'invalid-id' | 'invalid-color' | 'accent-contrast' | 'contrast-unreachable';
+
+[type] BrandValidation
+type BrandValidation = {
+    readonly ok: true;
+    readonly brand: BrandDefinition;
+} | {
+    readonly ok: false;
+    readonly issues: readonly BrandIssue[];
+};
+
+[const] CALENDARS
+const CALENDARS: readonly [
+    "gregory",
+    "islamic-umalqura"
+]
+
+[const] COMPONENT_ALIASES
+const COMPONENT_ALIASES: ReadonlyMap<string, string>
+
+[const] COMPONENT_LAYERS
+const COMPONENT_LAYERS: readonly TokenLayer[]
+
+[const] CONTEXTS
+const CONTEXTS: {
+    readonly erp: ContextEntry;
+    readonly pos: ContextEntry;
+    readonly saas: ContextEntry;
+}
+
+[const] CONTRASTS
+const CONTRASTS: readonly [
+    "normal",
+    "more",
+    "forced"
+]
+
+[const] CONTRAST_EXEMPT
+const CONTRAST_EXEMPT: Readonly<Record<string, string>>
+
+[const] CONTRAST_MORE_LAYERS
+const CONTRAST_MORE_LAYERS: Readonly<Record<Appearance, TokenLayer>>
+
+[const] CONTRAST_MORE_ROLES
+const CONTRAST_MORE_ROLES: Readonly<Record<Appearance, Readonly<Record<string, string>>>>
+
+[const] CONTRAST_PAIRS
+const CONTRAST_PAIRS: readonly ContrastPair[]
+
+[type] CalendarId
+type CalendarId = (typeof CALENDARS)[number];
+
+[interface] CatalogueIssue
+interface CatalogueIssue {
+    readonly code: 'invalid-catalogue' | 'duplicate-catalogue-id' | 'invalid-catalogue-entry' | 'invalid-component-layer' | 'duplicate-component-layer';
+    readonly path: string;
+    readonly message: string;
+    readonly fix: string;
+    readonly ar: string;
+    readonly received?: unknown;
+}
+
+[type] CatalogueResolution
+type CatalogueResolution = {
+    readonly ok: true;
+    readonly catalogue: ResolvedCatalogue;
+} | {
+    readonly ok: false;
+    readonly issues: readonly CatalogueIssue[];
+};
+
+[interface] ComponentLayerIssue
+interface ComponentLayerIssue {
+    readonly code: 'invalid-component-layer' | 'duplicate-component-layer';
+    readonly path: string;
+    readonly message: string;
+    readonly fix: string;
+    readonly ar: string;
+}
+
+[type] ComponentLayerRegistration
+type ComponentLayerRegistration = {
+    readonly ok: true;
+    readonly layers: readonly TokenLayer[];
+} | {
+    readonly ok: false;
+    readonly issues: readonly ComponentLayerIssue[];
+};
+
+[interface] ContextEntry
+interface ContextEntry {
+    readonly asset: ContextPresetDefinition;
+    readonly layer: TokenLayer;
+    readonly density: ExperienceContext['density'];
+    readonly modality: ExperienceContext['inputModality'];
+}
+
+[type] ContextId
+type ContextId = keyof typeof CONTEXTS;
+
+[interface] ContextInput
+interface ContextInput {
+    readonly id: string;
+    readonly name: string;
+    readonly productContext: string;
+    readonly density: ExperienceContext['density'];
+    readonly requirements: ContextPresetDefinition['requirements'];
+    readonly layer: TokenLayer;
+}
+
+[interface] ContrastFinding
+interface ContrastFinding {
+    readonly foreground: string;
+    readonly background: string;
+    readonly use: ContrastPairUse;
+    readonly foregroundValue: string;
+    readonly backgroundValue: string;
+    readonly ratio: number | null;
+    readonly required: number;
+}
+
+[type] ContrastLevel
+type ContrastLevel = (typeof CONTRASTS)[number];
+
+[interface] ContrastPair
+interface ContrastPair {
+    readonly foreground: string;
+    readonly backgrounds: readonly string[];
+    readonly use: ContrastPairUse;
+}
+
+[type] ContrastPairUse
+type ContrastPairUse = 'text' | 'ui' | 'decorative';
+
+[interface] ContrastReport
+interface ContrastReport {
+    readonly ok: boolean;
+    readonly checked: number;
+    readonly failures: readonly ContrastFinding[];
+    readonly absent: readonly {
+        readonly foreground: string;
+        readonly use: ContrastPairUse;
+    }[];
+    readonly uncomputable: readonly ContrastFinding[];
+}
+
+[type] CorpusConfidence
+type CorpusConfidence = 'verified' | 'needs-review' | 'unverified';
+
+[const] DEFAULT_BRAND_ID
+const DEFAULT_BRAND_ID = "neutral-blue"
+
+[const] DEFAULT_SELECTION
+const DEFAULT_SELECTION: ExperienceSelection
+
+[const] EXPERIENCE_BASE_CSS
+const EXPERIENCE_BASE_CSS = "[data-hz-experience][data-appearance='light'] { color-scheme: light; }\n[data-hz-experience][data-appearance='dark'] { color-scheme: dark; }\n[data-hz-experience][data-hz-paint] { background-color: var(--hz-color-surface-canvas); color: var(--hz-color-text-primary); }"
+
+[interface] Environment
+interface Environment {
+    readonly language: LanguageId;
+    readonly locale: LocaleId;
+    readonly appearance: Appearance;
+    readonly contrast: ContrastLevel;
+    readonly hourCycle?: HourCycle;
+    readonly context: Pick<ExperienceContext, 'locale' | 'direction' | 'numberingSystem' | 'region' | 'calendar' | 'motion' | 'contrast' | 'mixedScriptAlignment'> & Partial<Pick<ExperienceContext, 'defaultCurrency' | 'timeZone' | 'firstDayOfWeek'>>;
+    readonly regional: RegionalDefaults;
+}
+
+[interface] EnvironmentIssue
+interface EnvironmentIssue {
+    readonly code: EnvironmentIssueCode;
+    readonly path: string;
+    readonly message: string;
+    readonly fix: string;
+    readonly ar: string;
+    readonly received?: unknown;
+}
+
+[type] EnvironmentIssueCode
+type EnvironmentIssueCode = 'unknown-language' | 'unsupported-locale' | 'locale-language-mismatch' | 'unsupported-region' | 'unsupported-appearance' | 'unsupported-numerals' | 'unsupported-calendar' | 'invalid-currency' | 'invalid-time-zone' | 'invalid-first-day-of-week' | 'unsupported-hour-cycle' | 'unsupported-motion' | 'unsupported-contrast' | 'unsupported-mixed-script-alignment';
+
+[type] EnvironmentResult
+type EnvironmentResult = {
+    readonly ok: true;
+    readonly environment: Environment;
+} | {
+    readonly ok: false;
+    readonly issues: readonly EnvironmentIssue[];
+};
+
+[interface] ExperienceCatalogue
+interface ExperienceCatalogue {
+    readonly brands?: readonly BrandDefinition[];
+    readonly visualSystems?: readonly VisualSystemEntry[];
+    readonly contexts?: readonly ContextEntry[];
+    readonly componentLayers?: readonly TokenLayer[];
+}
+
+[interface] ExperienceCssOptions
+interface ExperienceCssOptions {
+    selector?: string;
+    catalogue?: ExperienceCatalogue;
+    base?: boolean;
+    forcedColors?: boolean;
+}
+
+[class] ExperienceError
+class ExperienceError extends Error {
+    readonly code: string;
+    readonly stage: ExperienceStage;
+    readonly issues: readonly ExperienceIssue[];
+    constructor(stage: ExperienceStage, issues: readonly ExperienceIssue[]);
+}
+
+[interface] ExperienceIssue
+interface ExperienceIssue {
+    readonly code: string;
+    readonly path: string;
+    readonly message: string;
+    readonly fix?: string;
+    readonly ar?: string;
+    readonly received?: unknown;
+}
+
+[interface] ExperiencePreferences
+interface ExperiencePreferences {
+    appearance?: Appearance;
+    brand?: string;
+    locale?: string;
+    region?: string;
+    numerals?: NumeralsId;
+    calendar?: CalendarId;
+    currency?: string;
+    timeZone?: string;
+    firstDayOfWeek?: IsoWeekday;
+    hourCycle?: HourCycle;
+    motion?: ExperienceContext['motion'];
+    contrast?: ContrastLevel;
+    mixedScriptAlignment?: ExperienceContext['mixedScriptAlignment'];
+}
+
+[interface] ExperienceSelection
+interface ExperienceSelection extends ExperiencePreferences {
+    visual: VisualSystemId;
+    context: ContextId;
+    language: LanguageId;
+}
+
+[type] ExperienceStage
+type ExperienceStage = 'selection' | 'catalogue' | 'plan' | 'binding' | 'adapter' | 'engine-validation' | 'engine-resolution' | 'css';
+
+[interface] ExperienceStyle
+interface ExperienceStyle {
+    key: string;
+    context: ExperienceContext;
+    appearance: Appearance;
+    brand: string;
+    hourCycle?: HourCycle;
+    regional: RegionalDefaults;
+    variables: Readonly<Record<string, string>>;
+    scopeVariables: Readonly<Record<string, string>>;
+    layers: readonly string[];
+    recipes: readonly string[];
+}
+
+[type] ExperienceStyleResult
+type ExperienceStyleResult = {
+    ok: true;
+    style: ExperienceStyle;
+} | {
+    ok: false;
+    stage: ExperienceStage;
+    issues: readonly ExperienceIssue[];
+};
+
+[const] FORCED_ROLES
+const FORCED_ROLES: Readonly<Record<string, string>>
+
+[const] HOUR_CYCLES
+const HOUR_CYCLES: readonly [
+    "h11",
+    "h12",
+    "h23",
+    "h24"
+]
+
+[type] HourCycle
+type HourCycle = (typeof HOUR_CYCLES)[number];
+
+[const] LANGUAGES
+const LANGUAGES: {
+    readonly ar: {
+        readonly locale: "ar-EG";
+        readonly direction: "rtl";
+        readonly numberingSystem: "arab";
+        readonly region: "EG";
+    };
+    readonly en: {
+        readonly locale: "en-US";
+        readonly direction: "ltr";
+        readonly numberingSystem: "latn";
+        readonly region: "US";
+    };
+}
+
+[const] LOCALES
+const LOCALES: {
+    readonly 'ar-EG': {
+        readonly language: "ar";
+        readonly direction: "rtl";
+        readonly region: "EG";
+    };
+    readonly 'ar-SA': {
+        readonly language: "ar";
+        readonly direction: "rtl";
+        readonly region: "SA";
+    };
+    readonly 'en-US': {
+        readonly language: "en";
+        readonly direction: "ltr";
+        readonly region: "US";
+    };
+}
+
+[type] LanguageId
+type LanguageId = keyof typeof LANGUAGES;
+
+[type] LocaleId
+type LocaleId = keyof typeof LOCALES;
+
+[const] NEUTRAL_ROLES
+const NEUTRAL_ROLES: Readonly<Record<Appearance, Readonly<Record<string, string>>>>
+
+[const] NUMERALS
+const NUMERALS: readonly [
+    "arab",
+    "latn",
+    "arabext"
+]
+
+[type] NumeralsId
+type NumeralsId = (typeof NUMERALS)[number];
+
+[interface] OpenExperienceSelection
+interface OpenExperienceSelection extends ExperiencePreferences {
+    visual: string;
+    context: string;
+    language?: string;
+}
+
+[const] PAGE
+const PAGE: readonly [
+    "color.surface.canvas",
+    "color.surface.raised"
+]
+
+[const] REGION_DEFAULTS
+const REGION_DEFAULTS: Readonly<Record<SupportedRegion, RegionDefaults>>
+
+[const] REGION_DEFAULTS_SOURCE
+const REGION_DEFAULTS_SOURCE: {
+    readonly generator: "knowledge/compile/styles-foundation.mjs";
+    readonly corpusCommit: "b833d48";
+    readonly files: readonly [
+        "data/regions/EG.json",
+        "data/regions/SA.json"
+    ];
+    readonly upstream: readonly [
+        "Google libphonenumber v9.0.43",
+        "IANA Time Zone Database 2026f",
+        "Unicode CLDR 49.0.0"
+    ];
+}
+
+[const] RESERVED_BRAND_IDS
+const RESERVED_BRAND_IDS: readonly string[]
+
+[interface] RegionDefaults
+interface RegionDefaults {
+    readonly region: SupportedRegion;
+    readonly name: {
+        readonly ar: string;
+        readonly en: string;
+    };
+    readonly fileConfidence: CorpusConfidence;
+    readonly needsReview: readonly string[];
+    readonly locale: RegionFact<string>;
+    readonly numberingSystem: RegionFact<'arab' | 'latn' | 'arabext'>;
+    readonly hourCycle: RegionFact<'h11' | 'h12' | 'h23' | 'h24'>;
+    readonly currency: RegionFact<string>;
+    readonly firstDayOfWeek: RegionFact<1 | 2 | 3 | 4 | 5 | 6 | 7>;
+    readonly weekend: RegionFact<readonly (1 | 2 | 3 | 4 | 5 | 6 | 7)[]>;
+    readonly calendars: RegionFact<readonly string[]>;
+    readonly timeZones: RegionFact<readonly string[]>;
+}
+
+[interface] RegionFact
+interface RegionFact<T> {
+    readonly value: T;
+    readonly confidence: CorpusConfidence;
+    readonly path: string;
+    readonly worldDefault?: true;
+}
+
+[type] RegionalDefaults
+type RegionalDefaults = {
+    readonly status: 'supported';
+    readonly region: SupportedRegion;
+    readonly fileConfidence: CorpusConfidence;
+    readonly needsReview: readonly string[];
+    readonly applied: Readonly<Partial<Record<RegionalField, AppliedRegionalDefault>>>;
+    readonly source: typeof REGION_DEFAULTS_SOURCE;
+} | {
+    readonly status: 'unsupported';
+    readonly region: string;
+    readonly reason: string;
+    readonly applied: Readonly<Record<string, never>>;
+};
+
+[type] RegionalField
+type RegionalField = 'numerals' | 'currency' | 'firstDayOfWeek' | 'hourCycle' | 'timeZone';
+
+[interface] ResolvedCatalogue
+interface ResolvedCatalogue {
+    readonly brands: Readonly<Record<string, BrandDefinition>>;
+    readonly visualSystems: Readonly<Record<string, VisualSystemEntry>>;
+    readonly contexts: Readonly<Record<string, ContextEntry>>;
+    readonly baseLayers: readonly TokenLayer[];
+}
+
+[const] SUPPORTED_REGIONS
+const SUPPORTED_REGIONS: readonly [
+    "EG",
+    "SA"
+]
+
+[type] SupportedRegion
+type SupportedRegion = (typeof SUPPORTED_REGIONS)[number];
+
+[const] VISUAL_SYSTEMS
+const VISUAL_SYSTEMS: {
+    readonly quiet: VisualSystemEntry;
+    readonly editorial: VisualSystemEntry;
+    readonly soft: VisualSystemEntry;
+}
+
+[interface] VisualSystemEntry
+interface VisualSystemEntry {
+    readonly asset: VisualSystemDefinition;
+    readonly layer: TokenLayer;
+    readonly contrastLayer?: TokenLayer;
+}
+
+[type] VisualSystemId
+type VisualSystemId = keyof typeof VISUAL_SYSTEMS;
+
+[interface] VisualSystemInput
+interface VisualSystemInput {
+    readonly id: string;
+    readonly name: string;
+    readonly principles: readonly string[];
+    readonly layer: TokenLayer;
+    readonly contrastLayer?: TokenLayer;
+    readonly appearances?: VisualSystemDefinition['supportedAppearanceModes'];
+    readonly densities?: VisualSystemDefinition['supportedDensities'];
+}
+
+[const] appearanceDarkLayer
+const appearanceDarkLayer: TokenLayer
+
+[function] brandAsset
+function brandAsset(id: string, name: string, appearances: readonly Appearance[], version?: string): BrandThemeDefinition;
+
+[function] brandLayerId
+function brandLayerId(id: string, appearance: Appearance, level?: Level): string;
+
+[const] brandNeutralBlueContrastLayer
+const brandNeutralBlueContrastLayer: TokenLayer
+
+[const] brandNeutralBlueDarkContrastLayer
+const brandNeutralBlueDarkContrastLayer: TokenLayer
+
+[const] brandNeutralBlueDarkLayer
+const brandNeutralBlueDarkLayer: TokenLayer
+
+[const] brandNeutralBlueLayer
+const brandNeutralBlueLayer: TokenLayer
+
+[function] checkContrast
+function checkContrast(variables: Readonly<Record<string, string>>, level?: 'minimum' | 'enhanced', pairs?: readonly ContrastPair[]): ContrastReport;
+
+[function] componentAliasCss
+function componentAliasCss(): string;
+
+[const] componentChoiceLayer
+const componentChoiceLayer: TokenLayer
+
+[const] componentLayer
+const componentLayer: TokenLayer
+
+[const] componentOverlayLayer
+const componentOverlayLayer: TokenLayer
+
+[const] componentTableLayer
+const componentTableLayer: TokenLayer
+
+[const] contextErpLayer
+const contextErpLayer: TokenLayer
+
+[const] contextPosLayer
+const contextPosLayer: TokenLayer
+
+[const] contextSaasLayer
+const contextSaasLayer: TokenLayer
+
+[const] contrastForcedLayer
+const contrastForcedLayer: TokenLayer
+
+[const] contrastMoreDarkLayer
+const contrastMoreDarkLayer: TokenLayer
+
+[const] contrastMoreLightLayer
+const contrastMoreLightLayer: TokenLayer
+
+[function] defineBrand
+function defineBrand(input: BrandInput): BrandDefinition;
+
+[function] defineContext
+function defineContext(input: ContextInput): ContextEntry;
+
+[function] defineVisualSystem
+function defineVisualSystem(input: VisualSystemInput): VisualSystemEntry;
+
+[function] experienceCss
+function experienceCss(selection?: OpenExperienceSelection, options?: ExperienceCssOptions): string;
+
+[function] experienceForcedColorsCss
+function experienceForcedColorsCss(selection?: OpenExperienceSelection, options?: Pick<ExperienceCssOptions, 'selector' | 'catalogue'>): string;
+
+[function] experienceProfile
+function experienceProfile(selection: ExperienceSelection): ExperienceProfileDefinition;
+
+[function] experienceSelector
+function experienceSelector(key: string): string;
+
+[function] mergeSelection
+function mergeSelection(parent: OpenExperienceSelection, override: Partial<OpenExperienceSelection> | undefined): OpenExperienceSelection;
+
+[const] primitiveLayer
+const primitiveLayer: TokenLayer
+
+[function] registerComponentLayers
+function registerComponentLayers(extra: readonly TokenLayer[], registry?: readonly TokenLayer[]): ComponentLayerRegistration;
+
+[function] resolveCatalogue
+function resolveCatalogue(additions?: ExperienceCatalogue): CatalogueResolution;
+
+[function] resolveEnvironment
+function resolveEnvironment(selection: ExperiencePreferences & {
+    language?: string;
+}): EnvironmentResult;
+
+[function] resolveExperienceStyle
+function resolveExperienceStyle(selection?: OpenExperienceSelection, catalogue?: ExperienceCatalogue): ExperienceStyleResult;
+
+[function] selectionKey
+function selectionKey(selection: Partial<OpenExperienceSelection>): string;
+
+[const] semanticLayer
+const semanticLayer: TokenLayer
+
+[const] shadowLayer
+const shadowLayer: (x: number, y: number, blur: number, color: string) => ShadowLayerValue
+
+[function] validateBrand
+function validateBrand(input: BrandInput): BrandValidation;
+
+[const] visualEditorialLayer
+const visualEditorialLayer: TokenLayer
+
+[const] visualQuietLayer
+const visualQuietLayer: TokenLayer
+
+[const] visualSoftContrastLayer
+const visualSoftContrastLayer: TokenLayer
+
+[const] visualSoftLayer
+const visualSoftLayer: TokenLayer
+
+-- mentioned above, not exported --
+
+[type] Level
+type Level = 'normal' | 'more';
+
+====================================================================================================
+@hayzo/styles/typography   [alpha]   80 exports
+====================================================================================================
+
+[interface] BilingualText
+interface BilingualText {
+    readonly ar: string;
+    readonly en: string;
+}
+
+[interface] BlockEdgeOverflow
+interface BlockEdgeOverflow {
+    readonly blockStart: number;
+    readonly blockEnd: number;
+    readonly unit: 'em' | 'px';
+}
+
+[interface] BlockEdgeOverflowOptions
+interface BlockEdgeOverflowOptions {
+    readonly lineHeight: number;
+    readonly fontSizePx?: number;
+    readonly tashkeel?: TashkeelOption;
+    readonly pixelSlackPx?: number;
+}
+
+[interface] ControlClipRow
+interface ControlClipRow extends ControlClipping {
+    readonly family: string;
+    readonly preset: string;
+    readonly size: string;
+    readonly heightPx: number;
+    readonly fontSizePx: number;
+}
+
+[interface] ControlClipping
+interface ControlClipping {
+    readonly verdict: 'fits' | 'tight' | 'clips';
+    readonly requiredHeightPx: number;
+    readonly metricHeightPx: number;
+    readonly clipBlockStartPx: number;
+    readonly clipBlockEndPx: number;
+    readonly marginPx: number;
+}
+
+[interface] ControlClippingInput
+interface ControlClippingInput extends ControlHeightOptions {
+    readonly heightPx: number;
+    readonly fontSizePx: number;
+    readonly paddingBlockPx?: number;
+}
+
+[interface] ControlHeightOptions
+interface ControlHeightOptions {
+    readonly tashkeel?: TashkeelOption;
+    readonly pixelSlackPx?: number;
+}
+
+[interface] ControlPreset
+interface ControlPreset {
+    readonly id: string;
+    readonly fontSizePx: number;
+    readonly heightsPx: Readonly<Record<string, number>>;
+    readonly paddingBlockPx?: number;
+}
+
+[type] CorpusBound
+type CorpusBound = readonly [
+    stacking: number,
+    containment: number
+];
+
+[type] CssDeclarations
+type CssDeclarations = Readonly<Record<string, string | number | null | undefined>> | readonly (readonly [
+    string,
+    string | number
+])[];
+
+[const] DEFAULT_TYPOGRAPHY_FAMILY
+const DEFAULT_TYPOGRAPHY_FAMILY = "IBM Plex Sans Arabic"
+
+[type] DigitWidth
+type DigitWidth = 'default' | 'tnum' | 'none' | 'absent';
+
+[const] FONT_METRICS
+const FONT_METRICS: readonly FontMetrics[]
+
+[const] FONT_METRICS_CORPUS_COMMIT
+const FONT_METRICS_CORPUS_COMMIT = "b833d48"
+
+[interface] FaceMetrics
+interface FaceMetrics {
+    readonly family: string;
+    readonly unitsPerEm: number;
+    readonly ascent: number;
+    readonly descent: number;
+    readonly lineGap: number;
+    readonly xHeight: number | null;
+    readonly capHeight: number | null;
+}
+
+[type] FontCategory
+type FontCategory = 'sans' | 'geometric' | 'kufi' | 'naskh' | 'monospace' | 'display' | 'calligraphic' | 'ruqaa' | 'nastaliq' | 'handwriting';
+
+[type] FontConfidence
+type FontConfidence = 'verified' | 'needs-review' | 'unrated';
+
+[interface] FontFaceFallbackOptions
+interface FontFaceFallbackOptions extends PairFontsOptions {
+    readonly family?: string;
+    readonly src?: string;
+    readonly unicodeRange?: string | null;
+    readonly referenceSrc?: string;
+}
+
+[type] FontLimit
+type FontLimit = 'heaviest-weight-not-measured' | 'cursive-attachment-not-modelled' | 'file-excluded-from-bounds' | 'instance-metrics-differ';
+
+[interface] FontMetrics
+interface FontMetrics {
+    readonly id: string;
+    readonly family: string;
+    readonly category: FontCategory;
+    readonly interfaceText: boolean;
+    readonly license: string;
+    readonly confidence: FontConfidence;
+    readonly unitsPerEm: number;
+    readonly ascent: number;
+    readonly descent: number;
+    readonly lineGap: number;
+    readonly alternates: readonly VerticalMetricSet[];
+    readonly xHeight: number | null;
+    readonly capHeight: number | null;
+    readonly weights: readonly number[];
+    readonly variable: boolean;
+    readonly italic: boolean;
+    readonly measuredWeights: readonly number[];
+    readonly extents: {
+        readonly unvocalised: InkExtent;
+        readonly singleMark: InkExtent;
+        readonly fullStack: InkExtent;
+        readonly latinBasic: InkExtent | null;
+    };
+    readonly digits: {
+        readonly latin: DigitWidth;
+        readonly arabicIndic: DigitWidth;
+        readonly extendedArabicIndic: DigitWidth;
+    };
+    readonly coversTashkeel: boolean;
+    readonly limits: readonly FontLimit[];
+    readonly corpusBounds: {
+        readonly unvocalised: CorpusBound;
+        readonly unvocalisedWithLatin: CorpusBound;
+        readonly singleMark: CorpusBound;
+        readonly fullStack: CorpusBound;
+    };
+}
+
+[interface] FontPairing
+interface FontPairing extends MetricOverrides {
+    readonly arabic: string;
+    readonly latin: string;
+    readonly adjusted: 'latin' | 'arabic';
+    readonly optical: {
+        readonly basis: OpticalBasis;
+        readonly targetEm: number | null;
+        readonly latinEm: number | null;
+        readonly reason: 'arabic-x-height-not-usable' | 'latin-x-height-not-usable' | null;
+    };
+    readonly reference: MetricOverrides;
+    readonly effective: {
+        readonly ascent: number;
+        readonly descent: number;
+        readonly lineGap: number;
+    };
+}
+
+[type] FontRef
+type FontRef = string | LineMetrics;
+
+[type] GuidanceEvidence
+type GuidanceEvidence = 'derived' | 'specification' | 'corpus-finding' | 'script';
+
+[interface] HeadingScale
+interface HeadingScale {
+    readonly sm: number;
+    readonly md: number;
+    readonly lg: number;
+    readonly xl: number;
+}
+
+[type] InkExtent
+type InkExtent = readonly [
+    top: number,
+    depth: number
+];
+
+[const] LATIN_FULL_RANGE
+const LATIN_FULL_RANGE = "U+0000-024F"
+
+[const] LATIN_LETTERS_RANGE
+const LATIN_LETTERS_RANGE = "U+0041-005A, U+0061-007A, U+00AA, U+00B5, U+00BA, U+00C0-00D6, U+00D8-00F6, U+00F8-024F"
+
+[const] LATIN_REFERENCE_FACES
+const LATIN_REFERENCE_FACES: readonly LatinFaceMetrics[]
+
+[interface] LatinFaceMetrics
+interface LatinFaceMetrics {
+    readonly id: string;
+    readonly family: string;
+    readonly confidence: FontConfidence;
+    readonly unitsPerEm: number;
+    readonly ascent: number;
+    readonly descent: number;
+    readonly lineGap: number;
+    readonly xHeight: number;
+    readonly capHeight: number;
+    readonly latinBasic: InkExtent;
+}
+
+[interface] LatinLeading
+interface LatinLeading {
+    readonly control: number;
+    readonly body: number;
+}
+
+[interface] Leading
+interface Leading {
+    readonly control: number;
+    readonly heading: number;
+    readonly body: number;
+    readonly vocalised: number;
+}
+
+[interface] LineHeightBounds
+interface LineHeightBounds {
+    readonly single: Readonly<Record<TashkeelLevel, number>>;
+    readonly multi: Readonly<Record<TashkeelLevel, number>>;
+}
+
+[interface] LineMetrics
+interface LineMetrics {
+    readonly family?: string;
+    readonly unitsPerEm: number;
+    readonly ascent: number;
+    readonly descent: number;
+    readonly lineGap?: number;
+    readonly alternates?: readonly VerticalMetricSet[];
+    readonly extents: {
+        readonly unvocalised: InkExtent;
+        readonly singleMark?: InkExtent;
+        readonly fullStack?: InkExtent;
+        readonly latinBasic?: InkExtent | null;
+    };
+    readonly corpusBounds?: {
+        readonly unvocalised?: CorpusBound;
+        readonly unvocalisedWithLatin?: CorpusBound;
+        readonly singleMark?: CorpusBound;
+        readonly fullStack?: CorpusBound;
+    };
+}
+
+[interface] ListFontsFilter
+interface ListFontsFilter {
+    readonly interfaceText?: boolean;
+    readonly category?: FontCategory;
+}
+
+[interface] MetricOverrides
+interface MetricOverrides {
+    readonly sizeAdjust: number;
+    readonly ascentOverride: number;
+    readonly descentOverride: number;
+    readonly lineGapOverride: number;
+}
+
+[interface] NumeralSupport
+interface NumeralSupport {
+    readonly family: string;
+    readonly latin: DigitWidth;
+    readonly arabicIndic: DigitWidth;
+    readonly extendedArabicIndic: DigitWidth;
+    readonly needsTabularNums: boolean;
+    readonly tabularColumns: {
+        readonly latin: boolean;
+        readonly arabicIndic: boolean;
+        readonly extendedArabicIndic: boolean;
+    };
+}
+
+[type] OpticalBasis
+type OpticalBasis = 'own-latin-x-height' | 'caller' | 'none';
+
+[interface] PairFontsOptions
+interface PairFontsOptions {
+    readonly adjust?: 'latin' | 'arabic';
+    readonly matchXHeightTo?: number;
+}
+
+[interface] SafeLineHeightOptions
+interface SafeLineHeightOptions {
+    readonly fontSizePx?: number;
+    readonly tashkeel?: TashkeelOption;
+    readonly lines?: 'single' | 'multi';
+    readonly pixelSlackPx?: number;
+}
+
+[const] TYPOGRAPHY_GUIDANCE
+const TYPOGRAPHY_GUIDANCE: readonly TypographyGuidance[]
+
+[const] TYPOGRAPHY_TOKEN_BASIS
+const TYPOGRAPHY_TOKEN_BASIS: Readonly<Record<string, TokenBasis>>
+
+[type] TashkeelLevel
+type TashkeelLevel = 'none' | 'sparse' | 'single' | 'full';
+
+[type] TashkeelOption
+type TashkeelOption = boolean | TashkeelLevel;
+
+[type] TextScript
+type TextScript = 'arabic' | 'latin' | 'mixed';
+
+[interface] TokenBasis
+interface TokenBasis {
+    readonly kind: 'derived' | 'rule' | 'convention';
+    readonly from: string;
+}
+
+[interface] TypographyCheckContext
+interface TypographyCheckContext {
+    readonly script?: TextScript;
+    readonly text?: string;
+    readonly font?: FontRef;
+    readonly fontSizePx?: number;
+    readonly tashkeel?: TashkeelOption;
+    readonly direction?: 'rtl' | 'ltr';
+    readonly element?: 'input' | 'text';
+}
+
+[class] TypographyError
+class TypographyError extends Error {
+    readonly code: TypographyErrorCode;
+    readonly problem: BilingualText;
+    readonly fix: BilingualText;
+    constructor(code: TypographyErrorCode, problem: BilingualText, fix: BilingualText);
+}
+
+[type] TypographyErrorCode
+type TypographyErrorCode = 'TYP_UNKNOWN_FONT' | 'TYP_INVALID_METRICS' | 'TYP_EXTENT_NOT_MEASURED' | 'TYP_INVALID_OPTION' | 'TYP_UNSAFE_CSS_TEXT';
+
+[interface] TypographyFinding
+interface TypographyFinding {
+    readonly code: TypographyFindingCode;
+    readonly severity: 'error' | 'warning' | 'info';
+    readonly property: string;
+    readonly value: string;
+    readonly message: BilingualText;
+    readonly fix: BilingualText;
+    readonly expected?: string;
+}
+
+[type] TypographyFindingCode
+type TypographyFindingCode = 'TYP_LETTER_SPACING_ARABIC' | 'TYP_WORD_SPACING_NEGATIVE' | 'TYP_LINE_HEIGHT_BELOW_SAFE' | 'TYP_LINE_HEIGHT_NORMAL' | 'TYP_CLAMP_EDGE_CLIPPED' | 'TYP_JUSTIFY_ARABIC' | 'TYP_JUSTIFY_INTER_CHARACTER' | 'TYP_TEXT_TRANSFORM' | 'TYP_ELLIPSIS_CONNECTED' | 'TYP_ELLIPSIS_DIRECTION' | 'TYP_SYNTHETIC_ITALIC' | 'TYP_SYNTHETIC_BOLD' | 'TYP_WORD_BREAK_ARABIC' | 'TYP_VALUE_NOT_EVALUATED';
+
+[interface] TypographyGuidance
+interface TypographyGuidance {
+    readonly id: string;
+    readonly appliesTo: 'arabic' | 'data' | 'all';
+    readonly rule: BilingualText;
+    readonly css: Readonly<Record<string, string>>;
+    readonly evidence: GuidanceEvidence;
+    readonly needsBrowserCheck: boolean;
+}
+
+[interface] VerticalMetricSet
+interface VerticalMetricSet {
+    readonly source: 'hhea' | 'typo' | 'win';
+    readonly ascent: number;
+    readonly descent: number;
+    readonly lineGap: number;
+}
+
+[function] blockEdgeOverflow
+function blockEdgeOverflow(font: FontRef, options: BlockEdgeOverflowOptions): BlockEdgeOverflow;
+
+[function] controlClipReport
+function controlClipReport(fonts: readonly FontRef[], presets: readonly ControlPreset[], options?: ControlHeightOptions): readonly ControlClipRow[];
+
+[function] controlClipping
+function controlClipping(font: FontRef, input: ControlClippingInput): ControlClipping;
+
+[function] controlHeightFor
+function controlHeightFor(font: FontRef, fontSizePx: number, paddingBlockPx?: number, options?: ControlHeightOptions): number;
+
+[function] cssPercent
+function cssPercent(ratio: number): string;
+
+[function] detectScript
+function detectScript(text: string): TextScript | null;
+
+[function] detectTashkeel
+function detectTashkeel(text: string): Extract<TashkeelLevel, 'none' | 'single' | 'full'>;
+
+[function] findFont
+function findFont(name: string): FontMetrics | null;
+
+[function] findLatinFace
+function findLatinFace(name: string): LatinFaceMetrics | null;
+
+[function] fontFaceFallbackCss
+function fontFaceFallbackCss(arabic: string | FaceMetrics, latin: string | FaceMetrics, options?: FontFaceFallbackOptions): string;
+
+[function] fontFromStack
+function fontFromStack(families: string | readonly string[]): FontMetrics | null;
+
+[function] fontKey
+function fontKey(name: string): string;
+
+[function] headingScale
+function headingScale(fontSizePx: number, titleSizePx: number): HeadingScale;
+
+[function] latinLeadingFor
+function latinLeadingFor(font: FontRef): LatinLeading | null;
+
+[function] leadingFor
+function leadingFor(font: FontRef): Leading;
+
+[function] lineHeightBounds
+function lineHeightBounds(font: FontRef): LineHeightBounds;
+
+[function] listFonts
+function listFonts(filter?: ListFontsFilter): readonly FontMetrics[];
+
+[function] numeralsFor
+function numeralsFor(font: string | FontMetrics): NumeralSupport;
+
+[function] pairFonts
+function pairFonts(arabic: string | FaceMetrics, latin: string | FaceMetrics, options?: PairFontsOptions): FontPairing;
+
+[function] requireFont
+function requireFont(ref: FontRef): LineMetrics;
+
+[function] safeLineHeight
+function safeLineHeight(font: FontRef, options?: SafeLineHeightOptions): number;
+
+[function] tashkeelLevel
+function tashkeelLevel(value: TashkeelOption | undefined): TashkeelLevel;
+
+[function] typographyChecks
+function typographyChecks(declarations: CssDeclarations, context?: TypographyCheckContext): readonly TypographyFinding[];
+
+[function] typographyContextOverrides
+function typographyContextOverrides(fontSizePx: number, titleSizePx: number): TokenDefinition[];
+
+[const] typographyProposalLayer
+const typographyProposalLayer: TokenLayer<'semantic'>
+
+[function] typographyTokenLayer
+function typographyTokenLayer(font?: FontRef): TokenLayer<'semantic'>;
+
+[function] typographyVisualSystemOverrides
+function typographyVisualSystemOverrides(font: FontRef): TokenDefinition[];
+
+[function] usableXHeightEm
+function usableXHeightEm(face: FaceMetrics): number | null;

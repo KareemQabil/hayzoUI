@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Button, ExperienceScope, Switch, TextField } from '@hayzo/react'
 import { CONTEXTS, defineBrand, VISUAL_SYSTEMS, type ContextId, type VisualSystemId } from '@hayzo/styles'
+import { groupLabs } from '../labs/groups'
 import { loadLabs, type LoadedLab } from '../labs/registry'
 import { useSite, type Bi } from '../prefs'
 import { mountsAll } from '../routes'
-import { Building, DemoBoundary, Loading, Segmented } from '../ui/kit'
+import { Building, DemoBoundary, Loading, PlainField, Segmented } from '../ui/kit'
 import { T } from '../ui/text'
 
 const VISUAL_NAMES: Record<string, Bi> = { quiet: { ar: 'هادئ', en: 'Quiet' }, editorial: { ar: 'تحريري', en: 'Editorial' }, soft: { ar: 'ناعم', en: 'Soft' } }
@@ -17,8 +18,8 @@ const CATALOGUE = { brands: [defineBrand({ id: 'site', name: 'hayzoUI site', acc
 
 /** The control bar, as an experience selection. Everything the scope supports follows it. */
 function useSelection() {
-  const { prefs } = useSite()
-  return { language: prefs.language, numerals: prefs.numerals, calendar: prefs.calendar, appearance: prefs.appearance, brand: 'site' } as const
+  const { prefs, motion } = useSite()
+  return { language: prefs.language, numerals: prefs.numerals, calendar: prefs.calendar, appearance: prefs.appearance, motion, brand: 'site' } as const
 }
 
 const SUBJECTS = {
@@ -50,11 +51,12 @@ function SameComponent() {
         <table className="hzs-matrix">
           <thead><tr><td />{CONTEXT_IDS.map((c) => <th key={c} scope="col"><T text={CONTEXT_NAMES[c] ?? { ar: c, en: c }} /></th>)}</tr></thead>
           <tbody>
-            {VISUALS.map((visual) => (
+            {VISUALS.map((visual, row) => (
               <tr key={visual}>
                 <th scope="row"><T text={VISUAL_NAMES[visual] ?? { ar: visual, en: visual }} /></th>
-                {CONTEXT_IDS.map((context) => (
-                  <td key={context}><DemoBoundary name="@hayzo/react"><ExperienceScope catalogue={CATALOGUE} selection={{ ...selection, visual, context }} paint className="hzs-scope"><Specimen subject={subject} /></ExperienceScope></DemoBoundary></td>
+                {CONTEXT_IDS.map((context, column) => (
+                  // How far each cell is from the middle one: on arrival all nine lie there as one and then spread out.
+                  <td key={context} style={{ '--dx': (CONTEXT_IDS.length - 1) / 2 - column, '--dy': (VISUALS.length - 1) / 2 - row } as React.CSSProperties}><DemoBoundary name="@hayzo/react"><ExperienceScope catalogue={CATALOGUE} selection={{ ...selection, visual, context }} paint className="hzs-scope"><Specimen subject={subject} /></ExperienceScope></DemoBoundary></td>
                 ))}
               </tr>
             ))}
@@ -79,38 +81,62 @@ export default function Components() {
   const { t, n } = useSite()
   const [state, setState] = useState<Awaited<ReturnType<typeof loadLabs>> | null>(null)
   const [id, setId] = useState<string | null>(null)
+  const [query, setQuery] = useState('')
   const [visual, setVisual] = useState<VisualSystemId>('quiet')
   const [context, setContext] = useState<ContextId>('saas')
+  const wanted = useDeferredValue(query)
   useEffect(() => {
     let live = true
     void loadLabs().then((s) => live && setState(s))
     return () => { live = false }
   }, [])
-  const labs = state?.labs ?? []
-  const current = labs.find((l) => l.id === id) ?? labs[0]
-  const families = labs.filter((l) => l.origin === 'family').length
+  const labs = useMemo(() => state?.labs ?? [], [state])
+  const groups = useMemo(() => groupLabs(labs, wanted), [labs, wanted])
+  const found = groups.reduce((sum, g) => sum + g.labs.length, 0)
+  const current = labs.find((l) => l.id === id) ?? groupLabs(labs)[0]?.labs[0]
+  const openFirst = (event: FormEvent) => {
+    event.preventDefault()
+    const first = groupLabs(labs, query)[0]?.labs[0]
+    if (first) setId(first.id)
+  }
+  const axes = (
+    <div className="hzs-labs__axes">
+      <Segmented showLabel label={{ ar: 'النظام البصري', en: 'Visual system' }} value={visual} onChange={setVisual} options={VISUALS.map((v) => ({ value: v, label: t(VISUAL_NAMES[v] ?? { ar: v, en: v }) }))} />
+      <Segmented showLabel label={{ ar: 'السياق', en: 'Context' }} value={context} onChange={setContext} options={CONTEXT_IDS.map((c) => ({ value: c, label: t(CONTEXT_NAMES[c] ?? { ar: c, en: c }) }))} />
+    </div>
+  )
   return (
     <>
       <SameComponent />
       <section className="hzs-labs" aria-labelledby="labs-title">
         <h3 id="labs-title"><T text={{ ar: 'كل المكوّنات', en: 'Every component' }} /></h3>
-        <p className="hzs-hint">{state ? <T text={families ? { ar: `${families} من المختبرات أُضيفت مع عائلات المكوّنات، وتظهر هنا تلقائيًا.`, en: `${families} labs came with the component families and appear here on their own.` } : { ar: 'هذه المكوّنات الأولى. عائلات جديدة قيد البناء، وتظهر هنا تلقائيًا حين يصل مختبر كل منها.', en: 'These are the first components. New families are being built and appear here on their own when their labs land.' }} /> : null}</p>
-        <div className="hzs-labs__axes">
-          <Segmented showLabel label={{ ar: 'النظام البصري', en: 'Visual system' }} value={visual} onChange={setVisual} options={VISUALS.map((v) => ({ value: v, label: t(VISUAL_NAMES[v] ?? { ar: v, en: v }) }))} />
-          <Segmented showLabel label={{ ar: 'السياق', en: 'Context' }} value={context} onChange={setContext} options={CONTEXT_IDS.map((c) => ({ value: c, label: t(CONTEXT_NAMES[c] ?? { ar: c, en: c }) }))} />
-        </div>
         {!state ? <Loading /> : mountsAll(window.location.hash) ? (
-          <div className="hzs-stack">{labs.map((l) => <div key={l.id}><h4><T text={l.title} /></h4><LabStage lab={l} visual={visual} context={context} /></div>)}</div>
+          <>{axes}<div className="hzs-stack">{labs.map((l) => <div key={l.id}><h4><T text={l.title} /></h4><LabStage lab={l} visual={visual} context={context} /></div>)}</div></>
         ) : (
-          <>
-            <div className="hzs-families" role="group" aria-label={t({ ar: 'المكوّنات', en: 'Components' })}>
-              {labs.map((l) => <button key={l.id} type="button" className="hzs-chip" aria-pressed={l === current} onClick={() => setId(l.id)}><T text={l.title} /></button>)}
+          <div className="hzs-index">
+            <div className="hzs-index__names">
+              <form role="search" onSubmit={openFirst}>
+                <PlainField type="search" label={{ ar: 'ابحث باسم المكوّن', en: 'Find a component' }} hint={{ ar: 'بلا همزات ولا تشكيل: `الايبان` تجد «حقل الآيبان».', en: 'By its Arabic or English name: `الايبان` finds the IBAN field.' }} value={query} onValue={setQuery} dir="auto" enterKeyHint="go" />
+              </form>
+              <p className="hzs-sr" aria-live="polite">{wanted.trim() ? t({ ar: 'النتائج: ', en: 'Results: ' }) + n(found) : ''}</p>
+              <div className="hzs-index__groups">{groups.map((g) => (
+                <div key={g.id} className="hzs-index__group" role="group" aria-label={t(g.name)}>
+                  <p><T text={g.name} /> <span className="hzs-num">{n(g.labs.length)}</span></p>
+                  <div>{g.labs.map((l) => <button key={l.id} type="button" className="hzs-tile" aria-pressed={l === current} onClick={() => setId(l.id)}><T text={l.title} /></button>)}</div>
+                </div>
+              ))}</div>
+              {found === 0 ? <p className="hzs-empty"><T text={{ ar: 'لا مكوّن بهذا الاسم.', en: 'No component by that name.' }} /></p> : null}
             </div>
-            {current ? <LabStage key={current.id} lab={current} visual={visual} context={context} /> : null}
-          </>
+            {current ? (
+              <div className="hzs-index__stage">
+                <h4 aria-live="polite"><T text={current.title} /></h4>
+                {axes}
+                <div key={current.id} className="hzs-opens"><LabStage lab={current} visual={visual} context={context} /></div>
+              </div>
+            ) : null}
+          </div>
         )}
         {state?.broken.map((p) => <Building key={p} name={p} />)}
-        <p className="hzs-sr" aria-live="polite">{current ? `${t(current.title)} · ${n(labs.length)}` : ''}</p>
       </section>
     </>
   )

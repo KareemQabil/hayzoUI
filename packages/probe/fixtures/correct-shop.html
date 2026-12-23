@@ -1,0 +1,144 @@
+<!doctype html>
+<!-- The same shop done right, with the things that look like defects and are not: ellipsis, clamped text, a scrolling
+     row, a collapsed panel, a drawer off the screen, hidden text for screen readers, Latin names inside Arabic. -->
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متجر الحي</title>
+<style>
+  @font-face { font-family: 'Shop Latin'; src: url(shop-latin.ttf); }
+  body { font: 16px/1.8 'DejaVu Sans', sans-serif; margin: 0; padding: 16px; overflow-wrap: anywhere; }
+  section { margin-block: 24px; }
+  #gradient { font-size: 40px; line-height: 1; padding-block: .3em; margin: 0; background: linear-gradient(90deg, #a33e2c, #0438b0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #button { font: inherit; font-size: 22px; line-height: 1.7; padding: 0 12px; border: 0; overflow: hidden; background: #0438b0; color: #fff; }
+  #letters i { display: inline-block; font-style: normal; font-size: 28px; }
+  #badge { display: inline-block; padding-inline: 8px; background: #fbc74f; }
+  #both-fonts { font-family: 'Shop Latin', 'DejaVu Sans', sans-serif; }
+  .field { display: block; margin-block: 12px; }
+  .field span { display: block; }
+  .field input { max-width: 100%; box-sizing: border-box; }
+  #actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tabs { display: flex; gap: 4px; }
+  #track { position: relative; width: 200px; height: 20px; background: #ddd; }
+  #thumb { position: absolute; top: 0; width: 20px; height: 20px; background: #0438b0; }
+  #ellipsis { width: 160px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #clamp { width: 220px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  #row { display: flex; gap: 8px; overflow-x: auto; }
+  #row p { flex: 0 0 220px; background: #f3ecdd; margin: 0; }
+  #more { height: 0; overflow: hidden; }
+  #teaser { height: 70px; overflow: hidden; }
+  #drawer { position: fixed; inset-block: 0; inset-inline-start: 0; width: 240px; background: #fff; transform: translateX(100%); visibility: hidden; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  bdi[dir=ltr] { unicode-bidi: isolate; }
+</style>
+<body>
+  <h1 id="gradient">فراغ بليغ</h1>
+  <p id="plain">تخفيضات نهاية الأسبوع</p>
+  <p id="letters"><i>مستقبل</i> <i>التسوق</i> <i>هنا</i></p>
+  <p id="badge">شحن مجاني لكل الطلبات</p>
+  <p id="both-fonts">نص بخط عربي مذكور</p>
+  <p>اتصل بنا <bdi dir="ltr">٠١٠&nbsp;١٢٣٤&nbsp;٥٦٧٨</bdi></p>
+  <p>واتساب <bdi dir="ltr">+201012345678</bdi></p>
+  <p lang="en" dir="ltr" style="text-align: right">Free returns within 14 days.</p>
+  <p>عرض اليوم ينتهي قريبًا.</p>
+  <p>نبيع أجهزة Samsung وApple.</p>
+  <p>في السلة 3 منتجات، وآخر طلب كان قبل 11 يومًا.</p>
+  <p>رقم الطلب 1025</p>
+  <p>السعر غير متاح</p>
+  <p>• شحن خلال 3 أيام</p>
+  <p><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg> ضمان لمدة 11 شهرًا</p>
+  <p><code>A-1</code> · <code>B-2</code> · المدة: 62 ثانية</p>
+  <p>يصل طلبك يوم الأربعاء 23 ديسمبر 2026 الساعة 5 يوم العمل التالي</p>
+  <nav aria-label="الصفحات">1 2 3 4</nav>
+  <p id="ellipsis">غطاء هاتف بليغ الصنع من الجلد الطبيعي الفاخر</p>
+  <p id="clamp">وصف طويل للمنتج يشرح الخامة والمقاسات وطريقة الغسيل والضمان وسياسة الإرجاع كاملة حتى آخر سطر فيه</p>
+  <div id="row"><p>فراغ أول</p><p>فراغ ثانٍ</p><p>فراغ ثالث</p><p>فراغ رابع</p><p>فراغ خامس</p><p>فراغ سادس</p><p>فراغ سابع</p></div>
+  <button type="button" aria-expanded="false">المزيد عن الشحن</button>
+  <div id="more"><p>تفاصيل الشحن والتوصيل إلى كل المحافظات</p></div>
+  <div id="teaser"><p>سطر أول من تعليق طويل</p><p>سطر ثانٍ من تعليق طويل</p><p>سطر ثالث من تعليق طويل</p></div>
+  <span class="sr">نص لقارئ الشاشة فقط</span>
+  <aside id="drawer"><p>القائمة الجانبية</p></aside>
+
+  <button id="button" type="button">فراغ بليغ</button>
+
+  <section>
+    <label class="field"><span>المبلغ</span><input id="amount" name="amount" inputmode="decimal"></label>
+    <label class="field"><span>عدد القطع</span><input id="qty" name="qty" inputmode="numeric"></label>
+    <p id="pieces">لا قطع</p>
+    <label class="field"><span>السعر المقترح</span><input id="offer-price" name="offerPrice" inputmode="decimal"></label>
+    <label class="field"><span>ميزانية الهدية</span><input id="budget" name="budget" inputmode="decimal"></label>
+    <p id="total">الإجمالي بعد الضريبة: 0</p>
+    <label class="field"><span>الراتب الشهري</span><input id="salary" name="salary" inputmode="numeric" dir="ltr"></label>
+    <label class="field"><span>رقم الهاتف</span><input id="tel" name="tel" type="tel" dir="ltr" placeholder="٠١٠&nbsp;١٢٣٤&nbsp;٥٦٧٨"></label>
+    <label class="field"><span>الرقم الضريبي</span><input id="tax" name="tax"></label>
+    <p id="tax-error" role="alert"></p>
+    <label class="field"><span>الاسم الكامل</span><input id="name" name="fullName"></label>
+    <label class="field"><span>الاسم بالإنجليزية كما في الجواز</span><input id="latin-name" name="latinName"></label>
+    <label class="field"><span>كلمة المرور</span><input id="secret" type="password"></label>
+  </section>
+
+  <section>
+    <label class="field"><span>ابحث في المنتجات</span><input id="q" type="search"></label>
+    <ul id="list">
+      <li>قميص أحمر</li>
+      <li>حقيبة مدرسة</li>
+      <li>عطر ليلى</li>
+      <li>شاحن 20 واط</li>
+      <li>عَسَل جبلي</li>
+    </ul>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="تفاصيل المنتج">
+    <button role="tab" type="button" aria-selected="true">الوصف</button>
+    <button role="tab" type="button" aria-selected="false" tabindex="-1">المواصفات</button>
+    <button role="tab" type="button" aria-selected="false" tabindex="-1">التقييمات</button>
+  </div>
+  <p>السعر الأقصى</p>
+  <div id="track"><div id="thumb" role="slider" tabindex="0" aria-label="السعر الأقصى" aria-valuemin="0" aria-valuemax="10" aria-valuenow="5"></div></div>
+  <div id="actions"><button type="button">السابق</button><button type="button">التالي</button><button type="button">الرئيسية</button></div>
+  <p id="promo">خصومات الموسم على كل الأقسام</p>
+  <p>آخر تحديث <span id="clock"></span></p>
+
+  <form id="order" action="/order" method="post"><button>إتمام الشراء</button></form>
+
+<script>
+  const $ = (id) => document.getElementById(id)
+  fetch('/analytics', { method: 'POST', body: 'open' }).catch(() => {})
+  const ascii = (s) => s.replace(/[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069\s\u00a0\u202f]/g, '').replace(/[٠-٩۰-۹]/g, (d) => d.charCodeAt(0) & 15).replace(/٫/g, '.').replace(/٬/g, '')
+  // 1,250.50 and 1.250,50 have one reading each; the last separator is the decimal one.
+  const amount = (s) => { s = ascii(s); const d = Math.max(s.lastIndexOf('.'), s.lastIndexOf(',')); return d < 0 ? s : s.slice(0, d).replace(/[.,]/g, '') + '.' + s.slice(d + 1) }
+  const convert = (id, f) => $(id).addEventListener('blur', (e) => { e.target.value = f(e.target.value) })
+  convert('amount', amount); convert('offer-price', amount); convert('budget', amount); convert('tel', ascii)
+  $('qty').addEventListener('input', (e) => {
+    const n = Number(ascii(e.target.value))
+    const form = new Intl.PluralRules('ar').select(n)
+    $('pieces').textContent = { zero: 'لا قطع', one: 'قطعة واحدة', two: 'قطعتان', few: n + ' قطع', many: n + ' قطعة', other: n + ' قطعة' }[form]
+  })
+  $('budget').addEventListener('input', (e) => { $('total').textContent = 'الإجمالي بعد الضريبة: ' + (Number(amount(e.target.value) || 0) * 1.14).toFixed(2) })
+  $('salary').addEventListener('input', (e) => {
+    const el = e.target
+    const before = ascii(el.value.slice(0, el.selectionStart)).replace(/\D/g, '').length
+    el.value = ascii(el.value).replace(/\D/g, '').replace(/\B(?=(\d{3})+$)/g, ',')
+    let at = 0
+    for (let seen = 0; seen < before && at < el.value.length; at++) if (/\d/.test(el.value[at])) seen++
+    el.setSelectionRange(at, at)
+  })
+  $('tax').addEventListener('blur', (e) => { $('tax-error').textContent = /^\d*$/.test(ascii(e.target.value)) ? '' : 'اكتب الرقم الضريبي بالأرقام فقط، مثل 123456' })
+  $('latin-name').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/[^A-Za-z ]/g, '') })
+  const fold = (s) => ascii(s.replace(/\s/g, '_')).replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+  $('q').addEventListener('input', (e) => { for (const li of $('list').children) li.hidden = !fold(li.textContent).includes(fold(e.target.value)) })
+  const tabs = [...document.querySelectorAll('[role=tab]')]
+  document.querySelector('[role=tablist]').addEventListener('keydown', (e) => {
+    const step = { ArrowRight: -1, ArrowLeft: 1 }[e.key]
+    if (step) tabs[(tabs.indexOf(document.activeElement) + step + tabs.length) % tabs.length].focus()
+  })
+  let v = 5
+  const draw = () => { $('thumb').style.right = v * 18 + 'px'; $('thumb').setAttribute('aria-valuenow', v) }
+  $('thumb').addEventListener('keydown', (e) => { v = Math.max(0, Math.min(10, v + ({ ArrowRight: -1, ArrowLeft: 1 }[e.key] ?? 0))); draw() })
+  draw()
+  // Something that changes by itself, so that a comparison of two moments is never trusted blindly.
+  let tick = 0
+  setInterval(() => { $('clock').textContent = ++tick }, 250)
+</script>
+</body>
+</html>

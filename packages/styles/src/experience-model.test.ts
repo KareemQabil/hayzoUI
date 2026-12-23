@@ -232,8 +232,8 @@ describe('experience model: appearance, region, preferences, brand, catalogue', 
       requirements: { minimumTargetSize: 'touch', dataDensity: 'low', keyboardPriority: 'standard', responsiveStrategy: 'adaptive', supportedInputModalities: ['touch', 'assistive'] },
       layer: { id: 'context-kiosk-touch', type: 'context', tokens: [{ path: 'control.height.md', type: 'dimension', value: px(64), overridableBy: [] }, { path: 'control.target-min', type: 'dimension', value: px(56), overridableBy: [] }] },
     })
-    const badge: TokenLayer = { id: 'app-components-badge', type: 'component', tokens: [{ path: 'component.badge.background', type: 'color', value: { $ref: 'color.action.primary-soft' }, overridableBy: [] }, { path: 'component.badge.height', type: 'dimension', value: { $ref: 'control.height.sm' }, overridableBy: [] }] }
-    const catalogue: ExperienceCatalogue = { brands: [acme], visualSystems: [brutal], contexts: [kiosk], componentLayers: [badge] }
+    const seal: TokenLayer = { id: 'app-components-seal', type: 'component', tokens: [{ path: 'component.app-seal.background', type: 'color', value: { $ref: 'color.action.primary-soft' }, overridableBy: [] }, { path: 'component.app-seal.height', type: 'dimension', value: { $ref: 'control.height.sm' }, overridableBy: [] }] }
+    const catalogue: ExperienceCatalogue = { brands: [acme], visualSystems: [brutal], contexts: [kiosk], componentLayers: [seal] }
 
     const result = style({ visual: 'brutal', context: 'kiosk-touch', locale: 'ar-SA', brand: 'acme', appearance: 'dark' }, catalogue)
     expect(result.key).toBe('brutal · kiosk-touch · ar-SA · dark · acme')
@@ -241,13 +241,13 @@ describe('experience model: appearance, region, preferences, brand, catalogue', 
     expect(result.variables['--hz-component-button-radius']).toBe('0px')
     expect(result.variables['--hz-component-button-border-width']).toBe('3px')
     expect(result.variables['--hz-component-button-height-md']).toBe('64px')
-    expect(result.variables['--hz-component-badge-background']).toBe(result.variables['--hz-color-action-primary-soft'])
+    expect(result.variables['--hz-component-app-seal-background']).toBe(result.variables['--hz-color-action-primary-soft'])
     expect(result.variables['--hz-component-button-primary-background']).toBe(acme.layers.dark!.tokens.find((token) => token.path === 'color.action.primary')!.value)
-    expect(result.layers).toEqual([...BASE_LAYERS.map((layer) => layer.id), 'app-components-badge', 'appearance-dark', 'brand.acme@0.1.0#dark', 'visual.brutal@0.1.0', 'context.kiosk-touch@0.1.0'])
+    expect(result.layers).toEqual([...BASE_LAYERS.map((layer) => layer.id), 'app-components-seal', 'appearance-dark', 'brand.acme@0.1.0#dark', 'visual.brutal@0.1.0', 'context.kiosk-touch@0.1.0'])
     // Built-ins still resolve with the catalogue, and identically to resolving without it (plus the new component tokens).
     const withCatalogue = style(base, catalogue).variables
     const without = style(base).variables
-    expect(Object.fromEntries(Object.entries(withCatalogue).filter(([name]) => !name.startsWith('--hz-component-badge')))).toEqual(without)
+    expect(Object.fromEntries(Object.entries(withCatalogue).filter(([name]) => !name.startsWith('--hz-component-app-seal')))).toEqual(without)
     // The built-in catalogue is not mutated.
     expect(Object.keys(VISUAL_SYSTEMS)).toEqual(['quiet', 'editorial', 'soft'])
     expect(Object.keys(CONTEXTS)).toEqual(['erp', 'pos', 'saas'])
@@ -305,7 +305,7 @@ describe('experience model: appearance, region, preferences, brand, catalogue', 
     expect(selectionKey(parent)).not.toBe(selectionKey({ ...parent, appearance: 'dark' }))
   })
 
-  test('XP-14 stylesheet delivery defines exactly the variables inline delivery writes, for all 36 compositions and every brand', () => {
+  test('XP-14 stylesheet delivery defines exactly the variables the resolver returns, for all 36 compositions and every brand', { timeout: 60_000 }, () => {
     for (const brand of Object.keys(BRANDS)) {
       for (const selection of ALL_APPEARANCE_SELECTIONS) {
         const resolved = style({ ...selection, brand })

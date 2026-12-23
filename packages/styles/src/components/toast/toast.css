@@ -1,0 +1,132 @@
+/*
+ * Recipe: toast (S3) — the stack and its toasts. Reads only --hz-component-toast-* tokens.
+ * Anatomy
+ *   [data-hz=toast-region][data-side][data-align] > [data-slot=list] > [data-hz=toast], [data-slot=queued]
+ *   [data-hz=toast] > [data-slot=icon]
+ *                     [data-slot=content] > [data-slot=heading] > [data-slot=tone] [data-slot=title] [data-slot=count] > [data-slot=repeated]
+ *                                           [data-slot=description] [data-slot=action]
+ *                     [data-slot=close]
+ * Variants: region data-side (block-start|block-end), data-align (start|center|end); toast data-tone.
+ * State: [data-loading], [data-swiping]. The swipe's translateX is inline, from the headless geometry.
+ * The DOM holds the newest toast first; at the block end the stack is reversed so the newest is next to the edge.
+ * Private variables carry the component's name: they are inherited, and Button (an action inside a message) reads
+ * --_bg and --_border when it sets none of its own.
+ */
+@layer hayzo {
+  [data-hz='toast-region'] {
+    --_toast-edge: var(--hz-component-toast-edge-gap);
+
+    position: fixed;
+    /* Above dialogs and popovers (1000, 1001): a toast often reports on what is open below it. */
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    gap: var(--hz-component-toast-gap);
+    box-sizing: border-box;
+    inline-size: min(26em, calc(100vw - 2 * var(--_toast-edge)));
+    margin: 0;
+    padding: 0;
+    font-family: var(--hz-component-toast-font-family);
+    font-size: var(--hz-component-toast-font-size);
+    line-height: 1.95;
+    color: var(--hz-component-toast-foreground);
+    pointer-events: none; /* the gaps between toasts belong to the page */
+  }
+  [data-hz='toast-region']:focus-visible,
+  [data-hz='toast'] > [data-slot='close']:focus-visible {
+    outline: var(--hz-component-toast-focus-width) solid var(--hz-component-toast-focus-color);
+    outline-offset: var(--hz-component-toast-focus-width);
+  }
+  [data-hz='toast'] > [data-slot='close']:focus-visible { outline-offset: 0; }
+
+  [data-hz='toast-region'][data-side='block-start'] { inset-block-start: max(var(--_toast-edge), env(safe-area-inset-top)); }
+  [data-hz='toast-region'][data-side='block-end'] { inset-block-end: max(var(--_toast-edge), env(safe-area-inset-bottom)); flex-direction: column-reverse; }
+  [data-hz='toast-region'][data-align='start'] { inset-inline-start: var(--_toast-edge); }
+  [data-hz='toast-region'][data-align='end'] { inset-inline-end: var(--_toast-edge); }
+  [data-hz='toast-region'][data-align='center'] { inset-inline: 0; margin-inline: auto; }
+
+  [data-hz='toast-region'] [data-slot='list'] {
+    display: flex;
+    flex-direction: inherit;
+    gap: var(--hz-component-toast-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  [data-hz='toast-region'] [data-slot='queued'] {
+    align-self: center;
+    margin: 0;
+    padding-inline: var(--hz-component-toast-padding);
+    font-size: var(--hz-component-toast-help-size);
+    color: var(--hz-component-toast-muted);
+    background: var(--hz-component-toast-background);
+    border: var(--hz-component-toast-border-width) solid var(--hz-component-toast-border-color);
+    border-radius: var(--hz-component-toast-radius);
+  }
+
+  [data-hz='toast'] {
+    --_toast-tone: var(--hz-component-toast-info-color);
+
+    display: flex;
+    align-items: flex-start;
+    gap: var(--hz-component-toast-gap);
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: var(--hz-component-toast-padding);
+    background: var(--hz-component-toast-background);
+    border: var(--hz-component-toast-border-width) solid var(--hz-component-toast-border-color);
+    border-radius: var(--hz-component-toast-radius);
+    box-shadow: var(--hz-component-toast-shadow);
+    overflow-wrap: break-word;
+    pointer-events: auto;
+    touch-action: pan-y; /* the browser scrolls vertically; a horizontal movement is ours */
+    animation: hz-toast-in var(--hz-component-toast-transition-duration) var(--hz-component-toast-transition-easing);
+    transition: transform var(--hz-component-toast-transition-duration) var(--hz-component-toast-transition-easing);
+  }
+  [data-hz='toast'][data-swiping] { transition: none; user-select: none; }
+  [data-hz='toast'][data-tone='info'] { --_toast-tone: var(--hz-component-toast-info-color); }
+  [data-hz='toast'][data-tone='success'] { --_toast-tone: var(--hz-component-toast-success-color); }
+  [data-hz='toast'][data-tone='warning'] { --_toast-tone: var(--hz-component-toast-warning-color); }
+  [data-hz='toast'][data-tone='danger'] { --_toast-tone: var(--hz-component-toast-danger-color); border-color: var(--_toast-tone); }
+  @keyframes hz-toast-in { from { opacity: 0; transform: translateY(0.5em); } }
+
+  [data-hz='toast'] > [data-slot='icon'] { display: inline-flex; align-items: center; flex: none; block-size: 1.95em; color: var(--_toast-tone); }
+  [data-hz='toast'] > [data-slot='icon'] > svg { inline-size: 1.35em; block-size: 1.35em; }
+  [data-hz='toast'] > [data-slot='content'] { flex: 1 1 auto; min-inline-size: 0; }
+  [data-hz='toast'] > [data-slot='content'] > [data-slot='heading'] > [data-slot='title'] { font-weight: var(--hz-component-toast-title-weight); }
+  [data-hz='toast'] > [data-slot='content'] > [data-slot='heading'] > [data-slot='count'] {
+    margin-inline-start: var(--hz-component-toast-stack-gap);
+    color: var(--hz-component-toast-muted);
+    font-size: var(--hz-component-toast-help-size);
+    white-space: nowrap;
+  }
+  [data-hz='toast'] > [data-slot='content'] > [data-slot='description'] { color: var(--hz-component-toast-muted); }
+  [data-hz='toast'] > [data-slot='content'] > [data-slot='action'] { margin-block-start: var(--hz-component-toast-stack-gap); }
+
+  [data-hz='toast'] > [data-slot='close'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: max(var(--hz-component-toast-close-size), var(--hz-component-toast-close-target-min));
+    block-size: max(var(--hz-component-toast-close-size), var(--hz-component-toast-close-target-min));
+    margin-block: calc((1.95em - max(var(--hz-component-toast-close-size), var(--hz-component-toast-close-target-min))) / 2);
+    padding: 0;
+    border: 0;
+    border-radius: var(--hz-component-toast-close-radius);
+    background: none;
+    color: var(--hz-component-toast-muted);
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  [data-hz='toast'] > [data-slot='close'] > svg { inline-size: 1.2em; block-size: 1.2em; }
+  @media (hover: hover) {
+    [data-hz='toast'] > [data-slot='close']:hover { background: var(--hz-component-toast-close-background-hover); color: var(--hz-component-toast-foreground); }
+  }
+
+  /* Reduced motion — the platform preference or the experience's own setting. */
+  @media (prefers-reduced-motion: reduce) { [data-hz='toast'] { animation: none; transition: none; } }
+  [data-motion='reduced'] [data-hz='toast'] { animation: none; transition: none; }
+}

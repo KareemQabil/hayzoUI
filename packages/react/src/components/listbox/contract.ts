@@ -1,0 +1,41 @@
+import type { AtomContract } from '../contracts'
+
+export const LISTBOX_CONTRACT: AtomContract = {
+  id: 'atomic.listbox',
+  version: '0.1.0',
+  purpose: 'Choose one or several options from a list that is always visible.',
+  nonGoals: ['A collapsed list (use Select)', 'Filtering by typing (use Combobox)', 'A few options with long explanations (use RadioGroup or checkboxes)', 'Actions (use Menu)'],
+  element: 'div[role=listbox] > div[role=option]',
+  accessibleName: 'The visible label, through aria-labelledby; each option by its label, with its description as description.',
+  anatomy: ['root', 'label', 'required', 'control', 'option', 'indicator', 'check', 'text', 'option-label', 'option-description', 'group', 'group-label', 'status', 'input', 'error', 'error-icon', 'description'],
+  variants: { orientation: ['vertical', 'horizontal'] },
+  states: ['empty', 'loading', 'selected', 'active', 'hover', 'focus-visible', 'invalid', 'disabled', 'readonly', 'option-disabled'],
+  keyboard: [
+    { key: 'Tab', action: 'Enter the list at the active, else the chosen, else the first enabled option; leave it. Never chooses' },
+    { key: 'ArrowDown / ArrowUp', action: 'Next / previous enabled option, without wrapping' },
+    { key: 'ArrowLeft / ArrowRight', action: 'Horizontal only: next / previous in RTL, the reverse in LTR' },
+    { key: 'Home / End, PageUp / PageDown', action: 'First / last enabled option, ten options up / down' },
+    { key: 'Space, Enter', action: 'Choose the active option; with `multiple`, toggle it. A held key acts once' },
+    { key: 'Shift+Arrow, Shift+Space, Ctrl+Shift+Home/End', action: 'With `multiple`: choose the range from the anchor' },
+    { key: 'Ctrl/⌘+A', action: 'With `multiple`: choose all, then none; recognised on an Arabic layout by its physical key' },
+    { key: 'Characters', action: 'Type to move, tolerant of hamza forms, ة/ه, ى/ي, tashkeel and digit systems' },
+  ],
+  aria: [
+    'One tab stop; aria-activedescendant names the active option while the list has focus',
+    'aria-selected true or false on every option; aria-disabled on disabled ones',
+    'aria-multiselectable, aria-required, aria-readonly, aria-disabled, aria-busy, aria-invalid on the list',
+    'aria-describedby = error, then description, then the caller’s own ids',
+    'Groups: role=group named by its heading',
+    'Loading and empty texts in a role=status element beside the list',
+  ],
+  direction: 'Follows the experience direction; no dir prop. Labels and descriptions go through MixedText: each keeps its own direction and starts at the interface edge (mixedScriptAlignment "ui") or at its own ("content").',
+  recipe: 'components/listbox/listbox.css',
+  supportedContexts: ['erp-compact', 'pos-touch', 'saas-responsive'],
+  limitations: [
+    'Every option is in the DOM: no virtualisation, so very long lists belong in Combobox or need their own windowing',
+    'Labels and descriptions are plain text; there is no custom option content',
+    'Clicking an option in a list with several choices toggles it without a modifier key',
+    'Not checked with screen readers or on real touch devices',
+  ],
+  tests: Array.from({ length: 29 }, (_, i) => `LB-${String(i + 1).padStart(2, '0')}`),
+}

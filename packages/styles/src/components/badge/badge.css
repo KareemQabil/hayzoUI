@@ -1,0 +1,94 @@
+/*
+ * Recipe: badge (S3) — Badge and BadgeAnchor. Reads only --hz-component-badge-* tokens.
+ * Anatomy: [data-hz=badge] > [data-slot=icon] [data-slot=label] | [data-slot=count] [data-slot=spoken]
+ *          [data-hz=badge-anchor] > content, [data-slot=corner] > [data-hz=badge]
+ * Variants: data-kind (text|count), data-tone (neutral|accent|info|success|warning|danger), data-variant (solid|soft|outline).
+ * The border is always there (transparent when it is not drawn), so forced colours still show the badge's edge.
+ */
+@layer hayzo {
+  [data-hz='badge'] {
+    --_tone: var(--hz-component-badge-neutral-color);
+    --_soft: var(--hz-component-badge-neutral-background);
+    --_on-solid: var(--hz-component-badge-neutral-on-solid);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--hz-component-badge-gap);
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    padding-inline: var(--hz-component-badge-padding);
+    font-family: var(--hz-component-badge-font-family);
+    font-size: var(--hz-component-badge-font-size);
+    font-weight: var(--hz-component-badge-font-weight);
+    /* One line, never cut on the block axis (safeLineHeight, single line). */
+    line-height: 1.8;
+    white-space: nowrap;
+    vertical-align: middle;
+    color: var(--_fg);
+    background: var(--_bg);
+    border: var(--hz-component-badge-border-width) solid var(--_edge);
+    border-radius: var(--hz-component-badge-radius);
+  }
+  [data-hz='badge'][data-tone='neutral'] { --_tone: var(--hz-component-badge-neutral-color); }
+  [data-hz='badge'][data-tone='accent'] {
+    --_tone: var(--hz-component-badge-accent-color);
+    --_soft: var(--hz-component-badge-accent-background);
+    --_on-solid: var(--hz-component-badge-accent-on-solid);
+  }
+  [data-hz='badge'][data-tone='info'] {
+    --_tone: var(--hz-component-badge-info-color);
+    --_soft: var(--hz-component-badge-info-background);
+    --_on-solid: var(--hz-component-badge-info-on-solid);
+  }
+  [data-hz='badge'][data-tone='success'] {
+    --_tone: var(--hz-component-badge-success-color);
+    --_soft: var(--hz-component-badge-success-background);
+    --_on-solid: var(--hz-component-badge-success-on-solid);
+  }
+  [data-hz='badge'][data-tone='warning'] {
+    --_tone: var(--hz-component-badge-warning-color);
+    --_soft: var(--hz-component-badge-warning-background);
+    --_on-solid: var(--hz-component-badge-warning-on-solid);
+  }
+  [data-hz='badge'][data-tone='danger'] {
+    --_tone: var(--hz-component-badge-danger-color);
+    --_soft: var(--hz-component-badge-danger-background);
+    --_on-solid: var(--hz-component-badge-danger-on-solid);
+  }
+
+  [data-hz='badge'][data-variant='solid'] { --_fg: var(--_on-solid); --_bg: var(--_tone); --_edge: transparent; }
+  [data-hz='badge'][data-variant='soft'] { --_fg: var(--_tone); --_bg: var(--_soft); --_edge: transparent; }
+  /* Danger has no soft surface yet: its soft badge keeps an outline so it does not dissolve into the page. */
+  [data-hz='badge'][data-variant='soft'][data-tone='danger'] { --_edge: var(--_tone); }
+  [data-hz='badge'][data-variant='outline'] { --_fg: var(--_tone); --_bg: var(--hz-component-badge-surface); --_edge: var(--hz-component-badge-border-color); }
+
+  [data-hz='badge'][data-kind='text'] { min-inline-size: 0; }
+  [data-hz='badge'][data-kind='count'] {
+    justify-content: center;
+    min-inline-size: 1.8em;
+    padding-inline: calc(var(--hz-component-badge-padding) / 2);
+    border-radius: 999em;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-hz='badge'] > [data-slot='icon'] { display: inline-flex; flex: none; }
+  [data-hz='badge'] > [data-slot='icon'] > svg { inline-size: 1.15em; block-size: 1.15em; }
+  /* The inline axis only: `overflow: hidden` would also cut tashkeel and final letters above and below the line. */
+  [data-hz='badge'] > [data-slot='label'] { min-inline-size: 0; overflow-x: clip; overflow-y: visible; text-overflow: ellipsis; }
+  [data-hz='badge'] > [data-slot='label'] > bdi { unicode-bidi: isolate; }
+  [data-hz='badge'] > [data-slot='count'] { flex: none; }
+
+  [data-hz='badge-anchor'] { position: relative; display: inline-flex; }
+  /* The badge is centred on the corner at the end of the line. Zero-sized, so a wide count grows evenly to both sides. */
+  [data-hz='badge-anchor'] > [data-slot='corner'] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 0;
+    block-size: 0;
+    pointer-events: none;
+  }
+  [data-hz='badge-anchor'] > [data-slot='corner'] > [data-hz='badge'] { flex: none; max-inline-size: none; box-shadow: 0 0 0 calc(var(--hz-component-badge-border-width) * 2) var(--hz-component-badge-surface); }
+}

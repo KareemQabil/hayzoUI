@@ -22,6 +22,7 @@ pnpm workspace. The repo root is the private workbench app (docs, labs, legacy r
 | `@hayzo/experience` | `packages/experience` | Pure experience grammar: task specs (intent, information, actions) and composition grammars. | `@hayzo/arabic` |
 | `@hayzo/react` | `packages/react` | React bindings: hooks, behaviour, platform (`ExperienceScope`), components. | all of the above |
 | `@hayzo/audit` | `packages/audit` | CLI and library that scans an existing project for Arabic/RTL defects. Node only. | `@hayzo/arabic` |
+| `@hayzo/probe` | `packages/probe` | CLI and library that opens a running app in Chromium, uses it as an Arabic reader would, and proves what breaks. Node only, `playwright-core` as a peer. | nothing |
 | workbench | `src/`, `scripts/`, `spec/` | Docs and lab pages, the legacy reference components (`src/system`, kept until each is replaced), evidence scripts. | anything |
 | knowledge | `knowledge/` | Curated research corpus (facts, rules, fixtures, sources), validator, compilers. Build-time only. | — |
 

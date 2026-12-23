@@ -1,0 +1,2064 @@
+@hayzo/tokens — public API. Generated from the built .d.ts by scripts/checks/api.mjs; do not edit.
+After an intended change: node scripts/release/build.mjs && node scripts/checks/api.mjs --update
+
+====================================================================================================
+@hayzo/tokens   [alpha]   74 exports
+====================================================================================================
+
+[type] ArabicPosAppearance
+type ArabicPosAppearance = "light" | "dark";
+
+[interface] ArabicPosStackOptions
+interface ArabicPosStackOptions {
+    readonly visualSystem?: boolean;
+    readonly context?: boolean;
+}
+
+[const] CONTRAST_ENHANCED
+const CONTRAST_ENHANCED: Readonly<{
+    readonly text: 7;
+    readonly large: 4.5;
+    readonly ui: 4.5;
+}>
+
+[const] CONTRAST_MINIMUM
+const CONTRAST_MINIMUM: Readonly<{
+    readonly text: 4.5;
+    readonly large: 3;
+    readonly ui: 3;
+}>
+
+[const] CSS_SYSTEM_COLORS
+const CSS_SYSTEM_COLORS: readonly [
+    "AccentColor",
+    "AccentColorText",
+    "ActiveText",
+    "ButtonBorder",
+    "ButtonFace",
+    "ButtonText",
+    "Canvas",
+    "CanvasText",
+    "Field",
+    "FieldText",
+    "GrayText",
+    "Highlight",
+    "HighlightText",
+    "LinkText",
+    "Mark",
+    "MarkText",
+    "SelectedItem",
+    "SelectedItemText",
+    "VisitedText"
+]
+
+[class] ColorError
+class ColorError extends Error {
+    readonly code: ColorErrorCode;
+    readonly received: unknown;
+    constructor(code: ColorErrorCode, message: string, received?: unknown);
+}
+
+[type] ColorErrorCode
+type ColorErrorCode = 'INVALID_COLOR' | 'TRANSLUCENT_BACKGROUND' | 'INVALID_RATIO' | 'NO_CANDIDATES';
+
+[interface] ComposedToken
+interface ComposedToken {
+    readonly originalDefinition: TokenDefinition;
+    readonly originalSourceLayer: TokenSource;
+    readonly definition: TokenDefinition;
+    readonly sourceLayer: TokenSource;
+    readonly overrideHistory: readonly TokenOverrideTrace[];
+}
+
+[interface] ContrastAdjustment
+interface ContrastAdjustment {
+    readonly color: string;
+    readonly ratio: number;
+    readonly adjusted: boolean;
+    readonly meets: boolean;
+}
+
+[type] ContrastUse
+type ContrastUse = keyof typeof CONTRAST_MINIMUM;
+
+[interface] CssVariableResult
+interface CssVariableResult {
+    readonly isValid: boolean;
+    readonly variables: Readonly<Record<string, string>>;
+    readonly css: string;
+    readonly issues: readonly TokenIssue[];
+}
+
+[interface] DeprecationMetadata
+interface DeprecationMetadata {
+    readonly since: string;
+    readonly message?: string;
+    readonly replacement?: TokenPath;
+}
+
+[type] DimensionUnit
+type DimensionUnit = "px" | "rem" | "em" | "%" | "vh" | "vw" | "ch" | "ex" | "cm" | "mm" | "in" | "pt" | "pc";
+
+[interface] DimensionValue
+interface DimensionValue {
+    readonly value: number;
+    readonly unit: DimensionUnit;
+}
+
+[interface] DurationValue
+interface DurationValue {
+    readonly value: number;
+    readonly unit: "ms" | "s";
+}
+
+[const] GENERIC_FONT_FAMILIES
+const GENERIC_FONT_FAMILIES: readonly [
+    "serif",
+    "sans-serif",
+    "monospace",
+    "cursive",
+    "fantasy",
+    "system-ui",
+    "math",
+    "emoji",
+    "fangsong",
+    "ui-serif",
+    "ui-sans-serif",
+    "ui-monospace",
+    "ui-rounded"
+]
+
+[const] LAYER_PRECEDENCE
+const LAYER_PRECEDENCE: Readonly<Record<LayerType, number>>
+
+[interface] LayerCompositionResult
+interface LayerCompositionResult {
+    readonly tokens: ReadonlyMap<string, ComposedToken>;
+    readonly issues: readonly TokenIssue[];
+}
+
+[type] LayerType
+type LayerType = (typeof TOKEN_LAYER_TYPES)[number];
+
+[interface] OnColorChoice
+interface OnColorChoice {
+    readonly color: string;
+    readonly ratio: number;
+    readonly meets: boolean;
+}
+
+[interface] ResolvedToken
+interface ResolvedToken {
+    readonly path: TokenPath;
+    readonly type: TokenType;
+    readonly value: TokenValueMap[TokenType];
+    readonly originalDefinition: TokenDefinition;
+    readonly originalSourceLayer: TokenSource;
+    readonly definition: TokenDefinition;
+    readonly sourceLayer: TokenSource;
+    readonly valueSource: TokenSource;
+    readonly overrideHistory: readonly TokenOverrideTrace[];
+    readonly referenceChain: readonly TokenPath[];
+    readonly colorReferences?: readonly TokenPath[];
+}
+
+[interface] Rgba
+interface Rgba {
+    readonly r: number;
+    readonly g: number;
+    readonly b: number;
+    readonly a: number;
+}
+
+[interface] ShadowLayerValue
+interface ShadowLayerValue {
+    readonly inset?: boolean;
+    readonly x: DimensionValue;
+    readonly y: DimensionValue;
+    readonly blur?: DimensionValue;
+    readonly spread?: DimensionValue;
+    readonly color: string | TokenReference<"color">;
+}
+
+[type] ShadowValue
+type ShadowValue = string | readonly ShadowLayerValue[];
+
+[const] TOKEN_LAYER_TYPES
+const TOKEN_LAYER_TYPES: readonly [
+    "primitive",
+    "semantic",
+    "theme",
+    "visual-system",
+    "context",
+    "component",
+    "recipe",
+    "instance"
+]
+
+[const] TOKEN_TYPES
+const TOKEN_TYPES: readonly [
+    "color",
+    "dimension",
+    "duration",
+    "font-family",
+    "font-weight",
+    "opacity",
+    "number",
+    "integer",
+    "shadow",
+    "easing"
+]
+
+[type] TokenDefinition
+type TokenDefinition = {
+    readonly [T in TokenType]: {
+        readonly path: TokenPath;
+        readonly type: T;
+        readonly value: TokenValue<T>;
+        readonly description?: string;
+        readonly overridableBy: readonly LayerType[];
+        readonly deprecated?: DeprecationMetadata;
+    };
+}[TokenType];
+
+[interface] TokenIssue
+interface TokenIssue {
+    readonly code: TokenIssueCode;
+    readonly affectedToken?: TokenPath;
+    readonly sourceLayer?: string;
+    readonly sourceLayerType?: LayerType;
+    readonly explanation: string;
+    readonly referenceChain?: readonly TokenPath[];
+    readonly overrideChain?: readonly TokenOverrideTrace[];
+}
+
+[type] TokenIssueCode
+type TokenIssueCode = "INVALID_LAYER" | "DUPLICATE_LAYER_ID" | "UNSUPPORTED_LAYER_TYPE" | "INVALID_TOKEN_DEFINITION" | "UNSUPPORTED_TOKEN_TYPE" | "INVALID_TOKEN_PATH" | "DUPLICATE_TOKEN_DEFINITION" | "INVALID_TOKEN_VALUE" | "INVALID_DIMENSION" | "INVALID_DURATION" | "INVALID_OPACITY" | "INVALID_FONT_WEIGHT" | "INVALID_INTEGER" | "UNKNOWN_REFERENCE" | "REFERENCE_CYCLE" | "TOKEN_TYPE_MISMATCH" | "UNAUTHORIZED_OVERRIDE" | "CSS_VARIABLE_COLLISION" | "INVALID_CSS_NAMESPACE";
+
+[interface] TokenLayer
+interface TokenLayer<T extends LayerType = LayerType> {
+    readonly id: string;
+    readonly type: T;
+    readonly tokens: readonly TokenDefinition[];
+}
+
+[interface] TokenOverrideTrace
+interface TokenOverrideTrace {
+    readonly tokenPath: TokenPath;
+    readonly from: TokenSource;
+    readonly to: TokenSource;
+}
+
+[type] TokenPath
+type TokenPath = string;
+
+[interface] TokenReference
+interface TokenReference<T extends TokenType = TokenType> {
+    readonly $ref: TokenPath;
+    readonly expectedType?: T;
+}
+
+[interface] TokenResolutionResult
+interface TokenResolutionResult {
+    readonly isValid: boolean;
+    readonly tokens: Readonly<Record<string, ResolvedToken>>;
+    readonly traces: Readonly<Record<string, TokenTrace>>;
+    readonly issues: readonly TokenIssue[];
+}
+
+[interface] TokenSource
+interface TokenSource {
+    readonly id: string;
+    readonly type: LayerType;
+}
+
+[interface] TokenTrace
+interface TokenTrace {
+    readonly tokenPath: TokenPath;
+    readonly originalDefinition: TokenDefinition;
+    readonly originalSourceLayer: TokenSource;
+    readonly definition: TokenDefinition;
+    readonly sourceLayer: TokenSource;
+    readonly sourceLayerType: LayerType;
+    readonly valueSource: TokenSource;
+    readonly overrideHistory: readonly TokenOverrideTrace[];
+    readonly referenceChain: readonly TokenPath[];
+    readonly finalValue: TokenValueMap[TokenType];
+}
+
+[type] TokenType
+type TokenType = (typeof TOKEN_TYPES)[number];
+
+[type] TokenValue
+type TokenValue<T extends TokenType> = TokenValueMap[T] | TokenReference<T>;
+
+[interface] TokenValueMap
+interface TokenValueMap {
+    readonly color: string;
+    readonly dimension: DimensionValue;
+    readonly duration: DurationValue;
+    readonly "font-family": readonly string[];
+    readonly "font-weight": number;
+    readonly opacity: number;
+    readonly number: number;
+    readonly integer: number;
+    readonly shadow: ShadowValue;
+    readonly easing: string;
+}
+
+[function] adjustToContrast
+function adjustToContrast(color: string | Rgba, backgrounds: string | Rgba | readonly (string | Rgba)[], minimum?: number): ContrastAdjustment;
+
+[const] arabicPosComponentLayer
+const arabicPosComponentLayer: {
+    readonly id: "arabic-pos-components";
+    readonly type: "component";
+    readonly tokens: readonly [
+        {
+            readonly path: "component.button.height.md";
+            readonly type: "dimension";
+            readonly value: {
+                readonly $ref: "control.height.md";
+            };
+            readonly overridableBy: readonly [
+                "recipe",
+                "instance"
+            ];
+        },
+        {
+            readonly path: "component.button.padding.inline";
+            readonly type: "dimension";
+            readonly value: {
+                readonly $ref: "control.padding.inline";
+            };
+            readonly overridableBy: readonly [
+                "recipe",
+                "instance"
+            ];
+        },
+        {
+            readonly path: "component.button.radius";
+            readonly type: "dimension";
+            readonly value: {
+                readonly $ref: "shape.control.radius";
+            };
+            readonly overridableBy: readonly [
+                "recipe",
+                "instance"
+            ];
+        },
+        {
+            readonly path: "component.button.background";
+            readonly type: "color";
+            readonly value: {
+                readonly $ref: "color.action.primary";
+            };
+            readonly overridableBy: readonly [
+                "recipe",
+                "instance"
+            ];
+        },
+        {
+            readonly path: "component.button.foreground";
+            readonly type: "color";
+            readonly value: {
+                readonly $ref: "color.action.on-primary";
+            };
+            readonly overridableBy: readonly [
+                "recipe",
+                "instance"
+            ];
+        },
+        {
+            readonly path: "component.input.height.md";
+            readonly type: "dimension";
+            readonly value: {
+                readonly $ref: "control.height.md";
+            };
+            readonly overridableBy: readonly [
+                "recipe",
+                "instance"
+            ];
+        },
+        {
+            readonly path: "component.input.padding.inline";
+            readonly type: "dimension";
+            readonly value: {
+                readonly $ref: "control.padding.inline";
+            };
+            readonly overridableBy: readonly [
+                "recipe",
+                "instance"
+            ];
+        },
+        {
+            readonly path: "component.input.radius";
+            readonly type: "dimension";
+            readonly value: {
+                readonly $ref: "shape.control.radius";
+            };
+            readonly overridableBy: readonly [
+                "recipe",
+                "instance"
+            ];
+        },
+        {
+            readonly path: "component.input.border.color";
+            readonly type: "color";
+            readonly value: {
+                readonly $ref: "color.border.default";
+            };
+            readonly overridableBy: readonly [
+                "recipe",
+                "instance"
+            ];
+        }
+    ];
+}
+
+[const] arabicPosDarkThemeLayer
+const arabicPosDarkThemeLayer: {
+    readonly id: "arabic-pos-theme-dark";
+    readonly type: "theme";
+    readonly tokens: readonly [
+        {
+            readonly path: "color.text.primary";
+            readonly type: "color";
+            readonly value: "#F3F6FA";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.text.secondary";
+            readonly type: "color";
+            readonly value: "#B7C2D0";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.surface.canvas";
+            readonly type: "color";
+            readonly value: "#111827";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.surface.raised";
+            readonly type: "color";
+            readonly value: "#1F2937";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.action.primary";
+            readonly type: "color";
+            readonly value: "#8AB4F8";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.action.on-primary";
+            readonly type: "color";
+            readonly value: "#10213B";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.status.danger";
+            readonly type: "color";
+            readonly value: "#F28B94";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.status.success";
+            readonly type: "color";
+            readonly value: "#73D6A4";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.border.default";
+            readonly type: "color";
+            readonly value: "#3A475A";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.focus.ring";
+            readonly type: "color";
+            readonly value: "#A7C8FF";
+            readonly overridableBy: readonly [
+            ];
+        }
+    ];
+}
+
+[const] arabicPosLightThemeLayer
+const arabicPosLightThemeLayer: {
+    readonly id: "arabic-pos-theme-light";
+    readonly type: "theme";
+    readonly tokens: readonly [
+        {
+            readonly path: "color.text.primary";
+            readonly type: "color";
+            readonly value: "#172033";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.text.secondary";
+            readonly type: "color";
+            readonly value: "#526174";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.surface.canvas";
+            readonly type: "color";
+            readonly value: "#F7F8FA";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.surface.raised";
+            readonly type: "color";
+            readonly value: "#FFFFFF";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.action.primary";
+            readonly type: "color";
+            readonly value: "#2457A6";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.action.on-primary";
+            readonly type: "color";
+            readonly value: "#FFFFFF";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.status.danger";
+            readonly type: "color";
+            readonly value: "#B42332";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.status.success";
+            readonly type: "color";
+            readonly value: "#18794E";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.border.default";
+            readonly type: "color";
+            readonly value: "#D8DEE8";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.focus.ring";
+            readonly type: "color";
+            readonly value: "#2457A6";
+            readonly overridableBy: readonly [
+            ];
+        }
+    ];
+}
+
+[const] arabicPosPrimitiveLayer
+const arabicPosPrimitiveLayer: {
+    readonly id: "arabic-pos-primitives";
+    readonly type: "primitive";
+    readonly tokens: readonly [
+        {
+            readonly path: "color.palette.neutral.0";
+            readonly type: "color";
+            readonly value: "#FFFFFF";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.palette.neutral.50";
+            readonly type: "color";
+            readonly value: "#F7F8FA";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.palette.neutral.100";
+            readonly type: "color";
+            readonly value: "#EEF1F5";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.palette.neutral.200";
+            readonly type: "color";
+            readonly value: "#D8DEE8";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.palette.neutral.600";
+            readonly type: "color";
+            readonly value: "#526174";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.palette.neutral.900";
+            readonly type: "color";
+            readonly value: "#172033";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.palette.blue.600";
+            readonly type: "color";
+            readonly value: "#2457A6";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.palette.red.600";
+            readonly type: "color";
+            readonly value: "#B42332";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "color.palette.green.600";
+            readonly type: "color";
+            readonly value: "#18794E";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "space.1";
+            readonly type: "dimension";
+            readonly value: {
+                readonly value: 4;
+                readonly unit: "px";
+            };
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "space.2";
+            readonly type: "dimension";
+            readonly value: {
+                readonly value: 8;
+                readonly unit: "px";
+            };
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "space.3";
+            readonly type: "dimension";
+            readonly value: {
+                readonly value: 12;
+                readonly unit: "px";
+            };
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "space.4";
+            readonly type: "dimension";
+            readonly value: {
+                readonly value: 16;
+                readonly unit: "px";
+            };
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "dimension.control.height.md";
+            readonly type: "dimension";
+            readonly value: {
+                readonly value: 40;
+                readonly unit: "px";
+            };
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "dimension.control.target-min";
+            readonly type: "dimension";
+            readonly value: {
+                readonly value: 40;
+                readonly unit: "px";
+            };
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "radius.control";
+            readonly type: "dimension";
+            readonly value: {
+                readonly value: 8;
+                readonly unit: "px";
+            };
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "radius.surface";
+            readonly type: "dimension";
+            readonly value: {
+                readonly value: 12;
+                readonly unit: "px";
+            };
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "typography.font-family.arabic";
+            readonly type: "font-family";
+            readonly value: readonly [
+                "IBM Plex Sans Arabic",
+                "IBM Plex Sans",
+                "system-ui",
+                "sans-serif"
+            ];
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "typography.font-family.mono";
+            readonly type: "font-family";
+            readonly value: readonly [
+                "IBM Plex Mono",
+                "ui-monospace",
+                "monospace"
+            ];
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "typography.font-weight.regular";
+            readonly type: "font-weight";
+            readonly value: 400;
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "typography.font-weight.semibold";
+            readonly type: "font-weight";
+            readonly value: 600;
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "typography.size.body";
+            readonly type: "dimension";
+            readonly value: {
+                readonly value: 14;
+                readonly unit: "px";
+            };
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "motion.duration.fast";
+            readonly type: "duration";
+            readonly value: {
+                readonly value: 120;
+                readonly unit: "ms";
+            };
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "motion.duration.base";
+            readonly type: "duration";
+            readonly value: {
+                readonly value: 180;
+                readonly unit: "ms";
+            };
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "motion.easing.standard";
+            readonly type: "easing";
+            readonly value: "cubic-bezier(0.2, 0, 0, 1)";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "shadow.elevation.card";
+            readonly type: "shadow";
+            readonly value: "0px 1px 2px #0F172A14";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "opacity.disabled";
+            readonly type: "opacity";
+            readonly value: 0.48;
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "z-index.overlay";
+            readonly type: "integer";
+            readonly value: 1000;
+            readonly overridableBy: readonly [
+            ];
+        }
+    ];
+}
+
+[const] arabicPosRecipeLayer
+const arabicPosRecipeLayer: {
+    readonly id: "arabic-pos-recipes";
+    readonly type: "recipe";
+    readonly tokens: readonly [
+        {
+            readonly path: "recipe.button.size.md.height";
+            readonly type: "dimension";
+            readonly value: {
+                readonly $ref: "component.button.height.md";
+            };
+            readonly overridableBy: readonly [
+                "instance"
+            ];
+        },
+        {
+            readonly path: "recipe.button.size.md.padding-inline";
+            readonly type: "dimension";
+            readonly value: {
+                readonly $ref: "component.button.padding.inline";
+            };
+            readonly overridableBy: readonly [
+                "instance"
+            ];
+        },
+        {
+            readonly path: "recipe.button.emphasis.solid.background";
+            readonly type: "color";
+            readonly value: {
+                readonly $ref: "component.button.background";
+            };
+            readonly overridableBy: readonly [
+                "instance"
+            ];
+        },
+        {
+            readonly path: "recipe.button.emphasis.solid.foreground";
+            readonly type: "color";
+            readonly value: {
+                readonly $ref: "component.button.foreground";
+            };
+            readonly overridableBy: readonly [
+                "instance"
+            ];
+        },
+        {
+            readonly path: "recipe.button.emphasis.solid.radius";
+            readonly type: "dimension";
+            readonly value: {
+                readonly $ref: "component.button.radius";
+            };
+            readonly overridableBy: readonly [
+                "instance"
+            ];
+        }
+    ];
+}
+
+[const] arabicPosSemanticLayer
+const arabicPosSemanticLayer: {
+    readonly id: "arabic-pos-semantics";
+    readonly type: "semantic";
+    readonly tokens: readonly [
+        {
+            readonly path: "color.text.primary";
+            readonly type: "color";
+            readonly value: {
+                readonly $ref: "color.palette.neutral.900";
+            };
+            readonly overridableBy: readonly [
+                "theme",
+                "visual-system",
+                "context"
+            ];
+        },
+        {
+            readonly path: "color.text.secondary";
+            readonly type: "color";
+            readonly value: {
+                readonly $ref: "color.palette.neutral.600";
+            };
+            readonly overridableBy: readonly [
+                "theme",
+                "visual-system",
+                "context"
+            ];
+        },
+        {
+            readonly path: "color.surface.canvas";
+            readonly type: "color";
+            readonly value: {
+                readonly $ref: "color.palette.neutral.50";
+            };
+            readonly overridableBy: readonly [
+                "theme",
+                "visual-system",
+                "context"
+            ];
+        },
+        {
+            readonly path: "color.surface.raised";
+            readonly type: "color";
+            readonly value: {
+                readonly $ref: "color.palette.neutral.0";
+            };
+            readonly overridableBy: readonly [
+                "theme",
+                "visual-system",
+                "context"
+            ];
+        },
+        {
+            readonly path: "color.action.primary";
+            readonly type: "color";
+            readonly value: {
+                readonly $ref: "color.palette.blue.600";
+            };
+            readonly overridableBy: readonly [
+                "theme",
+                "visual-system",
+                "context"
+            ];
+        },
+        {
+            readonly path: "color.action.on-primary";
+            readonly type: "color";
+            readonly value: {
+                readonly $ref: "color.palette.neutral.0";
+            };
+            readonly overridableBy: readonly [
+                "theme",
+                "visual-system",
+                "context"
+            ];
+        },
+        {
+            readonly path: "color.status.danger";
+            readonly type: "color";
+            readonly value: {
+                readonly $ref: "color.palette.red.600";
+            };
+            readonly overridableBy: readonly [
+                "theme",
+                "visual-system",
+                "context"
+            ];
+        },
+        {
+            readonly path: "color.status.success";
+            readonly type: "color";
+            readonly value: {
+                readonly $ref: "color.palette.green.600";
+            };
+            readonly overridableBy: readonly [
+                "theme",
+                "visual-system",
+                "context"
+            ];
+        },
+        {
+            readonly path: "color.border.default";
+            readonly type: "color";
+            readonly value: {
+                readonly $ref: "color.palette.neutral.200";
+            };
+            readonly overridableBy: readonly [
+                "theme",
+                "visual-system",
+                "context"
+            ];
+        },
+        {
+            readonly path: "color.focus.ring";
+            readonly type: "color";
+            readonly value: {
+                readonly $ref: "color.palette.blue.600";
+            };
+            readonly overridableBy: readonly [
+                "theme",
+                "visual-system",
+                "context"
+            ];
+        },
+        {
+            readonly path: "control.height.md";
+            readonly type: "dimension";
+            readonly value: {
+                readonly $ref: "dimension.control.height.md";
+            };
+            readonly overridableBy: readonly [
+                "context"
+            ];
+        },
+        {
+            readonly path: "control.target.min";
+            readonly type: "dimension";
+            readonly value: {
+                readonly $ref: "dimension.control.target-min";
+            };
+            readonly overridableBy: readonly [
+                "context"
+            ];
+        },
+        {
+            readonly path: "control.padding.inline";
+            readonly type: "dimension";
+            readonly value: {
+                readonly $ref: "space.4";
+            };
+            readonly overridableBy: readonly [
+                "context"
+            ];
+        },
+        {
+            readonly path: "shape.control.radius";
+            readonly type: "dimension";
+            readonly value: {
+                readonly $ref: "radius.control";
+            };
+            readonly overridableBy: readonly [
+                "visual-system",
+                "context"
+            ];
+        },
+        {
+            readonly path: "shape.surface.radius";
+            readonly type: "dimension";
+            readonly value: {
+                readonly $ref: "radius.surface";
+            };
+            readonly overridableBy: readonly [
+                "visual-system",
+                "context"
+            ];
+        },
+        {
+            readonly path: "elevation.card.shadow";
+            readonly type: "shadow";
+            readonly value: {
+                readonly $ref: "shadow.elevation.card";
+            };
+            readonly overridableBy: readonly [
+                "visual-system",
+                "context"
+            ];
+        },
+        {
+            readonly path: "typography.body.family";
+            readonly type: "font-family";
+            readonly value: {
+                readonly $ref: "typography.font-family.arabic";
+            };
+            readonly overridableBy: readonly [
+                "theme",
+                "visual-system"
+            ];
+        },
+        {
+            readonly path: "typography.body.weight";
+            readonly type: "font-weight";
+            readonly value: {
+                readonly $ref: "typography.font-weight.regular";
+            };
+            readonly overridableBy: readonly [
+                "visual-system"
+            ];
+        },
+        {
+            readonly path: "typography.body.size";
+            readonly type: "dimension";
+            readonly value: {
+                readonly $ref: "typography.size.body";
+            };
+            readonly overridableBy: readonly [
+                "visual-system"
+            ];
+        },
+        {
+            readonly path: "motion.fast";
+            readonly type: "duration";
+            readonly value: {
+                readonly $ref: "motion.duration.fast";
+            };
+            readonly overridableBy: readonly [
+                "visual-system",
+                "context"
+            ];
+        },
+        {
+            readonly path: "motion.standard";
+            readonly type: "easing";
+            readonly value: {
+                readonly $ref: "motion.easing.standard";
+            };
+            readonly overridableBy: readonly [
+                "visual-system",
+                "context"
+            ];
+        }
+    ];
+}
+
+[function] compareTokenPaths
+function compareTokenPaths(left: TokenPath, right: TokenPath): number;
+
+[function] composeTokenLayers
+function composeTokenLayers(layers: readonly TokenLayer[]): LayerCompositionResult;
+
+[function] compositeOver
+function compositeOver(foreground: string | Rgba, background: string | Rgba): Rgba;
+
+[function] contrastRatio
+function contrastRatio(foreground: string | Rgba, background: string | Rgba): number;
+
+[function] createArabicPosStack
+function createArabicPosStack(appearance: ArabicPosAppearance, options?: ArabicPosStackOptions): readonly TokenLayer[];
+
+[function] createTokenTrace
+function createTokenTrace(token: ResolvedToken): TokenTrace;
+
+[function] generateCssVariables
+function generateCssVariables(resolution: TokenResolutionResult, namespace?: string): CssVariableResult;
+
+[function] getTokenReference
+function getTokenReference(value: unknown): TokenReference | undefined;
+
+[function] isCssSystemColor
+function isCssSystemColor(value: string): boolean;
+
+[function] isGenericFontFamily
+function isGenericFontFamily(family: string): boolean;
+
+[function] isTokenReference
+function isTokenReference(value: unknown): value is TokenReference;
+
+[function] isTokenType
+function isTokenType(value: unknown): value is TokenType;
+
+[function] isValidLayerId
+function isValidLayerId(id: string): boolean;
+
+[function] isValidTokenPath
+function isValidTokenPath(path: string): path is TokenPath;
+
+[function] meetsContrast
+function meetsContrast(foreground: string | Rgba, background: string | Rgba, use?: ContrastUse | number): boolean;
+
+[function] mixColors
+function mixColors(from: string | Rgba, to: string | Rgba, weight: number): Rgba;
+
+[function] orderTokenLayers
+function orderTokenLayers(layers: readonly TokenLayer[]): TokenLayer[];
+
+[function] parseColor
+function parseColor(input: unknown): Rgba | null;
+
+[function] pickOnColor
+function pickOnColor(backgrounds: string | Rgba | readonly (string | Rgba)[], options?: {
+    candidates?: readonly string[];
+    minimum?: number;
+}): OnColorChoice;
+
+[const] posTouchContextLayer
+const posTouchContextLayer: {
+    readonly id: "context-pos-touch";
+    readonly type: "context";
+    readonly tokens: readonly [
+        {
+            readonly path: "control.height.md";
+            readonly type: "dimension";
+            readonly value: {
+                readonly value: 48;
+                readonly unit: "px";
+            };
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "control.target.min";
+            readonly type: "dimension";
+            readonly value: {
+                readonly value: 48;
+                readonly unit: "px";
+            };
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "control.padding.inline";
+            readonly type: "dimension";
+            readonly value: {
+                readonly value: 16;
+                readonly unit: "px";
+            };
+            readonly overridableBy: readonly [
+            ];
+        }
+    ];
+}
+
+[const] quietEnterpriseVisualSystemLayer
+const quietEnterpriseVisualSystemLayer: {
+    readonly id: "visual-quiet-enterprise";
+    readonly type: "visual-system";
+    readonly tokens: readonly [
+        {
+            readonly path: "shape.control.radius";
+            readonly type: "dimension";
+            readonly value: {
+                readonly value: 6;
+                readonly unit: "px";
+            };
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "shape.surface.radius";
+            readonly type: "dimension";
+            readonly value: {
+                readonly value: 10;
+                readonly unit: "px";
+            };
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "elevation.card.shadow";
+            readonly type: "shadow";
+            readonly value: "0px 2px 6px #0F172A12";
+            readonly overridableBy: readonly [
+            ];
+        },
+        {
+            readonly path: "typography.body.weight";
+            readonly type: "font-weight";
+            readonly value: 400;
+            readonly overridableBy: readonly [
+            ];
+        }
+    ];
+}
+
+[function] relativeLuminance
+function relativeLuminance(color: string | Rgba): number;
+
+[function] resolveTokens
+function resolveTokens(layers: unknown): TokenResolutionResult;
+
+[function] shadowColorReferences
+function shadowColorReferences(value: unknown): string[];
+
+[function] toCssVariableName
+function toCssVariableName(path: string, namespace?: string): string;
+
+[function] toHex
+function toHex(color: string | Rgba): string;
+
+[function] validateCssVariableNames
+function validateCssVariableNames(paths: readonly string[], namespace?: string): TokenIssue[];
+
+[function] validateTokenLayers
+function validateTokenLayers(layers: unknown): TokenIssue[];
+
+====================================================================================================
+@hayzo/tokens/color   [alpha]   17 exports
+====================================================================================================
+
+[const] CONTRAST_ENHANCED
+const CONTRAST_ENHANCED: Readonly<{
+    readonly text: 7;
+    readonly large: 4.5;
+    readonly ui: 4.5;
+}>
+
+[const] CONTRAST_MINIMUM
+const CONTRAST_MINIMUM: Readonly<{
+    readonly text: 4.5;
+    readonly large: 3;
+    readonly ui: 3;
+}>
+
+[class] ColorError
+class ColorError extends Error {
+    readonly code: ColorErrorCode;
+    readonly received: unknown;
+    constructor(code: ColorErrorCode, message: string, received?: unknown);
+}
+
+[type] ColorErrorCode
+type ColorErrorCode = 'INVALID_COLOR' | 'TRANSLUCENT_BACKGROUND' | 'INVALID_RATIO' | 'NO_CANDIDATES';
+
+[interface] ContrastAdjustment
+interface ContrastAdjustment {
+    readonly color: string;
+    readonly ratio: number;
+    readonly adjusted: boolean;
+    readonly meets: boolean;
+}
+
+[type] ContrastUse
+type ContrastUse = keyof typeof CONTRAST_MINIMUM;
+
+[interface] OnColorChoice
+interface OnColorChoice {
+    readonly color: string;
+    readonly ratio: number;
+    readonly meets: boolean;
+}
+
+[interface] Rgba
+interface Rgba {
+    readonly r: number;
+    readonly g: number;
+    readonly b: number;
+    readonly a: number;
+}
+
+[function] adjustToContrast
+function adjustToContrast(color: string | Rgba, backgrounds: string | Rgba | readonly (string | Rgba)[], minimum?: number): ContrastAdjustment;
+
+[function] compositeOver
+function compositeOver(foreground: string | Rgba, background: string | Rgba): Rgba;
+
+[function] contrastRatio
+function contrastRatio(foreground: string | Rgba, background: string | Rgba): number;
+
+[function] meetsContrast
+function meetsContrast(foreground: string | Rgba, background: string | Rgba, use?: ContrastUse | number): boolean;
+
+[function] mixColors
+function mixColors(from: string | Rgba, to: string | Rgba, weight: number): Rgba;
+
+[function] parseColor
+function parseColor(input: unknown): Rgba | null;
+
+[function] pickOnColor
+function pickOnColor(backgrounds: string | Rgba | readonly (string | Rgba)[], options?: {
+    candidates?: readonly string[];
+    minimum?: number;
+}): OnColorChoice;
+
+[function] relativeLuminance
+function relativeLuminance(color: string | Rgba): number;
+
+[function] toHex
+function toHex(color: string | Rgba): string;
+
+====================================================================================================
+@hayzo/tokens/foundations   [experimental]   68 exports
+====================================================================================================
+
+[type] AppearanceMode
+type AppearanceMode = 'light' | 'dark';
+
+[interface] BrandThemeDefinition
+interface BrandThemeDefinition extends StyleAssetBase {
+    kind: 'brand-theme';
+    tokenLayers: VersionedReference[];
+    appearanceModes: AppearanceMode[];
+}
+
+[const] CONTEXT_FIELD_NAMES
+const CONTEXT_FIELD_NAMES: readonly [
+    "locale",
+    "direction",
+    "numberingSystem",
+    "calendar",
+    "density",
+    "motion",
+    "contrast",
+    "inputModality",
+    "mixedScriptAlignment",
+    "region",
+    "defaultCurrency",
+    "timeZone",
+    "firstDayOfWeek"
+]
+
+[const] CONTEXT_LAYER_KINDS
+const CONTEXT_LAYER_KINDS: readonly [
+    "context-preset",
+    "experience-profile",
+    "system-preferences",
+    "user-preferences",
+    "scope"
+]
+
+[const] CONTEXT_LAYER_PRIORITY
+const CONTEXT_LAYER_PRIORITY: Readonly<Record<ContextLayerKind, number>>
+
+[interface] ContextContribution
+interface ContextContribution {
+    source: ContextSource;
+    value: ContextScalar;
+}
+
+[type] ContextField
+type ContextField = (typeof CONTEXT_FIELD_NAMES)[number];
+
+[interface] ContextIssue
+interface ContextIssue {
+    code: ContextIssueCode;
+    path: string;
+    message: string;
+    received?: unknown;
+}
+
+[type] ContextIssueCode
+type ContextIssueCode = 'invalid-object' | 'unknown-field' | 'missing-required-field' | 'invalid-value' | 'invalid-locale' | 'invalid-direction' | 'invalid-numbering-system' | 'invalid-calendar' | 'invalid-region' | 'invalid-currency' | 'invalid-time-zone-format' | 'invalid-first-day-of-week' | 'invalid-density' | 'invalid-motion' | 'invalid-contrast' | 'invalid-input-modality' | 'invalid-mixed-script-alignment' | 'invalid-profile-id' | 'invalid-profile-version' | 'invalid-profile-name' | 'invalid-profile-reference' | 'invalid-layer-id' | 'invalid-layer-kind' | 'duplicate-layer-id';
+
+[interface] ContextLayer
+interface ContextLayer {
+    id: string;
+    kind: ContextLayerKind;
+    values: Partial<ExperienceContext>;
+}
+
+[type] ContextLayerKind
+type ContextLayerKind = (typeof CONTEXT_LAYER_KINDS)[number];
+
+[interface] ContextPresetDefinition
+interface ContextPresetDefinition extends StyleAssetBase {
+    kind: 'context-preset';
+    productContext: ProductContextId;
+    tokenLayers: VersionedReference[];
+    recipeLayers?: VersionedReference[];
+    supportedDensities: Density[];
+    requirements: ContextPresetRequirements;
+    environmentDefaults?: Partial<ExperienceContext>;
+}
+
+[interface] ContextPresetRequirements
+interface ContextPresetRequirements {
+    minimumTargetSize: MinimumTargetSize;
+    dataDensity: DataDensity;
+    keyboardPriority: KeyboardPriority;
+    responsiveStrategy: ResponsiveStrategy;
+    supportedInputModalities: SupportedInputModality[];
+}
+
+[type] ContextResolutionResult
+type ContextResolutionResult = {
+    ok: true;
+    context: ExperienceContext;
+    trace: ContextTrace;
+    appliedLayers: string[];
+} | {
+    ok: false;
+    issues: ContextIssue[];
+};
+
+[type] ContextScalar
+type ContextScalar = string | number;
+
+[interface] ContextSource
+interface ContextSource {
+    id: string;
+    kind: ContextLayerKind | 'library-default';
+}
+
+[type] ContextTrace
+type ContextTrace = Partial<Record<ContextField, ContextTraceEntry>>;
+
+[interface] ContextTraceEntry
+interface ContextTraceEntry {
+    field: ContextField;
+    value: ContextScalar;
+    source: ContextSource;
+    contributions: readonly ContextContribution[];
+}
+
+[interface] ContextValidationResult
+interface ContextValidationResult {
+    valid: boolean;
+    issues: ContextIssue[];
+}
+
+[type] ContrastPreference
+type ContrastPreference = 'normal' | 'more' | 'forced';
+
+[const] DEFAULT_EXPERIENCE_CONTEXT
+const DEFAULT_EXPERIENCE_CONTEXT: Readonly<ExperienceContext>
+
+[type] DataDensity
+type DataDensity = 'low' | 'medium' | 'high';
+
+[type] Density
+type Density = 'compact' | 'default' | 'touch';
+
+[type] Direction
+type Direction = 'ltr' | 'rtl';
+
+[interface] ExperienceCompositionValidationResult
+interface ExperienceCompositionValidationResult {
+    valid: boolean;
+    issues: StyleAssetIssue[];
+}
+
+[interface] ExperienceContext
+interface ExperienceContext {
+    locale: string;
+    direction: Direction;
+    numberingSystem: string;
+    calendar: string;
+    density: Density;
+    motion: MotionPreference;
+    contrast: ContrastPreference;
+    inputModality: InputModality;
+    mixedScriptAlignment: MixedScriptAlignment;
+    region?: string;
+    defaultCurrency?: string;
+    timeZone?: string;
+    firstDayOfWeek?: IsoWeekday;
+}
+
+[interface] ExperienceContextInput
+interface ExperienceContextInput {
+    profile: unknown;
+    visualSystem: unknown;
+    brandTheme: unknown;
+    contextPreset: unknown;
+    appearanceMode: AppearanceMode;
+    preferenceLayers?: readonly ContextLayer[];
+}
+
+[type] ExperienceContextResult
+type ExperienceContextResult = (Extract<ContextResolutionResult, {
+    ok: true;
+}> & {
+    appearanceMode: AppearanceMode;
+}) | {
+    ok: false;
+    issues: (ContextIssue | StyleAssetIssue)[];
+};
+
+[interface] ExperienceLayerRequest
+interface ExperienceLayerRequest extends VersionedReference {
+    requestedBy: LayerRequestSource[];
+}
+
+[interface] ExperiencePlan
+interface ExperiencePlan {
+    schemaVersion: 1;
+    profile: VersionedReference;
+    assets: {
+        visualSystem: VersionedReference;
+        brandTheme: VersionedReference;
+        contextPreset: VersionedReference;
+    };
+    context: ExperienceContext;
+    trace: ContextTrace;
+    appliedLayers: string[];
+    appearanceMode: AppearanceMode;
+    requirements: ContextPresetRequirements;
+    tokenLayers: ExperienceLayerRequest[];
+    recipeLayers: ExperienceLayerRequest[];
+}
+
+[interface] ExperiencePlanInput
+interface ExperiencePlanInput {
+    profile: unknown;
+    styleAssets: readonly unknown[];
+    appearanceMode: AppearanceMode;
+    preferenceLayers?: readonly ContextLayer[];
+}
+
+[type] ExperiencePlanResult
+type ExperiencePlanResult = {
+    ok: true;
+    plan: ExperiencePlan;
+} | {
+    ok: false;
+    issues: (ContextIssue | StyleAssetIssue)[];
+};
+
+[interface] ExperienceProfileDefinition
+interface ExperienceProfileDefinition {
+    schemaVersion: 1;
+    id: string;
+    version: string;
+    name: string;
+    description?: string;
+    visualSystem: VersionedReference;
+    brandTheme: VersionedReference;
+    contextPreset: VersionedReference;
+    context?: Partial<ExperienceContext>;
+}
+
+[type] InputModality
+type InputModality = 'unknown' | 'pointer' | 'touch' | 'keyboard' | 'assistive';
+
+[type] IsoWeekday
+type IsoWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+[type] KeyboardPriority
+type KeyboardPriority = 'standard' | 'high';
+
+[interface] LayerRequestSource
+interface LayerRequestSource extends VersionedReference {
+    kind: StyleAssetDefinition['kind'];
+    path: string;
+}
+
+[type] MinimumTargetSize
+type MinimumTargetSize = 'standard' | 'touch';
+
+[type] MixedScriptAlignment
+type MixedScriptAlignment = 'ui' | 'content';
+
+[type] MotionPreference
+type MotionPreference = 'full' | 'reduced';
+
+[type] ProductContextId
+type ProductContextId = string;
+
+[type] ResponsiveStrategy
+type ResponsiveStrategy = 'mobile-first' | 'adaptive' | 'desktop-first';
+
+[interface] StyleAssetBase
+interface StyleAssetBase {
+    schemaVersion: 1;
+    id: string;
+    version: string;
+    name: string;
+    description?: string;
+}
+
+[type] StyleAssetDefinition
+type StyleAssetDefinition = VisualSystemDefinition | BrandThemeDefinition | ContextPresetDefinition;
+
+[interface] StyleAssetIssue
+interface StyleAssetIssue {
+    code: StyleAssetIssueCode;
+    path: string;
+    message: string;
+    received?: unknown;
+}
+
+[type] StyleAssetIssueCode
+type StyleAssetIssueCode = 'invalid-object' | 'unknown-field' | 'invalid-kind' | 'invalid-schema-version' | 'invalid-id' | 'invalid-version' | 'invalid-name' | 'invalid-description' | 'invalid-reference' | 'duplicate-reference' | 'invalid-list' | 'invalid-enum' | 'invalid-context' | 'incompatible-default' | 'profile-reference-mismatch' | 'no-shared-appearance-mode' | 'no-shared-density' | 'unsupported-density' | 'unsupported-input-modality' | 'unsupported-appearance-mode' | 'invalid-context-layer' | 'invalid-catalog' | 'duplicate-asset' | 'missing-asset' | 'conflicting-layer-version';
+
+[interface] StyleAssetValidationResult
+interface StyleAssetValidationResult {
+    valid: boolean;
+    issues: StyleAssetIssue[];
+}
+
+[type] SupportedInputModality
+type SupportedInputModality = Exclude<InputModality, 'unknown'>;
+
+[interface] VersionedReference
+interface VersionedReference {
+    id: string;
+    version: string;
+}
+
+[interface] VisualSystemDefinition
+interface VisualSystemDefinition extends StyleAssetBase {
+    kind: 'visual-system';
+    principles: string[];
+    tokenLayers: VersionedReference[];
+    recipeLayers: VersionedReference[];
+    supportedAppearanceModes: AppearanceMode[];
+    supportedDensities: Density[];
+}
+
+[function] contextPresetToContextLayer
+function contextPresetToContextLayer(preset: ContextPresetDefinition): ContextLayer;
+
+[function] isBrandThemeDefinition
+function isBrandThemeDefinition(input: unknown): input is BrandThemeDefinition;
+
+[function] isContextPresetDefinition
+function isContextPresetDefinition(input: unknown): input is ContextPresetDefinition;
+
+[function] isExperienceContext
+function isExperienceContext(input: unknown): input is ExperienceContext;
+
+[function] isExperienceProfileDefinition
+function isExperienceProfileDefinition(input: unknown): input is ExperienceProfileDefinition;
+
+[function] isPartialExperienceContext
+function isPartialExperienceContext(input: unknown): input is Partial<ExperienceContext>;
+
+[function] isVersionedReference
+function isVersionedReference(input: unknown): input is VersionedReference;
+
+[function] isVisualSystemDefinition
+function isVisualSystemDefinition(input: unknown): input is VisualSystemDefinition;
+
+[function] profileToContextLayer
+function profileToContextLayer(profile: ExperienceProfileDefinition): ContextLayer;
+
+[function] resolveContextLayers
+function resolveContextLayers(layers?: readonly ContextLayer[]): ContextResolutionResult;
+
+[function] resolveExperienceContext
+function resolveExperienceContext(input: ExperienceContextInput): ExperienceContextResult;
+
+[function] resolveExperiencePlan
+function resolveExperiencePlan(input: ExperiencePlanInput): ExperiencePlanResult;
+
+[function] validateBrandThemeDefinition
+function validateBrandThemeDefinition(input: unknown): StyleAssetValidationResult;
+
+[function] validateContextPresetDefinition
+function validateContextPresetDefinition(input: unknown): StyleAssetValidationResult;
+
+[function] validateContextValues
+function validateContextValues(input: unknown, options?: {
+    partial?: boolean;
+}): ContextValidationResult;
+
+[function] validateExperienceComposition
+function validateExperienceComposition(profile: ExperienceProfileDefinition, visualSystem: VisualSystemDefinition, brandTheme: BrandThemeDefinition, contextPreset: ContextPresetDefinition, resolvedContext?: ExperienceContext): ExperienceCompositionValidationResult;
+
+[function] validateExperienceProfile
+function validateExperienceProfile(input: unknown): ContextValidationResult;
+
+[function] validateVisualSystemDefinition
+function validateVisualSystemDefinition(input: unknown): StyleAssetValidationResult;
+
+====================================================================================================
+@hayzo/tokens/integration   [experimental]   8 exports
+====================================================================================================
+
+[interface] BoundTokenLayer
+interface BoundTokenLayer<L> extends VersionedReference {
+    layerId: string;
+    requestedBy: LayerRequestSource[];
+    payload: L;
+}
+
+[interface] ExperienceTokenInput
+interface ExperienceTokenInput {
+    experience: ExperiencePlanInput;
+    tokenAssets: readonly VersionedTokenAsset[];
+    baseLayers?: readonly unknown[];
+    preferenceTokenLayers?: readonly unknown[];
+}
+
+[type] ExperienceTokenResult
+type ExperienceTokenResult<L, I, R extends TokenEngineResolution<I>> = {
+    ok: true;
+    plan: ExperiencePlan;
+    bindings: BoundTokenLayer<L>[];
+    layers: readonly L[];
+    resolution: R;
+} | {
+    ok: false;
+    stage: 'plan';
+    issues: Extract<ExperiencePlanResult, {
+        ok: false;
+    }>['issues'];
+} | {
+    ok: false;
+    stage: 'binding' | 'adapter';
+    issues: TokenBindingIssue[];
+} | {
+    ok: false;
+    stage: 'engine-validation' | 'engine-resolution';
+    issues: readonly I[];
+};
+
+[interface] TokenBindingIssue
+interface TokenBindingIssue {
+    code: 'invalid-input' | 'invalid-asset' | 'duplicate-asset' | 'missing-asset' | 'layer-id-mismatch' | 'duplicate-layer-id' | 'invalid-payload' | 'engine-exception' | 'invalid-engine-result';
+    path: string;
+    message: string;
+}
+
+[interface] TokenEnginePort
+interface TokenEnginePort<L, I, R extends TokenEngineResolution<I>> {
+    validateTokenLayers(layers: readonly unknown[]): readonly I[];
+    resolveTokens(layers: readonly L[]): R;
+}
+
+[interface] TokenEngineResolution
+interface TokenEngineResolution<I> {
+    readonly isValid: boolean;
+    readonly issues: readonly I[];
+}
+
+[interface] VersionedTokenAsset
+interface VersionedTokenAsset<T = unknown> extends VersionedReference {
+    schemaVersion: 1;
+    kind: 'token-layer';
+    layerId: string;
+    payload: T;
+}
+
+[function] resolveExperienceTokens
+function resolveExperienceTokens<L extends {
+    readonly id: string;
+}, I, R extends TokenEngineResolution<I>>(input: ExperienceTokenInput, engine: TokenEnginePort<L, I, R>): ExperienceTokenResult<L, I, R>;
+
+-- mentioned above, not exported --
+
+[type] AppearanceMode
+type AppearanceMode = 'light' | 'dark';
+
+[interface] BrandThemeDefinition
+interface BrandThemeDefinition extends StyleAssetBase {
+    kind: 'brand-theme';
+    tokenLayers: VersionedReference[];
+    appearanceModes: AppearanceMode[];
+}
+
+[const] CONTEXT_FIELD_NAMES
+const CONTEXT_FIELD_NAMES: readonly [
+    "locale",
+    "direction",
+    "numberingSystem",
+    "calendar",
+    "density",
+    "motion",
+    "contrast",
+    "inputModality",
+    "mixedScriptAlignment",
+    "region",
+    "defaultCurrency",
+    "timeZone",
+    "firstDayOfWeek"
+]
+
+[const] CONTEXT_LAYER_KINDS
+const CONTEXT_LAYER_KINDS: readonly [
+    "context-preset",
+    "experience-profile",
+    "system-preferences",
+    "user-preferences",
+    "scope"
+]
+
+[interface] ContextContribution
+interface ContextContribution {
+    source: ContextSource;
+    value: ContextScalar;
+}
+
+[type] ContextField
+type ContextField = (typeof CONTEXT_FIELD_NAMES)[number];
+
+[interface] ContextIssue
+interface ContextIssue {
+    code: ContextIssueCode;
+    path: string;
+    message: string;
+    received?: unknown;
+}
+
+[type] ContextIssueCode
+type ContextIssueCode = 'invalid-object' | 'unknown-field' | 'missing-required-field' | 'invalid-value' | 'invalid-locale' | 'invalid-direction' | 'invalid-numbering-system' | 'invalid-calendar' | 'invalid-region' | 'invalid-currency' | 'invalid-time-zone-format' | 'invalid-first-day-of-week' | 'invalid-density' | 'invalid-motion' | 'invalid-contrast' | 'invalid-input-modality' | 'invalid-mixed-script-alignment' | 'invalid-profile-id' | 'invalid-profile-version' | 'invalid-profile-name' | 'invalid-profile-reference' | 'invalid-layer-id' | 'invalid-layer-kind' | 'duplicate-layer-id';
+
+[interface] ContextLayer
+interface ContextLayer {
+    id: string;
+    kind: ContextLayerKind;
+    values: Partial<ExperienceContext>;
+}
+
+[type] ContextLayerKind
+type ContextLayerKind = (typeof CONTEXT_LAYER_KINDS)[number];
+
+[interface] ContextPresetDefinition
+interface ContextPresetDefinition extends StyleAssetBase {
+    kind: 'context-preset';
+    productContext: ProductContextId;
+    tokenLayers: VersionedReference[];
+    recipeLayers?: VersionedReference[];
+    supportedDensities: Density[];
+    requirements: ContextPresetRequirements;
+    environmentDefaults?: Partial<ExperienceContext>;
+}
+
+[interface] ContextPresetRequirements
+interface ContextPresetRequirements {
+    minimumTargetSize: MinimumTargetSize;
+    dataDensity: DataDensity;
+    keyboardPriority: KeyboardPriority;
+    responsiveStrategy: ResponsiveStrategy;
+    supportedInputModalities: SupportedInputModality[];
+}
+
+[type] ContextScalar
+type ContextScalar = string | number;
+
+[interface] ContextSource
+interface ContextSource {
+    id: string;
+    kind: ContextLayerKind | 'library-default';
+}
+
+[type] ContextTrace
+type ContextTrace = Partial<Record<ContextField, ContextTraceEntry>>;
+
+[interface] ContextTraceEntry
+interface ContextTraceEntry {
+    field: ContextField;
+    value: ContextScalar;
+    source: ContextSource;
+    contributions: readonly ContextContribution[];
+}
+
+[type] ContrastPreference
+type ContrastPreference = 'normal' | 'more' | 'forced';
+
+[type] DataDensity
+type DataDensity = 'low' | 'medium' | 'high';
+
+[type] Density
+type Density = 'compact' | 'default' | 'touch';
+
+[type] Direction
+type Direction = 'ltr' | 'rtl';
+
+[interface] ExperienceContext
+interface ExperienceContext {
+    locale: string;
+    direction: Direction;
+    numberingSystem: string;
+    calendar: string;
+    density: Density;
+    motion: MotionPreference;
+    contrast: ContrastPreference;
+    inputModality: InputModality;
+    mixedScriptAlignment: MixedScriptAlignment;
+    region?: string;
+    defaultCurrency?: string;
+    timeZone?: string;
+    firstDayOfWeek?: IsoWeekday;
+}
+
+[interface] ExperienceLayerRequest
+interface ExperienceLayerRequest extends VersionedReference {
+    requestedBy: LayerRequestSource[];
+}
+
+[interface] ExperiencePlan
+interface ExperiencePlan {
+    schemaVersion: 1;
+    profile: VersionedReference;
+    assets: {
+        visualSystem: VersionedReference;
+        brandTheme: VersionedReference;
+        contextPreset: VersionedReference;
+    };
+    context: ExperienceContext;
+    trace: ContextTrace;
+    appliedLayers: string[];
+    appearanceMode: AppearanceMode;
+    requirements: ContextPresetRequirements;
+    tokenLayers: ExperienceLayerRequest[];
+    recipeLayers: ExperienceLayerRequest[];
+}
+
+[interface] ExperiencePlanInput
+interface ExperiencePlanInput {
+    profile: unknown;
+    styleAssets: readonly unknown[];
+    appearanceMode: AppearanceMode;
+    preferenceLayers?: readonly ContextLayer[];
+}
+
+[type] ExperiencePlanResult
+type ExperiencePlanResult = {
+    ok: true;
+    plan: ExperiencePlan;
+} | {
+    ok: false;
+    issues: (ContextIssue | StyleAssetIssue)[];
+};
+
+[type] InputModality
+type InputModality = 'unknown' | 'pointer' | 'touch' | 'keyboard' | 'assistive';
+
+[type] IsoWeekday
+type IsoWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+[type] KeyboardPriority
+type KeyboardPriority = 'standard' | 'high';
+
+[interface] LayerRequestSource
+interface LayerRequestSource extends VersionedReference {
+    kind: StyleAssetDefinition['kind'];
+    path: string;
+}
+
+[type] MinimumTargetSize
+type MinimumTargetSize = 'standard' | 'touch';
+
+[type] MixedScriptAlignment
+type MixedScriptAlignment = 'ui' | 'content';
+
+[type] MotionPreference
+type MotionPreference = 'full' | 'reduced';
+
+[type] ProductContextId
+type ProductContextId = string;
+
+[type] ResponsiveStrategy
+type ResponsiveStrategy = 'mobile-first' | 'adaptive' | 'desktop-first';
+
+[interface] StyleAssetBase
+interface StyleAssetBase {
+    schemaVersion: 1;
+    id: string;
+    version: string;
+    name: string;
+    description?: string;
+}
+
+[type] StyleAssetDefinition
+type StyleAssetDefinition = VisualSystemDefinition | BrandThemeDefinition | ContextPresetDefinition;
+
+[interface] StyleAssetIssue
+interface StyleAssetIssue {
+    code: StyleAssetIssueCode;
+    path: string;
+    message: string;
+    received?: unknown;
+}
+
+[type] StyleAssetIssueCode
+type StyleAssetIssueCode = 'invalid-object' | 'unknown-field' | 'invalid-kind' | 'invalid-schema-version' | 'invalid-id' | 'invalid-version' | 'invalid-name' | 'invalid-description' | 'invalid-reference' | 'duplicate-reference' | 'invalid-list' | 'invalid-enum' | 'invalid-context' | 'incompatible-default' | 'profile-reference-mismatch' | 'no-shared-appearance-mode' | 'no-shared-density' | 'unsupported-density' | 'unsupported-input-modality' | 'unsupported-appearance-mode' | 'invalid-context-layer' | 'invalid-catalog' | 'duplicate-asset' | 'missing-asset' | 'conflicting-layer-version';
+
+[type] SupportedInputModality
+type SupportedInputModality = Exclude<InputModality, 'unknown'>;
+
+[interface] VersionedReference
+interface VersionedReference {
+    id: string;
+    version: string;
+}
+
+[interface] VisualSystemDefinition
+interface VisualSystemDefinition extends StyleAssetBase {
+    kind: 'visual-system';
+    principles: string[];
+    tokenLayers: VersionedReference[];
+    recipeLayers: VersionedReference[];
+    supportedAppearanceModes: AppearanceMode[];
+    supportedDensities: Density[];
+}

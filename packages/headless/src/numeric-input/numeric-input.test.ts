@@ -405,7 +405,7 @@ describe('paste', () => {
     const start = field.focus(field.initial()).state
     const cases: Array<{ pasted: string; text: string; value: string | null; error?: string; report: Partial<NonNullable<NumericInputUpdate['paste']>> }> = [
       { pasted: `${RLM}١٬٢٥٠٫٥٠ ر.س`, text: '١٬٢٥٠٫٥٠', value: '1250.50', report: { bidiControls: 1, trailing: ' ر.س', leading: '', trimmed: false } },
-      { pasted: ' 1,250.50 EGP', text: '1,250.50', value: null, error: 'ambiguous-comma', report: { trimmed: true, trailing: ' EGP' } },
+      { pasted: ' 1,250.50 EGP', text: '1,250.50', value: '1250.50', report: { trimmed: true, trailing: ' EGP' } },
       { pasted: '1.250,50', text: '1.250,50', value: null, error: 'ambiguous-comma', report: { leading: '', trailing: '', bidiControls: 0, trimmed: false } },
       { pasted: '1 250,50', text: `1${NNBSP}250,50`, value: null, error: 'ambiguous-comma', report: { inserted: `1${NNBSP}250,50` } },
       { pasted: '١٢٥٠٫٥٠ ج.م.', text: '١٢٥٠٫٥٠', value: '1250.50', report: { trailing: ' ج.م.' } },
@@ -445,10 +445,10 @@ describe('paste', () => {
     expect(dot.paste(dot.initial(), ' 1,250.50 EGP').state.value).toBe('1250.50')
     expect(dot.paste(dot.initial(), '1,250,000').state.value).toBe('1250000')
     expect(dot.paste(dot.initial(), `${RLM}١٬٢٥٠٫٥٠ ر.س`).state.value).toBe('1250.50')
-    // Unpinned, the same strings are an explicit question, with the reading on offer.
+    // Unpinned, the American form has one reading; the European one is a question with the reading on offer.
     const open = createNumericInput()
     expect(open.paste(open.initial(), '1.250,50').state.suggestions.map((s) => s.canonical)).toEqual(['1250.50'])
-    expect(open.paste(open.initial(), ' 1,250.50 EGP').state.suggestions.map((s) => s.canonical)).toEqual(['1250.50'])
+    expect(open.paste(open.initial(), ' 1,250.50 EGP').state.value).toBe('1250.50')
   })
 
   test('NI-19 anything around the number that could change it is left in place, so the error is shown instead of a guess', () => {

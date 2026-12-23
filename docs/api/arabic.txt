@@ -1,0 +1,4483 @@
+@hayzo/arabic — public API. Generated from the built .d.ts by scripts/checks/api.mjs; do not edit.
+After an intended change: node scripts/release/build.mjs && node scripts/checks/api.mjs --update
+
+====================================================================================================
+@hayzo/arabic   [alpha]   68 exports
+====================================================================================================
+
+[interface] AmountError
+interface AmountError {
+    code: AmountErrorCode;
+    char?: string;
+    minorDigits?: number;
+    bound?: number;
+}
+
+[type] AmountErrorCode
+type AmountErrorCode = 'invalid-character' | 'ambiguous-comma' | 'multiple-decimal' | 'invalid-grouping' | 'negative-not-allowed' | 'sign-position' | 'too-many-fraction-digits' | 'too-large' | 'no-digits' | 'below-min' | 'above-max';
+
+[interface] AmountOptions
+interface AmountOptions {
+    currency: CurrencyCode;
+    allowNegative?: boolean;
+    min?: number | null;
+    max?: number | null;
+}
+
+[interface] AmountParseResult
+interface AmountParseResult {
+    status: 'empty' | 'valid' | 'invalid';
+    input: string;
+    normalized: string;
+    minor: number | null;
+    canonical: string | null;
+    error: AmountError | null;
+    suggestions: AmountSuggestion[];
+    steps: ParseStep[];
+}
+
+[interface] AmountSuggestion
+interface AmountSuggestion {
+    kind: 'comma-as-decimal' | 'comma-as-grouping';
+    minor: number;
+    canonical: string;
+}
+
+[interface] ArabicCollator
+interface ArabicCollator {
+    compare(a: string, b: string): number;
+    readonly engine: 'intl' | 'fallback';
+}
+
+[interface] ArabicCollatorOptions
+interface ArabicCollatorOptions {
+    locale?: string;
+    numeric?: boolean;
+    engine?: 'auto' | 'intl' | 'fallback';
+}
+
+[const] BIDI_CONTROLS
+const BIDI_CONTROLS: RegExp
+
+[const] CURRENCIES
+const CURRENCIES: Record<CurrencyCode, CurrencyDef>
+
+[type] CurrencyCode
+type CurrencyCode = 'EGP' | 'SAR' | 'KWD';
+
+[interface] CurrencyDef
+interface CurrencyDef {
+    code: CurrencyCode;
+    minorDigits: number;
+    symbolAr: string;
+    nameAr: string;
+    minorNameAr: string;
+}
+
+[const] DEFAULT_SEARCH
+const DEFAULT_SEARCH: SearchOptions
+
+[const] DUPLICATE_CHECK
+const DUPLICATE_CHECK: SearchOptions
+
+[interface] DigitNormalization
+interface DigitNormalization {
+    text: string;
+    arab: number;
+    arabext: number;
+}
+
+[type] DisplayNumerals
+type DisplayNumerals = 'latn' | 'arab';
+
+[const] EG_MOBILE_PREFIXES
+const EG_MOBILE_PREFIXES: string[]
+
+[interface] FormatAmountOptions
+interface FormatAmountOptions {
+    currency: CurrencyCode;
+    numerals: DisplayNumerals;
+    grouping?: boolean;
+    symbol?: boolean;
+}
+
+[const] HAMZA_SEARCH
+const HAMZA_SEARCH: SearchOptions
+
+[const] LENIENT_SEARCH
+const LENIENT_SEARCH: SearchOptions
+
+[const] MAX_INTEGER_DIGITS
+const MAX_INTEGER_DIGITS = 12
+
+[type] MatchKind
+type MatchKind = 'exact' | 'prefix' | 'word-start' | 'substring';
+
+[interface] MatchResult
+interface MatchResult {
+    match: boolean;
+    ranges: Array<[
+        number,
+        number
+    ]>;
+}
+
+[const] NBSP
+const NBSP = "\u00A0"
+
+[const] NNBSP
+const NNBSP = "\u202F"
+
+[interface] Normalized
+interface Normalized {
+    text: string;
+    map: number[];
+}
+
+[interface] ParseStep
+interface ParseStep {
+    kind: ParseStepKind;
+    count?: number;
+    detail?: string;
+}
+
+[type] ParseStepKind
+type ParseStepKind = 'bidi' | 'digits' | 'decimal' | 'grouping' | 'sign' | 'trim';
+
+[type] PhoneErrorCode
+type PhoneErrorCode = 'invalid-character' | 'too-short' | 'too-long' | 'invalid-prefix';
+
+[interface] PhoneParseResult
+interface PhoneParseResult {
+    status: 'empty' | 'valid' | 'invalid';
+    e164: string | null;
+    error: {
+        code: PhoneErrorCode;
+        char?: string;
+    } | null;
+}
+
+[interface] RankedMatch
+interface RankedMatch extends MatchResult {
+    kind: MatchKind | null;
+    score: number;
+}
+
+[const] STRICT_SEARCH
+const STRICT_SEARCH: SearchOptions
+
+[type] ScriptDir
+type ScriptDir = 'rtl' | 'ltr';
+
+[interface] ScriptRun
+interface ScriptRun {
+    text: string;
+    isolate: ScriptDir | null;
+}
+
+[interface] ScriptRuns
+interface ScriptRuns {
+    dir: ScriptDir | null;
+    runs: ScriptRun[];
+}
+
+[interface] SearchHit
+interface SearchHit<T> {
+    item: T;
+    index: number;
+    kind: MatchKind | null;
+    score: number;
+    ranges: Array<[
+        number,
+        number
+    ]>;
+}
+
+[interface] SearchIndex
+interface SearchIndex<T> {
+    readonly size: number;
+    readonly options: SearchOptions;
+    search(query: string, options?: SearchQueryOptions): SearchHit<T>[];
+}
+
+[interface] SearchIndexOptions
+interface SearchIndexOptions {
+    search?: SearchOptions;
+    digits?: boolean;
+}
+
+[interface] SearchOptions
+interface SearchOptions {
+    hamza: boolean;
+    alefMaqsura: boolean;
+    taaMarbuta: boolean;
+    ignoreSpaces: boolean;
+    foldPersian?: boolean;
+    foldForms?: boolean;
+    ignoreBidiControls?: boolean;
+    ignoreZeroWidth?: boolean;
+    joinAbd?: boolean;
+}
+
+[interface] SearchQueryOptions
+interface SearchQueryOptions {
+    limit?: number;
+    ranges?: boolean;
+}
+
+[function] arabicSortKey
+function arabicSortKey(original: string): string;
+
+[function] compareArabic
+function compareArabic(a: string, b: string): number;
+
+[function] countStrong
+function countStrong(text: string): {
+    rtl: number;
+    ltr: number;
+};
+
+[function] createArabicCollator
+function createArabicCollator(options?: ArabicCollatorOptions): ArabicCollator;
+
+[function] createSearchIndex
+function createSearchIndex<T extends string>(items: readonly T[], getText?: (item: T) => string, options?: SearchIndexOptions): SearchIndex<T>;
+function createSearchIndex<T>(items: readonly T[], getText: (item: T) => string, options?: SearchIndexOptions): SearchIndex<T>;
+
+[function] dominantDir
+function dominantDir(text: string): ScriptDir | null;
+
+[function] editingAmount
+function editingAmount(minor: number, currency: CurrencyCode, numerals: DisplayNumerals): string;
+
+[function] formatAmount
+function formatAmount(minor: number, { currency, numerals, grouping, symbol }: FormatAmountOptions): string;
+
+[function] formatCount
+function formatCount(n: number, numerals: DisplayNumerals): string;
+
+[function] formatPhoneEG
+function formatPhoneEG(e164: string): string;
+
+[function] localizeNumbers
+function localizeNumbers(text: string, numerals: DisplayNumerals): string;
+
+[function] matchAll
+function matchAll(query: string, target: string, opts?: SearchOptions): MatchResult;
+
+[function] matchDigits
+function matchDigits(query: string, target: string, minDigits?: number): boolean;
+
+[function] matchText
+function matchText(query: string, target: string, opts?: SearchOptions): MatchResult;
+
+[function] matchTokens
+function matchTokens(query: string, target: string, opts?: SearchOptions): MatchResult;
+
+[function] minorToCanonical
+function minorToCanonical(minor: number, currency: CurrencyCode): string;
+
+[function] nationalPhoneEG
+function nationalPhoneEG(e164: string): string;
+
+[function] normalizeDigits
+function normalizeDigits(input: string): DigitNormalization;
+
+[function] normalizeForSearch
+function normalizeForSearch(input: string, opts?: SearchOptions): Normalized;
+
+[function] numericSpaces
+function numericSpaces(text: string, space?: string): string;
+
+[function] parseAmount
+function parseAmount(input: string, options: AmountOptions): AmountParseResult;
+
+[function] parsePhoneEG
+function parsePhoneEG(input: string): PhoneParseResult;
+
+[function] rankMatch
+function rankMatch(query: string, target: string, opts?: SearchOptions): RankedMatch;
+
+[function] scriptRuns
+function scriptRuns(text: string): ScriptRuns;
+
+[function] searchKeys
+function searchKeys(input: string, opts?: SearchOptions): string[];
+
+[function] similarNames
+function similarNames<T>(name: string, records: T[], getName: (r: T) => string, opts?: SearchOptions): T[];
+
+[function] stripBidiControls
+function stripBidiControls(input: string): {
+    text: string;
+    removed: number;
+};
+
+[function] toDisplayDigits
+function toDisplayDigits(input: string, numerals: DisplayNumerals): string;
+
+[function] wordDir
+function wordDir(word: string): ScriptDir | null;
+
+====================================================================================================
+@hayzo/arabic/bidi   [alpha]   32 exports
+====================================================================================================
+
+[type] BidiClass
+type BidiClass = (typeof BIDI_CLASS_NAMES)[number];
+
+[class] BidiError
+class BidiError extends Error {
+    readonly code: BidiErrorCode;
+    readonly messages: BilingualText;
+    readonly fix: BilingualText;
+    constructor(code: BidiErrorCode, messages: BilingualText, fix: BilingualText);
+}
+
+[type] BidiErrorCode
+type BidiErrorCode = 'bidi/invalid-direction' | 'bidi/levels-length-mismatch' | 'bidi/invalid-level';
+
+[interface] BidiParagraph
+interface BidiParagraph {
+    start: number;
+    end: number;
+    level: 0 | 1;
+}
+
+[interface] BidiRun
+interface BidiRun {
+    start: number;
+    end: number;
+    level: number;
+    direction: 'ltr' | 'rtl';
+    text: string;
+}
+
+[interface] BilingualText
+interface BilingualText {
+    ar: string;
+    en: string;
+}
+
+[interface] DiagnosticFix
+interface DiagnosticFix {
+    start: number;
+    end: number;
+    replacement: string;
+    kind: 'no-break-space' | 'isolate-ltr' | 'isolate-rtl';
+}
+
+[interface] DigitGroup
+interface DigitGroup {
+    start: number;
+    end: number;
+    text: string;
+}
+
+[interface] DigitGroupOptions
+interface DigitGroupOptions {
+    separators?: 'space' | 'any';
+}
+
+[const] FSI
+const FSI = "\u2068"
+
+[const] LRI
+const LRI = "\u2066"
+
+[type] LevelsInput
+type LevelsInput = ArrayLike<number> | Pick<ResolvedLevels, 'levels'>;
+
+[const] PDI
+const PDI = "\u2069"
+
+[type] ParagraphDirection
+type ParagraphDirection = 'ltr' | 'rtl' | 'auto';
+
+[interface] PunctuationDrift
+interface PunctuationDrift {
+    code: 'bidi/punctuation-drift';
+    start: number;
+    end: number;
+    text: string;
+    direction: 'ltr' | 'rtl';
+    expected: string;
+    actual: string;
+    fix: DiagnosticFix | null;
+    message: BilingualText;
+}
+
+[const] RLI
+const RLI = "\u2067"
+
+[interface] ReorderOptions
+interface ReorderOptions {
+    mirror?: boolean;
+    stripControls?: boolean;
+    separators?: 'line-end' | 'reorder';
+}
+
+[interface] ReorderedDigitGroups
+interface ReorderedDigitGroups {
+    code: 'bidi/reordered-digit-groups';
+    start: number;
+    end: number;
+    groups: DigitGroup[];
+    logical: string;
+    visual: string;
+    fix: DiagnosticFix | null;
+    message: BilingualText;
+}
+
+[interface] ResolveOptions
+interface ResolveOptions {
+    paragraphDirection?: ParagraphDirection;
+}
+
+[interface] ResolvedLevels
+interface ResolvedLevels {
+    levels: Uint8Array;
+    paragraphLevel: 0 | 1;
+    paragraphs: BidiParagraph[];
+}
+
+[const] UNICODE_VERSION
+const UNICODE_VERSION = "18.0.0"
+
+[interface] VisualOrder
+interface VisualOrder {
+    text: string;
+    visualToLogical: number[];
+    logicalToVisual: number[];
+}
+
+[function] bidiClass
+function bidiClass(char: string): BidiClass;
+
+[function] detectPunctuationDrift
+function detectPunctuationDrift(text: string, direction?: ParagraphDirection): PunctuationDrift[];
+
+[function] detectReorderedDigitGroups
+function detectReorderedDigitGroups(text: string, direction?: ParagraphDirection, options?: DigitGroupOptions): ReorderedDigitGroups[];
+
+[function] embedLtr
+function embedLtr(text: string): string;
+
+[function] getRuns
+function getRuns(text: string, levels: LevelsInput): BidiRun[];
+
+[function] isolate
+function isolate(text: string, direction?: ParagraphDirection): string;
+
+[function] reorderVisual
+function reorderVisual(text: string, levels: LevelsInput, options?: ReorderOptions): VisualOrder;
+
+[function] resolveLevels
+function resolveLevels(text: string, options?: ResolveOptions | ParagraphDirection): ResolvedLevels;
+
+[function] stripIsolates
+function stripIsolates(text: string): string;
+
+[function] visualOrder
+function visualOrder(text: string, direction?: ParagraphDirection): string;
+
+-- mentioned above, not exported --
+
+[const] BIDI_CLASS_NAMES
+const BIDI_CLASS_NAMES: readonly [
+    "L",
+    "R",
+    "AL",
+    "EN",
+    "ES",
+    "ET",
+    "AN",
+    "CS",
+    "NSM",
+    "BN",
+    "B",
+    "S",
+    "WS",
+    "ON",
+    "LRE",
+    "LRO",
+    "RLE",
+    "RLO",
+    "PDF",
+    "LRI",
+    "RLI",
+    "FSI",
+    "PDI"
+]
+
+====================================================================================================
+@hayzo/arabic/date   [alpha]   103 exports
+====================================================================================================
+
+[interface] AddMonthsOptions
+interface AddMonthsOptions {
+    calendar?: CalendarId;
+    endOfMonth?: EndOfMonthPolicy;
+}
+
+[const] CALENDARS
+const CALENDARS: readonly CalendarId[]
+
+[interface] CalendarDate
+interface CalendarDate extends DateFields {
+    calendar: CalendarId;
+}
+
+[type] CalendarId
+type CalendarId = 'gregory' | 'islamic-umalqura';
+
+[interface] CalendarRange
+interface CalendarRange {
+    calendar: CalendarId;
+    min: IsoDate;
+    max: IsoDate;
+    firstYear: number;
+    lastYear: number;
+}
+
+[const] DATE_LOCALES
+const DATE_LOCALES: readonly DateLocale[]
+
+[class] DateError
+class DateError extends Error {
+    readonly code: DateErrorCode;
+    readonly issue: DateIssue;
+    constructor(issue: DateIssue);
+    get fix(): DateMessage;
+}
+
+[type] DateErrorCode
+type DateErrorCode = 'invalid-iso' | 'invalid-format' | 'invalid-character' | 'invalid-year' | 'invalid-month' | 'invalid-day' | 'day-out-of-month' | 'two-digit-year' | 'ambiguous-order' | 'calendar-mismatch' | 'incomplete' | 'out-of-range' | 'unsupported-calendar' | 'unsupported-locale' | 'unsupported-region' | 'invalid-argument';
+
+[interface] DateFields
+interface DateFields {
+    year: number;
+    month: number;
+    day: number;
+}
+
+[type] DateHint
+type DateHint = 'year-looks-hijri';
+
+[interface] DateIssue
+interface DateIssue {
+    code: DateErrorCode;
+    message: DateMessage;
+    fix: DateMessage;
+    details: Readonly<Record<string, string | number | null>>;
+}
+
+[type] DateLocale
+type DateLocale = 'ar-EG' | 'ar-SA' | 'en-US';
+
+[interface] DateMessage
+interface DateMessage {
+    ar: string;
+    en: string;
+}
+
+[type] DateNumerals
+type DateNumerals = 'latn' | 'arab' | 'arabext';
+
+[type] DateOrder
+type DateOrder = 'dmy' | 'mdy' | 'ymd';
+
+[interface] DatePart
+interface DatePart {
+    type: 'weekday' | 'day' | 'month' | 'year' | 'era' | 'literal';
+    value: string;
+}
+
+[interface] DateReading
+interface DateReading {
+    order: DateOrder;
+    calendar: CalendarId;
+    year: number;
+    month: number;
+    day: number;
+    iso: IsoDate;
+}
+
+[type] DateResult
+type DateResult<T> = {
+    ok: true;
+    value: T;
+} | {
+    ok: false;
+    error: DateIssue;
+};
+
+[type] DateSegment
+type DateSegment = 'day' | 'month' | 'year';
+
+[interface] DateSegments
+interface DateSegments {
+    year: number | null;
+    month: number | null;
+    day: number | null;
+}
+
+[type] DateStyle
+type DateStyle = 'full' | 'long' | 'medium' | 'short';
+
+[type] EndOfMonthPolicy
+type EndOfMonthPolicy = 'clamp' | 'overflow' | 'reject';
+
+[interface] FormatDateOptions
+interface FormatDateOptions {
+    calendar?: CalendarId;
+    locale?: DateLocale;
+    numerals?: DateNumerals;
+    style?: DateStyle;
+    isolate?: boolean;
+}
+
+[interface] HijriDate
+interface HijriDate {
+    calendar: 'islamic-umalqura';
+    year: number;
+    month: number;
+    day: number;
+}
+
+[type] IsoDate
+type IsoDate = `${number}-${number}-${number}`;
+
+[const] MAX_ISO_DATE
+const MAX_ISO_DATE: IsoDate
+
+[const] MIN_ISO_DATE
+const MIN_ISO_DATE: IsoDate
+
+[type] MonthNameWidth
+type MonthNameWidth = 'wide' | 'abbreviated' | 'narrow';
+
+[interface] ParseDateIssue
+interface ParseDateIssue extends DateIssue {
+    readings: readonly DateReading[];
+    suggestions: readonly DateReading[];
+}
+
+[interface] ParseDateOptions
+interface ParseDateOptions {
+    calendar?: CalendarId;
+    order?: DateOrder;
+    locale?: DateLocale;
+    pivotYear?: number;
+}
+
+[type] ParseDateResult
+type ParseDateResult = {
+    ok: true;
+    value: ParsedDate | null;
+} | {
+    ok: false;
+    error: ParseDateIssue;
+};
+
+[interface] ParsedDate
+interface ParsedDate extends DateReading {
+    readings: readonly DateReading[];
+    hints: readonly DateHint[];
+}
+
+[interface] TabularHijriDate
+interface TabularHijriDate {
+    calendar: 'islamic-civil' | 'islamic-tbla';
+    approximate: true;
+    year: number;
+    month: number;
+    day: number;
+}
+
+[type] TabularVariant
+type TabularVariant = 'civil' | 'tbla';
+
+[const] UMALQURA_RANGE
+const UMALQURA_RANGE: {
+    readonly firstYear: 1300;
+    readonly lastYear: 1600;
+    readonly from: IsoDate;
+    readonly to: IsoDate;
+}
+
+[const] WEEKDAYS
+const WEEKDAYS: readonly Weekday[]
+
+[const] WEEK_REGIONS
+const WEEK_REGIONS: readonly WeekRegion[]
+
+[interface] WeekInfo
+interface WeekInfo {
+    supported: true;
+    region: WeekRegion;
+    firstDay: Weekday;
+    weekend: readonly Weekday[];
+    minimalDays: number;
+    confidence: GeneratedConfidence;
+    fileConfidence: GeneratedConfidence;
+    worldDefaults: readonly string[];
+    source: string;
+}
+
+[interface] WeekInfoUnsupported
+interface WeekInfoUnsupported {
+    supported: false;
+    region: string | null;
+    error: DateIssue;
+}
+
+[type] WeekRegion
+type WeekRegion = keyof typeof WEEK_INFO;
+
+[type] Weekday
+type Weekday = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat';
+
+[type] WeekdayNameWidth
+type WeekdayNameWidth = 'wide' | 'short' | 'narrow';
+
+[function] addDays
+function addDays(iso: string, days: number): IsoDate;
+
+[function] addMonths
+function addMonths(iso: string, months: number, options?: AddMonthsOptions): IsoDate;
+
+[function] addYears
+function addYears(iso: string, years: number, options?: AddMonthsOptions): IsoDate;
+
+[function] assertDateLocale
+function assertDateLocale(locale: string): DateLocale;
+
+[function] calendarRange
+function calendarRange(calendar?: CalendarId): CalendarRange;
+
+[function] clampDate
+function clampDate(iso: string, min?: string | null, max?: string | null): IsoDate;
+
+[function] compareDates
+function compareDates(a: string, b: string): -1 | 0 | 1;
+
+[function] dateFromSegments
+function dateFromSegments(segments: DateSegments, calendar?: CalendarId): DateResult<IsoDate | null>;
+
+[function] dateIssue
+function dateIssue(code: DateErrorCode, details?: Details): DateIssue;
+
+[function] dateSegmentLimits
+function dateSegmentLimits(segment: DateSegment, known?: {
+    year?: number | null;
+    month?: number | null;
+}, calendar?: CalendarId): {
+    min: number;
+    max: number;
+};
+
+[function] dateSegmentOrder
+function dateSegmentOrder(locale?: DateLocale): readonly DateSegment[];
+
+[function] dateToSegments
+function dateToSegments(iso: string | null, calendar?: CalendarId): DateResult<DateSegments>;
+
+[function] daysBetween
+function daysBetween(from: string, to: string): number;
+
+[function] daysInGregorianMonth
+function daysInGregorianMonth(year: number, month: number): number;
+
+[function] daysInMonth
+function daysInMonth(calendar: CalendarId, year: number, month: number): number | null;
+
+[function] daysInYear
+function daysInYear(calendar: CalendarId, year: number): number | null;
+
+[function] endOfMonth
+function endOfMonth(iso: string, calendar?: CalendarId): DateResult<IsoDate>;
+
+[function] endOfWeek
+function endOfWeek(iso: string, firstDay: Weekday): IsoDate;
+
+[function] eraName
+function eraName(calendar?: CalendarId, locale?: DateLocale): string;
+
+[function] formatDate
+function formatDate(iso: string, options?: FormatDateOptions): string;
+
+[function] formatDateParts
+function formatDateParts(iso: string, options?: FormatDateOptions): DateResult<DatePart[]>;
+
+[function] fromCalendarDate
+function fromCalendarDate(date: {
+    calendar?: CalendarId;
+    year: number;
+    month: number;
+    day: number;
+}): DateResult<IsoDate>;
+
+[function] fromHijri
+function fromHijri(year: number, month: number, day: number): DateResult<IsoDate>;
+
+[function] fromHijriTabular
+function fromHijriTabular(year: number, month: number, day: number, variant?: TabularVariant): DateResult<IsoDate>;
+
+[function] fromJulianDay
+function fromJulianDay(jdn: number): IsoDate;
+
+[function] hijriMonthLength
+function hijriMonthLength(year: number, month: number): number | null;
+
+[function] hijriYearLength
+function hijriYearLength(year: number): number | null;
+
+[function] isAfter
+function isAfter(a: string, b: string): boolean;
+
+[function] isBefore
+function isBefore(a: string, b: string): boolean;
+
+[function] isCalendarId
+function isCalendarId(value: unknown): value is CalendarId;
+
+[function] isIsoDate
+function isIsoDate(value: unknown): value is IsoDate;
+
+[function] isLeapYear
+function isLeapYear(year: number): boolean;
+
+[function] isoDate
+function isoDate(year: number, month: number, day: number): IsoDate;
+
+[function] isoFromJsDate
+function isoFromJsDate(date: Date, zone?: 'local' | 'utc'): IsoDate;
+
+[function] isoParts
+function isoParts(iso: string): DateFields;
+
+[function] maxDate
+function maxDate(a: string, b: string): IsoDate;
+
+[function] maxDayOfCalendar
+function maxDayOfCalendar(calendar: CalendarId): number;
+
+[function] minDate
+function minDate(a: string, b: string): IsoDate;
+
+[function] monthName
+function monthName(month: number, calendar?: CalendarId, locale?: DateLocale, width?: MonthNameWidth): string;
+
+[function] monthNames
+function monthNames(calendar?: CalendarId, locale?: DateLocale, width?: MonthNameWidth): readonly string[];
+
+[function] parseDateText
+function parseDateText(input: string, options?: ParseDateOptions): ParseDateResult;
+
+[function] parseIsoDate
+function parseIsoDate(text: string): DateResult<IsoDate>;
+
+[function] resolveDateLocale
+function resolveDateLocale(tag: string): DateResult<DateLocale>;
+
+[function] startOfMonth
+function startOfMonth(iso: string, calendar?: CalendarId): DateResult<IsoDate>;
+
+[function] startOfWeek
+function startOfWeek(iso: string, firstDay: Weekday): IsoDate;
+
+[function] toCalendarDate
+function toCalendarDate(iso: string, calendar?: CalendarId): DateResult<CalendarDate>;
+
+[function] toHijri
+function toHijri(iso: string): DateResult<HijriDate>;
+
+[function] toHijriTabular
+function toHijriTabular(iso: string, variant?: TabularVariant): DateResult<TabularHijriDate>;
+
+[function] toJulianDay
+function toJulianDay(iso: string): number;
+
+[function] tryAddDays
+function tryAddDays(iso: string, days: number): DateResult<IsoDate>;
+
+[function] tryAddMonths
+function tryAddMonths(iso: string, months: number, options?: AddMonthsOptions): DateResult<IsoDate>;
+
+[function] tryAddYears
+function tryAddYears(iso: string, years: number, options?: AddMonthsOptions): DateResult<IsoDate>;
+
+[function] tryFormatDate
+function tryFormatDate(iso: string, options?: FormatDateOptions): DateResult<string>;
+
+[function] tryFromJulianDay
+function tryFromJulianDay(jdn: number): DateResult<IsoDate>;
+
+[function] tryIsoDate
+function tryIsoDate(year: number, month: number, day: number): DateResult<IsoDate>;
+
+[function] unwrapDateResult
+function unwrap<T>(result: DateResult<T>): T;
+  (declared as unwrap)
+
+[function] weekInfo
+function weekInfo(regionOrLocale: string): WeekInfo | WeekInfoUnsupported;
+
+[function] weekday
+function weekday(iso: string): Weekday;
+
+[function] weekdayNames
+function weekdayNames(locale?: DateLocale, width?: WeekdayNameWidth): Readonly<Record<Weekday, string>>;
+
+[function] weekdayOffset
+function weekdayOffset(day: Weekday, firstDay: Weekday): number;
+
+[function] weekdayOrder
+function weekdayOrder(firstDay: Weekday): Weekday[];
+
+-- mentioned above, not exported --
+
+[type] Details
+type Details = Record<string, string | number | null>;
+
+[type] GeneratedConfidence
+type GeneratedConfidence = 'verified' | 'needs-review' | 'unverified';
+
+[const] WEEK_INFO
+const WEEK_INFO: {
+    readonly EG: {
+        readonly region: "EG";
+        readonly firstDay: "sat";
+        readonly weekend: readonly [
+            "fri",
+            "sat"
+        ];
+        readonly minimalDays: 1;
+        readonly confidence: "verified";
+        readonly fileConfidence: "needs-review";
+        readonly worldDefaults: readonly [
+            "minDaysInFirstWeek"
+        ];
+        readonly source: "regions/EG.json (Unicode CLDR 49.0.0)";
+    };
+    readonly SA: {
+        readonly region: "SA";
+        readonly firstDay: "sun";
+        readonly weekend: readonly [
+            "fri",
+            "sat"
+        ];
+        readonly minimalDays: 1;
+        readonly confidence: "verified";
+        readonly fileConfidence: "needs-review";
+        readonly worldDefaults: readonly [
+            "minDaysInFirstWeek"
+        ];
+        readonly source: "regions/SA.json (Unicode CLDR 49.0.0)";
+    };
+}
+
+====================================================================================================
+@hayzo/arabic/iban   [alpha]   16 exports
+====================================================================================================
+
+[interface] FormatIbanOptions
+interface FormatIbanOptions {
+    isolate?: boolean;
+}
+
+[const] IBAN_COUNTRIES
+const IBAN_COUNTRIES: Readonly<Record<string, IbanCountry>>
+
+[const] IBAN_SUPPORTED_COUNTRIES
+const IBAN_SUPPORTED_COUNTRIES: readonly string[]
+
+[type] IbanCorpusConfidence
+type IbanCorpusConfidence = 'verified' | 'needs-review' | 'unverified';
+
+[interface] IbanCountry
+interface IbanCountry {
+    readonly country: string;
+    readonly supported: boolean;
+    readonly confidence: IbanCorpusConfidence;
+    readonly swiftRegistered: boolean;
+    readonly length: number | null;
+    readonly classes: string | null;
+    readonly segments: readonly IbanSegment[];
+    readonly segmentsComplete: boolean;
+    readonly example: string | null;
+    readonly lengthClaims: readonly {
+        readonly value: number;
+        readonly confidence: IbanCorpusConfidence;
+    }[];
+    readonly unofficialExamples: readonly {
+        readonly value: string;
+        readonly confidence: IbanCorpusConfidence;
+    }[];
+}
+
+[interface] IbanError
+interface IbanError {
+    code: IbanErrorCode;
+    char?: string;
+    position?: number;
+    expected?: 'n' | 'a' | 'c';
+    expectedLength?: number;
+    actualLength?: number;
+    message: {
+        ar: string;
+        en: string;
+    };
+    fix: {
+        ar: string;
+        en: string;
+    };
+}
+
+[type] IbanErrorCode
+type IbanErrorCode = 'invalid-character' | 'invalid-country' | 'too-short' | 'too-long' | 'invalid-structure' | 'invalid-checksum' | 'unsupported-country' | 'structure-unknown';
+
+[interface] IbanResult
+interface IbanResult {
+    status: IbanStatus;
+    iban: string | null;
+    country: string | null;
+    supported: boolean;
+    confidence: IbanCorpusConfidence | null;
+    checksum: 'pass' | 'fail' | null;
+    bankCode: string | null;
+    branchCode: string | null;
+    accountNumber: string | null;
+    nationalCheckDigits: string | null;
+    bidiControlsRemoved: number;
+    error: IbanError | null;
+}
+
+[interface] IbanSegment
+interface IbanSegment {
+    readonly name: IbanSegmentName;
+    readonly start: number;
+    readonly length: number;
+}
+
+[type] IbanSegmentName
+type IbanSegmentName = 'bankCode' | 'branchCode' | 'accountNumber' | 'nationalCheckDigits';
+
+[type] IbanStatus
+type IbanStatus = 'empty' | 'valid' | 'invalid' | 'unsupported';
+
+[interface] PartialIban
+interface PartialIban {
+    text: string;
+    caret: number;
+    value: string | null;
+    formatted: boolean;
+}
+
+[function] formatIban
+function formatIban(input: string, options?: FormatIbanOptions): string;
+
+[function] formatIbanPartial
+function formatIbanPartial(input: string, options?: {
+    caret?: number;
+}): PartialIban;
+
+[function] ibanCheckDigits
+function ibanCheckDigits(country: string, bban: string): string | null;
+
+[function] validateIban
+function validateIban(input: string): IbanResult;
+
+====================================================================================================
+@hayzo/arabic/list   [alpha]   8 exports
+====================================================================================================
+
+[const] LIST_BUILT_IN_LANGUAGES
+const LIST_BUILT_IN_LANGUAGES: readonly [
+    "ar",
+    "en"
+]
+
+[class] ListError
+class ListError extends Error {
+    readonly code: ListErrorCode;
+    readonly fix: string;
+    readonly messageAr: string;
+    constructor(code: ListErrorCode, what: string, fix: string, messageAr: string);
+}
+
+[type] ListErrorCode
+type ListErrorCode = 'unsupported-locale' | 'invalid-item' | 'invalid-type';
+
+[interface] ListOptions
+interface ListOptions {
+    locale?: string;
+    type?: ListType;
+    isolate?: boolean;
+}
+
+[interface] ListPart
+interface ListPart {
+    type: 'element' | 'literal';
+    value: string;
+}
+
+[type] ListType
+type ListType = 'conjunction' | 'disjunction';
+
+[function] formatList
+function formatList(items: readonly string[], options?: ListOptions): string;
+
+[function] listParts
+function listParts(items: readonly string[], options?: Omit<ListOptions, 'isolate'>): ListPart[];
+
+====================================================================================================
+@hayzo/arabic/messages   [alpha]   28 exports
+====================================================================================================
+
+[interface] AmountMessageOptions
+interface AmountMessageOptions extends FormatOptions {
+    currency: CurrencyCode;
+}
+
+[type] FormatArgs
+type FormatArgs<M extends MessageDefinitions, C extends string> = string extends C ? [
+    params?: MessageParams | null,
+    options?: FormatOptions
+] : C extends keyof M ? ArgsFor<ParamsOf<M, C>> : [
+    unknownMessageCode: never
+];
+
+[interface] FormatOptions
+interface FormatOptions {
+    locale?: string;
+    numerals?: DisplayNumerals;
+    isolate?: boolean;
+}
+
+[interface] MessageCatalog
+interface MessageCatalog<M extends MessageDefinitions> {
+    readonly codes: readonly (keyof M & string)[];
+    has(code: unknown): code is keyof M & string;
+    format<C extends (keyof M & string) | (string & {})>(code: C, ...args: FormatArgs<M, C>): string;
+    parts<C extends (keyof M & string) | (string & {})>(code: C, ...args: FormatArgs<M, C>): MessagePart[];
+    extend<const N extends MessageDefinitions>(more: N): MessageCatalog<Merge<M, N> & MessageDefinitions>;
+}
+
+[type] MessageCode
+type MessageCode = (typeof builtinMessages.codes)[number];
+
+[type] MessageDefinitions
+type MessageDefinitions = Readonly<Record<string, MessageEntry>>;
+
+[interface] MessageEntry
+interface MessageEntry {
+    readonly ar: MessageTemplate<'ar'>;
+    readonly en: MessageTemplate<'en'>;
+}
+
+[class] MessageError
+class MessageError extends Error {
+    readonly code: MessageErrorCode;
+    readonly fix: string;
+    readonly messageAr: string;
+    constructor(code: MessageErrorCode, what: string, fix: string, messageAr: string);
+}
+
+[type] MessageErrorCode
+type MessageErrorCode = 'unknown-message' | 'missing-param' | 'invalid-param' | 'unsupported-locale' | 'invalid-option' | 'invalid-definition';
+
+[type] MessageFunction
+type MessageFunction<L extends MessageLocale = MessageLocale> = (params: any, tools: MessageTools<L>) => string;
+
+[type] MessageLocale
+type MessageLocale = 'ar' | 'en';
+
+[type] MessageParams
+type MessageParams = Readonly<Record<string, MessageValue>>;
+
+[type] MessagePart
+type MessagePart = IsolatedSegment;
+
+[type] MessageTemplate
+type MessageTemplate<L extends MessageLocale = MessageLocale> = string | PluralTemplate<L> | MessageFunction<L>;
+
+[interface] MessageTools
+interface MessageTools<L extends MessageLocale = MessageLocale> {
+    readonly locale: L;
+    readonly numerals: DisplayNumerals;
+    v(value: MessageValue): string;
+    n(text: string | number): string;
+    plural<T>(count: number | string, forms: PluralForms<L, T>): T;
+    ordinal<T>(position: number | string, forms: OrdinalForms<L, T>): T;
+    counted(count: number | string, noun: CountedNoun, options?: Pick<CountedOptions, 'oneTwo'>): string;
+    list(items: readonly MessageValue[], type?: ListType): string;
+}
+
+[type] MessageValue
+type MessageValue = string | number;
+
+[type] ParamsOf
+type ParamsOf<M extends MessageDefinitions, C extends keyof M> = TemplateParams<M[C]['ar']> & TemplateParams<M[C]['en']>;
+
+[type] PluralTemplate
+type PluralTemplate<L extends MessageLocale = MessageLocale> = {
+    readonly plural: string;
+} & PluralForms<L, string>;
+
+[type] TemplateParams
+type TemplateParams<T> = T extends string ? {
+    readonly [K in PlaceholderNames<T>]: MessageValue;
+} : T extends (...args: infer A) => string ? A extends readonly [
+    infer P,
+    ...unknown[]
+] ? unknown extends P ? MessageParams : P : unknown : T extends {
+    readonly plural: infer C extends string;
+} ? {
+    readonly [K in C]: number | string;
+} & {
+    readonly [K in Exclude<PlaceholderNames<Extract<T[keyof T], string>>, C>]: MessageValue;
+} : unknown;
+
+[function] amountErrorMessage
+function amountErrorMessage(error: AmountError, options: AmountMessageOptions): string;
+
+[const] builtinMessages
+const builtinMessages: import('./engine.js').MessageCatalog<{
+    readonly required: {
+        readonly ar: "هذا الحقل مطلوب. يلزم ملؤه قبل المتابعة.";
+        readonly en: "This field is required. Fill it in to continue.";
+    };
+    readonly 'too-short': {
+        readonly ar: {
+            readonly plural: "min";
+            readonly zero: "النص أقصر من المطلوب. أقل طول مقبول {min} حرف.";
+            readonly one: "النص أقصر من المطلوب. أقل طول مقبول حرف واحد.";
+            readonly two: "النص أقصر من المطلوب. أقل طول مقبول حرفان.";
+            readonly few: "النص أقصر من المطلوب. أقل طول مقبول {min} أحرف.";
+            readonly many: "النص أقصر من المطلوب. أقل طول مقبول {min} حرفًا.";
+            readonly other: "النص أقصر من المطلوب. أقل طول مقبول {min} حرف.";
+        };
+        readonly en: {
+            readonly plural: "min";
+            readonly one: "This text is too short. Use at least {min} character.";
+            readonly other: "This text is too short. Use at least {min} characters.";
+        };
+    };
+    readonly 'too-long': {
+        readonly ar: {
+            readonly plural: "max";
+            readonly zero: "النص أطول من المسموح. أقصى طول مقبول {max} حرف.";
+            readonly one: "النص أطول من المسموح. أقصى طول مقبول حرف واحد.";
+            readonly two: "النص أطول من المسموح. أقصى طول مقبول حرفان.";
+            readonly few: "النص أطول من المسموح. أقصى طول مقبول {max} أحرف.";
+            readonly many: "النص أطول من المسموح. أقصى طول مقبول {max} حرفًا.";
+            readonly other: "النص أطول من المسموح. أقصى طول مقبول {max} حرف.";
+        };
+        readonly en: {
+            readonly plural: "max";
+            readonly one: "This text is too long. Use at most {max} character.";
+            readonly other: "This text is too long. Use at most {max} characters.";
+        };
+    };
+    readonly min: {
+        readonly ar: "القيمة أقل من الحد الأدنى. أقل قيمة مقبولة {min}.";
+        readonly en: "This value is too low. The lowest value accepted is {min}.";
+    };
+    readonly max: {
+        readonly ar: "القيمة أعلى من الحد الأقصى. أعلى قيمة مقبولة {max}.";
+        readonly en: "This value is too high. The highest value accepted is {max}.";
+    };
+    readonly pattern: {
+        readonly ar: "الصيغة المكتوبة لا تطابق الصيغة المطلوبة. يمكن تعديلها وفق المثال أو التعليمات المرفقة بالحقل.";
+        readonly en: "This does not match the expected format. Edit it to follow the example or the hint shown with the field.";
+    };
+    readonly 'invalid-number': {
+        readonly ar: "القيمة المكتوبة ليست رقمًا صالحًا. تُكتب بالأرقام فقط، مع فاصلة عشرية واحدة عند الحاجة.";
+        readonly en: "This is not a valid number. Use digits only, with one decimal separator if needed.";
+    };
+    readonly 'invalid-date': {
+        readonly ar: "التاريخ المكتوب غير صالح. يمكن اختياره من التقويم أو كتابته بالصيغة الموضّحة مع الحقل.";
+        readonly en: "This date is not valid. Pick it from the calendar or type it in the format shown with the field.";
+    };
+    readonly 'date-before-min': {
+        readonly ar: "التاريخ قبل أول موعد مسموح. أول تاريخ مقبول {min}.";
+        readonly en: "This date is too early. The earliest date accepted is {min}.";
+    };
+    readonly 'date-after-max': {
+        readonly ar: "التاريخ بعد آخر موعد مسموح. آخر تاريخ مقبول {max}.";
+        readonly en: "This date is too late. The latest date accepted is {max}.";
+    };
+    readonly 'invalid-phone': {
+        readonly ar: "رقم الهاتف غير صالح. يُكتب بالأرقام فقط، مع مفتاح الدولة أو من دونه.";
+        readonly en: "This phone number is not valid. Use digits only, with or without the country code.";
+    };
+    readonly 'invalid-iban': {
+        readonly ar: "رقم الحساب الدولي (الآيبان) غير صالح. يمكن مطابقته حرفًا حرفًا لما في كشف الحساب أو تطبيق البنك.";
+        readonly en: "This IBAN is not valid. Compare it character by character with your bank statement or banking app.";
+    };
+    readonly 'unsupported-region': {
+        readonly ar: "المنطقة {region} غير مدعومة في هذا الإصدار. المناطق المدعومة: مصر والسعودية.";
+        readonly en: "The region {region} is not supported in this release. Supported regions: Egypt and Saudi Arabia.";
+    };
+    readonly 'amount.required': {
+        readonly ar: "أدخل المبلغ.";
+        readonly en: "Enter the amount.";
+    };
+    readonly 'amount.invalid-character': {
+        readonly ar: "«{char}» ليس رقمًا ولا فاصلة مدعومة. اكتب المبلغ بالأرقام فقط؛ العملة محددة بجانب الحقل.";
+        readonly en: "“{char}” is not a digit or a supported separator. Type the amount in digits only; the currency is set next to the field.";
+    };
+    readonly 'amount.ambiguous-comma': {
+        readonly ar: "الفاصلة «{char}» قد تعني فاصلة عشرية أو فاصل آلاف، لذلك لم نفسّرها. استخدم «.» أو «٫» للكسور، أو اختر المعنى المقصود.";
+        readonly en: "The comma “{char}” could be a decimal separator or a thousands separator, so it was not interpreted. Use “.” for decimals, or choose the meaning you intended.";
+    };
+    readonly 'amount.multiple-decimal': {
+        readonly ar: "في المبلغ أكثر من فاصلة عشرية، فلا يمكن تحديد قيمته. أبقِ فاصلة واحدة فقط.";
+        readonly en: "The amount has more than one decimal separator, so its value cannot be determined. Keep only one.";
+    };
+    readonly 'amount.invalid-grouping': {
+        readonly ar: (_p: unknown, t: MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: MessageTools<"en">) => string;
+    };
+    readonly 'amount.negative-not-allowed': {
+        readonly ar: "هذا الحقل لا يقبل المبالغ السالبة.";
+        readonly en: "This field does not accept negative amounts. Remove the minus sign.";
+    };
+    readonly 'amount.sign-position': {
+        readonly ar: "ضع علامة السالب قبل الرقم، لا بعده.";
+        readonly en: "Put the minus sign before the number, not after it.";
+    };
+    readonly 'amount.too-many-fraction-digits': {
+        readonly ar: (p: CurrencyParams, t: MessageTools<"ar">) => string;
+        readonly en: (p: CurrencyParams, t: MessageTools<"en">) => string;
+    };
+    readonly 'amount.too-large': {
+        readonly ar: (_p: unknown, t: MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: MessageTools<"en">) => string;
+    };
+    readonly 'amount.no-digits': {
+        readonly ar: "أدخل رقمًا.";
+        readonly en: "Enter a number.";
+    };
+    readonly 'amount.below-min': {
+        readonly ar: (p: BoundParams, t: MessageTools<"ar">) => string;
+        readonly en: (p: BoundParams, t: MessageTools<"en">) => string;
+    };
+    readonly 'amount.above-max': {
+        readonly ar: (p: BoundParams, t: MessageTools<"ar">) => string;
+        readonly en: (p: BoundParams, t: MessageTools<"en">) => string;
+    };
+    readonly 'phone.required': {
+        readonly ar: "أدخل رقم المحمول.";
+        readonly en: "Enter the mobile number.";
+    };
+    readonly 'phone.invalid-character': {
+        readonly ar: "«{char}» ليس رقمًا. أدخل رقم المحمول بالأرقام فقط.";
+        readonly en: "“{char}” is not a digit. Enter the mobile number in digits only.";
+    };
+    readonly 'phone.too-short': {
+        readonly ar: (_p: unknown, t: MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: MessageTools<"en">) => string;
+    };
+    readonly 'phone.too-long': {
+        readonly ar: (_p: unknown, t: MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: MessageTools<"en">) => string;
+    };
+    readonly 'phone.invalid-prefix': {
+        readonly ar: (_p: unknown, t: MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: MessageTools<"en">) => string;
+    };
+}>
+
+[function] defineMessages
+function defineMessages<const M extends MessageDefinitions>(definitions: M): MessageCatalog<M>;
+
+[const] format
+const format: <C extends "too-short" | "too-long" | "unsupported-region" | "max" | "min" | (string & {}) | "invalid-phone" | "invalid-iban" | "invalid-date" | "invalid-number" | "pattern" | "required" | "date-before-min" | "date-after-max" | "amount.required" | "amount.invalid-character" | "amount.ambiguous-comma" | "amount.multiple-decimal" | "amount.invalid-grouping" | "amount.negative-not-allowed" | "amount.sign-position" | "amount.too-many-fraction-digits" | "amount.too-large" | "amount.no-digits" | "amount.below-min" | "amount.above-max" | "phone.required" | "phone.invalid-character" | "phone.too-short" | "phone.too-long" | "phone.invalid-prefix">(code: C, ...args: import('./engine.js').FormatArgs<{
+    readonly required: {
+        readonly ar: "هذا الحقل مطلوب. يلزم ملؤه قبل المتابعة.";
+        readonly en: "This field is required. Fill it in to continue.";
+    };
+    readonly 'too-short': {
+        readonly ar: {
+            readonly plural: "min";
+            readonly zero: "النص أقصر من المطلوب. أقل طول مقبول {min} حرف.";
+            readonly one: "النص أقصر من المطلوب. أقل طول مقبول حرف واحد.";
+            readonly two: "النص أقصر من المطلوب. أقل طول مقبول حرفان.";
+            readonly few: "النص أقصر من المطلوب. أقل طول مقبول {min} أحرف.";
+            readonly many: "النص أقصر من المطلوب. أقل طول مقبول {min} حرفًا.";
+            readonly other: "النص أقصر من المطلوب. أقل طول مقبول {min} حرف.";
+        };
+        readonly en: {
+            readonly plural: "min";
+            readonly one: "This text is too short. Use at least {min} character.";
+            readonly other: "This text is too short. Use at least {min} characters.";
+        };
+    };
+    readonly 'too-long': {
+        readonly ar: {
+            readonly plural: "max";
+            readonly zero: "النص أطول من المسموح. أقصى طول مقبول {max} حرف.";
+            readonly one: "النص أطول من المسموح. أقصى طول مقبول حرف واحد.";
+            readonly two: "النص أطول من المسموح. أقصى طول مقبول حرفان.";
+            readonly few: "النص أطول من المسموح. أقصى طول مقبول {max} أحرف.";
+            readonly many: "النص أطول من المسموح. أقصى طول مقبول {max} حرفًا.";
+            readonly other: "النص أطول من المسموح. أقصى طول مقبول {max} حرف.";
+        };
+        readonly en: {
+            readonly plural: "max";
+            readonly one: "This text is too long. Use at most {max} character.";
+            readonly other: "This text is too long. Use at most {max} characters.";
+        };
+    };
+    readonly min: {
+        readonly ar: "القيمة أقل من الحد الأدنى. أقل قيمة مقبولة {min}.";
+        readonly en: "This value is too low. The lowest value accepted is {min}.";
+    };
+    readonly max: {
+        readonly ar: "القيمة أعلى من الحد الأقصى. أعلى قيمة مقبولة {max}.";
+        readonly en: "This value is too high. The highest value accepted is {max}.";
+    };
+    readonly pattern: {
+        readonly ar: "الصيغة المكتوبة لا تطابق الصيغة المطلوبة. يمكن تعديلها وفق المثال أو التعليمات المرفقة بالحقل.";
+        readonly en: "This does not match the expected format. Edit it to follow the example or the hint shown with the field.";
+    };
+    readonly 'invalid-number': {
+        readonly ar: "القيمة المكتوبة ليست رقمًا صالحًا. تُكتب بالأرقام فقط، مع فاصلة عشرية واحدة عند الحاجة.";
+        readonly en: "This is not a valid number. Use digits only, with one decimal separator if needed.";
+    };
+    readonly 'invalid-date': {
+        readonly ar: "التاريخ المكتوب غير صالح. يمكن اختياره من التقويم أو كتابته بالصيغة الموضّحة مع الحقل.";
+        readonly en: "This date is not valid. Pick it from the calendar or type it in the format shown with the field.";
+    };
+    readonly 'date-before-min': {
+        readonly ar: "التاريخ قبل أول موعد مسموح. أول تاريخ مقبول {min}.";
+        readonly en: "This date is too early. The earliest date accepted is {min}.";
+    };
+    readonly 'date-after-max': {
+        readonly ar: "التاريخ بعد آخر موعد مسموح. آخر تاريخ مقبول {max}.";
+        readonly en: "This date is too late. The latest date accepted is {max}.";
+    };
+    readonly 'invalid-phone': {
+        readonly ar: "رقم الهاتف غير صالح. يُكتب بالأرقام فقط، مع مفتاح الدولة أو من دونه.";
+        readonly en: "This phone number is not valid. Use digits only, with or without the country code.";
+    };
+    readonly 'invalid-iban': {
+        readonly ar: "رقم الحساب الدولي (الآيبان) غير صالح. يمكن مطابقته حرفًا حرفًا لما في كشف الحساب أو تطبيق البنك.";
+        readonly en: "This IBAN is not valid. Compare it character by character with your bank statement or banking app.";
+    };
+    readonly 'unsupported-region': {
+        readonly ar: "المنطقة {region} غير مدعومة في هذا الإصدار. المناطق المدعومة: مصر والسعودية.";
+        readonly en: "The region {region} is not supported in this release. Supported regions: Egypt and Saudi Arabia.";
+    };
+    readonly 'amount.required': {
+        readonly ar: "أدخل المبلغ.";
+        readonly en: "Enter the amount.";
+    };
+    readonly 'amount.invalid-character': {
+        readonly ar: "«{char}» ليس رقمًا ولا فاصلة مدعومة. اكتب المبلغ بالأرقام فقط؛ العملة محددة بجانب الحقل.";
+        readonly en: "“{char}” is not a digit or a supported separator. Type the amount in digits only; the currency is set next to the field.";
+    };
+    readonly 'amount.ambiguous-comma': {
+        readonly ar: "الفاصلة «{char}» قد تعني فاصلة عشرية أو فاصل آلاف، لذلك لم نفسّرها. استخدم «.» أو «٫» للكسور، أو اختر المعنى المقصود.";
+        readonly en: "The comma “{char}” could be a decimal separator or a thousands separator, so it was not interpreted. Use “.” for decimals, or choose the meaning you intended.";
+    };
+    readonly 'amount.multiple-decimal': {
+        readonly ar: "في المبلغ أكثر من فاصلة عشرية، فلا يمكن تحديد قيمته. أبقِ فاصلة واحدة فقط.";
+        readonly en: "The amount has more than one decimal separator, so its value cannot be determined. Keep only one.";
+    };
+    readonly 'amount.invalid-grouping': {
+        readonly ar: (_p: unknown, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'amount.negative-not-allowed': {
+        readonly ar: "هذا الحقل لا يقبل المبالغ السالبة.";
+        readonly en: "This field does not accept negative amounts. Remove the minus sign.";
+    };
+    readonly 'amount.sign-position': {
+        readonly ar: "ضع علامة السالب قبل الرقم، لا بعده.";
+        readonly en: "Put the minus sign before the number, not after it.";
+    };
+    readonly 'amount.too-many-fraction-digits': {
+        readonly ar: (p: import('./catalogue.js').CurrencyParams, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (p: import('./catalogue.js').CurrencyParams, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'amount.too-large': {
+        readonly ar: (_p: unknown, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'amount.no-digits': {
+        readonly ar: "أدخل رقمًا.";
+        readonly en: "Enter a number.";
+    };
+    readonly 'amount.below-min': {
+        readonly ar: (p: import('./catalogue.js').BoundParams, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (p: import('./catalogue.js').BoundParams, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'amount.above-max': {
+        readonly ar: (p: import('./catalogue.js').BoundParams, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (p: import('./catalogue.js').BoundParams, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'phone.required': {
+        readonly ar: "أدخل رقم المحمول.";
+        readonly en: "Enter the mobile number.";
+    };
+    readonly 'phone.invalid-character': {
+        readonly ar: "«{char}» ليس رقمًا. أدخل رقم المحمول بالأرقام فقط.";
+        readonly en: "“{char}” is not a digit. Enter the mobile number in digits only.";
+    };
+    readonly 'phone.too-short': {
+        readonly ar: (_p: unknown, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'phone.too-long': {
+        readonly ar: (_p: unknown, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'phone.invalid-prefix': {
+        readonly ar: (_p: unknown, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+}, C>) => string
+
+[const] formatMessage
+const formatMessage: <C extends "too-short" | "too-long" | "unsupported-region" | "max" | "min" | (string & {}) | "invalid-phone" | "invalid-iban" | "invalid-date" | "invalid-number" | "pattern" | "required" | "date-before-min" | "date-after-max" | "amount.required" | "amount.invalid-character" | "amount.ambiguous-comma" | "amount.multiple-decimal" | "amount.invalid-grouping" | "amount.negative-not-allowed" | "amount.sign-position" | "amount.too-many-fraction-digits" | "amount.too-large" | "amount.no-digits" | "amount.below-min" | "amount.above-max" | "phone.required" | "phone.invalid-character" | "phone.too-short" | "phone.too-long" | "phone.invalid-prefix">(code: C, ...args: import('./engine.js').FormatArgs<{
+    readonly required: {
+        readonly ar: "هذا الحقل مطلوب. يلزم ملؤه قبل المتابعة.";
+        readonly en: "This field is required. Fill it in to continue.";
+    };
+    readonly 'too-short': {
+        readonly ar: {
+            readonly plural: "min";
+            readonly zero: "النص أقصر من المطلوب. أقل طول مقبول {min} حرف.";
+            readonly one: "النص أقصر من المطلوب. أقل طول مقبول حرف واحد.";
+            readonly two: "النص أقصر من المطلوب. أقل طول مقبول حرفان.";
+            readonly few: "النص أقصر من المطلوب. أقل طول مقبول {min} أحرف.";
+            readonly many: "النص أقصر من المطلوب. أقل طول مقبول {min} حرفًا.";
+            readonly other: "النص أقصر من المطلوب. أقل طول مقبول {min} حرف.";
+        };
+        readonly en: {
+            readonly plural: "min";
+            readonly one: "This text is too short. Use at least {min} character.";
+            readonly other: "This text is too short. Use at least {min} characters.";
+        };
+    };
+    readonly 'too-long': {
+        readonly ar: {
+            readonly plural: "max";
+            readonly zero: "النص أطول من المسموح. أقصى طول مقبول {max} حرف.";
+            readonly one: "النص أطول من المسموح. أقصى طول مقبول حرف واحد.";
+            readonly two: "النص أطول من المسموح. أقصى طول مقبول حرفان.";
+            readonly few: "النص أطول من المسموح. أقصى طول مقبول {max} أحرف.";
+            readonly many: "النص أطول من المسموح. أقصى طول مقبول {max} حرفًا.";
+            readonly other: "النص أطول من المسموح. أقصى طول مقبول {max} حرف.";
+        };
+        readonly en: {
+            readonly plural: "max";
+            readonly one: "This text is too long. Use at most {max} character.";
+            readonly other: "This text is too long. Use at most {max} characters.";
+        };
+    };
+    readonly min: {
+        readonly ar: "القيمة أقل من الحد الأدنى. أقل قيمة مقبولة {min}.";
+        readonly en: "This value is too low. The lowest value accepted is {min}.";
+    };
+    readonly max: {
+        readonly ar: "القيمة أعلى من الحد الأقصى. أعلى قيمة مقبولة {max}.";
+        readonly en: "This value is too high. The highest value accepted is {max}.";
+    };
+    readonly pattern: {
+        readonly ar: "الصيغة المكتوبة لا تطابق الصيغة المطلوبة. يمكن تعديلها وفق المثال أو التعليمات المرفقة بالحقل.";
+        readonly en: "This does not match the expected format. Edit it to follow the example or the hint shown with the field.";
+    };
+    readonly 'invalid-number': {
+        readonly ar: "القيمة المكتوبة ليست رقمًا صالحًا. تُكتب بالأرقام فقط، مع فاصلة عشرية واحدة عند الحاجة.";
+        readonly en: "This is not a valid number. Use digits only, with one decimal separator if needed.";
+    };
+    readonly 'invalid-date': {
+        readonly ar: "التاريخ المكتوب غير صالح. يمكن اختياره من التقويم أو كتابته بالصيغة الموضّحة مع الحقل.";
+        readonly en: "This date is not valid. Pick it from the calendar or type it in the format shown with the field.";
+    };
+    readonly 'date-before-min': {
+        readonly ar: "التاريخ قبل أول موعد مسموح. أول تاريخ مقبول {min}.";
+        readonly en: "This date is too early. The earliest date accepted is {min}.";
+    };
+    readonly 'date-after-max': {
+        readonly ar: "التاريخ بعد آخر موعد مسموح. آخر تاريخ مقبول {max}.";
+        readonly en: "This date is too late. The latest date accepted is {max}.";
+    };
+    readonly 'invalid-phone': {
+        readonly ar: "رقم الهاتف غير صالح. يُكتب بالأرقام فقط، مع مفتاح الدولة أو من دونه.";
+        readonly en: "This phone number is not valid. Use digits only, with or without the country code.";
+    };
+    readonly 'invalid-iban': {
+        readonly ar: "رقم الحساب الدولي (الآيبان) غير صالح. يمكن مطابقته حرفًا حرفًا لما في كشف الحساب أو تطبيق البنك.";
+        readonly en: "This IBAN is not valid. Compare it character by character with your bank statement or banking app.";
+    };
+    readonly 'unsupported-region': {
+        readonly ar: "المنطقة {region} غير مدعومة في هذا الإصدار. المناطق المدعومة: مصر والسعودية.";
+        readonly en: "The region {region} is not supported in this release. Supported regions: Egypt and Saudi Arabia.";
+    };
+    readonly 'amount.required': {
+        readonly ar: "أدخل المبلغ.";
+        readonly en: "Enter the amount.";
+    };
+    readonly 'amount.invalid-character': {
+        readonly ar: "«{char}» ليس رقمًا ولا فاصلة مدعومة. اكتب المبلغ بالأرقام فقط؛ العملة محددة بجانب الحقل.";
+        readonly en: "“{char}” is not a digit or a supported separator. Type the amount in digits only; the currency is set next to the field.";
+    };
+    readonly 'amount.ambiguous-comma': {
+        readonly ar: "الفاصلة «{char}» قد تعني فاصلة عشرية أو فاصل آلاف، لذلك لم نفسّرها. استخدم «.» أو «٫» للكسور، أو اختر المعنى المقصود.";
+        readonly en: "The comma “{char}” could be a decimal separator or a thousands separator, so it was not interpreted. Use “.” for decimals, or choose the meaning you intended.";
+    };
+    readonly 'amount.multiple-decimal': {
+        readonly ar: "في المبلغ أكثر من فاصلة عشرية، فلا يمكن تحديد قيمته. أبقِ فاصلة واحدة فقط.";
+        readonly en: "The amount has more than one decimal separator, so its value cannot be determined. Keep only one.";
+    };
+    readonly 'amount.invalid-grouping': {
+        readonly ar: (_p: unknown, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'amount.negative-not-allowed': {
+        readonly ar: "هذا الحقل لا يقبل المبالغ السالبة.";
+        readonly en: "This field does not accept negative amounts. Remove the minus sign.";
+    };
+    readonly 'amount.sign-position': {
+        readonly ar: "ضع علامة السالب قبل الرقم، لا بعده.";
+        readonly en: "Put the minus sign before the number, not after it.";
+    };
+    readonly 'amount.too-many-fraction-digits': {
+        readonly ar: (p: import('./catalogue.js').CurrencyParams, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (p: import('./catalogue.js').CurrencyParams, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'amount.too-large': {
+        readonly ar: (_p: unknown, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'amount.no-digits': {
+        readonly ar: "أدخل رقمًا.";
+        readonly en: "Enter a number.";
+    };
+    readonly 'amount.below-min': {
+        readonly ar: (p: import('./catalogue.js').BoundParams, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (p: import('./catalogue.js').BoundParams, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'amount.above-max': {
+        readonly ar: (p: import('./catalogue.js').BoundParams, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (p: import('./catalogue.js').BoundParams, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'phone.required': {
+        readonly ar: "أدخل رقم المحمول.";
+        readonly en: "Enter the mobile number.";
+    };
+    readonly 'phone.invalid-character': {
+        readonly ar: "«{char}» ليس رقمًا. أدخل رقم المحمول بالأرقام فقط.";
+        readonly en: "“{char}” is not a digit. Enter the mobile number in digits only.";
+    };
+    readonly 'phone.too-short': {
+        readonly ar: (_p: unknown, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'phone.too-long': {
+        readonly ar: (_p: unknown, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'phone.invalid-prefix': {
+        readonly ar: (_p: unknown, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+}, C>) => string
+
+[const] formatMessageParts
+const formatMessageParts: <C extends "too-short" | "too-long" | "unsupported-region" | "max" | "min" | (string & {}) | "invalid-phone" | "invalid-iban" | "invalid-date" | "invalid-number" | "pattern" | "required" | "date-before-min" | "date-after-max" | "amount.required" | "amount.invalid-character" | "amount.ambiguous-comma" | "amount.multiple-decimal" | "amount.invalid-grouping" | "amount.negative-not-allowed" | "amount.sign-position" | "amount.too-many-fraction-digits" | "amount.too-large" | "amount.no-digits" | "amount.below-min" | "amount.above-max" | "phone.required" | "phone.invalid-character" | "phone.too-short" | "phone.too-long" | "phone.invalid-prefix">(code: C, ...args: import('./engine.js').FormatArgs<{
+    readonly required: {
+        readonly ar: "هذا الحقل مطلوب. يلزم ملؤه قبل المتابعة.";
+        readonly en: "This field is required. Fill it in to continue.";
+    };
+    readonly 'too-short': {
+        readonly ar: {
+            readonly plural: "min";
+            readonly zero: "النص أقصر من المطلوب. أقل طول مقبول {min} حرف.";
+            readonly one: "النص أقصر من المطلوب. أقل طول مقبول حرف واحد.";
+            readonly two: "النص أقصر من المطلوب. أقل طول مقبول حرفان.";
+            readonly few: "النص أقصر من المطلوب. أقل طول مقبول {min} أحرف.";
+            readonly many: "النص أقصر من المطلوب. أقل طول مقبول {min} حرفًا.";
+            readonly other: "النص أقصر من المطلوب. أقل طول مقبول {min} حرف.";
+        };
+        readonly en: {
+            readonly plural: "min";
+            readonly one: "This text is too short. Use at least {min} character.";
+            readonly other: "This text is too short. Use at least {min} characters.";
+        };
+    };
+    readonly 'too-long': {
+        readonly ar: {
+            readonly plural: "max";
+            readonly zero: "النص أطول من المسموح. أقصى طول مقبول {max} حرف.";
+            readonly one: "النص أطول من المسموح. أقصى طول مقبول حرف واحد.";
+            readonly two: "النص أطول من المسموح. أقصى طول مقبول حرفان.";
+            readonly few: "النص أطول من المسموح. أقصى طول مقبول {max} أحرف.";
+            readonly many: "النص أطول من المسموح. أقصى طول مقبول {max} حرفًا.";
+            readonly other: "النص أطول من المسموح. أقصى طول مقبول {max} حرف.";
+        };
+        readonly en: {
+            readonly plural: "max";
+            readonly one: "This text is too long. Use at most {max} character.";
+            readonly other: "This text is too long. Use at most {max} characters.";
+        };
+    };
+    readonly min: {
+        readonly ar: "القيمة أقل من الحد الأدنى. أقل قيمة مقبولة {min}.";
+        readonly en: "This value is too low. The lowest value accepted is {min}.";
+    };
+    readonly max: {
+        readonly ar: "القيمة أعلى من الحد الأقصى. أعلى قيمة مقبولة {max}.";
+        readonly en: "This value is too high. The highest value accepted is {max}.";
+    };
+    readonly pattern: {
+        readonly ar: "الصيغة المكتوبة لا تطابق الصيغة المطلوبة. يمكن تعديلها وفق المثال أو التعليمات المرفقة بالحقل.";
+        readonly en: "This does not match the expected format. Edit it to follow the example or the hint shown with the field.";
+    };
+    readonly 'invalid-number': {
+        readonly ar: "القيمة المكتوبة ليست رقمًا صالحًا. تُكتب بالأرقام فقط، مع فاصلة عشرية واحدة عند الحاجة.";
+        readonly en: "This is not a valid number. Use digits only, with one decimal separator if needed.";
+    };
+    readonly 'invalid-date': {
+        readonly ar: "التاريخ المكتوب غير صالح. يمكن اختياره من التقويم أو كتابته بالصيغة الموضّحة مع الحقل.";
+        readonly en: "This date is not valid. Pick it from the calendar or type it in the format shown with the field.";
+    };
+    readonly 'date-before-min': {
+        readonly ar: "التاريخ قبل أول موعد مسموح. أول تاريخ مقبول {min}.";
+        readonly en: "This date is too early. The earliest date accepted is {min}.";
+    };
+    readonly 'date-after-max': {
+        readonly ar: "التاريخ بعد آخر موعد مسموح. آخر تاريخ مقبول {max}.";
+        readonly en: "This date is too late. The latest date accepted is {max}.";
+    };
+    readonly 'invalid-phone': {
+        readonly ar: "رقم الهاتف غير صالح. يُكتب بالأرقام فقط، مع مفتاح الدولة أو من دونه.";
+        readonly en: "This phone number is not valid. Use digits only, with or without the country code.";
+    };
+    readonly 'invalid-iban': {
+        readonly ar: "رقم الحساب الدولي (الآيبان) غير صالح. يمكن مطابقته حرفًا حرفًا لما في كشف الحساب أو تطبيق البنك.";
+        readonly en: "This IBAN is not valid. Compare it character by character with your bank statement or banking app.";
+    };
+    readonly 'unsupported-region': {
+        readonly ar: "المنطقة {region} غير مدعومة في هذا الإصدار. المناطق المدعومة: مصر والسعودية.";
+        readonly en: "The region {region} is not supported in this release. Supported regions: Egypt and Saudi Arabia.";
+    };
+    readonly 'amount.required': {
+        readonly ar: "أدخل المبلغ.";
+        readonly en: "Enter the amount.";
+    };
+    readonly 'amount.invalid-character': {
+        readonly ar: "«{char}» ليس رقمًا ولا فاصلة مدعومة. اكتب المبلغ بالأرقام فقط؛ العملة محددة بجانب الحقل.";
+        readonly en: "“{char}” is not a digit or a supported separator. Type the amount in digits only; the currency is set next to the field.";
+    };
+    readonly 'amount.ambiguous-comma': {
+        readonly ar: "الفاصلة «{char}» قد تعني فاصلة عشرية أو فاصل آلاف، لذلك لم نفسّرها. استخدم «.» أو «٫» للكسور، أو اختر المعنى المقصود.";
+        readonly en: "The comma “{char}” could be a decimal separator or a thousands separator, so it was not interpreted. Use “.” for decimals, or choose the meaning you intended.";
+    };
+    readonly 'amount.multiple-decimal': {
+        readonly ar: "في المبلغ أكثر من فاصلة عشرية، فلا يمكن تحديد قيمته. أبقِ فاصلة واحدة فقط.";
+        readonly en: "The amount has more than one decimal separator, so its value cannot be determined. Keep only one.";
+    };
+    readonly 'amount.invalid-grouping': {
+        readonly ar: (_p: unknown, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'amount.negative-not-allowed': {
+        readonly ar: "هذا الحقل لا يقبل المبالغ السالبة.";
+        readonly en: "This field does not accept negative amounts. Remove the minus sign.";
+    };
+    readonly 'amount.sign-position': {
+        readonly ar: "ضع علامة السالب قبل الرقم، لا بعده.";
+        readonly en: "Put the minus sign before the number, not after it.";
+    };
+    readonly 'amount.too-many-fraction-digits': {
+        readonly ar: (p: import('./catalogue.js').CurrencyParams, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (p: import('./catalogue.js').CurrencyParams, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'amount.too-large': {
+        readonly ar: (_p: unknown, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'amount.no-digits': {
+        readonly ar: "أدخل رقمًا.";
+        readonly en: "Enter a number.";
+    };
+    readonly 'amount.below-min': {
+        readonly ar: (p: import('./catalogue.js').BoundParams, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (p: import('./catalogue.js').BoundParams, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'amount.above-max': {
+        readonly ar: (p: import('./catalogue.js').BoundParams, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (p: import('./catalogue.js').BoundParams, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'phone.required': {
+        readonly ar: "أدخل رقم المحمول.";
+        readonly en: "Enter the mobile number.";
+    };
+    readonly 'phone.invalid-character': {
+        readonly ar: "«{char}» ليس رقمًا. أدخل رقم المحمول بالأرقام فقط.";
+        readonly en: "“{char}” is not a digit. Enter the mobile number in digits only.";
+    };
+    readonly 'phone.too-short': {
+        readonly ar: (_p: unknown, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'phone.too-long': {
+        readonly ar: (_p: unknown, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+    readonly 'phone.invalid-prefix': {
+        readonly ar: (_p: unknown, t: import('./engine.js').MessageTools<"ar">) => string;
+        readonly en: (_p: unknown, t: import('./engine.js').MessageTools<"en">) => string;
+    };
+}, C>) => import('./engine.js').MessagePart[]
+
+[function] isolateValue
+function isolateValue(text: string): string;
+
+[function] phoneErrorMessage
+function phoneErrorMessage(error: PhoneErrorCode | 'required' | {
+    code: PhoneErrorCode | 'required';
+    char?: string;
+}, options?: FormatOptions): string;
+
+[function] stripIsolates
+function stripIsolates(text: string): string;
+
+-- mentioned above, not exported --
+
+[interface] AmountError
+interface AmountError {
+    code: AmountErrorCode;
+    char?: string;
+    minorDigits?: number;
+    bound?: number;
+}
+
+[type] AmountErrorCode
+type AmountErrorCode = 'invalid-character' | 'ambiguous-comma' | 'multiple-decimal' | 'invalid-grouping' | 'negative-not-allowed' | 'sign-position' | 'too-many-fraction-digits' | 'too-large' | 'no-digits' | 'below-min' | 'above-max';
+
+[type] ArgsFor
+type ArgsFor<P> = {} extends P ? [
+    params?: P | null,
+    options?: FormatOptions
+] : [
+    params: P,
+    options?: FormatOptions
+];
+
+[interface] BoundParams
+interface BoundParams extends CurrencyParams {
+    bound: number;
+}
+
+[type] CardinalCategoriesOf
+type CardinalCategoriesOf<L extends string> = L extends unknown ? string extends L ? 'other' : Tagged<L, 'ar'> extends true ? PluralCategory : Tagged<L, 'en'> extends true ? 'one' | 'other' : 'other' : never;
+
+[interface] CountedNoun
+interface CountedNoun {
+    readonly zero?: string;
+    readonly one: string;
+    readonly two: string;
+    readonly few: string;
+    readonly many: string;
+    readonly other: string;
+}
+
+[interface] CountedOptions
+interface CountedOptions {
+    numerals?: DisplayNumerals;
+    oneTwo?: 'words' | 'numeral';
+    grouping?: boolean;
+    isolate?: boolean;
+}
+
+[type] CurrencyCode
+type CurrencyCode = 'EGP' | 'SAR' | 'KWD';
+
+[interface] CurrencyParams
+interface CurrencyParams {
+    currency: CurrencyCode;
+}
+
+[type] DisplayNumerals
+type DisplayNumerals = 'latn' | 'arab';
+
+[interface] IsolatedSegment
+interface IsolatedSegment {
+    type: 'text' | 'value';
+    value: string;
+    dir?: 'auto' | 'ltr' | 'rtl';
+}
+
+[type] ListType
+type ListType = 'conjunction' | 'disjunction';
+
+[type] Merge
+type Merge<M, N> = {
+    readonly [K in keyof M | keyof N]: K extends keyof N ? N[K] : K extends keyof M ? M[K] : never;
+};
+
+[type] OrdinalCategoriesOf
+type OrdinalCategoriesOf<L extends string> = L extends unknown ? string extends L ? 'other' : Tagged<L, 'en'> extends true ? 'one' | 'two' | 'few' | 'other' : 'other' : never;
+
+[type] OrdinalForms
+type OrdinalForms<L extends string = 'ar', T = string> = {
+    readonly [K in OrdinalCategoriesOf<L>]: T;
+} & {
+    readonly [K in PluralCategory]?: T;
+};
+
+[const] PLURAL_CATEGORIES
+const PLURAL_CATEGORIES: readonly [
+    "zero",
+    "one",
+    "two",
+    "few",
+    "many",
+    "other"
+]
+
+[type] PhoneErrorCode
+type PhoneErrorCode = 'invalid-character' | 'too-short' | 'too-long' | 'invalid-prefix';
+
+[type] PlaceholderNames
+type PlaceholderNames<S extends string> = string extends S ? never : S extends `${string}{${infer Name}}${infer Rest}` ? (Name extends `${string}${' ' | '{'}${string}` ? never : Name) | PlaceholderNames<Rest> : never;
+
+[type] PluralCategory
+type PluralCategory = (typeof PLURAL_CATEGORIES)[number];
+
+[type] PluralForms
+type PluralForms<L extends string = 'ar', T = string> = {
+    readonly [K in CardinalCategoriesOf<L>]: T;
+} & {
+    readonly [K in PluralCategory]?: T;
+};
+
+[type] Tagged
+type Tagged<L extends string, Lang extends string> = Lowercase<L> extends Lang | `${Lang}-${string}` | `${Lang}_${string}` ? true : false;
+
+====================================================================================================
+@hayzo/arabic/money   [alpha]   64 exports
+====================================================================================================
+
+[const] AMOUNT_WORD_NOUNS
+const AMOUNT_WORD_NOUNS: Readonly<Partial<Record<KnownCurrencyCode, CurrencyWordNouns>>>
+
+[interface] AmountInWordsOptions
+interface AmountInWordsOptions extends WordsStyleOptions {
+    closing?: boolean | 'suffix' | 'wrap';
+    currencyName?: 'full' | 'short';
+    explicitTwo?: boolean;
+    nouns?: CurrencyWordNouns;
+}
+
+[interface] ArabicCountForms
+interface ArabicCountForms {
+    zero: string;
+    one: string;
+    two: string;
+    few: string;
+    many: string;
+    other: string;
+}
+
+[interface] ArabicCountedNoun
+interface ArabicCountedNoun {
+    gender: 'masculine' | 'feminine';
+    singular: string;
+    dual: string;
+    plural: string;
+    accusative: string;
+}
+
+[const] CURRENCY_CODES
+const CURRENCY_CODES: readonly KnownCurrencyCode[]
+
+[const] CURRENCY_CORPUS_COMMIT
+const CURRENCY_CORPUS_COMMIT = "b833d48"
+
+[const] CURRENCY_TABLE
+const CURRENCY_TABLE: Readonly<Record<KnownCurrencyCode, CurrencyRecord>>
+
+[type] CurrencyCodeInput
+type CurrencyCodeInput = KnownCurrencyCode | (string & {});
+
+[type] CurrencyConfidence
+type CurrencyConfidence = 'verified' | 'needs-review';
+
+[interface] CurrencyRecord
+interface CurrencyRecord {
+    code: KnownCurrencyCode;
+    numeric: string;
+    minorDigits: 0 | 2 | 3;
+    cldrDigits: number;
+    name: {
+        ar: string;
+        en: string;
+    };
+    countForms: {
+        ar: ArabicCountForms | null;
+        en: {
+            one: string;
+            other: string;
+        };
+    };
+    symbol: {
+        ar: string;
+        en: string;
+    };
+    narrowSymbol: {
+        ar: string;
+        en: string;
+    } | null;
+    variantSymbol: string | null;
+    subunit: CurrencySubunit | null;
+    regions: readonly string[];
+    confidence: CurrencyConfidence;
+}
+
+[interface] CurrencySubunit
+interface CurrencySubunit {
+    name: {
+        ar: string;
+        en: string;
+    };
+    perUnit: number;
+    isMinorUnit: boolean;
+    countFormsAr: Omit<ArabicCountForms, 'zero'>;
+    confidence: CurrencyConfidence;
+    countFormsConfidence: CurrencyConfidence;
+}
+
+[interface] CurrencyWordNouns
+interface CurrencyWordNouns {
+    unit: {
+        ar: ArabicCountedNoun;
+        en: EnglishCountedNoun;
+    };
+    shortUnit?: {
+        ar: ArabicCountedNoun;
+        en: EnglishCountedNoun;
+    };
+    subunit: {
+        ar: ArabicCountedNoun;
+        en: EnglishCountedNoun;
+    } | null;
+}
+
+[interface] DiscountResult
+interface DiscountResult<M extends Minor = Minor> {
+    discount: Money<M>;
+    total: Money<M>;
+}
+
+[interface] EnglishCountedNoun
+interface EnglishCountedNoun {
+    one: string;
+    other: string;
+}
+
+[interface] FormatMoneyOptions
+interface FormatMoneyOptions {
+    locale?: MoneyLocale;
+    numerals?: DisplayNumerals;
+    symbol?: 'symbol' | 'code' | 'name' | 'none';
+    symbolStyle?: 'standard' | 'narrow' | 'sign';
+    grouping?: boolean;
+    signDisplay?: 'auto' | 'always' | 'exceptZero' | 'never';
+    accounting?: boolean;
+    form?: 'hayzo' | 'cldr';
+    isolate?: boolean;
+}
+
+[type] KnownCurrencyCode
+type KnownCurrencyCode = 'AED' | 'BHD' | 'DJF' | 'DZD' | 'EGP' | 'EUR' | 'GBP' | 'ILS' | 'IQD' | 'JOD' | 'KMF' | 'KWD' | 'LBP' | 'LYD' | 'MAD' | 'MRU' | 'OMR' | 'QAR' | 'SAR' | 'SDG' | 'SOS' | 'SYP' | 'TND' | 'USD' | 'YER';
+
+[const] MAX_WORDS_INTEGER
+const MAX_WORDS_INTEGER: bigint
+
+[const] MONEY_LOCALES
+const MONEY_LOCALES: readonly MoneyLocale[]
+
+[type] Minor
+type Minor = number | bigint;
+
+[interface] Money
+interface Money<M extends Minor = Minor> {
+    readonly minor: M;
+    readonly currency: string;
+}
+
+[class] MoneyError
+class MoneyError extends Error {
+    readonly code: MoneyErrorCode;
+    readonly fix: string;
+    readonly ar: MoneyErrorText;
+    readonly en: MoneyErrorText;
+    constructor(code: MoneyErrorCode, en: MoneyErrorText, ar: MoneyErrorText);
+}
+
+[type] MoneyErrorCode
+type MoneyErrorCode = 'invalid-money' | 'invalid-minor' | 'invalid-currency' | 'unknown-currency' | 'currency-mismatch' | 'unsafe-result' | 'invalid-ratio' | 'invalid-rounding' | 'invalid-rate' | 'empty-sum' | 'unsupported-locale' | 'invalid-option' | 'words-unsupported-currency' | 'words-out-of-range';
+
+[interface] MoneyErrorExplanation
+interface MoneyErrorExplanation {
+    ar: string;
+    en: string;
+}
+
+[interface] MoneyErrorText
+interface MoneyErrorText {
+    message: string;
+    fix: string;
+}
+
+[type] MoneyLocale
+type MoneyLocale = 'ar-EG' | 'ar-SA' | 'en-US';
+
+[interface] MoneyParseResult
+interface MoneyParseResult {
+    status: 'empty' | 'valid' | 'invalid';
+    money: Money<number> | null;
+    input: string;
+    normalized: string;
+    canonical: string | null;
+    error: AmountError | null;
+    message: MoneyErrorExplanation | null;
+    suggestions: MoneySuggestion[];
+    currencyText: string | null;
+    steps: ParseStep[];
+}
+
+[interface] MoneySuggestion
+interface MoneySuggestion {
+    kind: AmountSuggestion['kind'];
+    money: Money<number>;
+    canonical: string;
+}
+
+[interface] NumberInWordsOptions
+interface NumberInWordsOptions extends WordsStyleOptions {
+    gender?: 'masculine' | 'feminine';
+}
+
+[interface] ParseMoneyOptions
+interface ParseMoneyOptions {
+    allowNegative?: boolean;
+    allowCurrencyText?: boolean;
+    min?: number | null;
+    max?: number | null;
+}
+
+[const] ROUNDING_MODES
+const ROUNDING_MODES: readonly RoundingMode[]
+
+[type] Rate
+type Rate = number | string | Ratio;
+
+[type] Ratio
+type Ratio = readonly [
+    numerator: Minor,
+    denominator: Minor
+];
+
+[type] RoundingMode
+type RoundingMode = 'half-even' | 'half-up' | 'down' | 'up';
+
+[interface] RoundingOptions
+interface RoundingOptions {
+    rounding?: RoundingMode;
+}
+
+[interface] SplitTaxOptions
+interface SplitTaxOptions extends RoundingOptions {
+    amountIs?: 'net' | 'gross';
+}
+
+[interface] TaxSplit
+interface TaxSplit<M extends Minor = Minor> {
+    net: Money<M>;
+    tax: Money<M>;
+    gross: Money<M>;
+}
+
+[interface] WordsStyleOptions
+interface WordsStyleOptions {
+    locale?: 'ar' | 'en';
+    hundred?: 'مائة' | 'مئة';
+    hundreds?: 'joined' | 'separate';
+    billion?: 'مليار' | 'بليون';
+    tanween?: boolean;
+    and?: boolean;
+}
+
+[function] abs
+function abs<M extends Minor>(m: Money<M>): Money<MinorOf<M>>;
+
+[function] add
+function add<A extends Minor, B extends Minor>(a: Money<A>, b: Money<B>): Money<MinorOf2<A, B>>;
+
+[function] allocate
+function allocate<M extends Minor>(amount: Money<M>, ratios: readonly Minor[]): Money<MinorOf<M>>[];
+
+[function] amountInWords
+function amountInWords(amount: Money, options?: AmountInWordsOptions): string;
+
+[function] applyDiscount
+function applyDiscount<M extends Minor>(amount: Money<M>, discount: Rate | Money, options?: RoundingOptions): DiscountResult<MinorOf<M>>;
+
+[function] compare
+function compare(a: Money, b: Money): -1 | 0 | 1;
+
+[function] equals
+function equals(a: Money, b: Money): boolean;
+
+[function] explainAmountError
+function explainAmountError(error: AmountError, currency: CurrencyCodeInput): MoneyErrorExplanation;
+
+[function] formatMoney
+function formatMoney(amount: Money, options?: FormatMoneyOptions): string;
+
+[function] getCurrency
+function getCurrency(code: string): CurrencyRecord | null;
+
+[function] hasAmountWords
+function hasAmountWords(currency: string): boolean;
+
+[function] isKnownCurrency
+function isKnownCurrency(code: unknown): code is KnownCurrencyCode;
+
+[function] isNegative
+function isNegative(m: Money): boolean;
+
+[function] isZero
+function isZero(m: Money): boolean;
+
+[function] money
+function money<M extends Minor>(minor: M, currency: CurrencyCodeInput): Money<MinorOf<M>>;
+
+[function] multiplyByRatio
+function multiplyByRatio<M extends Minor>(amount: Money<M>, numerator: Minor, denominator: Minor, rounding: RoundingMode): Money<MinorOf<M>>;
+
+[function] negate
+function negate<M extends Minor>(m: Money<M>): Money<MinorOf<M>>;
+
+[function] numberInWords
+function numberInWords(value: number | bigint, options?: NumberInWordsOptions): string;
+
+[function] parseMoney
+function parseMoney(input: string, currency: CurrencyCodeInput, options?: ParseMoneyOptions): MoneyParseResult;
+
+[function] percent
+function percent(value: number | string): readonly [
+    numerator: bigint,
+    denominator: bigint
+];
+
+[function] percentOf
+function percentOf<M extends Minor>(amount: Money<M>, rate: Rate, options?: RoundingOptions): Money<MinorOf<M>>;
+
+[function] plainArabicSymbol
+function plainArabicSymbol(cldrSymbol: string): string;
+
+[function] requireCurrency
+function requireCurrency(code: string): CurrencyRecord;
+
+[function] splitTax
+function splitTax<M extends Minor>(amount: Money<M>, rate: Rate, options?: SplitTaxOptions): TaxSplit<MinorOf<M>>;
+
+[function] subtract
+function subtract<A extends Minor, B extends Minor>(a: Money<A>, b: Money<B>): Money<MinorOf2<A, B>>;
+
+[function] sum
+function sum<T extends Money>(items: readonly T[], currency?: CurrencyCodeInput): Money<MinorOf<T['minor']>>;
+
+[function] toDecimalString
+function toDecimalString(amount: Money): string;
+
+-- mentioned above, not exported --
+
+[interface] AmountError
+interface AmountError {
+    code: AmountErrorCode;
+    char?: string;
+    minorDigits?: number;
+    bound?: number;
+}
+
+[type] AmountErrorCode
+type AmountErrorCode = 'invalid-character' | 'ambiguous-comma' | 'multiple-decimal' | 'invalid-grouping' | 'negative-not-allowed' | 'sign-position' | 'too-many-fraction-digits' | 'too-large' | 'no-digits' | 'below-min' | 'above-max';
+
+[interface] AmountSuggestion
+interface AmountSuggestion {
+    kind: 'comma-as-decimal' | 'comma-as-grouping';
+    minor: number;
+    canonical: string;
+}
+
+[type] DisplayNumerals
+type DisplayNumerals = 'latn' | 'arab';
+
+[type] MinorOf
+type MinorOf<M extends Minor> = M extends bigint ? bigint : number;
+
+[type] MinorOf2
+type MinorOf2<A extends Minor, B extends Minor> = A extends bigint ? bigint : B extends bigint ? bigint : number;
+
+[interface] ParseStep
+interface ParseStep {
+    kind: ParseStepKind;
+    count?: number;
+    detail?: string;
+}
+
+[type] ParseStepKind
+type ParseStepKind = 'bidi' | 'digits' | 'decimal' | 'grouping' | 'sign' | 'trim';
+
+====================================================================================================
+@hayzo/arabic/names   [alpha]   11 exports
+====================================================================================================
+
+[interface] InitialsOptions
+interface InitialsOptions {
+    max?: 1 | 2;
+    kind?: 'person' | 'business';
+    separator?: string;
+    skipArticle?: boolean;
+}
+
+[const] NAME_MATCH
+const NAME_MATCH: SearchOptions
+
+[interface] NameMatchOptions
+interface NameMatchOptions {
+    search?: SearchOptions;
+    punctuation?: 'drop' | 'keep';
+    kind?: 'person' | 'business';
+}
+
+[interface] NamePart
+interface NamePart {
+    text: string;
+    start: number;
+    end: number;
+}
+
+[type] NameScript
+type NameScript = 'arabic' | 'latin' | 'mixed' | 'other' | 'none';
+
+[interface] NameSplit
+interface NameSplit {
+    script: NameScript;
+    honorifics: NamePart[];
+    parts: NamePart[];
+    aliases: NamePart[];
+    first: string | null;
+    last: string | null;
+}
+
+[interface] SplitNameOptions
+interface SplitNameOptions {
+    honorifics?: readonly string[];
+}
+
+[function] detectNameScript
+function detectNameScript(name: string): NameScript;
+
+[function] initials
+function initials(name: string, options?: InitialsOptions): string;
+
+[function] normalizeNameForMatch
+function normalizeNameForMatch(name: string, options?: NameMatchOptions): string;
+
+[function] splitName
+function splitName(name: string, options?: SplitNameOptions): NameSplit;
+
+-- mentioned above, not exported --
+
+[interface] SearchOptions
+interface SearchOptions {
+    hamza: boolean;
+    alefMaqsura: boolean;
+    taaMarbuta: boolean;
+    ignoreSpaces: boolean;
+    foldPersian?: boolean;
+    foldForms?: boolean;
+    ignoreBidiControls?: boolean;
+    ignoreZeroWidth?: boolean;
+    joinAbd?: boolean;
+}
+
+====================================================================================================
+@hayzo/arabic/number   [alpha]   42 exports
+====================================================================================================
+
+[const] DEFAULT_MAX_FRACTION_DIGITS
+const DEFAULT_MAX_FRACTION_DIGITS = 20
+
+[const] DEFAULT_MAX_INTEGER_DIGITS
+const DEFAULT_MAX_INTEGER_DIGITS = 15
+
+[interface] Decimal
+interface Decimal {
+    readonly sign: -1 | 0 | 1;
+    readonly digits: string;
+    readonly scale: number;
+}
+
+[type] DecimalInput
+type DecimalInput = Decimal | string | number | bigint;
+
+[interface] DescribeNumberErrorOptions
+interface DescribeNumberErrorOptions {
+    language?: 'ar' | 'en';
+    numerals?: NumberNumerals;
+}
+
+[type] FormatNumberOptions
+type FormatNumberOptions = FormatNumberBase & ({
+    maxFractionDigits?: undefined;
+    rounding?: RoundingMode;
+} | {
+    maxFractionDigits: number;
+    rounding: RoundingMode;
+});
+
+[interface] LossyNumber
+interface LossyNumber {
+    value: number;
+    lossy: boolean;
+}
+
+[const] NUMBER_NUMERALS
+const NUMBER_NUMERALS: readonly NumberNumerals[]
+
+[const] NUMBER_SYMBOLS
+const NUMBER_SYMBOLS: Readonly<Record<NumberNumerals, NumberSymbols>>
+
+[interface] NumberError
+interface NumberError {
+    code: NumberErrorCode;
+    char?: string;
+    maxFractionDigits?: number;
+    maxIntegerDigits?: number;
+    bound?: string;
+}
+
+[type] NumberErrorCode
+type NumberErrorCode = 'invalid-character' | 'ambiguous-comma' | 'multiple-decimal' | 'invalid-grouping' | 'negative-not-allowed' | 'percent-not-allowed' | 'sign-position' | 'too-many-fraction-digits' | 'too-large' | 'no-digits' | 'below-min' | 'above-max';
+
+[interface] NumberErrorText
+interface NumberErrorText {
+    code: NumberError['code'];
+    message: string;
+    fix: string;
+}
+
+[type] NumberNumerals
+type NumberNumerals = 'latn' | 'arab' | 'arabext';
+
+[interface] NumberParseResult
+interface NumberParseResult {
+    status: 'empty' | 'valid' | 'invalid';
+    input: string;
+    normalized: string;
+    value: Decimal | null;
+    canonical: string | null;
+    percent: boolean;
+    error: NumberError | null;
+    suggestions: NumberSuggestion[];
+    steps: NumberParseStep[];
+}
+
+[interface] NumberParseStep
+interface NumberParseStep {
+    kind: NumberParseStepKind;
+    count?: number;
+    detail?: string;
+}
+
+[type] NumberParseStepKind
+type NumberParseStepKind = 'bidi' | 'digits' | 'decimal' | 'grouping' | 'sign' | 'percent' | 'trim';
+
+[interface] NumberSuggestion
+interface NumberSuggestion {
+    kind: 'comma-as-decimal' | 'comma-as-grouping';
+    value: Decimal;
+    canonical: string;
+    pin: {
+        decimalSeparator: '.' | ',';
+    };
+}
+
+[interface] NumberSymbols
+interface NumberSymbols {
+    zero: number;
+    decimal: string;
+    group: string;
+    percent: string;
+    minus: string;
+    plus: string;
+}
+
+[class] NumberUsageError
+class NumberUsageError extends Error {
+    readonly code: NumberUsageErrorCode;
+    readonly fix: string;
+    constructor(code: NumberUsageErrorCode, problem: string, fix: string);
+}
+
+[type] NumberUsageErrorCode
+type NumberUsageErrorCode = 'invalid-value' | 'invalid-option' | 'conflicting-separators' | 'rounding-required';
+
+[interface] ParseNumberOptions
+interface ParseNumberOptions {
+    decimalSeparator?: '.' | ',';
+    groupSeparator?: ',' | '.';
+    allowNegative?: boolean;
+    allowPercent?: boolean;
+    trailingSign?: 'accept' | 'reject';
+    maxFractionDigits?: number;
+    maxIntegerDigits?: number;
+    min?: DecimalInput | null;
+    max?: DecimalInput | null;
+}
+
+[const] ROUNDING_MODES
+const ROUNDING_MODES: readonly RoundingMode[]
+
+[type] RoundingMode
+type RoundingMode = 'ceil' | 'floor' | 'expand' | 'trunc' | 'halfCeil' | 'halfFloor' | 'halfExpand' | 'halfTrunc' | 'halfEven';
+
+[function] addDecimal
+function addDecimal(a: DecimalInput, b: DecimalInput): Decimal;
+
+[function] compareDecimal
+function compareDecimal(a: DecimalInput, b: DecimalInput): -1 | 0 | 1;
+
+[function] decimal
+function decimal(input: DecimalInput): Decimal;
+
+[function] describeNumberError
+function describeNumberError(error: NumberError, options?: DescribeNumberErrorOptions): NumberErrorText;
+
+[function] formatNumber
+function formatNumber(value: DecimalInput | null | undefined, options?: FormatNumberOptions): string;
+
+[function] fromUnscaled
+function fromUnscaled(unscaled: bigint, scale: number): Decimal;
+
+[function] isDecimal
+function isDecimal(value: unknown): value is Decimal;
+
+[function] multiplyDecimal
+function multiplyDecimal(a: DecimalInput, b: DecimalInput): Decimal;
+
+[function] negateDecimal
+function negateDecimal(a: DecimalInput): Decimal;
+
+[function] padDecimal
+function padDecimal(a: DecimalInput, minFractionDigits: number): Decimal;
+
+[function] parseNumber
+function parseNumber(input: string | null | undefined, options?: ParseNumberOptions): NumberParseResult;
+
+[function] roundDecimal
+function roundDecimal(a: DecimalInput, fractionDigits: number, mode: RoundingMode): Decimal;
+
+[function] shiftDecimal
+function shiftDecimal(a: DecimalInput, places: number): Decimal;
+
+[function] stripTrailingZeros
+function stripTrailingZeros(a: DecimalInput): Decimal;
+
+[function] subtractDecimal
+function subtractDecimal(a: DecimalInput, b: DecimalInput): Decimal;
+
+[function] toCanonical
+function toCanonical(d: Decimal): string;
+
+[function] toNumber
+function toNumber(a: DecimalInput): LossyNumber;
+
+[function] transliterateDigits
+function transliterateDigits(text: string, numerals: NumberNumerals): string;
+
+[function] unscaledValue
+function unscaledValue(d: Decimal): bigint;
+
+-- mentioned above, not exported --
+
+[interface] FormatNumberBase
+interface FormatNumberBase {
+    numerals?: NumberNumerals;
+    grouping?: boolean;
+    minFractionDigits?: number;
+    percent?: boolean;
+    signDisplay?: 'auto' | 'always' | 'exceptZero' | 'never';
+    decimalSeparator?: '.' | ',';
+    groupSeparator?: ',' | '.';
+    isolate?: boolean;
+}
+
+====================================================================================================
+@hayzo/arabic/phone   [alpha]   28 exports
+====================================================================================================
+
+[interface] CleanedPhone
+interface CleanedPhone {
+    status: 'empty' | 'cleaned' | 'invalid';
+    text: string | null;
+    bidiControlsRemoved: number;
+    error: PhoneParseError | null;
+}
+
+[interface] FormatPartialOptions
+interface FormatPartialOptions {
+    caret?: number;
+    numerals?: PhoneNumerals | 'preserve';
+}
+
+[interface] FormatPhoneOptions
+interface FormatPhoneOptions {
+    style?: 'international' | 'national';
+    numerals?: PhoneNumerals;
+    isolate?: boolean;
+}
+
+[const] PHONE_CALLING_CODES
+const PHONE_CALLING_CODES: readonly PhoneCallingCode[]
+
+[const] PHONE_PLANS
+const PHONE_PLANS: Readonly<Record<PhoneRegion, PhonePlan>>
+
+[const] PHONE_REGIONS
+const PHONE_REGIONS: readonly PhoneRegion[]
+
+[interface] ParsePhoneOptions
+interface ParsePhoneOptions {
+    region?: PhoneRegion | (string & {});
+    regions?: readonly PhoneRegion[];
+    types?: readonly PhoneNumberType[];
+}
+
+[interface] ParsedPhone
+interface ParsedPhone {
+    status: PhoneStatus;
+    e164: string | null;
+    region: PhoneRegion | null;
+    callingCode: string | null;
+    type: PhoneNumberType | null;
+    national: string | null;
+    bidiControlsRemoved: number;
+    error: PhoneParseError | null;
+}
+
+[interface] PartialPhone
+interface PartialPhone {
+    text: string;
+    caret: number;
+    digits: string | null;
+    formatted: boolean;
+}
+
+[interface] PhoneCallingCode
+interface PhoneCallingCode {
+    readonly callingCode: string;
+    readonly regions: readonly string[];
+    readonly supported: boolean;
+    readonly confidence: PhoneCorpusConfidence;
+}
+
+[type] PhoneCorpusConfidence
+type PhoneCorpusConfidence = 'verified' | 'needs-review' | 'unverified';
+
+[interface] PhoneFormatPlan
+interface PhoneFormatPlan {
+    readonly leading: string;
+    readonly groups: readonly number[];
+    readonly min: number;
+    readonly max: number;
+    readonly trunk: boolean;
+}
+
+[type] PhoneNumberType
+type PhoneNumberType = 'mobile' | 'fixedLine' | 'tollFree' | 'premiumRate' | 'sharedCost';
+
+[type] PhoneNumerals
+type PhoneNumerals = 'latn' | 'arab' | 'arabext';
+
+[interface] PhoneParseError
+interface PhoneParseError {
+    code: PhoneParseErrorCode;
+    char?: string;
+    callingCode?: string;
+    regions?: readonly string[];
+    suggestions?: readonly string[];
+    recognized?: {
+        region: PhoneRegion;
+        type: PhoneNumberType;
+        e164: string;
+    };
+    message: {
+        ar: string;
+        en: string;
+    };
+    fix: {
+        ar: string;
+        en: string;
+    };
+}
+
+[type] PhoneParseErrorCode
+type PhoneParseErrorCode = 'invalid-character' | 'too-short' | 'too-long' | 'invalid-prefix' | 'unsupported-region' | 'region-required' | 'ambiguous';
+
+[interface] PhonePlan
+interface PhonePlan {
+    readonly region: PhoneRegion;
+    readonly name: {
+        readonly ar: string;
+        readonly en: string;
+    };
+    readonly callingCode: string;
+    readonly internationalPrefix: string;
+    readonly nationalPrefix: string | null;
+    readonly confidence: PhoneCorpusConfidence;
+    readonly types: readonly PhoneTypePlan[];
+    readonly formats: readonly PhoneFormatPlan[];
+}
+
+[type] PhoneRegion
+type PhoneRegion = 'EG' | 'SA';
+
+[type] PhoneStatus
+type PhoneStatus = 'empty' | 'valid' | 'invalid' | 'unsupported';
+
+[interface] PhoneTypePlan
+interface PhoneTypePlan {
+    readonly type: PhoneNumberType;
+    readonly pattern: string;
+    readonly partial: string;
+    readonly lengths: readonly number[];
+    readonly example: string;
+}
+
+[function] cleanPhoneInput
+function cleanPhoneInput(input: string): CleanedPhone;
+
+[const] formatPartial
+const formatPartial: typeof formatPhonePartial
+
+[function] formatPhone
+function formatPhone(e164: string, options?: FormatPhoneOptions): string;
+
+[function] formatPhonePartial
+function formatPhonePartial(input: string, region?: ParsePhoneOptions['region'], options?: FormatPartialOptions): PartialPhone;
+
+[function] mapPhoneCaret
+function mapPhoneCaret(from: string, caret: number, to: string): number;
+
+[function] parsePhone
+function parsePhone(input: string, options?: ParsePhoneOptions): ParsedPhone;
+
+[function] phoneTypeName
+function phoneTypeName(type: PhoneNumberType, region?: PhoneRegion): Bilingual;
+
+[function] toPhoneNumerals
+function toPhoneNumerals(text: string, numerals: PhoneNumerals): string;
+
+-- mentioned above, not exported --
+
+[interface] Bilingual
+interface Bilingual {
+    ar: string;
+    en: string;
+}
+
+====================================================================================================
+@hayzo/arabic/plural   [alpha]   17 exports
+====================================================================================================
+
+[type] CardinalCategoriesOf
+type CardinalCategoriesOf<L extends string> = L extends unknown ? string extends L ? 'other' : Tagged<L, 'ar'> extends true ? PluralCategory : Tagged<L, 'en'> extends true ? 'one' | 'other' : 'other' : never;
+
+[interface] CountedNoun
+interface CountedNoun {
+    readonly zero?: string;
+    readonly one: string;
+    readonly two: string;
+    readonly few: string;
+    readonly many: string;
+    readonly other: string;
+}
+
+[interface] CountedOptions
+interface CountedOptions {
+    numerals?: DisplayNumerals;
+    oneTwo?: 'words' | 'numeral';
+    grouping?: boolean;
+    isolate?: boolean;
+}
+
+[type] OrdinalCategoriesOf
+type OrdinalCategoriesOf<L extends string> = L extends unknown ? string extends L ? 'other' : Tagged<L, 'en'> extends true ? 'one' | 'two' | 'few' | 'other' : 'other' : never;
+
+[type] OrdinalForms
+type OrdinalForms<L extends string = 'ar', T = string> = {
+    readonly [K in OrdinalCategoriesOf<L>]: T;
+} & {
+    readonly [K in PluralCategory]?: T;
+};
+
+[const] PLURAL_CATEGORIES
+const PLURAL_CATEGORIES: readonly [
+    "zero",
+    "one",
+    "two",
+    "few",
+    "many",
+    "other"
+]
+
+[type] PluralCategory
+type PluralCategory = (typeof PLURAL_CATEGORIES)[number];
+
+[class] PluralError
+class PluralError extends Error {
+    readonly code: PluralErrorCode;
+    readonly fix: string;
+    readonly messageAr: string;
+    readonly missing: readonly PluralCategory[];
+    constructor(code: PluralErrorCode, what: string, fix: string, messageAr: string, missing?: readonly PluralCategory[]);
+}
+
+[type] PluralErrorCode
+type PluralErrorCode = 'unsupported-locale' | 'missing-plural-form' | 'invalid-number' | 'invalid-count' | 'invalid-option';
+
+[type] PluralForms
+type PluralForms<L extends string = 'ar', T = string> = {
+    readonly [K in CardinalCategoriesOf<L>]: T;
+} & {
+    readonly [K in PluralCategory]?: T;
+};
+
+[type] PluralType
+type PluralType = 'cardinal' | 'ordinal';
+
+[function] counted
+function counted(n: number | string, noun: CountedNoun, options?: CountedOptions): string;
+
+[function] ordinalCategory
+function ordinalCategory(n: number | string, locale?: string): PluralCategory;
+
+[function] pluralCategories
+function pluralCategories(locale?: string, type?: PluralType): readonly PluralCategory[];
+
+[function] pluralCategory
+function pluralCategory(n: number | string, locale?: string): PluralCategory;
+
+[function] selectOrdinal
+function selectOrdinal<T, const L extends string = 'ar'>(n: number | string, forms: OrdinalForms<L, T>, locale?: L): T;
+
+[function] selectPlural
+function selectPlural<T, const L extends string = 'ar'>(n: number | string, forms: PluralForms<L, T>, locale?: L): T;
+
+-- mentioned above, not exported --
+
+[type] DisplayNumerals
+type DisplayNumerals = 'latn' | 'arab';
+
+[type] Tagged
+type Tagged<L extends string, Lang extends string> = Lowercase<L> extends Lang | `${Lang}-${string}` | `${Lang}_${string}` ? true : false;
+
+====================================================================================================
+@hayzo/arabic/security   [alpha]   26 exports
+====================================================================================================
+
+[interface] BidiControl
+interface BidiControl {
+    index: number;
+    codePoint: string;
+    name: BidiControlName;
+    kind: BidiControlKind;
+    status: BidiControlStatus;
+    pairIndex: number | null;
+}
+
+[type] BidiControlKind
+type BidiControlKind = 'mark' | 'embedding' | 'override' | 'isolate' | 'pop-embedding' | 'pop-isolate';
+
+[type] BidiControlName
+type BidiControlName = 'LRM' | 'RLM' | 'ALM' | 'LRE' | 'RLE' | 'PDF' | 'LRO' | 'RLO' | 'LRI' | 'RLI' | 'FSI' | 'PDI';
+
+[interface] BidiControlScan
+interface BidiControlScan {
+    controls: BidiControl[];
+    count: number;
+    unbalanced: boolean;
+    unclosed: number;
+    orphans: number;
+    overrides: number;
+    maxDepth: number;
+    depthExceeded: boolean;
+    verdict: BidiVerdict;
+}
+
+[type] BidiControlStatus
+type BidiControlStatus = 'ok' | 'unclosed' | 'orphan';
+
+[type] BidiVerdict
+type BidiVerdict = 'none' | 'marks' | 'balanced' | 'override' | 'unbalanced';
+
+[interface] BilingualText
+interface BilingualText {
+    ar: string;
+    en: string;
+}
+
+[type] DigitSystem
+type DigitSystem = 'latn' | 'arab' | 'arabext' | 'other';
+
+[interface] DisplayPolicy
+interface DisplayPolicy {
+    bidi?: 'balance' | 'strip' | 'reveal' | 'keep';
+    overrides?: 'keep' | 'strip' | 'reveal';
+    invisible?: 'keep' | 'strip' | 'reveal';
+}
+
+[type] DisplayPolicyName
+type DisplayPolicyName = 'balance' | 'strip' | 'reveal';
+
+[interface] InvisibleCharacter
+interface InvisibleCharacter {
+    index: number;
+    codePoint: string;
+    name: string;
+    kind: InvisibleKind;
+    verdict: InvisibleVerdict;
+    reason: InvisibleReason;
+}
+
+[type] InvisibleKind
+type InvisibleKind = 'join-control' | 'zero-width-space' | 'word-joiner' | 'bom' | 'soft-hyphen' | 'variation-selector' | 'tag' | 'filler' | 'invisible-operator' | 'deprecated-format' | 'separator' | 'control';
+
+[type] InvisibleReason
+type InvisibleReason = 'breaks-a-join' | 'no-join-to-break' | 'requests-a-joining-form' | 'letters-join-anyway' | 'emoji-sequence' | 'indic-conjunct-control' | 'outside-a-joining-script' | 'hyphenation-hint' | 'arabic-is-not-hyphenated' | 'no-word-to-hyphenate' | 'line-break-opportunity' | 'no-reason-here' | 'leading-byte-order-mark' | 'stray-byte-order-mark' | 'follows-its-base' | 'no-base' | 'emoji-tag-sequence' | 'formatting-only' | 'blank-that-looks-empty' | 'control-character';
+
+[type] InvisibleVerdict
+type InvisibleVerdict = 'legitimate' | 'redundant' | 'suspicious';
+
+[const] MAX_BIDI_DEPTH
+const MAX_BIDI_DEPTH = 125
+
+[interface] MixedDigitNumber
+interface MixedDigitNumber {
+    start: number;
+    end: number;
+    text: string;
+    systems: DigitSystem[];
+    lookalike: boolean;
+    ascii: string | null;
+}
+
+[class] SecurityError
+class SecurityError extends Error {
+    readonly code: SecurityErrorCode;
+    readonly messages: BilingualText;
+    readonly fix: BilingualText;
+    constructor(code: SecurityErrorCode, messages: BilingualText, fix: BilingualText);
+}
+
+[type] SecurityErrorCode
+type SecurityErrorCode = 'security/unknown-policy';
+
+[interface] TextFinding
+interface TextFinding {
+    code: TextFindingCode;
+    start: number;
+    end: number;
+    subject: string;
+    message: BilingualText;
+    fix: BilingualText;
+}
+
+[type] TextFindingCode
+type TextFindingCode = 'bidi-override' | 'bidi-unclosed' | 'bidi-orphan' | 'bidi-depth' | 'mixed-digits' | 'invisible-suspicious';
+
+[interface] TextScan
+interface TextScan {
+    safe: boolean;
+    findings: TextFinding[];
+    bidi: BidiControlScan;
+    mixedDigits: MixedDigitNumber[];
+    invisibles: InvisibleCharacter[];
+}
+
+[function] sanitizeForDisplay
+function sanitizeForDisplay(text: string, policy?: DisplayPolicyName | DisplayPolicy): string;
+
+[function] scanBidiControls
+function scanBidiControls(text: string): BidiControlScan;
+
+[function] scanInvisibles
+function scanInvisibles(text: string): InvisibleCharacter[];
+
+[function] scanMixedDigits
+function scanMixedDigits(text: string): MixedDigitNumber[];
+
+[function] scanText
+function scanText(text: string): TextScan;
+
+====================================================================================================
+@hayzo/arabic/shaping   [alpha]   7 exports
+====================================================================================================
+
+[interface] ShapeOptions
+interface ShapeOptions {
+    tashkeel?: 'keep' | 'strip';
+    lamAlef?: boolean;
+    forms?: 'A+B' | 'B';
+}
+
+[interface] ShapedText
+interface ShapedText {
+    text: string;
+    sourceIndex: number[];
+    unshaped: UnshapedLetter[];
+}
+
+[const] UNICODE_VERSION
+const UNICODE_VERSION = "18.0.0"
+
+[interface] UnshapedLetter
+interface UnshapedLetter {
+    index: number;
+    char: string;
+}
+
+[function] prepareForDumbDisplay
+function prepareForDumbDisplay(text: string, direction?: ParagraphDirection, options?: ShapeOptions): string;
+
+[function] shapeArabic
+function shapeArabic(text: string, options?: ShapeOptions): ShapedText;
+
+[function] toPresentationForms
+function toPresentationForms(text: string, options?: ShapeOptions): string;
+
+-- mentioned above, not exported --
+
+[type] ParagraphDirection
+type ParagraphDirection = 'ltr' | 'rtl' | 'auto';
+
+====================================================================================================
+@hayzo/arabic/text   [alpha]   37 exports
+====================================================================================================
+
+[interface] BilingualText
+interface BilingualText {
+    ar: string;
+    en: string;
+}
+
+[type] BlockKind
+type BlockKind = 'paragraph' | 'heading' | 'list' | 'table' | 'code' | 'quote' | 'rule';
+
+[interface] DetectDirectionOptions
+interface DetectDirectionOptions {
+    strategy?: DirectionStrategy;
+}
+
+[type] DirAttribute
+type DirAttribute = 'rtl' | 'ltr' | 'auto';
+
+[type] DirectionFallback
+type DirectionFallback = 'previous' | 'auto' | 'rtl' | 'ltr';
+
+[type] DirectionStrategy
+type DirectionStrategy = 'dominant' | 'first-strong';
+
+[interface] KashidaPoint
+interface KashidaPoint {
+    index: number;
+    priority: 1 | 2 | 3 | 4;
+}
+
+[interface] MarkdownBlock
+interface MarkdownBlock extends MarkdownSpan {
+    kind: BlockKind;
+    level?: number;
+    lang?: string;
+    items?: MarkdownListItem[];
+    rows?: MarkdownSpan[][];
+}
+
+[interface] MarkdownListItem
+interface MarkdownListItem extends MarkdownSpan {
+    indent: number;
+    marker: string;
+}
+
+[interface] MarkdownSpan
+interface MarkdownSpan {
+    start: number;
+    end: number;
+    direction: TextDirection | null;
+    dir: DirAttribute;
+}
+
+[interface] SegmentOptions
+interface SegmentOptions {
+    strategy?: DirectionStrategy;
+    fallback?: DirectionFallback;
+}
+
+[interface] StreamBlock
+interface StreamBlock extends StreamSpan {
+    index: number;
+    kind: BlockKind;
+    closed: boolean;
+    level?: number;
+    lang?: string;
+    items?: StreamListItem[];
+    rows?: StreamSpan[][];
+}
+
+[interface] StreamDirection
+interface StreamDirection {
+    push(chunk: string): StreamDirectionState;
+    end(): StreamDirectionState;
+    reset(): void;
+    readonly direction: StreamedDirection;
+    readonly dir: DirAttribute;
+    readonly blocks: StreamBlock[];
+    readonly ended: boolean;
+}
+
+[interface] StreamDirectionOptions
+interface StreamDirectionOptions {
+    patience?: number;
+    fallback?: DirectionFallback;
+}
+
+[interface] StreamDirectionState
+interface StreamDirectionState {
+    direction: StreamedDirection;
+    dir: DirAttribute;
+    index: number;
+    kind: BlockKind | null;
+}
+
+[interface] StreamListItem
+interface StreamListItem extends StreamSpan {
+    indent: number;
+    marker: string;
+}
+
+[interface] StreamSpan
+interface StreamSpan {
+    start: number;
+    end: number;
+    direction: StreamedDirection;
+    dir: DirAttribute;
+}
+
+[type] StreamedDirection
+type StreamedDirection = TextDirection | 'undetermined';
+
+[interface] StripTatweelOptions
+interface StripTatweelOptions {
+    keepEdges?: boolean;
+}
+
+[const] TATWEEL
+const TATWEEL = "\u0640"
+
+[type] TextDirection
+type TextDirection = 'rtl' | 'ltr';
+
+[class] TextError
+class TextError extends Error {
+    readonly code: TextErrorCode;
+    readonly messages: BilingualText;
+    readonly fix: BilingualText;
+    constructor(code: TextErrorCode, messages: BilingualText, fix: BilingualText);
+}
+
+[type] TextErrorCode
+type TextErrorCode = 'text/invalid-max' | 'text/invalid-strategy' | 'text/invalid-count' | 'text/stream-ended';
+
+[interface] TruncateOptions
+interface TruncateOptions {
+    ellipsis?: string;
+    position?: 'end' | 'middle' | 'start';
+    boundary?: 'grapheme' | 'word';
+}
+
+[function] createStreamDirection
+function createStreamDirection(options?: StreamDirectionOptions): StreamDirection;
+
+[function] detectDirection
+function detectDirection(text: string, options?: DetectDirectionOptions): TextDirection | null;
+
+[function] dirAttribute
+function dirAttribute(direction: TextDirection | 'undetermined' | null | undefined): 'rtl' | 'ltr' | 'auto';
+
+[function] fallbackGraphemes
+function fallbackGraphemes(text: string): string[];
+
+[function] firstStrongDirection
+function firstStrongDirection(text: string): TextDirection | null;
+
+[function] graphemeLength
+function graphemeLength(text: string): number;
+
+[function] graphemes
+function graphemes(text: string): string[];
+
+[function] insertKashida
+function insertKashida(text: string, count: number): string;
+
+[function] kashidaPoints
+function kashidaPoints(text: string): KashidaPoint[];
+
+[function] segmentMarkdownBlocks
+function segmentMarkdownBlocks(text: string, options?: SegmentOptions): MarkdownBlock[];
+
+[function] stripTatweel
+function stripTatweel(text: string, options?: StripTatweelOptions): string;
+
+[function] strongDirection
+function strongDirection(cp: number): TextDirection | null;
+
+[function] truncate
+function truncate(text: string, max: number, options?: TruncateOptions): string;
+
+====================================================================================================
+@hayzo/arabic/escpos   [experimental]   31 exports
+====================================================================================================
+
+[const] CODE_PAGES
+const CODE_PAGES: readonly CodePageId[]
+
+[type] CodePageId
+type CodePageId = 'cp864' | 'windows-1256';
+
+[interface] EncodeEscPosOptions
+interface EncodeEscPosOptions {
+    codepage?: CodePageId;
+    replacement?: string;
+    initialize?: boolean;
+    codepageNumber?: number;
+    cut?: boolean;
+    directionMarks?: boolean;
+}
+
+[interface] EscPosIssue
+interface EscPosIssue {
+    kind: EscPosIssueKind;
+    line: number;
+    column: number;
+    char: string;
+    codePoint: string;
+    printed: string;
+}
+
+[type] EscPosIssueKind
+type EscPosIssueKind = 'shape' | 'symbol' | 'spelling' | 'dropped' | 'unsupported';
+
+[interface] EscPosResult
+interface EscPosResult {
+    bytes: Uint8Array;
+    issues: readonly EscPosIssue[];
+    unsupported: readonly string[];
+    faithful: boolean;
+}
+
+[interface] LineTotals
+interface LineTotals {
+    gross: Money;
+    discount: Money | null;
+    total: Money;
+}
+
+[const] RECEIPT_COLUMNS
+const RECEIPT_COLUMNS: readonly ReceiptColumns[]
+
+[const] RECEIPT_LABELS
+const RECEIPT_LABELS: {
+    readonly ar: ReceiptLabels;
+    readonly en: ReceiptLabels;
+}
+
+[type] ReceiptColumns
+type ReceiptColumns = 32 | 42 | 48;
+
+[interface] ReceiptDocument
+interface ReceiptDocument {
+    store: {
+        name: string;
+        lines?: readonly string[];
+    };
+    number?: string;
+    meta?: readonly ReceiptMeta[];
+    lines: readonly ReceiptLine[];
+    discount?: Rate | Money;
+    tax?: ReceiptTax;
+    payments?: readonly ReceiptPayment[];
+    footer?: readonly string[];
+    currency?: string;
+    rounding?: RoundingMode;
+    totals?: ReceiptTotals;
+}
+
+[class] ReceiptError
+class ReceiptError extends Error {
+    readonly code: ReceiptErrorCode;
+    readonly messages: ReceiptErrorText;
+    readonly fix: ReceiptErrorText;
+    constructor(code: ReceiptErrorCode, messages: ReceiptErrorText, fix: ReceiptErrorText);
+}
+
+[type] ReceiptErrorCode
+type ReceiptErrorCode = 'receipt/invalid-columns' | 'receipt/unknown-codepage' | 'receipt/no-currency' | 'receipt/discount-with-returns' | 'receipt/totals-mismatch' | 'receipt/invalid-byte';
+
+[interface] ReceiptErrorText
+interface ReceiptErrorText {
+    ar: string;
+    en: string;
+}
+
+[interface] ReceiptLabels
+interface ReceiptLabels {
+    receipt: string;
+    number: string;
+    item: string;
+    quantity: string;
+    unitPrice: string;
+    lineTotal: string;
+    lineDiscount: string;
+    subtotal: string;
+    discount: string;
+    net: string;
+    tax: string;
+    untaxed: string;
+    total: string;
+    payment: string;
+    paid: string;
+    change: string;
+    due: string;
+    inWords: string;
+}
+
+[interface] ReceiptLine
+interface ReceiptLine {
+    name: string;
+    quantity?: DecimalInput;
+    unit?: string;
+    unitPrice: Money;
+    note?: string;
+    discount?: Rate | Money;
+    taxRate?: Rate | null;
+}
+
+[interface] ReceiptMeta
+interface ReceiptMeta {
+    label: string;
+    value: string;
+    code?: boolean;
+}
+
+[interface] ReceiptPayment
+interface ReceiptPayment {
+    label: string;
+    amount: Money;
+}
+
+[interface] ReceiptTax
+interface ReceiptTax {
+    rate: Rate;
+    amountIs?: 'net' | 'gross';
+    label?: string;
+}
+
+[interface] ReceiptTotals
+interface ReceiptTotals {
+    subtotal: Money;
+    discount: Money | null;
+    taxes: readonly TaxGroup[];
+    net: Money;
+    tax: Money;
+    gross: Money;
+}
+
+[interface] RenderReceiptOptions
+interface RenderReceiptOptions {
+    columns?: ReceiptColumns;
+    shaping?: boolean;
+    visualOrder?: boolean;
+    numerals?: DisplayNumerals;
+    language?: 'ar' | 'en';
+    labels?: Partial<ReceiptLabels>;
+    words?: boolean;
+}
+
+[interface] TaxGroup
+interface TaxGroup<R = Rate | null> {
+    rate: R;
+    net: Money;
+    tax: Money;
+    gross: Money;
+}
+
+[function] cellWidth
+function cellWidth(text: string, options?: {
+    shaping?: boolean;
+}): number;
+
+[function] codepageSupport
+function codepageSupport(char: string, codepage: CodePageId): 'exact' | EscPosIssueKind;
+
+[function] encodeEscPos
+function encodeEscPos(lines: readonly string[], options?: EncodeEscPosOptions): EscPosResult;
+
+[function] formatRate
+function formatRate(rate: Rate, options?: {
+    numerals?: NumberNumerals;
+}): string;
+
+[function] lineTotals
+function lineTotals(line: ReceiptLine, options?: {
+    rounding?: RoundingMode;
+}): LineTotals;
+
+[function] receiptTotals
+function receiptTotals(receipt: ReceiptDocument): ReceiptTotals;
+
+[function] renderReceiptText
+function renderReceiptText(receipt: ReceiptDocument, options?: RenderReceiptOptions): string[];
+
+[function] settlement
+function settlement(receipt: Pick<ReceiptDocument, 'payments'>, gross: Money): {
+    paid: Money;
+    change: Money | null;
+    due: Money | null;
+} | null;
+
+[function] taxTotals
+function taxTotals(groups: ReadonlyArray<{
+    amount: Money;
+    rate: Rate | null;
+}>, options?: {
+    amountIs?: 'net' | 'gross';
+    rounding?: RoundingMode;
+}): Pick<ReceiptTotals, 'taxes' | 'net' | 'tax' | 'gross'>;
+
+-- mentioned above, not exported --
+
+[interface] Decimal
+interface Decimal {
+    readonly sign: -1 | 0 | 1;
+    readonly digits: string;
+    readonly scale: number;
+}
+
+[type] DecimalInput
+type DecimalInput = Decimal | string | number | bigint;
+
+[type] DisplayNumerals
+type DisplayNumerals = 'latn' | 'arab';
+
+[type] Minor
+type Minor = number | bigint;
+
+[interface] Money
+interface Money<M extends Minor = Minor> {
+    readonly minor: M;
+    readonly currency: string;
+}
+
+[type] NumberNumerals
+type NumberNumerals = 'latn' | 'arab' | 'arabext';
+
+[type] Rate
+type Rate = number | string | Ratio;
+
+[type] Ratio
+type Ratio = readonly [
+    numerator: Minor,
+    denominator: Minor
+];
+
+[type] RoundingMode
+type RoundingMode = 'half-even' | 'half-up' | 'down' | 'up';
+
+====================================================================================================
+@hayzo/arabic/extract   [experimental]   30 exports
+====================================================================================================
+
+[interface] Candidate
+interface Candidate<V> extends Span {
+    value: V;
+    reason: Reason;
+}
+
+[interface] CatalogueEntry
+interface CatalogueEntry {
+    name: string;
+    aliases?: readonly string[];
+}
+
+[interface] CodeValue
+interface CodeValue {
+    type: 'order' | 'invoice' | 'shipment' | 'unknown';
+    code: string;
+}
+
+[type] Confidence
+type Confidence = 'certain' | 'likely' | 'unsure';
+
+[interface] DateValue
+interface DateValue {
+    iso: IsoDate;
+    relative: boolean;
+}
+
+[class] ExtractError
+class ExtractError extends Error {
+    readonly code: 'extract/bad-schema' | 'extract/bad-option';
+    readonly fix: {
+        ar: string;
+        en: string;
+    };
+    constructor(code: ExtractError['code'], problem: string, fix: {
+        ar: string;
+        en: string;
+    });
+}
+
+[interface] ExtractOptions
+interface ExtractOptions {
+    region?: PhoneRegion;
+    today?: string;
+    currency?: string;
+}
+
+[interface] ExtractResult
+interface ExtractResult<S extends ExtractSchema> {
+    fields: {
+        [K in keyof S]?: FieldOf<S[K]>;
+    };
+    leftover: Span[];
+    headers: MessageHeader[];
+    multiple: MultipleReport | null;
+    rejected: Rejected[];
+    security: FindingLike[];
+}
+
+[type] ExtractSchema
+type ExtractSchema = Readonly<Record<string, FieldSpec>>;
+
+[interface] ExtractedField
+interface ExtractedField<V> extends Candidate<V> {
+    confidence: Confidence;
+    label: Span | null;
+    alternatives: Candidate<V>[];
+    conflicts: Candidate<V>[];
+}
+
+[type] FieldKind
+type FieldKind = TextKind | 'phone' | 'money' | 'date' | 'code' | 'place' | 'items';
+
+[type] FieldOf
+type FieldOf<S> = S extends {
+    kind: 'items';
+    catalogue: readonly (infer T)[];
+} ? ExtractedField<ItemValue<T>>[] : ExtractedField<ValueOf<S>>;
+
+[type] FieldSpec
+type FieldSpec = Exclude<FieldKind, 'items' | 'place'> | {
+    kind: Exclude<FieldKind, 'items' | 'place'>;
+} | ItemsSpec | PlaceSpec;
+
+[interface] ItemValue
+interface ItemValue<T> {
+    item: T;
+    name: string;
+    quantity: Quantity | null;
+    quantityStatus: 'stated' | 'missing' | 'range' | 'approximate' | 'ambiguous';
+    reading: QuantityFinding | null;
+}
+
+[interface] ItemsSpec
+interface ItemsSpec<T extends CatalogueEntry | string = CatalogueEntry | string> {
+    kind: 'items';
+    catalogue: readonly T[];
+}
+
+[interface] MessageHeader
+interface MessageHeader extends Span {
+    sender: string;
+    date: IsoDate | null;
+}
+
+[type] MoneyRole
+type MoneyRole = 'total' | 'price' | 'shipping' | 'paid' | 'remaining' | 'discount' | 'unspecified';
+
+[interface] MoneyValue
+interface MoneyValue {
+    minor: number;
+    currency: string;
+    role: MoneyRole;
+}
+
+[interface] MultipleReport
+interface MultipleReport {
+    of: 'people' | 'orders' | 'senders';
+    parts: Span[];
+}
+
+[interface] PhoneValue
+interface PhoneValue {
+    e164: string;
+    region: PhoneRegion;
+    type: PhoneNumberType;
+}
+
+[interface] PlaceEntry
+interface PlaceEntry {
+    name: string;
+    aliases?: readonly string[];
+}
+
+[interface] PlaceSpec
+interface PlaceSpec {
+    kind: 'place';
+    places: readonly (string | PlaceEntry)[];
+}
+
+[interface] Reason
+interface Reason {
+    code: ReasonCode;
+    ar: string;
+    en: string;
+}
+
+[type] ReasonCode
+type ReasonCode = keyof typeof import('./reasons.js').REASONS;
+
+[interface] Rejected
+interface Rejected extends Span {
+    kind: FieldKind;
+    code: RejectedCode;
+    ar: string;
+    en: string;
+}
+
+[type] RejectedCode
+type RejectedCode = 'invalid-phone' | 'unsupported-phone' | 'invalid-iban' | 'today-not-given' | 'invalid-date' | 'currency-ambiguous' | 'amount-range' | 'amount-invalid' | 'negated' | 'asked' | 'not-in-catalogue' | 'not-a-quantity';
+
+[interface] Span
+interface Span {
+    start: number;
+    end: number;
+    text: string;
+}
+
+[type] TextKind
+type TextKind = 'name' | 'street' | 'building' | 'floor' | 'apartment' | 'landmark' | 'note' | 'iban';
+
+[type] ValueOf
+type ValueOf<S> = KindOf<S> extends infer K ? K extends 'phone' ? PhoneValue : K extends 'money' ? MoneyValue : K extends 'date' ? DateValue : K extends 'code' ? CodeValue : string : never;
+
+[function] extractFields
+function extractFields<const S extends ExtractSchema>(message: string, schema: S, options?: ExtractOptions): ExtractResult<S>;
+
+-- mentioned above, not exported --
+
+[type] AmbiguityReason
+type AmbiguityReason = 'comma' | 'thousand-and-half' | 'fraction-or-number' | 'alternatives' | 'missing-and' | 'descending-range' | 'spaced-digits';
+
+[interface] BilingualText
+interface BilingualText {
+    ar: string;
+    en: string;
+}
+
+[interface] BilingualText
+interface BilingualText {
+    ar: string;
+    en: string;
+}
+
+[type] FindingLike
+type FindingLike = TextFinding;
+
+[type] IsoDate
+type IsoDate = `${number}-${number}-${number}`;
+
+[type] KindOf
+type KindOf<S> = S extends string ? S : S extends {
+    kind: infer K;
+} ? K : never;
+
+[type] PhoneNumberType
+type PhoneNumberType = 'mobile' | 'fixedLine' | 'tollFree' | 'premiumRate' | 'sharedCost';
+
+[type] PhoneRegion
+type PhoneRegion = 'EG' | 'SA';
+
+[interface] Quantity
+interface Quantity {
+    readonly value: Rational;
+    readonly decimal: string | null;
+    readonly unit: UnitId | (string & {}) | null;
+    readonly implied: boolean;
+}
+
+[interface] QuantityApproximation
+interface QuantityApproximation {
+    marker: string;
+    about: QuantityReading | null;
+    unit: string | null;
+}
+
+[interface] QuantityFinding
+interface QuantityFinding {
+    status: 'valid' | 'range' | 'approximate' | 'ambiguous';
+    quantity: Quantity | null;
+    range: {
+        from: Quantity;
+        to: Quantity;
+    } | null;
+    approximate: QuantityApproximation | null;
+    candidates: QuantityReading[];
+    ambiguity: {
+        code: AmbiguityReason;
+        message: BilingualText;
+    } | null;
+}
+
+[type] QuantityReading
+type QuantityReading = {
+    readonly kind: 'exact';
+    readonly quantity: Quantity;
+} | {
+    readonly kind: 'range';
+    readonly from: Quantity;
+    readonly to: Quantity;
+};
+
+[const] REASONS
+const REASONS: {
+    readonly labelled: {
+        readonly ar: "كُتب بعد عنوان صريح.";
+        readonly en: "Written after an explicit label.";
+    };
+    readonly 'valid-format': {
+        readonly ar: "صيغة صحيحة لا تحتمل غيرها.";
+        readonly en: "A valid form with no other reading.";
+    };
+    readonly 'checksum-passed': {
+        readonly ar: "رقما التحقق صحيحان. لا يعني ذلك أن الحساب موجود.";
+        readonly en: "The check digits are right. That does not mean the account exists.";
+    };
+    readonly 'other-region': {
+        readonly ar: "رقم محلي في بلد غير البلد المحدد.";
+        readonly en: "A national number of a region other than the given one.";
+    };
+    readonly 'no-region': {
+        readonly ar: "رقم محلي ولم يُحدَّد البلد.";
+        readonly en: "A national number, and no region was given.";
+    };
+    readonly 'someone-else': {
+        readonly ar: "الكلام حوله يقول إنه رقم شخص آخر.";
+        readonly en: "The words around it say it is somebody else’s number.";
+    };
+    readonly 'wallet-number': {
+        readonly ar: "رقم محفظة أو تحويل، وقد لا يكون هاتف صاحب الطلب.";
+        readonly en: "A wallet or a transfer number, which may not be the phone of the person ordering.";
+    };
+    readonly 'owner-unstated': {
+        readonly ar: "لا شيء حوله يقول إنه رقم صاحب الطلب.";
+        readonly en: "Nothing around it says it is the number of the person ordering.";
+    };
+    readonly 'unlabelled-landline': {
+        readonly ar: "يصلح رقمًا أرضيًّا ولا شيء حوله يقول إنه هاتف.";
+        readonly en: "Fits a landline, and nothing around it says it is a phone.";
+    };
+    readonly 'missing-trunk-zero': {
+        readonly ar: "ينقصه الصفر الأول.";
+        readonly en: "The leading zero is missing.";
+    };
+    readonly 'several-values': {
+        readonly ar: "في الرسالة أكثر من قيمة لهذا الحقل.";
+        readonly en: "The message has more than one value for this field.";
+    };
+    readonly 'several-people': {
+        readonly ar: "في الرسالة أكثر من شخص أو طلب.";
+        readonly en: "The message holds more than one person or order.";
+    };
+    readonly 'hidden-characters': {
+        readonly ar: "في النص محارف تجعل ما يُرى غير ما هو مكتوب.";
+        readonly en: "Characters in the text make it look different from what it holds.";
+    };
+    readonly 'mixed-digits': {
+        readonly ar: "الرقم مكتوب بنظامين من الأرقام.";
+        readonly en: "The number mixes two numbering systems.";
+    };
+    readonly 'currency-assumed': {
+        readonly ar: "لم تُكتب العملة.";
+        readonly en: "No currency was written.";
+    };
+    readonly 'currency-of-region': {
+        readonly ar: "اسم العملة تشترك فيه أكثر من دولة.";
+        readonly en: "More than one country uses this currency name.";
+    };
+    readonly 'separator-read': {
+        readonly ar: "فُهمت الفاصلة على أنها الوجه الوحيد الصالح للعملة.";
+        readonly en: "The comma was read the only way that fits the currency.";
+    };
+    readonly 'ambiguous-number': {
+        readonly ar: "العدد يُقرأ بأكثر من وجه.";
+        readonly en: "The number can be read in more than one way.";
+    };
+    readonly estimate: {
+        readonly ar: "قيل على سبيل التقريب.";
+        readonly en: "Said as an estimate.";
+    };
+    readonly 'not-the-total': {
+        readonly ar: "مبلغ له دور آخر في الرسالة وليس الإجمالي.";
+        readonly en: "An amount with another part in the message, not the total.";
+    };
+    readonly 'amount-unlabelled': {
+        readonly ar: "لا شيء في الرسالة يقول إنه إجمالي الطلب.";
+        readonly en: "Nothing in the message says it is the total of the order.";
+    };
+    readonly 'relative-day': {
+        readonly ar: "محسوب من اليوم المعطى.";
+        readonly en: "Counted from the given day.";
+    };
+    readonly 'relative-to-header': {
+        readonly ar: "محسوب من تاريخ إرسال الرسالة، لا من اليوم.";
+        readonly en: "Counted from the day the message was sent, not from today.";
+    };
+    readonly weekday: {
+        readonly ar: "أقرب يوم بهذا الاسم.";
+        readonly en: "The nearest day with that name.";
+    };
+    readonly 'next-weekday': {
+        readonly ar: "«الجاي» قد تعني هذا الأسبوع أو الذي بعده.";
+        readonly en: "«الجاي» can mean this week or the one after.";
+    };
+    readonly 'year-assumed': {
+        readonly ar: "لم تُكتب السنة.";
+        readonly en: "No year was written.";
+    };
+    readonly 'day-month-order': {
+        readonly ar: "اليوم قبل الشهر هو المعتاد، والعكس ممكن.";
+        readonly en: "Day before month is usual; the other order is possible.";
+    };
+    readonly 'hijri-assumed': {
+        readonly ar: "السنة تبدو هجرية ولم يُكتب ذلك.";
+        readonly en: "The year looks Hijri, which was not written.";
+    };
+    readonly 'could-be-a-word': {
+        readonly ar: "الكلمة لها معنى آخر.";
+        readonly en: "The word has another meaning.";
+    };
+    readonly 'past-day': {
+        readonly ar: "يوم مضى.";
+        readonly en: "A day in the past.";
+    };
+    readonly 'known-name': {
+        readonly ar: "يبدأ باسم شائع.";
+        readonly en: "Starts with a common given name.";
+    };
+    readonly 'name-alone-on-line': {
+        readonly ar: "اسم شائع وحده في سطر.";
+        readonly en: "A common name alone on its line.";
+    };
+    readonly 'open-ended': {
+        readonly ar: "لا يظهر أين تنتهي العبارة.";
+        readonly en: "It is not clear where the phrase ends.";
+    };
+    readonly 'number-before-street': {
+        readonly ar: "رقم قبل كلمة «شارع».";
+        readonly en: "A number right before the word for street.";
+    };
+    readonly 'place-listed': {
+        readonly ar: "مطابق لاسم في القائمة المعطاة.";
+        readonly en: "Matches a name in the given list.";
+    };
+    readonly 'ruled-out': {
+        readonly ar: "الكلام حوله ينفيه أو يقول إنه عنوان قديم.";
+        readonly en: "The words around it exclude it, or say it is an old address.";
+    };
+    readonly 'other-address': {
+        readonly ar: "قد يكون عنوان المحل أو مكان شخص آخر.";
+        readonly en: "It may be the address of the shop, or where somebody else is.";
+    };
+    readonly 'street-or-place': {
+        readonly ar: "لا يظهر هل الكلمة الأخيرة من اسم الشارع أم اسم المكان.";
+        readonly en: "The last word may belong to the street or be the place.";
+    };
+    readonly 'place-no-context': {
+        readonly ar: "مطابق للقائمة ولا شيء حوله يقول إنه عنوان.";
+        readonly en: "Matches the list, but nothing around it says it is an address.";
+    };
+    readonly misspelled: {
+        readonly ar: "يختلف بحرف عن الاسم في القائمة.";
+        readonly en: "One letter away from the listed name.";
+    };
+    readonly 'item-and-quantity': {
+        readonly ar: "الصنف وكميته متجاوران.";
+        readonly en: "The item and its quantity stand together.";
+    };
+    readonly 'item-no-quantity': {
+        readonly ar: "ذُكر الصنف بلا كمية.";
+        readonly en: "The item is named without a quantity.";
+    };
+    readonly 'loose-link': {
+        readonly ar: "بين الكمية والصنف كلام آخر.";
+        readonly en: "Other words stand between the quantity and the item.";
+    };
+    readonly 'partial-name': {
+        readonly ar: "اسم ناقص يناسب صنفًا أو أكثر.";
+        readonly en: "A partial name that fits one entry or more.";
+    };
+    readonly 'size-or-quantity': {
+        readonly ar: "قد يكون حجم العبوة لا الكمية.";
+        readonly en: "It may be the size of the pack, not the quantity.";
+    };
+    readonly corrected: {
+        readonly ar: "صحّح الكاتب كلامه، وأُخذ الأخير.";
+        readonly en: "The writer corrected themself; the later value is used.";
+    };
+    readonly repeated: {
+        readonly ar: "ذُكر الصنف أكثر من مرة.";
+        readonly en: "The item is mentioned more than once.";
+    };
+    readonly 'beside-it': {
+        readonly ar: "جاء بعد «جنب» أو «قدام»، فقد يكون عنوان غيره.";
+        readonly en: "After «next to» or «opposite», so it may be a neighbour.";
+    };
+    readonly hedged: {
+        readonly ar: "قالها الكاتب وهو غير متأكد.";
+        readonly en: "The writer was not sure of it.";
+    };
+    readonly asked: {
+        readonly ar: "جاء في سؤال.";
+        readonly en: "It is in a question.";
+    };
+    readonly 'in-an-offer': {
+        readonly ar: "من نص إعلان أو عرض، لا من طلب الكاتب.";
+        readonly en: "Part of an advert or an offer, not of what the writer orders.";
+    };
+    readonly 'earlier-order': {
+        readonly ar: "كلام عن طلب أو بيان قديم.";
+        readonly en: "About an earlier order, or something no longer true.";
+    };
+    readonly 'somebody-said': {
+        readonly ar: "كلام منقول عن شخص آخر.";
+        readonly en: "Somebody else’s words, repeated by the writer.";
+    };
+    readonly conditional: {
+        readonly ar: "معلّق على شرط.";
+        readonly en: "It hangs on a condition.";
+    };
+    readonly forwarded: {
+        readonly ar: "من رسالة أُعيد توجيهها.";
+        readonly en: "From a forwarded message.";
+    };
+    readonly 'stance-unknown': {
+        readonly ar: "لا يظهر أن الجملة طلب.";
+        readonly en: "It is not clear that the sentence is an order.";
+    };
+    readonly 'with-delivery': {
+        readonly ar: "مبلغان قبل التوصيل وبعده، والأخير هو المستحق.";
+        readonly en: "One figure without delivery and one with it; the later is what is owed.";
+    };
+    readonly 'for-each': {
+        readonly ar: "كمية لكل فرد أو لكل نوع، ولم تُضرب في عددهم.";
+        readonly en: "An amount for each person or kind. It was not multiplied.";
+    };
+    readonly 'like-another': {
+        readonly ar: "يصف ما أخذه شخص آخر أو طلب آخر.";
+        readonly en: "Describes what somebody else had, or another order.";
+    };
+    readonly announced: {
+        readonly ar: "قال الكاتب إنه سيرسل الطلب أو يؤكده لاحقًا.";
+        readonly en: "The writer says the order will be sent or confirmed later.";
+    };
+    readonly distributed: {
+        readonly ar: "كمية واحدة قيلت لأصناف عدة.";
+        readonly en: "One quantity said for several items.";
+    };
+    readonly reported: {
+        readonly ar: "كلام عن طلب سابق.";
+        readonly en: "About an earlier order.";
+    };
+    readonly 'short-code': {
+        readonly ar: "رقم من خانة أو خانتين قد يكون ترتيبًا لا رمزًا.";
+        readonly en: "One or two digits may be a position, not a code.";
+    };
+    readonly 'code-shape': {
+        readonly ar: "شكله شكل رمز طلب ولا عنوان قبله.";
+        readonly en: "Shaped like an order code, with no label before it.";
+    };
+}
+
+[interface] Rational
+interface Rational {
+    readonly num: string;
+    readonly den: string;
+}
+
+[interface] TextFinding
+interface TextFinding {
+    code: TextFindingCode;
+    start: number;
+    end: number;
+    subject: string;
+    message: BilingualText;
+    fix: BilingualText;
+}
+
+[type] TextFindingCode
+type TextFindingCode = 'bidi-override' | 'bidi-unclosed' | 'bidi-orphan' | 'bidi-depth' | 'mixed-digits' | 'invisible-suspicious';
+
+[type] UnitId
+type UnitId = 'kg' | 'g' | 'ton' | 'l' | 'ml' | 'm' | 'cm' | 'dozen' | 'piece' | 'box' | 'carton' | 'bag' | 'pack' | 'bottle' | 'plate' | 'tray';
+
+====================================================================================================
+@hayzo/arabic/identity   [experimental]   38 exports
+====================================================================================================
+
+[interface] AppliedLimit
+interface AppliedLimit {
+    id: string;
+    max: IdentityVerdict;
+    why: {
+        ar: string;
+        en: string;
+    };
+}
+
+[interface] DuplicateGroup
+interface DuplicateGroup {
+    members: number[];
+    links: DuplicateLink[];
+    weakest: 'same' | 'likely';
+}
+
+[interface] DuplicateLink
+interface DuplicateLink extends IdentityComparison {
+    a: number;
+    b: number;
+}
+
+[interface] DuplicateReport
+interface DuplicateReport {
+    groups: DuplicateGroup[];
+    separated: SeparatedLink[];
+    stats: {
+        records: number;
+        compared: number;
+        sharedValues: number;
+        narrowedBlocks: number;
+        skippedRecords: number;
+    };
+}
+
+[type] EvidenceStrength
+type EvidenceStrength = 'decisive' | 'strong' | 'moderate' | 'weak' | 'none';
+
+[const] FIELD_POINTS
+const FIELD_POINTS: {
+    readonly 'national-id-same': 100;
+    readonly 'national-id-near': -50;
+    readonly 'national-id-conflict': -70;
+    readonly 'phone-same': 60;
+    readonly 'phone-same-fixed': 35;
+    readonly 'phone-same-unverified': 40;
+    readonly 'phone-shared-number': 5;
+    readonly 'phone-different': -10;
+    readonly 'email-same': 60;
+    readonly 'email-role': 5;
+    readonly 'email-different': -4;
+    readonly 'code-same': 40;
+    readonly 'code-person-same': 60;
+    readonly 'code-person-conflict': -70;
+    readonly 'address-same': 12;
+    readonly 'address-similar': 6;
+    readonly 'gender-title-conflict': -30;
+}
+
+[interface] FindDuplicatesOptions
+interface FindDuplicatesOptions extends IdentityOptions {
+    minimum?: 'same' | 'likely';
+    sharedByNames?: number;
+    maxBlock?: number;
+}
+
+[interface] FindSimilarOptions
+interface FindSimilarOptions {
+    limit?: number;
+    typing?: boolean;
+    except?: number;
+}
+
+[interface] IdentityComparison
+interface IdentityComparison {
+    verdict: IdentityVerdict;
+    score: number;
+    evidence: IdentityEvidence[];
+    limits: AppliedLimit[];
+}
+
+[interface] IdentityEvidence
+interface IdentityEvidence {
+    field: IdentityField;
+    code: string;
+    effect: 'supports' | 'against' | 'neutral';
+    strength: EvidenceStrength;
+    points: number;
+    a: string | null;
+    b: string | null;
+    message: {
+        ar: string;
+        en: string;
+    };
+}
+
+[type] IdentityField
+type IdentityField = 'name' | 'phone' | 'email' | 'nationalId' | 'address' | 'code';
+
+[type] IdentityFlag
+type IdentityFlag = 'id-conflict' | 'id-incomparable' | 'no-identifier' | 'common-name' | 'name-missing' | 'first-different' | 'part-conflict' | 'swapped' | 'father-and-child' | 'missing-father' | 'given-only' | 'incomparable-tail' | 'first-only' | 'ambiguous-spelling' | 'article-first' | 'shortened' | 'close-first' | 'close-part' | 'initial' | 'nickname' | 'yaa-or-alef' | 'title-as-name' | 'kunya' | 'relative' | 'business' | 'gender-conflict' | 'typing';
+
+[interface] IdentityIndex
+interface IdentityIndex<T extends IdentityRecord = IdentityRecord> {
+    readonly size: number;
+}
+
+[interface] IdentityOptions
+interface IdentityOptions {
+    regions?: readonly PhoneRegion[];
+    codeMeans?: 'record' | 'person';
+    sharedPhones?: readonly string[];
+}
+
+[interface] IdentityRecord
+interface IdentityRecord {
+    name: string;
+    phones?: string | readonly string[] | null;
+    email?: string | null;
+    nationalId?: string | null;
+    address?: string | null;
+    code?: string | null;
+}
+
+[type] IdentityVerdict
+type IdentityVerdict = 'same' | 'likely' | 'unsure' | 'different';
+
+[interface] LatinLattice
+interface LatinLattice {
+    latin: string;
+    edges: readonly LatticeEdge[];
+}
+
+[interface] LatinReading
+interface LatinReading {
+    arabic: string;
+    cost: number;
+}
+
+[interface] LatticeEdge
+interface LatticeEdge {
+    from: number;
+    to: number;
+    latin: string;
+    readings: readonly LatinReading[];
+}
+
+[interface] MergeField
+interface MergeField {
+    field: string;
+    status: MergeStatus;
+    proposed: unknown;
+    values: MergeValue[];
+    reason: {
+        ar: string;
+        en: string;
+    };
+}
+
+[type] MergeStatus
+type MergeStatus = 'same' | 'fill' | 'combine' | 'decide' | 'empty';
+
+[interface] MergeSuggestion
+interface MergeSuggestion extends IdentityComparison {
+    advice: 'review' | 'caution' | 'keep-apart';
+    fields: MergeField[];
+    decide: string[];
+}
+
+[interface] MergeValue
+interface MergeValue {
+    value: unknown;
+    from: 'a' | 'b' | 'both';
+}
+
+[const] NAME_RELATION_POINTS
+const NAME_RELATION_POINTS: {
+    readonly full: 30;
+    readonly 'missing-later': 28;
+    readonly 'family-first': 26;
+    readonly 'missing-father': 8;
+    readonly partial: 4;
+    readonly 'given-only': 4;
+    readonly 'first-only': -10;
+    readonly 'part-conflict': -60;
+    readonly swapped: -70;
+    readonly 'father-and-child': -80;
+    readonly different: -80;
+    readonly unknown: 0;
+}
+
+[type] NameRelation
+type NameRelation = keyof typeof NAME_RELATION_POINTS;
+
+[const] PART_FACTOR
+const PART_FACTOR: {
+    readonly exact: 1;
+    readonly variant: 0.95;
+    readonly transliteration: 0.85;
+    readonly ambiguous: 0.5;
+    readonly article: 0.5;
+    readonly shortened: 0.5;
+    readonly initial: 0.2;
+    readonly close: 0;
+    readonly nickname: 0;
+    readonly distinct: 0;
+}
+
+[const] PART_POINTS
+const PART_POINTS: Readonly<Record<1 | 2 | 3 | 'unknown', number>>
+
+[interface] SeparatedLink
+interface SeparatedLink extends DuplicateLink {
+    because: {
+        a: number;
+        b: number;
+        verdict: IdentityVerdict;
+    };
+}
+
+[interface] SimilarRecord
+interface SimilarRecord<T> extends IdentityComparison {
+    record: T;
+    index: number;
+}
+
+[const] THRESHOLDS
+const THRESHOLDS: Readonly<Record<'same' | 'likely' | 'unsure', number>>
+
+[const] VERDICT_LIMITS
+const VERDICT_LIMITS: readonly VerdictLimit[]
+
+[interface] VerdictLimit
+interface VerdictLimit {
+    id: string;
+    when: IdentityFlag;
+    max: IdentityVerdict;
+    unless?: 'national-id' | 'two-identifiers';
+    why: {
+        ar: string;
+        en: string;
+    };
+}
+
+[function] compareIdentity
+function compareIdentity(a: IdentityRecord, b: IdentityRecord, options?: IdentityOptions): IdentityComparison;
+
+[function] createIdentityIndex
+function createIdentityIndex<T extends IdentityRecord>(records: readonly T[], options?: IdentityOptions): IdentityIndex<T>;
+
+[function] findDuplicates
+function findDuplicates(records: readonly IdentityRecord[], options?: FindDuplicatesOptions): DuplicateReport;
+
+[function] findSimilar
+function findSimilar<T extends IdentityRecord>(query: IdentityRecord, index: IdentityIndex<T>, options?: FindSimilarOptions): Array<SimilarRecord<T>>;
+
+[function] latinLattice
+function latinLattice(word: string): LatinLattice;
+
+[function] suggestMerge
+function suggestMerge<T extends IdentityRecord>(a: T, b: T, options?: IdentityOptions): MergeSuggestion;
+
+-- mentioned above, not exported --
+
+[type] PhoneRegion
+type PhoneRegion = 'EG' | 'SA';
+
+====================================================================================================
+@hayzo/arabic/quantity   [experimental]   24 exports
+====================================================================================================
+
+[type] AmbiguityReason
+type AmbiguityReason = 'comma' | 'thousand-and-half' | 'fraction-or-number' | 'alternatives' | 'missing-and' | 'descending-range' | 'spaced-digits';
+
+[interface] BilingualText
+interface BilingualText {
+    ar: string;
+    en: string;
+}
+
+[interface] ParseQuantityOptions
+interface ParseQuantityOptions {
+    units?: readonly UnitDefinition[];
+}
+
+[interface] Quantity
+interface Quantity {
+    readonly value: Rational;
+    readonly decimal: string | null;
+    readonly unit: UnitId | (string & {}) | null;
+    readonly implied: boolean;
+}
+
+[interface] QuantityApproximation
+interface QuantityApproximation {
+    marker: string;
+    about: QuantityReading | null;
+    unit: string | null;
+}
+
+[type] QuantityErrorCode
+type QuantityErrorCode = 'no-quantity' | 'unexpected-text' | 'negative' | 'invalid-number';
+
+[interface] QuantityFinding
+interface QuantityFinding {
+    status: 'valid' | 'range' | 'approximate' | 'ambiguous';
+    quantity: Quantity | null;
+    range: {
+        from: Quantity;
+        to: Quantity;
+    } | null;
+    approximate: QuantityApproximation | null;
+    candidates: QuantityReading[];
+    ambiguity: {
+        code: AmbiguityReason;
+        message: BilingualText;
+    } | null;
+}
+
+[interface] QuantityMatch
+interface QuantityMatch extends QuantityFinding {
+    start: number;
+    end: number;
+    text: string;
+}
+
+[type] QuantityReading
+type QuantityReading = {
+    readonly kind: 'exact';
+    readonly quantity: Quantity;
+} | {
+    readonly kind: 'range';
+    readonly from: Quantity;
+    readonly to: Quantity;
+};
+
+[interface] QuantityResult
+interface QuantityResult extends Omit<QuantityFinding, 'status'> {
+    status: QuantityStatus;
+    input: string;
+    error: {
+        code: QuantityErrorCode;
+        start: number;
+        end: number;
+        message: BilingualText;
+        fix: BilingualText;
+    } | null;
+}
+
+[type] QuantityStatus
+type QuantityStatus = 'empty' | 'valid' | 'range' | 'approximate' | 'ambiguous' | 'invalid';
+
+[interface] Rational
+interface Rational {
+    readonly num: string;
+    readonly den: string;
+}
+
+[interface] ToSpeechOptions
+interface ToSpeechOptions {
+    dialect?: 'standard' | 'egyptian';
+    numerals?: DisplayNumerals;
+    units?: readonly UnitDefinition[];
+}
+
+[const] UNITS
+const UNITS: readonly UnitDefinition[]
+
+[interface] UnitDefinition
+interface UnitDefinition {
+    id: string;
+    dimension: string;
+    factor: number;
+    forms: readonly string[];
+    dual?: readonly string[];
+    plural?: readonly string[];
+    short?: readonly string[];
+    noun?: {
+        standard: UnitNoun;
+        egyptian: UnitNoun;
+    };
+}
+
+[type] UnitId
+type UnitId = 'kg' | 'g' | 'ton' | 'l' | 'ml' | 'm' | 'cm' | 'dozen' | 'piece' | 'box' | 'carton' | 'bag' | 'pack' | 'bottle' | 'plate' | 'tray';
+
+[interface] UnitNoun
+interface UnitNoun {
+    gender: 'masculine' | 'feminine';
+    singular: string;
+    dual: string;
+    plural: string;
+    accusative: string;
+}
+
+[function] compareRational
+function compareRational(a: Rational, b: Rational): -1 | 0 | 1;
+
+[function] convertValue
+function convertValue(value: Rational, from: string, to: string, units?: readonly UnitDefinition[]): Rational | null;
+
+[function] findQuantities
+function findQuantities(text: string, options?: ParseQuantityOptions): QuantityMatch[];
+
+[function] parseQuantity
+function parseQuantity(input: string | null | undefined, options?: ParseQuantityOptions): QuantityResult;
+
+[function] rational
+function rational(num: bigint | number | string, den?: bigint | number | string): Rational;
+
+[function] rationalToDecimal
+function rationalToDecimal(value: Rational): string | null;
+
+[function] toSpeech
+function toSpeech(quantity: Pick<Quantity, 'value' | 'unit'>, options?: ToSpeechOptions): string;
+
+-- mentioned above, not exported --
+
+[type] DisplayNumerals
+type DisplayNumerals = 'latn' | 'arab';

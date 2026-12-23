@@ -1,6 +1,7 @@
 /** The public home of hayzoUI: the default route of the workbench app. See ./README.md for how each part grows. */
 import { lazy, Suspense, useEffect, useState } from 'react'
 import './site.css'
+import './motion.css'
 import { SiteProvider, useSite } from './prefs'
 import { mountsAll, REPO_URL, sitePage } from './routes'
 import { SECTIONS, type SectionId, type SiteSection } from './sections/registry'
@@ -19,11 +20,11 @@ function LazySection({ section, mount }: { section: SiteSection; mount: boolean 
   const Body = section.component
   return (
     <section ref={ref} id={section.id} className="hzs-section" aria-labelledby={section.id + '-title'} tabIndex={-1}>
-      <header className="hzs-section__head">
+      <header className="hzs-open" data-ground={section.ground} data-long={section.title.ar.length > 12 || undefined}>
         <h2 id={section.id + '-title'}><T text={section.title} /></h2>
         <p><T text={section.intro} /></p>
       </header>
-      <div style={near ? undefined : { minBlockSize: section.reserve }}>
+      <div className="hzs-section__body" style={near ? undefined : { minBlockSize: section.reserve }}>
         {near ? (
           <DemoBoundary name={'site/' + section.id}>
             <Suspense fallback={<div style={{ minBlockSize: section.reserve }}><Loading /></div>}><Body /></Suspense>
@@ -86,8 +87,8 @@ function Page({ route }: { route: readonly string[] }) {
 
 function Footer() {
   return (
-    <footer className="hzs-footer">
-      <Logo form="bilingual" />
+    <footer className="hzs-footer" data-ground="dusk">
+      <Logo form="bilingual" ground="dark" />
       <p><T text={{ ar: 'مفتوح المصدر برخصة MIT. الاسم والشعار لهما شروط استخدام مستقلة. لا شيء هنا مشورة قانونية أو ضريبية.', en: 'Open source under the MIT licence. The name and logo have their own terms. Nothing here is legal or tax advice.' }} /></p>
       <ul>
         <li><a href="#/progress"><T text={{ ar: 'المختبر', en: 'Workbench' }} /></a></li>

@@ -92,11 +92,10 @@ describe('reviewer: the comma together with dots', () => {
     expect(code('1.250.000,50', { allowNegative: false })).toBe('ambiguous-comma')
   })
 
-  test('NUM-43 «٫» next to a comma does not settle the comma silently: still an error, one reading offered', () => {
+  test('NUM-43 a decimal mark after the comma settles it as grouping; «٬» before a comma does not settle it as decimal', () => {
     const r = parseNumber(`1,250${ARABIC_DECIMAL}50`)
-    expect(r.error?.code).toBe('ambiguous-comma')
-    expect(r.value).toBeNull()
-    expect(r.suggestions.map((s) => [s.kind, s.canonical])).toEqual([['comma-as-grouping', '1250.50']])
+    expect(r.canonical).toBe('1250.50')
+    expect(r.suggestions).toEqual([])
     // «٬» with a comma: the comma can only be the decimal, and it is still asked, not assumed.
     const g = parseNumber(`1${ARABIC_THOUSANDS}250${ARABIC_COMMA}5`)
     expect(g.error).toEqual({ code: 'ambiguous-comma', char: ARABIC_COMMA })

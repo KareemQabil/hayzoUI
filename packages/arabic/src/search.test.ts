@@ -7,6 +7,7 @@ import {
   createArabicCollator,
   createSearchIndex,
   DEFAULT_SEARCH,
+  HAMZA_SEARCH,
   DUPLICATE_CHECK,
   LENIENT_SEARCH,
   matchAll,
@@ -33,7 +34,11 @@ function mulberry32(seed: number): () => number {
   }
 }
 
-/** arabic.search.v1 `normalizeForSearch` as it was before this change, copied verbatim: the naive model. */
+/**
+ * arabic.search.v1 `normalizeForSearch` as it was before this change, copied verbatim: the naive model.
+ * Since the blind-spot correction H3 the module differs from it in one rule, which `withHamzaSeat` applies to the
+ * input of the model: «ئ» before «و» reads as «ؤ» at the levels that fold hamza (FIX-04).
+ */
 function v1Normalize(input: string, opts: SearchOptions): { text: string; map: number[] } {
   const DIACRITICS = /[\u064b-\u065f\u0670\u0640]/
   let text = ''
@@ -68,6 +73,8 @@ function v1Normalize(input: string, opts: SearchOptions): { text: string; map: n
   }
   return { text, map }
 }
+
+const withHamzaSeat = (input: string, opts: SearchOptions): string => (opts.hamza ? input.replace(/ئ(?=[\u064b-\u065f\u0670\u0640]*و)/gu, 'ؤ') : input)
 
 const V1_LEVELS: Record<string, SearchOptions> = {
   strict: { hamza: false, alefMaqsura: false, taaMarbuta: false, ignoreSpaces: false },
@@ -111,12 +118,12 @@ describe('smallest usage', () => {
   })
 })
 
-describe('arabic.search.v1 is unchanged', () => {
+describe('arabic.search.v1 is kept', () => {
   test('SRX-02 corpus search-pairs (needs-review): 40 pairs give the recorded verdict at strict, default and duplicate-check', () => {
     expect(SEARCH_PAIRS).toHaveLength(40)
     for (const [id, query, target, strict, def, duplicate] of SEARCH_PAIRS) {
       expect(matchText(query, target, STRICT_SEARCH).match, `${id} strict`).toBe(strict)
-      expect(matchText(query, target, DEFAULT_SEARCH).match, `${id} default`).toBe(def)
+      expect(matchText(query, target, HAMZA_SEARCH).match, `${id} default`).toBe(def)
       expect(matchText(query, target, DUPLICATE_CHECK).match, `${id} duplicateCheck`).toBe(duplicate)
     }
   })
@@ -125,7 +132,7 @@ describe('arabic.search.v1 is unchanged', () => {
     expect(SEARCH_HARVESTED).toHaveLength(7)
     for (const c of SEARCH_HARVESTED) {
       if (c.operation === 'matchText') {
-        const r = matchText(c.query, c.target, c.tolerance === 'strict' ? STRICT_SEARCH : DEFAULT_SEARCH)
+        const r = matchText(c.query, c.target, c.tolerance === 'strict' ? STRICT_SEARCH : HAMZA_SEARCH)
         expect(r.match, c.id).toBe(c.match)
         if (c.ranges) expect(r.ranges, c.id).toEqual(c.ranges)
       } else if (c.operation === 'matchDigits') {
@@ -140,22 +147,22 @@ describe('arabic.search.v1 is unchanged', () => {
     expect(NAMES).toHaveLength(102)
     for (const c of NAMES) {
       expect(normalizeForSearch(c.text, STRICT_SEARCH).text.trim(), `${c.id} strict`).toBe(c.strict)
-      expect(normalizeForSearch(c.text, DEFAULT_SEARCH).text.trim(), `${c.id} default`).toBe(c.default)
+      expect(normalizeForSearch(c.text, HAMZA_SEARCH).text.trim(), `${c.id} default`).toBe(c.default)
       expect(normalizeForSearch(c.text, DUPLICATE_CHECK).text.trim(), `${c.id} duplicateCheck`).toBe(c.duplicateCheck)
     }
     for (const [group, [members, duplicateKeys, defaultKeys]] of Object.entries(NAME_GROUPS)) {
       const cases = members.map((id) => NAMES.find((c) => c.id === id)!)
       expect(new Set(cases.map((c) => normalizeForSearch(c.text, DUPLICATE_CHECK).text.trim())).size, group).toBe(duplicateKeys)
-      expect(new Set(cases.map((c) => normalizeForSearch(c.text, DEFAULT_SEARCH).text.trim())).size, group).toBe(defaultKeys)
+      expect(new Set(cases.map((c) => normalizeForSearch(c.text, HAMZA_SEARCH).text.trim())).size, group).toBe(defaultKeys)
     }
   })
 
-  test('SRX-05 property (seed 20261223, 2000 strings): at the three v1 levels the text equals the v1 implementation, and the map differs only by one entry per astral character', () => {
+  test('SRX-05 property (seed 20261223, 2000 strings): at the three v1 levels the text equals the v1 implementation with «ئو» read as «ؤو», and the map differs only by one entry per astral character', () => {
     const rand = mulberry32(20261223)
     for (let n = 0; n < 2000; n++) {
       const input = randomString(rand, V1_ALPHABET, 24)
       for (const [level, opts] of Object.entries(V1_LEVELS)) {
-        const model = v1Normalize(input, opts)
+        const model = v1Normalize(withHamzaSeat(input, opts), opts)
         const got = normalizeForSearch(input, opts)
         expect(got.text, `${level} ${JSON.stringify(input)}`).toBe(model.text)
         expect(got.map).toHaveLength(got.text.length)
@@ -171,9 +178,9 @@ describe('arabic.search.v1 is unchanged', () => {
     }
   })
 
-  test('SRX-06 DEFAULT_SEARCH and STRICT_SEARCH are the v1 objects; DUPLICATE_CHECK gains only ignoreBidiControls', () => {
+  test('SRX-06 HAMZA_SEARCH and STRICT_SEARCH are the v1 objects; DUPLICATE_CHECK gains only ignoreBidiControls', () => {
     expect(STRICT_SEARCH).toEqual({ hamza: false, alefMaqsura: false, taaMarbuta: false, ignoreSpaces: false })
-    expect(DEFAULT_SEARCH).toEqual({ hamza: true, alefMaqsura: false, taaMarbuta: false, ignoreSpaces: false })
+    expect(HAMZA_SEARCH).toEqual({ hamza: true, alefMaqsura: false, taaMarbuta: false, ignoreSpaces: false })
     expect(DUPLICATE_CHECK).toEqual({ hamza: true, alefMaqsura: true, taaMarbuta: true, ignoreSpaces: true, ignoreBidiControls: true })
   })
 })
@@ -187,10 +194,10 @@ describe('the two corrections', () => {
       expect(similarNames(`اح${control}مد`, records, (r) => r), control.codePointAt(0)!.toString(16)).toEqual(['أحمد'])
     }
     // The corpus keeps the mark in the strict and default keys, and so do the v1 levels: only duplicate-check drops it.
-    expect(normalizeForSearch('أحمد\u200f', DEFAULT_SEARCH).text).toBe('احمد\u200f')
+    expect(normalizeForSearch('أحمد\u200f', HAMZA_SEARCH).text).toBe('احمد\u200f')
     expect(normalizeForSearch('أحمد\u200f', STRICT_SEARCH).text).toBe('أحمد\u200f')
     // Another level can be asked for; the stored names are returned untouched.
-    expect(similarNames('أحمد\u200f', records, (r) => r, DEFAULT_SEARCH)).toEqual([])
+    expect(similarNames('أحمد\u200f', records, (r) => r, HAMZA_SEARCH)).toEqual([])
   })
 
   test('SRX-08 the index map has one entry per UTF-16 unit, so a highlight after an emoji lands on the right letters', () => {
@@ -235,7 +242,9 @@ describe('matchAll', () => {
         const q = normalizeForSearch(query, opts).text.trim()
         const got = matchAll(query, target, opts)
         if (!q) {
-          expect(got).toEqual({ match: true, ranges: [] })
+          // Nothing but tatweel is a query for tatweel (FIX-07); anything else that folds to nothing is empty.
+          if (query.includes('\u0640')) expect(got.match, JSON.stringify([query, target])).toBe(target.includes('\u0640'))
+          else expect(got).toEqual({ match: true, ranges: [] })
           continue
         }
         const text = normalizeForSearch(target, opts).text
@@ -257,7 +266,7 @@ describe('matchAll', () => {
   })
 
   test('SRX-12 a range never ends between a letter and its marks, also for marks the normalisation does not remove', () => {
-    // U+06E1 (Quranic small high dotless head of khah) is kept by the fold; U+064E is removed by it.
+    // U+06E1 (Quranic small high dotless head of khah) is dropped by the fold, like every other Arabic mark (FIX-03).
     const target = 'قُل\u06e1 هُوَ'
     const r = matchAll('هو', target, DEFAULT_SEARCH)
     expect(r.ranges.map(([s, e]) => target.slice(s, e))).toEqual(['هُوَ'])
@@ -361,6 +370,8 @@ describe('the additive folds', () => {
 
   test('SRX-20 property (seed 314, 3000 pairs): tolerance only adds matches — strict ⇒ default ⇒ lenient, and default ⇒ duplicate-check', () => {
     const rand = mulberry32(314)
+    // «د ا» cut out of «عبد الله» is the one thing `joinAbd` loses: it is not where a person starts typing (FIX-73).
+    const NO_JOIN: SearchOptions = { ...DEFAULT_SEARCH, joinAbd: false }
     let strictHits = 0
     for (let n = 0; n < 3000; n++) {
       const target = randomString(rand, ALPHABET, 14)
@@ -372,8 +383,8 @@ describe('the additive folds', () => {
         query = units.slice(from, from + 1 + Math.floor(rand() * 3)).join('')
       }
       const strict = matchText(query, target, STRICT_SEARCH).match
-      const def = matchText(query, target, DEFAULT_SEARCH).match
-      const lenient = matchText(query, target, LENIENT_SEARCH).match
+      const def = matchText(query, target, HAMZA_SEARCH).match
+      const lenient = matchText(query, target, NO_JOIN).match
       const duplicate = matchText(query, target, DUPLICATE_CHECK).match
       const where = `${JSON.stringify(query)} in ${JSON.stringify(target)}`
       if (strict) {
@@ -552,5 +563,151 @@ describe('collation', () => {
     expect(odd.engine).toBe('fallback')
     expect(['ب', 'ا'].sort(odd.compare)).toEqual(['ا', 'ب'])
     expect(createArabicCollator({ numeric: false }).compare('ملف 9', 'ملف 10')).toBeGreaterThan(0)
+  })
+})
+
+// Defects found by running the blind-spot catalogue (docs/arabic/BLIND_SPOTS.md, section (c)) against this module.
+describe('blind-spot regressions', () => {
+  const key = (text: string, opts: SearchOptions) => normalizeForSearch(text, opts).text
+  /** The matching key with the hamza left alone. */
+  const CLEAN: SearchOptions = { ...LENIENT_SEARCH, hamza: false, alefMaqsura: false, taaMarbuta: false }
+
+  test('FIX-01 E2: a hamza above typed on ى or on Farsi yeh is «ئ» in the matching key, with harakat in between too, and the stored spelling matches «فائز» both ways', () => {
+    for (const spelling of ['فاى\u0654ز', 'فای\u0654ز', 'فاي\u0654ز', 'فاى\u0650\u0654ز']) {
+      expect(key(spelling, CLEAN), JSON.stringify(spelling)).toBe('فائز')
+      expect(matchAll('فائز', spelling).match).toBe(true)
+      expect(matchAll(spelling, 'فائز').match).toBe(true)
+    }
+    // The bare letters are still themselves.
+    expect(key('على', CLEAN)).toBe('على')
+    // A query typed without the mark finds the stored text, as it did before the repair.
+    expect(matchText('فاىز', 'فاى\u0654ز', LENIENT_SEARCH).match).toBe(true)
+  })
+
+  test('FIX-02 E5: ک ی ہ ە ۂ fold to ك ي ه ه ه in lenient search and stay as written in the v1 levels', () => {
+    expect(['کریم', 'علی', 'مہا', 'فاطمە', 'فاطمہ\u0654'].map((s) => key(s, CLEAN))).toEqual(['كريم', 'علي', 'مها', 'فاطمه', 'فاطمه'])
+    expect(matchAll('كريم', 'کریم').match).toBe(true)
+    expect(matchAll('علی', 'علي').match).toBe(true)
+    expect(key('فاطمە', HAMZA_SEARCH)).toBe('فاطمە')
+  })
+
+  test('FIX-03 T3: Quranic marks — small high signs, U+0615, U+06E1 as sukun, open tanween U+08F0, the small waw and yeh after a letter — never block a match, at any level', () => {
+    expect(['لۡحَمۡد', 'قا\u0615ل', 'كتاب\u08f0', 'لَهُۥ مَا'].map((s) => key(s, STRICT_SEARCH))).toEqual(['لحمد', 'قال', 'كتاب', 'له ما'])
+    for (const opts of [STRICT_SEARCH, DEFAULT_SEARCH, LENIENT_SEARCH, DUPLICATE_CHECK]) {
+      expect(matchText('لحمد', 'ٱلۡحَمۡدُ لِلَّهِ', opts).match).toBe(true)
+      expect(matchText('لۡحَمۡد', 'الحمد', opts).match).toBe(true)
+    }
+    // The highlight takes the mark of its last letter.
+    const target = 'قُلۡ هُوَ'
+    expect(matchText('قل', target, DEFAULT_SEARCH).ranges).toEqual([[0, 4]])
+    // Every nonspacing mark of the Arabic blocks is covered, and no letter or digit is dropped with them.
+    for (let cp = 0x0600; cp <= 0x08ff; cp++) {
+      const ch = String.fromCodePoint(cp)
+      if (!/\p{Script=Arabic}|\p{Script=Inherited}/u.test(ch) || (cp > 0x06ff && cp < 0x0890)) continue
+      const kept = key(`ب${ch}ت`, STRICT_SEARCH)
+      if (/\p{Mn}/u.test(ch)) expect(kept, cp.toString(16)).toBe('بت')
+      else if (/[\p{Lo}\p{Nd}]/u.test(ch)) expect(kept.length, cp.toString(16)).toBe(3)
+    }
+  })
+
+  test('FIX-04 H3: مسؤول finds مسئول and شؤون finds شئون, both ways, at every level that folds hamza; the seat spellings with و and ي still match', () => {
+    const pairs = [['مسؤول', 'مسئول'], ['شؤون', 'شئون'], ['مَسْؤُول', 'مَسْئُول'], ['رؤوف', 'رئوف']] as const
+    for (const opts of [DEFAULT_SEARCH, LENIENT_SEARCH, DUPLICATE_CHECK]) {
+      for (const [a, b] of pairs) {
+        expect(key(a, opts), `${a} ${b}`).toBe(key(b, opts))
+        expect(matchText(a, `قسم ${b} الطلاب`, opts).match, `${a} in ${b}`).toBe(true)
+        expect(matchText(b, `قسم ${a} الطلاب`, opts).match, `${b} in ${a}`).toBe(true)
+      }
+      expect(key('فائز', opts)).toBe(key('فايز', opts))
+      expect(key('مسؤول', opts)).toBe(key('مسوول', opts))
+    }
+    expect(key('مسؤول', STRICT_SEARCH)).not.toBe(key('مسئول', STRICT_SEARCH))
+    expect(createSearchIndex(['الطلاب', 'شئون الطلاب']).search('شؤون').map((h) => [h.item, h.kind, h.ranges])).toEqual([['شئون الطلاب', 'prefix', [[0, 4]]]])
+    expect(rankMatch('مسؤول', 'مسئول').kind).toBe('exact')
+    // Only this pair of spellings: words that differ in their letters stay apart, and so does a word boundary.
+    for (const [a, b] of [['سماء', 'سمك'], ['بئر', 'بؤر'], ['لئيم', 'لؤيم'], ['سئل', 'سؤل']] as const) expect(key(a, DEFAULT_SEARCH), `${a} ${b}`).not.toBe(key(b, DEFAULT_SEARCH))
+    expect(key('هانئ وليد', DEFAULT_SEARCH)).toBe('هاني وليد')
+    expect(key('هانئ وليد', DUPLICATE_CHECK)).toBe('هانيوليد')
+  })
+
+  test('FIX-05 H3: typing مسئول letter by letter finds it at every keystroke, and what v1 found (مسيول) is still found, by every entry point', () => {
+    const target = 'رقم المسئول'
+    const index = createSearchIndex([target])
+    for (const query of ['م', 'مس', 'مسئ', 'مسئو', 'مسئول', 'مسيول', 'مسوول', 'مسؤول', 'المسئ']) {
+      expect(matchText(query, target, DEFAULT_SEARCH).match, query).toBe(true)
+      expect(matchAll(query, target).match, query).toBe(true)
+      expect(matchTokens(`${query} رقم`, target).match, query).toBe(true)
+      expect(rankMatch(query, target).kind, query).toBe('word-start')
+      const [start, end] = index.search(query)[0]?.ranges[0] as [number, number]
+      expect(end - start, query).toBe(query.length)
+    }
+  })
+
+  test('FIX-06 property (seed 20261224, 3000 pairs over و ؤ ئ ي ء and letters): whatever arabic.search.v1 matched is still matched, by matchText and by the index', () => {
+    const rand = mulberry32(20261224)
+    const alphabet = [...'وؤئيمسل', 'ئو', 'ؤو', 'ء', ' ', '\u064f', '\u0640']
+    let v1Hits = 0
+    let more = 0
+    for (let n = 0; n < 3000; n++) {
+      const target = randomString(rand, alphabet, 10)
+      const query = randomString(rand, alphabet, 3)
+      for (const opts of [DEFAULT_SEARCH, DUPLICATE_CHECK]) {
+        const q = v1Normalize(query, opts).text.trim()
+        if (!q) continue
+        const v1 = v1Normalize(target, opts).text.includes(q)
+        const now = matchText(query, target, opts).match
+        if (v1) {
+          v1Hits++
+          expect(now, `${query} in ${target}`).toBe(true)
+          expect(createSearchIndex([target], undefined, { search: opts }).search(query).length, `${query} in ${target}`).toBe(1)
+        } else if (now) more++
+      }
+    }
+    expect(v1Hits).toBeGreaterThan(500)
+    expect(more).toBeGreaterThan(10)
+  })
+
+  test('FIX-07 a query of only «ء» or only tatweel is a query for that character: it finds the texts that contain it and nothing else', () => {
+    const names = ['علاء', 'علا', 'محـمد', 'محمد', 'هناء سماء', 'Ahmed']
+    for (const opts of [DEFAULT_SEARCH, LENIENT_SEARCH, DUPLICATE_CHECK]) {
+      expect(names.filter((n) => matchText('ء', n, opts).match)).toEqual(['علاء', 'هناء سماء'])
+      expect(names.filter((n) => matchText('ـ', n, opts).match)).toEqual(['محـمد'])
+      expect(names.filter((n) => rankMatch('ء', n, opts).match)).toEqual(['علاء', 'هناء سماء'])
+    }
+    expect(names.filter((n) => matchText('ـ', n, STRICT_SEARCH).match)).toEqual(['محـمد'])
+    expect(matchAll('ء', 'هناء سماء').ranges).toEqual([[3, 4], [8, 9]])
+    expect(matchAll('ـ', 'محـــمد').ranges).toEqual([[2, 5]])
+    expect(matchTokens(' ء ', 'هناء سماء').ranges).toEqual([[3, 4], [8, 9]])
+    const index = createSearchIndex(names)
+    expect(index.search('ء').map((h) => h.item)).toEqual(['علاء', 'هناء سماء'])
+    expect(index.search('ــ').map((h) => h.item)).toEqual(['محـمد'])
+    expect(index.search('ﺀ').map((h) => h.item)).toEqual(['علاء', 'هناء سماء'])
+    // Next to letters both are still ignored, and an empty query still returns everything.
+    expect(matchText('شيء', 'شي', DEFAULT_SEARCH).match).toBe(true)
+    expect(index.search('محـمد')).toHaveLength(2)
+    expect(index.search('')).toHaveLength(6)
+  })
+
+  test('FIX-08 ZWNJ, RLM and Quranic marks inside the query or the text do not block a match, and the range covers the original characters', () => {
+    for (const [query, target] of [['محمد', 'مح\u200fمد'], ['مح\u200cمد', 'محمد'], ['عليرضا', 'علی\u200cرضا'], ['الحمد', 'ٱلۡحَمۡدُ']] as const) {
+      expect(matchAll(query, target).ranges, JSON.stringify([query, target])).toEqual([[0, target.length]])
+      expect(createSearchIndex([target]).search(query)).toHaveLength(1)
+    }
+  })
+
+  test('FIX-09 H4 and N4: similarNames does not warn about علاء for علا, هناء for هنا or آل سعود for السعود, and still warns for the spellings of one name', () => {
+    const similar = (name: string, records: string[]) => similarNames(name, records, (r) => r)
+    expect(similar('علاء', ['علا', 'علاء', 'عَلاء'])).toEqual(['علاء', 'عَلاء'])
+    expect(similar('هنا', ['هناء'])).toEqual([])
+    expect(similar('آل سعود', ['السعود', 'آل سعود', 'ال سعود', 'آلِ  سعود'])).toEqual(['آل سعود', 'ال سعود', 'آلِ  سعود'])
+    expect(similar('سالم الحمدان', ['سالم آل حمدان', 'سالم الحمدان'])).toEqual(['سالم الحمدان'])
+    expect(similar('مؤمن علي', ['مومن على'])).toEqual(['مومن على'])
+    expect(similar('عبد الرءوف', ['عبدالرءوف'])).toEqual(['عبدالرءوف'])
+    expect(similar('عبد الرؤوف', ['عبدالرئوف'])).toEqual(['عبدالرئوف'])
+  })
+
+  test('FIX-23 H3: a query with two readings highlights every spelling in the text, whichever comes first', () => {
+    expect(matchAll('مسئول', 'مسيول مسوول مسئول').ranges).toEqual([[0, 5], [6, 11], [12, 17]])
+    expect(matchText('مسئول', 'مسيول مسوول', LENIENT_SEARCH).ranges).toEqual([[0, 5]])
   })
 })

@@ -1,0 +1,28 @@
+/*
+ * Recipe: quantity-field (S3). Reads only --hz-component-quantity-field-* tokens. The frame is number-field.css.
+ * A compact stepper: minus at the inline start, the number in the middle, plus at the inline end. In a right-to-left
+ * interface that puts minus on the right, where the line starts, with no rule of its own.
+ */
+@layer hayzo {
+  [data-hz='quantity-field'] {
+    --_side: var(--hz-component-quantity-field-button-md-size);
+
+    justify-items: start;
+  }
+  [data-hz='quantity-field'][data-size='sm'] { --_side: var(--hz-component-quantity-field-button-sm-size); }
+  [data-hz='quantity-field'][data-size='lg'] { --_side: var(--hz-component-quantity-field-button-lg-size); }
+
+  [data-hz='quantity-field'] [data-slot='control'] { max-inline-size: 100%; gap: 0; padding-inline: 0; overflow: clip; }
+  [data-hz='quantity-field'] [data-slot='input'] {
+    flex: 0 1 auto;
+    inline-size: 7ch;
+    padding-inline: var(--hz-component-quantity-field-padding);
+  }
+  /* A count of a million or more widens the field instead of losing its last digits. */
+  @supports (field-sizing: content) {
+    [data-hz='quantity-field'] [data-slot='input'] { field-sizing: content; inline-size: auto; min-inline-size: 7ch; }
+  }
+  [data-hz='quantity-field'] :is([data-slot='decrement'], [data-slot='increment']) { align-self: stretch; block-size: auto; inline-size: var(--_side); border-radius: 0; }
+  [data-hz='quantity-field'] [data-slot='decrement'] { border-inline-end: var(--hz-component-quantity-field-divider-thickness) solid var(--hz-component-quantity-field-divider-color); }
+  [data-hz='quantity-field'] [data-slot='increment'] { border-inline-start: var(--hz-component-quantity-field-divider-thickness) solid var(--hz-component-quantity-field-divider-color); }
+}

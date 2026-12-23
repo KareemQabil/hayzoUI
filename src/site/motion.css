@@ -1,0 +1,74 @@
+/*
+ * All motion of the public site. Nothing here is needed to read the page: with `data-motion='reduced'` (the visitor's
+ * choice, or the system's) this whole file is inert and every element is already in its final place.
+ *
+ * One gesture is used throughout: a block takes the whole space, then gives way to the next one.
+ *   · on arrival (the hero)            time-based, once
+ *   · while scrolling (the sections)   scroll-driven, reversible; a browser without it shows the final state
+ *   · when a choice changes a panel    time-based, short
+ * Only transform, opacity and clip-path move. Arabic words move whole; a letter never leaves its word.
+ */
+.hzs-yield { display: none; }
+
+@keyframes hzs-yield-inline { from { transform: none; } to { transform: scaleX(0); } }
+@keyframes hzs-yield-block { from { transform: none; } to { transform: scaleY(0); } }
+@keyframes hzs-mark-land { 0% { opacity: 0; transform: translateY(-70px); } 40% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes hzs-open-rtl { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes hzs-open-ltr { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes hzs-land { from { transform: translateY(-0.5em); } to { transform: none; } }
+@keyframes hzs-travel { from { transform: none; } to { transform: translateX(calc(var(--sgn) * -24%)); } }
+@keyframes hzs-spread { from { transform: translate(calc(var(--dx) * var(--sgn) * 100%), calc(var(--dy) * 100%)); } to { transform: none; } }
+@keyframes hzs-separate { from { transform: translateY(calc(var(--gap) * -2)) rotateX(56deg) rotateZ(-38deg); } }
+@keyframes hzs-slot-in { from { transform: translateY(240%); } to { transform: none; } }
+@keyframes hzs-grow { from { transform: scaleY(0); } to { transform: none; } }
+
+@media screen {
+  .hzs[data-motion='full'] {
+    --ease: cubic-bezier(0.72, 0, 0.18, 1);
+
+    /* The hero: gold covers all of it, then vermilion, then ink, then nothing. */
+    .hzs-yield { display: block; position: relative; pointer-events: none; animation: hzs-yield-inline 480ms var(--ease) both; }
+    .hzs-yield[data-step='0'] { grid-area: 1 / 2 / 3 / 4; z-index: 3; background: var(--l0); transform-origin: var(--start); animation-delay: 60ms; }
+    .hzs-yield[data-step='1'] { grid-area: 1 / 2 / 2 / 4; z-index: 2; background: var(--l1); transform-origin: bottom; animation-name: hzs-yield-block; animation-delay: 380ms; }
+    .hzs-yield[data-step='2'] { grid-area: 1 / 3 / 2 / 4; z-index: 1; background: var(--l2); transform-origin: var(--start); animation-delay: 660ms; animation-duration: 420ms; }
+    /* The dots, shadda and vowels are the part screens drop. Here they arrive last, and there is room for them. */
+    .hzs-headline [data-mark] { transform-box: fill-box; animation: hzs-mark-land 340ms cubic-bezier(0.3, 0, 0.2, 1) both; animation-delay: calc(160ms + var(--i) * 40ms); }
+    .hzs-lands { animation: hzs-land 260ms cubic-bezier(0.2, 0, 0, 1) both; }
+    .hzs-opens { animation: hzs-open-rtl 340ms var(--ease) backwards; }
+    &[dir='ltr'] .hzs-opens { animation-name: hzs-open-ltr; }
+
+    @supports (animation-timeline: view()) and (animation-range: entry) {
+      /* A section arrives as part of the mark and opens to the full width. */
+      .hzs-open[data-ground]::before, .hzs-open[data-ground]::after { content: ''; position: absolute; z-index: 1; inset-inline-end: 0; background: var(--page); pointer-events: none; transform-origin: var(--end); animation: hzs-yield-inline cubic-bezier(0.5, 0, 0.3, 1) both; animation-timeline: --opening; animation-range: entry 20% entry 88%; }
+      .hzs-open[data-ground]::before { inset-block: 0 38.2%; inline-size: 38.2%; }
+      .hzs-open[data-ground]::after { inset-block: 61.8% 0; inline-size: 23.6%; animation-range: entry 45% entry 100%; }
+      .hzs-open { view-timeline: --opening block; }
+
+      .hzs-names { view-timeline: --names block; }
+      .hzs-names p { animation: hzs-travel linear both; animation-timeline: --names; animation-range: cover; }
+      .hzs-names p[data-row='1'] { animation-direction: reverse; }
+
+      /* Nine cells lie on the middle one, and spread out: there is only one component. */
+      .hzs-same { view-timeline: --same block; }
+      .hzs-matrix td[style] { position: relative; animation: hzs-spread cubic-bezier(0.4, 0, 0.2, 1) both; animation-timeline: --same; animation-range: entry 22% entry 66%; }
+
+      .hzs-plates { view-timeline: --plates block; }
+      .hzs-plate { animation: hzs-separate cubic-bezier(0.4, 0, 0.2, 1) both; animation-timeline: --plates; animation-range: entry 30% contain 0%; }
+
+      .hzs-band:has(> .hzs-slotin) { overflow: clip; }
+      .hzs-slotin { view-timeline: --slot block; }
+      .hzs-slotin b { animation: hzs-slot-in cubic-bezier(0.3, 0, 0.2, 1) both; animation-timeline: --slot; animation-range: entry 80% cover 48%; }
+
+      .hzs-chain { view-timeline: --chain block; }
+      .hzs-chain::before { transform-origin: top; animation: hzs-grow linear both; animation-timeline: --chain; animation-range: entry 10% exit 0%; }
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .hzs[data-motion='full'] {
+      .hzs-yield[data-step='0'] { grid-area: 2 / 1 / 4 / 3; transform-origin: top; animation-name: hzs-yield-block; }
+      .hzs-yield[data-step='1'] { grid-area: 2 / 1 / 3 / 3; }
+      .hzs-yield[data-step='2'] { grid-area: 2 / 2 / 3 / 3; }
+    }
+  }
+}

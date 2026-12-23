@@ -1,0 +1,5 @@
+export { NumberField, type NumberFieldProps } from './number-field'
+export { useNumberField, type NumberFieldDetails, type NumberFieldState, type UseNumberFieldOptions } from './use-number-field'
+export { NUMBER_FIELD_CONTRACT } from './contract'
+export type { NumericChangeReason, NumericField, NumericFieldDetails, NumericFieldOptions, NumericScheduler, NumericSuggestion } from './use-numeric-core'
+export type { NumericFieldLabels } from './numeric-labels'

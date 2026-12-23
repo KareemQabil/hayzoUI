@@ -1,0 +1,109 @@
+/*
+ * Recipe: iban-field (S3). Reads only --hz-component-iban-field-* tokens.
+ * Anatomy: [data-hz=iban-field] > label (required) · control > input · error (error-icon) · notice · description
+ * States on the root: [data-invalid], [data-disabled], [data-readonly]; focus from :focus-visible. Logical properties
+ * only, except `data-align`: content with its own direction is put at the interface's edge, which is a physical side.
+ * Line heights: labels and messages keep neighbouring lines apart; a line of typed text is given the whole height of
+ * the control, so tashkeel is not cut at the edge of a shorter line box.
+ * Cascade: everything is inside `@layer hayzo` (order declared in recipes/layer.css), so host CSS can override.
+ */
+@layer hayzo {
+  [data-hz='iban-field'] {
+    position: relative;
+    display: grid;
+    /* One column no wider than the place it is in (an input has a width of its own), and rows that are not stretched
+       when the field sits beside a taller one. */
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--hz-component-iban-field-gap);
+    min-inline-size: 0;
+    font-family: var(--hz-component-iban-field-font-family);
+  }
+
+  [data-hz='iban-field'] [data-slot='label'] {
+    justify-self: start;
+    font-size: var(--hz-component-iban-field-label-size);
+    font-weight: var(--hz-component-iban-field-label-weight);
+    line-height: 1.6;
+    color: var(--hz-component-iban-field-label-color);
+  }
+  [data-hz='iban-field'] [data-slot='required'] {
+    margin-inline-start: 0.4em;
+    font-size: var(--hz-component-iban-field-help-size);
+    font-weight: 400;
+    color: var(--hz-component-iban-field-help-color);
+  }
+
+  [data-hz='iban-field'] [data-slot='control'] {
+    display: flex;
+    align-items: center;
+    min-block-size: max(var(--hz-component-iban-field-height), var(--hz-component-iban-field-target-min));
+    padding-inline: var(--hz-component-iban-field-padding-inline);
+    box-sizing: border-box;
+    background: var(--hz-component-iban-field-background);
+    border-style: solid;
+    border-color: var(--hz-component-iban-field-border-color);
+    border-inline-width: var(--hz-component-iban-field-border-width-inline);
+    border-block-start-width: var(--hz-component-iban-field-border-width-block-start);
+    border-block-end-width: var(--hz-component-iban-field-border-width-block-end);
+    border-radius: var(--hz-component-iban-field-radius);
+    cursor: text;
+  }
+  [data-hz='iban-field'] [data-slot='input'] {
+    flex: 1;
+    align-self: stretch;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: var(--hz-component-iban-field-font-size);
+    line-height: 1.75;
+    color: var(--hz-component-iban-field-foreground);
+    text-align: start;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-hz='iban-field'] [data-slot='input'][data-align='right'] { text-align: right; }
+  [data-hz='iban-field'] [data-slot='input'][data-align='left'] { text-align: left; }
+  [data-hz='iban-field'] [data-slot='input']::placeholder { color: var(--hz-component-iban-field-placeholder); opacity: 1; }
+
+  @media (hover: hover) {
+    [data-hz='iban-field']:not([data-disabled]):not([data-readonly]):not([data-invalid]) [data-slot='control']:hover { border-color: var(--hz-component-iban-field-border-color-hover); }
+  }
+
+  /* Text inputs match :focus-visible whenever focused, so the ring shows for pointer and keyboard alike. */
+  [data-hz='iban-field'] [data-slot='control']:has([data-slot='input']:focus-visible) {
+    outline: var(--hz-component-iban-field-focus-width) solid var(--hz-component-iban-field-focus-color);
+    outline-offset: var(--hz-component-iban-field-focus-offset);
+  }
+
+  [data-hz='iban-field'][data-invalid] [data-slot='control'] { border-color: var(--hz-component-iban-field-border-color-invalid); }
+  [data-hz='iban-field'][data-disabled] [data-slot='control'],
+  [data-hz='iban-field'][data-readonly] [data-slot='control'] { background: var(--hz-component-iban-field-background-disabled); cursor: default; }
+  [data-hz='iban-field'][data-disabled] [data-slot='control'],
+  [data-hz='iban-field'][data-disabled] [data-slot='input'] { cursor: not-allowed; }
+  [data-hz='iban-field'][data-disabled] [data-slot='input'],
+  [data-hz='iban-field'][data-disabled] [data-slot='label'] { opacity: var(--hz-component-iban-field-disabled-opacity); }
+
+  [data-hz='iban-field'] [data-slot='description'],
+  [data-hz='iban-field'] [data-slot='notice'],
+  [data-hz='iban-field'] [data-slot='error'] {
+    margin: 0;
+    font-size: var(--hz-component-iban-field-help-size);
+    line-height: 1.75;
+  }
+  [data-hz='iban-field'] [data-slot='description'] { color: var(--hz-component-iban-field-help-color); }
+  /* Said about a region that is not supported: not an error, so not in the error colour. */
+  [data-hz='iban-field'] [data-slot='notice'] { color: var(--hz-component-iban-field-label-color); }
+  [data-hz='iban-field'] [data-slot='error'] { display: flex; align-items: flex-start; gap: 0.35em; color: var(--hz-component-iban-field-error-color); }
+  [data-hz='iban-field'] [data-slot='error-icon'] { flex: none; inline-size: 1.15em; block-size: 1.75em; }
+
+  /* Forced colours: every border is one colour, so an invalid field is told apart by its line, a disabled one by GrayText. */
+  @media (forced-colors: active) {
+    [data-hz='iban-field'][data-invalid] [data-slot='control'] { border-style: dashed; }
+    [data-hz='iban-field'][data-disabled] [data-slot='label'],
+    [data-hz='iban-field'][data-disabled] [data-slot='input'] { color: GrayText; opacity: 1; }
+  }
+}

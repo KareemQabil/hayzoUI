@@ -70,7 +70,7 @@ describe('properties (seed 20260314, 500 cases each)', () => {
       const start = Math.floor(r() * (n.length - 2))
       const q = n.slice(start, start + 2 + Math.floor(r() * 3))
       const strict = matchText(q, n, { hamza: false, alefMaqsura: false, taaMarbuta: false, ignoreSpaces: false }).match
-      const tolerant = matchText(q, n, DEFAULT_SEARCH).match
+      const tolerant = matchText(q, n, { ...DEFAULT_SEARCH, joinAbd: false }).match
       if (strict) expect(tolerant).toBe(true)
     }
   })

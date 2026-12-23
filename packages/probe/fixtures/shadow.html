@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Everything lives in open shadow roots, two levels deep. -->
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حجز</title>
+<body style="font: 16px/1.8 'DejaVu Sans', sans-serif">
+  <booking-form></booking-form>
+<script>
+  customElements.define('booking-field', class extends HTMLElement {
+    connectedCallback() {
+      const root = this.attachShadow({ mode: 'open' })
+      root.innerHTML = `<label>${this.getAttribute('label')} <input inputmode="numeric"></label>`
+      root.querySelector('input').addEventListener('input', (e) => { if (this.hasAttribute('strict')) e.target.value = e.target.value.replace(/[^0-9]/g, '') })
+    }
+  })
+  customElements.define('booking-form', class extends HTMLElement {
+    connectedCallback() {
+      this.attachShadow({ mode: 'open' }).innerHTML = `
+        <style>button { font: 22px/1 "DejaVu Sans"; height: 18px; padding: 0 12px; overflow: hidden; border: 0 }</style>
+        <booking-field id="guests" strict label="عدد الضيوف"></booking-field>
+        <booking-field id="nights" label="عدد الليالي"></booking-field>
+        <button id="cut" type="button">ابلغ الفراغ</button>`
+    }
+  })
+</script>
+</body>
+</html>

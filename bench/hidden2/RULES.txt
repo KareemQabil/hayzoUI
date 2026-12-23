@@ -1,0 +1,17 @@
+Scoring rules, written before any engine was opened or run.
+1. A field missing from "expected" means the message does not give it: any value there is an unwanted fill, exactly like null.
+2. { ask: true }: a value is acceptable at any confidence except "certain". "certain" is an error. No value is fine.
+3. Names are compared after trimming only. A name that differs is wrong.
+4. Phone, total, date and place must be identical. No tolerance.
+5. Digit shapes (Arabic-Indic, Latin) are the same value. Quantities compare as numbers.
+6. Ordinals in a floor are the same as their number (الخامس = 5). Other address parts compare as text after folding digits.
+7. Quantity is judged after unit equivalence only for: dozen = 12 pieces, kilo = 1000 grams. A unit that contradicts the expected one is reported on its own line, and does not change the quantity score.
+8. An item name counts when it is the expected catalogue name. An extra item is an unwanted fill. Item and quantity are scored separately.
+9. Pairs: "same" on a different-people pair and "different" on a same-person pair are the serious errors. "unclear" pairs are listed only when the engine says same or different.
+
+Added for the second set, also before any engine was opened or run:
+10. "today" is Wednesday 2026-12-23 in every message. A plain weekday means its next occurrence.
+11. "ask" is used where a careful clerk would phone back: a singular noun with no number, a size, model or age beside an item, a question, a complaint, an old or conditional order, an advert, a sender label, two people or two addresses, a title or a building word whose place in the field is a matter of taste.
+12. "date" is the delivery or pickup date. A date the past order was made on is "ask".
+13. A person's name is written as the customer typed it. A name on a gift card, a payer or an addressee is not the customer.
+14. The same surface evidence may carry opposite truths in two pairs (one person whose name lost a hamza, two sisters whose names differ by a hamza). The fair verdict for both is a question. Only the two serious errors of rule 9 count against the engine.

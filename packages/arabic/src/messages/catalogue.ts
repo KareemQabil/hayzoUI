@@ -51,10 +51,10 @@ interface CharParams {
   /** The character that was rejected, exactly as typed. */
   char: string
 }
-interface CurrencyParams {
+export interface CurrencyParams {
   currency: CurrencyCode
 }
-interface BoundParams extends CurrencyParams {
+export interface BoundParams extends CurrencyParams {
   /** The bound in minor units, as `parseAmount` reports it. */
   bound: number
 }

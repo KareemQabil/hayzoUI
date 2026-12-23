@@ -1,8 +1,28 @@
 {
   "name": "@hayzo/arabic",
   "version": "0.0.0",
+  "description": "Arabic language and data logic: digits, numbers, money, phones, IBAN, dates, plurals, search and mixed-direction text. No dependencies, no DOM.",
+  "keywords": [
+    "arabic",
+    "i18n",
+    "rtl",
+    "bidi",
+    "numbers",
+    "money",
+    "hijri",
+    "phone",
+    "iban",
+    "plural"
+  ],
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KareemQabil/hayzoUI.git",
+    "directory": "packages/arabic"
+  },
+  "homepage": "https://github.com/KareemQabil/hayzoUI/tree/main/packages/arabic#readme",
+  "bugs": "https://github.com/KareemQabil/hayzoUI/issues",
   "sideEffects": false,
   "exports": {
     ".": {
@@ -13,5 +33,94 @@
       "types": "./src/*/index.ts",
       "default": "./src/*/index.ts"
     }
+  },
+  "files": [
+    "dist",
+    "NOTICE.md"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/release/build.mjs arabic"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./bidi": {
+        "types": "./dist/bidi/index.d.ts",
+        "default": "./dist/bidi/index.js"
+      },
+      "./date": {
+        "types": "./dist/date/index.d.ts",
+        "default": "./dist/date/index.js"
+      },
+      "./iban": {
+        "types": "./dist/iban/index.d.ts",
+        "default": "./dist/iban/index.js"
+      },
+      "./list": {
+        "types": "./dist/list/index.d.ts",
+        "default": "./dist/list/index.js"
+      },
+      "./messages": {
+        "types": "./dist/messages/index.d.ts",
+        "default": "./dist/messages/index.js"
+      },
+      "./money": {
+        "types": "./dist/money/index.d.ts",
+        "default": "./dist/money/index.js"
+      },
+      "./names": {
+        "types": "./dist/names/index.d.ts",
+        "default": "./dist/names/index.js"
+      },
+      "./number": {
+        "types": "./dist/number/index.d.ts",
+        "default": "./dist/number/index.js"
+      },
+      "./phone": {
+        "types": "./dist/phone/index.d.ts",
+        "default": "./dist/phone/index.js"
+      },
+      "./plural": {
+        "types": "./dist/plural/index.d.ts",
+        "default": "./dist/plural/index.js"
+      },
+      "./security": {
+        "types": "./dist/security/index.d.ts",
+        "default": "./dist/security/index.js"
+      },
+      "./shaping": {
+        "types": "./dist/shaping/index.d.ts",
+        "default": "./dist/shaping/index.js"
+      },
+      "./text": {
+        "types": "./dist/text/index.d.ts",
+        "default": "./dist/text/index.js"
+      },
+      "./escpos": {
+        "types": "./dist/escpos/index.d.ts",
+        "default": "./dist/escpos/index.js"
+      },
+      "./extract": {
+        "types": "./dist/extract/index.d.ts",
+        "default": "./dist/extract/index.js"
+      },
+      "./identity": {
+        "types": "./dist/identity/index.d.ts",
+        "default": "./dist/identity/index.js"
+      },
+      "./quantity": {
+        "types": "./dist/quantity/index.d.ts",
+        "default": "./dist/quantity/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

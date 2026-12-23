@@ -58,7 +58,8 @@ function globBody(glob: string): string {
       const close = glob.indexOf(']', i + 1)
       if (close === -1) re += '\\['
       else {
-        re += '[' + glob.slice(i + 1, close).replace(/\\/g, '\\\\') + ']'
+        // `[!a-c]` is the glob spelling of a negated class.
+        re += '[' + glob.slice(i + 1, close).replace(/\\/g, '\\\\').replace(/^!/, '^') + ']'
         i = close
       }
     } else if (c === '{') {
