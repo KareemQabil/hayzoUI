@@ -14,12 +14,7 @@ const PAGES = {
  * Violations that exist today, each with its owner. A new one fails the run; so does one that has been fixed and is
  * still listed here, so this list can only get shorter.
  */
-const KNOWN: Partial<Record<keyof typeof PAGES, string[]>> = {
-  'site home': [
-    'aria-allowed-attr', // @hayzo/react Table: aria-multiselectable is not allowed on role=table
-    'definition-list', // src/site/sections/Hero.tsx: a <dl> with other children
-  ],
-}
+const KNOWN: Partial<Record<keyof typeof PAGES, string[]>> = {}
 
 for (const [name, url] of Object.entries(PAGES)) {
   test(`E2E-40 ${name}: nothing scrolls sideways at 390 px`, async ({ page }) => {

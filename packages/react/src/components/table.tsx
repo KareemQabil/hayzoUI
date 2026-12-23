@@ -211,7 +211,7 @@ export function Table<R>(props: TableProps<R>) {
   return (
     <div {...rest} data-hz="table" aria-busy={loading || undefined}>
       <div data-slot="scroll" ref={scrollRef} tabIndex={0} role="region" aria-label={label}>
-        <table ref={props.ref} aria-rowcount={model.rows.length + 1} aria-multiselectable={selectionMode === 'multiple' || undefined}>
+        <table ref={props.ref} aria-rowcount={model.rows.length + 1}>
           <caption data-slot="caption" data-hidden={showLabel ? undefined : ''}>{label}</caption>
           <colgroup>
             {selectCol ? <col style={{ inlineSize: SELECT_WIDTH }} /> : null}

@@ -52,16 +52,16 @@ function HeroDemo({ text, setText }: { text: string; setText: (text: string) => 
         <div data-side="ours" data-ground="2">
           <dt><T text={{ ar: 'القيمة المخزّنة', en: 'Stored value' }} /></dt>
           <dd key={result.canonical} className="hzs-lands"><Canonical value={result.canonical} /></dd>
-          <p className="hzs-hint">
+          <dd className="hzs-hint">
             {result.error ? <bdi>{describeNumberError(result.error, { language: prefs.language, numerals: prefs.numerals }).message}</bdi>
               : result.value ? <><T text={{ ar: 'تُعرض: ', en: 'Shown as: ' }} /><bdi dir="ltr" className="hzs-num">{formatNumber(result.value, { numerals: prefs.numerals })}</bdi></>
               : t({ ar: 'الفارغ يبقى فارغًا، وليس صفرًا.', en: 'Empty stays empty; it is not zero.' })}
-          </p>
+          </dd>
         </div>
         <div data-side="naive">
           <dt><code dir="ltr">parseFloat</code></dt>
           <dd><code dir="ltr" className="hzs-canonical" data-wrong={naive !== result.canonical && Number(naive) !== Number(result.canonical ?? NaN) || undefined}>{naive}</code></dd>
-          <p className="hzs-hint"><T text={{ ar: 'النتيجة الفعلية لهذا النص نفسه.', en: 'The actual result for the same text.' }} /></p>
+          <dd className="hzs-hint"><T text={{ ar: 'النتيجة الفعلية لهذا النص نفسه.', en: 'The actual result for the same text.' }} /></dd>
         </div>
       </dl>
       <p className="hzs-cleaned">
