@@ -1,33 +1,17 @@
-# HayzoUI development deployment
+# Workbench deployment (Vercel)
 
-- Project: `hayzoui`, linked to `KareemQabil/hayzoUI` on Vercel.
+The workbench app (labs, docs, legacy reference) is deployed by Vercel's Git integration for `KareemQabil/hayzoUI`. Nothing in this repository triggers a deploy; Vercel builds on every push.
+
 - Address: https://hayzoui.vercel.app
-- Source branch: `feat/atomic-context-foundations`.
-- Framework/build: Vite, Node 22, `pnpm install --frozen-lockfile`, `pnpm run build`, output `dist`.
-- The new project automatically deployed this branch with Vercel target `production`.
-  This serves the development/reference site; it does not promote the atomic library
-  to Stable or merge the independent feature branches.
-- Default Vercel access protection is retained. Authorized share links can be created
-  for reviewers without disabling project protection.
+- Build: `pnpm install --frozen-lockfile`, then `pnpm run build`; output `dist` (see `vercel.json`). Node 22.
+- Every push to a branch gets its own preview deployment; the production address follows the production branch set in the Vercel project (Settings → Git).
+- The site is served with `X-Robots-Tag: noindex, nofollow` (`vercel.json`) and a matching meta tag (`index.html`) while the project is in its founding stage. Remove both when the showcase is meant to be found.
 
-The homepage is the progress lab. It calls the actual foundation plan resolver for
-POS/ERP/CRM selections, exposes context provenance and exact layer requests, and
-allows downloading the resulting JSON. It explicitly distinguishes the existing
-reference components/studio/application from the future Atomic component slice.
-The token engine itself is not loaded into this frontend.
+## Observed on 2026-12-23
 
-## Verification on 2026-11-07
+Vercel reported "Deployment has completed" on the pull request branch for the commits that restructured the repository into a workspace (`2199dfb`), removed the Figma Make scaffold (`23a0149`) and added the decision records (`52480c8`). That confirms the build works from the workspace layout. The deployed pages were not opened or checked in a browser as part of that observation.
 
-- Full unit/contract suite: 318 passing tests, with the five external-engine cases
-  enabled using the reviewed engine snapshot from the integration checkpoint.
-- Full TypeScript and local production build: passed.
-- Vercel Git deployment: READY; HTML fetched successfully with HTTP 200.
-- Added DOM workflow checks: incompatible density blocks export/reset restores it;
-  direction changes preserve locale; CRM selection exports the actual English plan.
-- Arabic document language, RTL direction, application title, and noindex metadata
-  are supplied from the initial HTML response.
+## Not controlled from this repository
 
-Visual/browser QA remains limited: local Chromium could not start because of the
-environment's IPC restrictions, and the connected remote browser service had no
-credits. No screenshot, mobile visual, or browser-interaction pass is claimed.
-The DOM workflow tests and deployment/source checks are separate evidence.
+- Which branch is "production", and whether preview deployments require a Vercel login (Deployment Protection), are settings in the Vercel project.
+- Environment variables: none are needed.
