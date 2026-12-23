@@ -277,7 +277,7 @@ describe('reading: marks, digit systems, look-alikes, extreme input', () => {
     const started = performance.now()
     const long: [string, string][] = [
       ['9'.repeat(20000), 'too-large'],
-      [`1${',111'.repeat(5000)}`, 'ambiguous-comma'],
+      [`1${',111'.repeat(5000)}`, 'too-large'],
       [`1${'٬111'.repeat(5000)}`, 'too-large'],
       [`1.${'0'.repeat(20000)}`, 'too-many-fraction-digits'],
       [`1.2${',3'.repeat(5000)}`, 'ambiguous-comma'],

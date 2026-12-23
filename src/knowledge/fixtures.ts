@@ -52,7 +52,7 @@ export const FIXTURES: Fixture[] = [
   amount('CI-F06', 'الحقل الفارغ قيمته null وليس صفرًا', 'R-NUM-005', '', { status: 'empty' }),
   amount('CI-F07', 'كسور أكثر من وحدة العملة الصغرى مرفوضة دون تقريب', 'R-NUM-003', '12.345', { status: 'invalid', code: 'too-many-fraction-digits' }),
   amount('CI-F08', 'الدينار الكويتي يقبل ثلاثة أرقام عشرية', 'R-NUM-003', '12.345', { status: 'valid', canonical: '12.345' }, 'KWD'),
-  amount('CI-F09', 'فاصل آلاف لاتيني مع نقطة عشرية يبقى ملتبسًا مع اقتراح', 'R-NUM-002', '1,234.50', { status: 'invalid', code: 'ambiguous-comma', suggestion: '1234.50' }),
+  amount('CI-F09', 'فاصل آلاف لاتيني تتبعه نقطة عشرية له قراءة واحدة فيُقرأ', 'R-NUM-002', '1,234.50', { status: 'valid', canonical: '1234.50' }),
   amount('CI-F10', 'فاصل الآلاف العربي «٬» في موضع صحيح', 'R-NUM-001', '١٬٢٣٤٫٥٠', { status: 'valid', canonical: '1234.50' }),
   amount('CI-F11', 'فاصل آلاف في غير موضعه مرفوض', 'R-NUM-002', '12٬34', { status: 'invalid', code: 'invalid-grouping' }),
   amount('CI-F12', 'السالب مرفوض حين لا يسمح به الحقل', 'R-NUM-003', '-50', { status: 'invalid', code: 'negative-not-allowed' }),
