@@ -47,9 +47,9 @@
 
 | المتصفح | النتيجة | التشغيل |
 |---|---|---|
-| <span dir="ltr">chromium</span> | 33 ناجح، 0 فاشل | <span dir="ltr">2026-12-23</span>، Playwright <span dir="ltr">1.63.0</span>، عند <span dir="ltr">`3615bbd`</span> مع تعديلات غير مودَعة |
-| <span dir="ltr">firefox</span> | **لم يُشغَّل** | معدّ في CI ولم تُسجَّل له نتيجة بعد |
-| <span dir="ltr">webkit</span> | **لم يُشغَّل** | معدّ في CI ولم تُسجَّل له نتيجة بعد |
+| <span dir="ltr">chromium</span> | 35 ناجح، 0 فاشل | <span dir="ltr">2026-12-23</span>، Playwright <span dir="ltr">1.63.0</span>، عند <span dir="ltr">`1fad219`</span> |
+| <span dir="ltr">firefox</span> | 33 ناجح، 0 فاشل | <span dir="ltr">2026-12-23</span>، Playwright <span dir="ltr">1.63.0</span>، عند <span dir="ltr">`1fad219`</span> |
+| <span dir="ltr">webkit</span> | 33 ناجح، 0 فاشل | <span dir="ltr">2026-12-23</span>، Playwright <span dir="ltr">1.63.0</span>، عند <span dir="ltr">`1fad219`</span> |
 
 ## في مشروع غيرنا
 
@@ -65,9 +65,6 @@
 
 - قرار رخصة في <span dir="ltr">`arabic/generated/currencies.ts`</span>: 7 مصادر، منها <span dir="ltr">`Official publication; facts only`</span>، <span dir="ltr">`Published free of charge by the ISO 4217 Maintenance Agency; codes and minor units recorded as facts`</span>، <span dir="ltr">`Press report; facts only`</span>، <span dir="ltr">`CC-BY-SA-4.0`</span>.
 - قرار رخصة في <span dir="ltr">`arabic/generated/iban.ts`</span>: 3 مصادر، منها <span dir="ltr">`SWIFT publication, facts only; repository is MIT`</span>، <span dir="ltr">`CC-BY-SA-4.0, facts only`</span>، <span dir="ltr">`LGPL-3.0, facts only`</span>.
-- <span dir="ltr">`packages/arabic`</span> بلا <span dir="ltr">`README.md`</span>.
-- <span dir="ltr">`packages/headless`</span> بلا <span dir="ltr">`README.md`</span>.
-- <span dir="ltr">`packages/tokens`</span> بلا <span dir="ltr">`README.md`</span>.
 - 8 حزم ما زالت على <span dir="ltr">`0.0.0`</span>: لم يبدأ إصدار بعد.
 - قرار المالك بالنشر، وحساب npm وبيئة الإصدار (انظر [`RELEASING.md`](RELEASING.md)).
 

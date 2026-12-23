@@ -100,6 +100,6 @@ expect(generateCssVariables(shadows).css).toContain('0px 0px -2px #000')
 ```
 
 The token follow-up prompt is at
-[`../handoffs/TOKEN_ENGINE_FOLLOWUP_PROMPT.md`](../handoffs/TOKEN_ENGINE_FOLLOWUP_PROMPT.md).
+[`../history/handoffs/TOKEN_ENGINE_FOLLOWUP_PROMPT.md`](../history/handoffs/TOKEN_ENGINE_FOLLOWUP_PROMPT.md).
 The reviewed commit is a fixed target; subsequent agent changes require a fresh diff
 review. This list is not a claim that all token-engine defects have been identified.
