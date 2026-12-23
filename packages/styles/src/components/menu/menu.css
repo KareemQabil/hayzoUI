@@ -1,0 +1,127 @@
+/*
+ * Recipe: menu (S3) — DropdownMenu and ContextMenu. Reads only --hz-component-menu-* tokens.
+ * Anatomy
+ *   [data-hz-anchor=menu] (data-slot=trigger)   trigger wrapper (display: contents)
+ *   [data-hz=context-menu] > [data-slot=hint]   the area a context menu belongs to
+ *   [data-hz=menu][data-level] >                one per open level; all of them siblings in one portal
+ *       [data-slot=item] > [data-slot=indicator] [data-slot=icon]
+ *                          [data-slot=text] > [data-slot=label] [data-slot=description]
+ *                          [data-slot=shortcut] [data-slot=submenu-icon]
+ *       [data-slot=group] > [data-slot=group-label], items      [data-slot=separator]      [data-slot=empty]
+ * Variant: item data-tone (neutral|danger). State: data-active, data-checked, data-disabled, data-state (open|closed).
+ * left / top / max-height are inline, from the positioning primitive. Labels wrap; nothing is cut with an ellipsis.
+ * Cascade: everything is inside `@layer hayzo` (order declared in recipes/layer.css), so host CSS can override.
+ */
+@layer hayzo {
+  [data-hz-anchor='menu'][data-slot='trigger'] { display: contents; }
+
+  [data-hz='context-menu'] { -webkit-touch-callout: none; }
+  [data-hz='context-menu']:focus-visible {
+    outline: var(--hz-component-menu-focus-width) solid var(--hz-component-menu-focus-color);
+    outline-offset: var(--hz-component-menu-focus-offset);
+  }
+
+  [data-hz='menu'] {
+    position: fixed;
+    z-index: 1000;
+    box-sizing: border-box;
+    margin: 0;
+    min-inline-size: min(12em, calc(100vw - 16px));
+    max-inline-size: min(22em, calc(100vw - 16px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--hz-component-menu-padding);
+    font-family: var(--hz-component-menu-font-family);
+    font-size: var(--hz-component-menu-font-size);
+    /* Wrapped labels: room for tashkeel and descenders between two lines (safeLineHeight, sparse marks). */
+    line-height: 1.95;
+    color: var(--hz-component-menu-foreground);
+    background: var(--hz-component-menu-background);
+    border: var(--hz-component-menu-border-width) solid var(--hz-component-menu-border-color);
+    border-radius: var(--hz-component-menu-radius);
+    box-shadow: var(--hz-component-menu-shadow);
+    animation: hz-menu-in var(--hz-component-menu-transition-duration) var(--hz-component-menu-transition-easing);
+  }
+  [data-hz='menu']:not([data-positioned]) { opacity: 0; }
+  [data-hz='menu']:focus-visible { outline: none; } /* the surface is focused only until an item is */
+  @keyframes hz-menu-in { from { opacity: 0; } }
+
+  [data-hz='menu'] [data-slot='item'],
+  [data-hz='menu'] [data-slot='empty'] {
+    display: flex;
+    align-items: center;
+    gap: var(--hz-component-menu-item-gap);
+    box-sizing: border-box;
+    min-block-size: max(var(--hz-component-menu-item-height), var(--hz-component-menu-item-target-min));
+    padding-inline: var(--hz-component-menu-item-padding-inline);
+    border-radius: var(--hz-component-menu-item-radius);
+    cursor: default;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+  }
+  [data-hz='menu'] [data-slot='empty'] { color: var(--hz-component-menu-muted); }
+  [data-hz='menu'] [data-slot='item'][data-tone='neutral'] { color: var(--hz-component-menu-foreground); }
+  [data-hz='menu'] [data-slot='item'][data-tone='danger'] { color: var(--hz-component-menu-danger); }
+  /* An open submenu keeps its item lit while the pointer or the focus is inside the submenu. */
+  [data-hz='menu'] [data-slot='item'][data-active],
+  [data-hz='menu'] [data-slot='item'][data-state='open'] { background: var(--hz-component-menu-item-background-active); }
+  [data-hz='menu'] [data-slot='item']:focus-visible {
+    outline: var(--hz-component-menu-focus-width) solid var(--hz-component-menu-focus-color);
+    outline-offset: calc(-1 * var(--hz-component-menu-focus-width));
+  }
+  [data-hz='menu'] [data-slot='item'][data-disabled] { opacity: var(--hz-component-menu-disabled-opacity); cursor: not-allowed; }
+
+  [data-hz='menu'] [data-slot='indicator'],
+  [data-hz='menu'] [data-slot='icon'],
+  [data-hz='menu'] [data-slot='submenu-icon'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: var(--hz-component-menu-item-icon-size);
+    block-size: var(--hz-component-menu-item-icon-size);
+    font-size: var(--hz-component-menu-item-icon-size);
+  }
+  [data-hz='menu'] [data-slot='submenu-icon'] { color: var(--hz-component-menu-muted); }
+  [data-hz='menu'] [data-slot='text'] { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-direction: column; }
+  [data-hz='menu'] [data-slot='label'] { overflow-wrap: break-word; }
+  [data-hz='menu'] [data-slot='description'] {
+    color: var(--hz-component-menu-muted);
+    font-size: var(--hz-component-menu-help-size);
+    overflow-wrap: break-word;
+  }
+  [data-hz='menu'] [data-slot='shortcut'] {
+    flex: none;
+    margin-inline-start: var(--hz-component-menu-item-gap);
+    color: var(--hz-component-menu-muted);
+    font: inherit;
+    font-size: var(--hz-component-menu-help-size);
+    white-space: nowrap;
+    unicode-bidi: isolate;
+  }
+
+  [data-hz='menu'] [data-slot='group']:not(:first-child) { margin-block-start: var(--hz-component-menu-padding); }
+  [data-hz='menu'] [data-slot='group-label'] {
+    padding-inline: var(--hz-component-menu-item-padding-inline);
+    color: var(--hz-component-menu-muted);
+    font-size: var(--hz-component-menu-help-size);
+    font-weight: var(--hz-component-menu-group-font-weight);
+  }
+  [data-hz='menu'] [data-slot='separator'] {
+    margin-block: var(--hz-component-menu-padding);
+    border-block-start: var(--hz-component-menu-border-width) solid var(--hz-component-menu-border-color);
+  }
+
+  /* Forced colours remove backgrounds: the active item is outlined, a disabled one takes the system's grey. */
+  @media (forced-colors: active) {
+    [data-hz='menu'] [data-slot='item'][data-active],
+    [data-hz='menu'] [data-slot='item'][data-state='open'] { outline: var(--hz-component-menu-focus-width) solid Highlight; outline-offset: calc(-1 * var(--hz-component-menu-focus-width)); }
+    [data-hz='menu'] [data-slot='item'][data-disabled],
+    [data-hz='menu'] [data-slot='item'][data-disabled] [data-slot='description'] { color: GrayText; opacity: 1; }
+  }
+
+  /* Reduced motion — the platform preference or the experience's own setting. */
+  @media (prefers-reduced-motion: reduce) { [data-hz='menu'] { animation: none; } }
+  [data-motion='reduced'] [data-hz='menu'] { animation: none; }
+}

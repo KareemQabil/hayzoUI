@@ -1,0 +1,268 @@
+/*
+ * Recipe: combobox (S3). Reads only --hz-component-combobox-* tokens.
+ * Anatomy
+ *   [data-hz=combobox] > [data-slot=label] ([data-slot=required])
+ *     · [data-slot=control] > [data-slot=input] [data-slot=spinner] [data-slot=clear] [data-slot=trigger] ([data-slot=icon])
+ *     · [data-slot=error] ([data-slot=error-icon]) · [data-slot=description] · [data-slot=status]
+ *   [data-hz=combobox-popup] (portaled) > [data-slot=list] > [data-slot=group] ([data-slot=group-label])
+ *     · [data-slot=option] > [data-slot=option-text] ([data-slot=option-label] [data-slot=option-description]) [data-slot=check]
+ *     · [data-slot=create] · [data-slot=message]
+ * Axes: data-size (sm|md|lg). States: data-state, data-invalid, data-disabled, data-readonly, data-loading on the root;
+ * data-active, data-selected, data-disabled on an option.
+ *
+ * Arabic: a <mark> changes colour and background only. Padding, a border or another font or weight inside a word would
+ * break the joining of its letters. Labels wrap instead of being cut, and line heights leave room for tashkeel.
+ * Cascade: everything is inside `@layer hayzo` (order declared in recipes/layer.css), so host CSS can override.
+ */
+@layer hayzo {
+  [data-hz='combobox'],
+  [data-hz='combobox-popup'] {
+    --_h: var(--hz-component-combobox-height-md);
+    font-family: var(--hz-component-combobox-font-family);
+  }
+  [data-hz='combobox'][data-size='sm'],
+  [data-hz='combobox-popup'][data-size='sm'] { --_h: var(--hz-component-combobox-height-sm); }
+  [data-hz='combobox'][data-size='md'],
+  [data-hz='combobox-popup'][data-size='md'] { --_h: var(--hz-component-combobox-height-md); }
+  [data-hz='combobox'][data-size='lg'],
+  [data-hz='combobox-popup'][data-size='lg'] { --_h: var(--hz-component-combobox-height-lg); }
+
+  /* ---------- Field ---------- */
+  [data-hz='combobox'] {
+    position: relative;
+    display: grid;
+    /* The input's own preferred width must not push the field out of a narrow column. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--hz-component-combobox-stack-gap);
+    min-inline-size: 0;
+  }
+  [data-hz='combobox'] [data-slot='label'] {
+    font-size: var(--hz-component-combobox-label-size);
+    font-weight: var(--hz-component-combobox-label-weight);
+    line-height: 1.75;
+    color: var(--hz-component-combobox-label-color);
+  }
+  [data-hz='combobox'] [data-slot='required'] {
+    font-size: var(--hz-component-combobox-help-size);
+    font-weight: 400;
+    color: var(--hz-component-combobox-help-color);
+  }
+  [data-hz='combobox'] [data-slot='control'] {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: max(var(--_h), var(--hz-component-combobox-target-min));
+    padding-inline-start: var(--hz-component-combobox-field-padding-inline);
+    background: var(--hz-component-combobox-background);
+    border-style: solid;
+    border-color: var(--hz-component-combobox-border-color);
+    border-inline-width: var(--hz-component-combobox-border-width-inline);
+    border-block-start-width: var(--hz-component-combobox-border-width-block-start);
+    border-block-end-width: var(--hz-component-combobox-border-width-block-end);
+    border-radius: var(--hz-component-combobox-radius);
+    cursor: text;
+  }
+  [data-hz='combobox'] [data-slot='input'] {
+    flex: 1;
+    align-self: stretch;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: var(--hz-component-combobox-font-size);
+    line-height: 1.75;
+    color: var(--hz-component-combobox-foreground);
+    text-align: start;
+    text-overflow: ellipsis;
+    outline: none;
+  }
+  [data-hz='combobox'] [data-slot='input']::placeholder { color: var(--hz-component-combobox-placeholder); opacity: 1; }
+
+  [data-hz='combobox'] [data-slot='clear'],
+  [data-hz='combobox'] [data-slot='trigger'] {
+    flex: none;
+    align-self: stretch;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: max(var(--hz-component-combobox-target-min), calc(var(--hz-component-combobox-icon-size) + var(--hz-component-combobox-gap)));
+    margin: 0;
+    padding: 0;
+    padding-inline: calc(var(--hz-component-combobox-gap) / 2);
+    border: 0;
+    border-radius: var(--hz-component-combobox-radius);
+    background: transparent;
+    color: var(--hz-component-combobox-icon-color);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  [data-hz='combobox'] [data-slot='icon'],
+  [data-hz='combobox-popup'] [data-slot='icon'],
+  [data-hz='combobox-popup'] [data-slot='check'] {
+    flex: none;
+    inline-size: var(--hz-component-combobox-icon-size);
+    block-size: var(--hz-component-combobox-icon-size);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  [data-hz='combobox'][data-state='open'] [data-slot='trigger'] [data-slot='icon'] { transform: rotate(180deg); }
+  [data-hz='combobox'] [data-slot='trigger'] [data-slot='icon'] { transition: transform var(--hz-component-combobox-transition-duration) var(--hz-component-combobox-transition-easing); }
+  [data-hz='combobox'] [data-slot='spinner'] {
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+    box-sizing: border-box;
+    margin-inline: calc(var(--hz-component-combobox-gap) / 2);
+    border: 2px solid var(--hz-component-combobox-icon-color);
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: hz-combobox-spin 0.8s linear infinite;
+  }
+
+  @media (hover: hover) {
+    [data-hz='combobox']:not([data-disabled]):not([data-readonly]):not([data-invalid]) [data-slot='control']:hover { border-color: var(--hz-component-combobox-border-color-hover); }
+    [data-hz='combobox'] [data-slot='clear']:hover:not(:disabled),
+    [data-hz='combobox'] [data-slot='trigger']:hover:not(:disabled) { color: var(--hz-component-combobox-foreground); }
+  }
+  /* Inputs match :focus-visible whenever focused, so the ring shows for pointer and keyboard alike. */
+  [data-hz='combobox'] [data-slot='control']:has([data-slot='input']:focus-visible) {
+    outline: var(--hz-component-combobox-focus-width) solid var(--hz-component-combobox-focus-color);
+    outline-offset: 2px;
+  }
+  [data-hz='combobox'][data-invalid] [data-slot='control'] { border-color: var(--hz-component-combobox-border-color-invalid); }
+  [data-hz='combobox'][data-disabled] [data-slot='control'],
+  [data-hz='combobox'][data-readonly] [data-slot='control'] { background: var(--hz-component-combobox-background-disabled); cursor: default; }
+  [data-hz='combobox'][data-disabled] [data-slot='control'] { cursor: not-allowed; }
+  [data-hz='combobox'][data-disabled] [data-slot='input'],
+  [data-hz='combobox'][data-disabled] [data-slot='label'],
+  [data-hz='combobox'] [data-slot='trigger']:disabled { opacity: var(--hz-component-combobox-disabled-opacity); cursor: not-allowed; }
+
+  [data-hz='combobox'] [data-slot='description'],
+  [data-hz='combobox'] [data-slot='error'] {
+    margin: 0;
+    font-size: var(--hz-component-combobox-help-size);
+    line-height: 1.75;
+  }
+  [data-hz='combobox'] [data-slot='description'] { color: var(--hz-component-combobox-help-color); }
+  [data-hz='combobox'] [data-slot='error'] { display: flex; align-items: flex-start; gap: 0.35em; color: var(--hz-component-combobox-error-color); }
+  [data-hz='combobox'] [data-slot='error-icon'] {
+    flex: none;
+    inline-size: 1.15em;
+    block-size: 1.75em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  /* ---------- List ---------- */
+  [data-hz='combobox-popup'] {
+    position: fixed;
+    /* The recipe-private stacking of every overlay: opening order decides between them. */
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    overflow: hidden;
+    color: var(--hz-component-combobox-foreground);
+    background: var(--hz-component-combobox-list-background);
+    border: var(--hz-component-combobox-list-border-width) solid var(--hz-component-combobox-list-border-color);
+    border-radius: var(--hz-component-combobox-list-radius);
+    box-shadow: var(--hz-component-combobox-list-shadow);
+    animation: hz-combobox-fade var(--hz-component-combobox-transition-duration) var(--hz-component-combobox-transition-easing);
+  }
+  [data-hz='combobox-popup']:not([data-positioned]) { opacity: 0; }
+  [data-hz='combobox-popup'] [data-slot='list'] {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block: calc(var(--hz-component-combobox-stack-gap) / 2);
+    outline: none;
+  }
+  [data-hz='combobox-popup'] [data-slot='list'][data-empty] { display: none; }
+  [data-hz='combobox-popup'] [data-slot='group'] + * { border-block-start: var(--hz-component-combobox-list-border-width) solid var(--hz-component-combobox-list-border-color); }
+  [data-hz='combobox-popup'] [data-slot='group-label'] {
+    padding-inline: calc(var(--hz-component-combobox-option-padding-inline) + var(--hz-component-combobox-focus-width)) var(--hz-component-combobox-option-padding-inline);
+    padding-block-start: var(--hz-component-combobox-stack-gap);
+    font-size: var(--hz-component-combobox-help-size);
+    font-weight: var(--hz-component-combobox-label-weight);
+    line-height: 1.92;
+    color: var(--hz-component-combobox-help-color);
+  }
+  [data-hz='combobox-popup'] [data-slot='option'],
+  [data-hz='combobox-popup'] [data-slot='create'] {
+    display: flex;
+    align-items: center;
+    gap: var(--hz-component-combobox-gap);
+    box-sizing: border-box;
+    min-block-size: max(var(--_h), var(--hz-component-combobox-target-min));
+    padding-block: calc(var(--hz-component-combobox-stack-gap) / 2);
+    padding-inline: var(--hz-component-combobox-option-padding-inline);
+    /* The bar that shows where the keyboard is; the tint alone would be below 3:1. */
+    border-inline-start: var(--hz-component-combobox-focus-width) solid transparent;
+    font-size: var(--hz-component-combobox-font-size);
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  [data-hz='combobox-popup'] [data-slot='option-text'] { flex: 1; min-inline-size: 0; display: grid; }
+  [data-hz='combobox-popup'] [data-slot='option-label'] { min-inline-size: 0; line-height: 1.92; overflow-wrap: anywhere; }
+  /* Isolates inside are direction only; the line itself starts at the interface's side. */
+  [data-hz='combobox-popup'] [data-slot='option-description'] {
+    font-size: var(--hz-component-combobox-help-size);
+    line-height: 1.75;
+    color: var(--hz-component-combobox-help-color);
+    overflow-wrap: anywhere;
+  }
+  [data-hz='combobox-popup'] [data-active] {
+    background: var(--hz-component-combobox-option-background-active);
+    border-inline-start-color: var(--hz-component-combobox-option-accent);
+  }
+  [data-hz='combobox-popup'] [data-slot='option'][data-disabled] { cursor: not-allowed; }
+  [data-hz='combobox-popup'] [data-slot='option'][data-disabled] [data-slot='option-text'] { opacity: var(--hz-component-combobox-disabled-opacity); }
+  [data-hz='combobox-popup'] [data-slot='check'],
+  [data-hz='combobox-popup'] [data-slot='create'] [data-slot='icon'] { color: var(--hz-component-combobox-option-accent); }
+  [data-hz='combobox-popup'] mark {
+    margin: 0;
+    padding: 0;
+    color: var(--hz-component-combobox-mark-color);
+    background: var(--hz-component-combobox-mark-background);
+  }
+  [data-hz='combobox-popup'] [data-slot='message'] {
+    padding-block: var(--hz-component-combobox-gap);
+    padding-inline: var(--hz-component-combobox-option-padding-inline);
+    font-size: var(--hz-component-combobox-label-size);
+    line-height: 1.92;
+    color: var(--hz-component-combobox-help-color);
+  }
+  [data-hz='combobox-popup'] [data-slot='message'][data-status='error'] { color: var(--hz-component-combobox-error-color); }
+
+  @keyframes hz-combobox-spin { to { transform: rotate(360deg); } }
+  @keyframes hz-combobox-fade { from { opacity: 0; } }
+
+  /* Windows High Contrast drops backgrounds and paints transparent borders: say both states with system colours. */
+  @media (forced-colors: active) {
+    [data-hz='combobox-popup'] [data-slot='option'],
+    [data-hz='combobox-popup'] [data-slot='create'] { border-inline-start-color: Canvas; }
+    [data-hz='combobox-popup'] [data-active] { outline: 2px solid Highlight; outline-offset: -2px; }
+    [data-hz='combobox-popup'] mark { forced-color-adjust: none; color: MarkText; background: Mark; }
+    [data-hz='combobox'][data-disabled] [data-slot='control'] { border-color: GrayText; }
+  }
+
+  /* Reduced motion — the platform preference or the experience's own setting. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-hz='combobox'] [data-slot='trigger'] [data-slot='icon'] { transition: none; }
+    [data-hz='combobox'] [data-slot='spinner'] { animation-duration: 2.4s; }
+    [data-hz='combobox-popup'] { animation: none; }
+  }
+  [data-motion='reduced'] [data-hz='combobox'] [data-slot='trigger'] [data-slot='icon'] { transition: none; }
+  [data-motion='reduced'] [data-hz='combobox'] [data-slot='spinner'] { animation-duration: 2.4s; }
+  [data-motion='reduced'] [data-hz='combobox-popup'] { animation: none; }
+}

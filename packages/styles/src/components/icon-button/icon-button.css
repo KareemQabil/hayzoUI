@@ -1,0 +1,105 @@
+/*
+ * Recipe: icon-button (S3). Reads only --hz-component-icon-button-* tokens.
+ * Anatomy: button[data-hz=icon-button] > [data-slot=icon] | [data-slot=spinner]
+ * Variants: data-variant (ghost|outline|solid) × data-tone (neutral|accent|danger) × data-size (sm|md|lg).
+ * States: :hover, [data-pressed], :focus-visible, :disabled, [data-loading].
+ * Always square, and never smaller than the context's minimum target.
+ * Cascade: everything is inside `@layer hayzo` (order declared in recipes/layer.css), so host CSS can override.
+ */
+@layer hayzo {
+  [data-hz='icon-button'] {
+    --_h: var(--hz-component-icon-button-height-md);
+    --_accent: var(--hz-component-icon-button-neutral-foreground);
+    --_accent-hover: var(--hz-component-icon-button-neutral-foreground);
+    --_on-accent: var(--hz-component-icon-button-neutral-foreground);
+    --_tint: var(--hz-component-icon-button-neutral-tint);
+    --_side: max(var(--_h), var(--hz-component-icon-button-target-min));
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--_side);
+    block-size: var(--_side);
+    margin: 0;
+    padding: 0;
+    border: var(--hz-component-icon-button-border-width) solid var(--_border, transparent);
+    border-radius: var(--hz-component-icon-button-radius);
+    background: var(--_bg, transparent);
+    color: var(--_fg, var(--_accent));
+    box-shadow: var(--_shadow, none);
+    font-size: var(--hz-component-icon-button-icon-size);
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition:
+      background-color var(--hz-component-icon-button-transition-duration) var(--hz-component-icon-button-transition-easing),
+      border-color var(--hz-component-icon-button-transition-duration) var(--hz-component-icon-button-transition-easing),
+      transform var(--hz-component-icon-button-transition-duration) var(--hz-component-icon-button-transition-easing);
+  }
+  [data-hz='icon-button'][data-size='sm'] { --_h: var(--hz-component-icon-button-height-sm); }
+  [data-hz='icon-button'][data-size='lg'] { --_h: var(--hz-component-icon-button-height-lg); }
+
+  [data-hz='icon-button'][data-tone='accent'] {
+    --_accent: var(--hz-component-icon-button-accent-background);
+    --_accent-hover: var(--hz-component-icon-button-accent-background-hover);
+    --_on-accent: var(--hz-component-icon-button-accent-foreground);
+    --_tint: var(--hz-component-icon-button-accent-tint);
+  }
+  [data-hz='icon-button'][data-tone='danger'] {
+    --_accent: var(--hz-component-icon-button-danger-background);
+    --_accent-hover: var(--hz-component-icon-button-danger-background-hover);
+    --_on-accent: var(--hz-component-icon-button-danger-foreground);
+  }
+
+  [data-hz='icon-button'][data-variant='solid'] { --_bg: var(--_accent); --_fg: var(--_on-accent); --_shadow: var(--hz-component-icon-button-shadow); }
+  [data-hz='icon-button'][data-variant='solid'][data-tone='neutral'] { --_bg: var(--hz-component-icon-button-neutral-background); }
+  [data-hz='icon-button'][data-variant='outline'] { --_border: var(--hz-component-icon-button-neutral-border); }
+  [data-hz='icon-button'][data-variant='outline'][data-tone='danger'] { --_border: var(--_accent); }
+
+  @media (hover: hover) {
+    [data-hz='icon-button']:hover:not(:disabled):not([data-loading]) { --_bg: var(--_tint); }
+    [data-hz='icon-button']:hover:not(:disabled):not([data-loading])[data-variant='solid']:not([data-tone='neutral']) { --_bg: var(--_accent-hover); }
+  }
+  [data-hz='icon-button'][data-pressed]:not(:disabled):not([data-loading]) { transform: scale(0.94); }
+
+  [data-hz='icon-button']:focus-visible {
+    outline: var(--hz-component-icon-button-focus-width) solid var(--hz-component-icon-button-focus-color);
+    outline-offset: var(--hz-component-icon-button-focus-offset);
+  }
+  [data-hz='icon-button']:disabled { opacity: var(--hz-component-icon-button-disabled-opacity); cursor: not-allowed; box-shadow: none; }
+  [data-hz='icon-button'][data-loading] { cursor: progress; }
+
+  [data-hz='icon-button'] [data-slot='icon'] { display: inline-flex; }
+  /* The button already sized the glyph through font-size. */
+  [data-hz='icon-button'] [data-slot='icon'] > svg { inline-size: 1em; block-size: 1em; vertical-align: 0; }
+  [data-hz='icon-button'] [data-slot='spinner'] {
+    inline-size: 1em;
+    block-size: 1em;
+    box-sizing: border-box;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: hz-icon-button-spin 0.8s linear infinite;
+  }
+  @keyframes hz-icon-button-spin { to { transform: rotate(360deg); } }
+
+  /* Forced colours keep the disabled state visible without relying on opacity. */
+  @media (forced-colors: active) {
+    [data-hz='icon-button'] { --_border: ButtonBorder; }
+    [data-hz='icon-button']:disabled { opacity: 1; color: GrayText; border-color: GrayText; }
+    /* The user agent would paint the open quarter of the ring too, and a closed ring does not look like it turns. */
+    [data-hz='icon-button'] [data-slot='spinner'] { forced-color-adjust: none; border-color: ButtonText; border-inline-end-color: transparent; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-hz='icon-button'] { transition: none; }
+    [data-hz='icon-button'][data-pressed] { transform: none; }
+    [data-hz='icon-button'] [data-slot='spinner'] { animation-duration: 2.4s; }
+  }
+  [data-motion='reduced'] [data-hz='icon-button'] { transition: none; }
+  [data-motion='reduced'] [data-hz='icon-button'][data-pressed] { transform: none; }
+  [data-motion='reduced'] [data-hz='icon-button'] [data-slot='spinner'] { animation-duration: 2.4s; }
+}

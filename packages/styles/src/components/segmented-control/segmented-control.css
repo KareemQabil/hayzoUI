@@ -1,0 +1,103 @@
+/*
+ * Recipe: segmented-control (S3). Reads only --hz-component-segmented-control-* tokens.
+ * Anatomy: [data-hz=segmented-control] > [data-slot=label] ([data-slot=required]) · [data-slot=control] > [data-slot=segment]
+ *          > [data-slot=input] (covers the segment) [data-slot=icon] [data-slot=segment-label] · [data-slot=error] · [data-slot=description]
+ * States: root [data-invalid] [data-disabled] [data-readonly]; segment [data-selected] [data-disabled].
+ * The chosen segment is marked by a 3:1 border as well as its fill, because the fill alone is far below 3:1.
+ */
+@layer hayzo {
+  [data-hz='segmented-control'] {
+    --_h: max(var(--hz-component-segmented-control-height-md), var(--hz-component-segmented-control-target-min));
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--hz-component-segmented-control-stack-gap);
+    min-inline-size: 0;
+    font-family: var(--hz-component-segmented-control-font-family);
+  }
+  [data-hz='segmented-control'][data-size='sm'] { --_h: max(var(--hz-component-segmented-control-height-sm), var(--hz-component-segmented-control-target-min)); }
+  [data-hz='segmented-control'][data-size='lg'] { --_h: max(var(--hz-component-segmented-control-height-lg), var(--hz-component-segmented-control-target-min)); }
+
+  [data-hz='segmented-control'] > [data-slot='label'] {
+    font-size: var(--hz-component-segmented-control-label-size);
+    font-weight: var(--hz-component-segmented-control-label-weight);
+    line-height: 1.75;
+    color: var(--hz-component-segmented-control-foreground);
+  }
+  [data-hz='segmented-control'] [data-slot='required'] { margin-inline-start: 0.4em; font-size: var(--hz-component-segmented-control-help-size); font-weight: 400; color: var(--hz-component-segmented-control-muted); }
+
+  [data-hz='segmented-control'] > [data-slot='control'] {
+    display: inline-flex;
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    gap: 2px;
+    padding: 2px;
+    border: var(--hz-component-segmented-control-border-width) solid transparent;
+    border-radius: var(--hz-component-segmented-control-track-radius);
+    background: var(--hz-component-segmented-control-track);
+  }
+  [data-hz='segmented-control'][data-full-width] > [data-slot='control'] { inline-size: 100%; }
+  [data-hz='segmented-control'][data-full-width] [data-slot='segment'] { flex: 1 1 0; }
+  [data-hz='segmented-control'][data-invalid] > [data-slot='control'] { border-color: var(--hz-component-segmented-control-error-color); }
+
+  [data-hz='segmented-control'] [data-slot='segment'] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--hz-component-segmented-control-gap) * 0.75);
+    box-sizing: border-box;
+    min-inline-size: var(--_h);
+    min-block-size: max(calc(var(--_h) - 6px), var(--hz-component-segmented-control-target-min));
+    padding-inline: var(--hz-component-segmented-control-padding-inline);
+    border: var(--hz-component-segmented-control-border-width) solid transparent;
+    border-radius: var(--hz-component-segmented-control-radius);
+    font-size: var(--hz-component-segmented-control-font-size);
+    font-weight: var(--hz-component-segmented-control-font-weight);
+    line-height: 1.75;
+    text-align: center;
+    color: var(--hz-component-segmented-control-muted);
+    user-select: none;
+    transition:
+      background-color var(--hz-component-segmented-control-transition-duration) var(--hz-component-segmented-control-transition-easing),
+      border-color var(--hz-component-segmented-control-transition-duration) var(--hz-component-segmented-control-transition-easing);
+  }
+  /* The radio itself is the hit area. */
+  [data-hz='segmented-control'] [data-slot='input'] { position: absolute; inset: 0; margin: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; touch-action: manipulation; }
+  [data-hz='segmented-control'] [data-slot='segment-label'] { min-inline-size: 0; overflow-wrap: anywhere; }
+  [data-hz='segmented-control'] [data-slot='icon'] { display: inline-flex; flex: none; inline-size: var(--hz-component-segmented-control-icon-size); block-size: var(--hz-component-segmented-control-icon-size); }
+  [data-hz='segmented-control'] [data-slot='segment'][data-selected] {
+    background: var(--hz-component-segmented-control-background-selected);
+    border-color: var(--hz-component-segmented-control-border-color-selected);
+    color: var(--hz-component-segmented-control-foreground);
+  }
+  @media (hover: hover) {
+    [data-hz='segmented-control']:not([data-disabled], [data-readonly]) [data-slot='segment']:hover:not([data-disabled]) { color: var(--hz-component-segmented-control-foreground); }
+  }
+  [data-hz='segmented-control'] [data-slot='segment']:has(> :focus-visible) {
+    outline: var(--hz-component-segmented-control-focus-width) solid var(--hz-component-segmented-control-focus-color);
+    outline-offset: var(--hz-component-segmented-control-focus-offset);
+  }
+  [data-hz='segmented-control'] [data-slot='segment'][data-disabled],
+  [data-hz='segmented-control'][data-disabled] [data-slot='segment'] { opacity: var(--hz-component-segmented-control-disabled-opacity); }
+  [data-hz='segmented-control'] [data-slot='input']:disabled { cursor: not-allowed; }
+  [data-hz='segmented-control'][data-readonly] [data-slot='input'] { cursor: default; }
+
+  [data-hz='segmented-control'] > [data-slot='error'],
+  [data-hz='segmented-control'] > [data-slot='description'] { margin: 0; font-size: var(--hz-component-segmented-control-help-size); line-height: 1.92; color: var(--hz-component-segmented-control-muted); }
+  [data-hz='segmented-control'] > [data-slot='error'] { color: var(--hz-component-segmented-control-error-color); }
+
+  @media (prefers-reduced-motion: reduce) { [data-hz='segmented-control'] [data-slot='segment'] { transition: none; } }
+  [data-motion='reduced'] [data-hz='segmented-control'] [data-slot='segment'] { transition: none; }
+
+  @media (forced-colors: active) {
+    [data-hz='segmented-control'] > [data-slot='control'] { border-color: CanvasText; }
+    [data-hz='segmented-control'] [data-slot='segment'] { border-color: Canvas; }
+    [data-hz='segmented-control'] [data-slot='segment'][data-selected] { forced-color-adjust: none; background: Highlight; border-color: Highlight; color: HighlightText; }
+    [data-hz='segmented-control'][data-disabled] [data-slot='segment'],
+    [data-hz='segmented-control'] [data-slot='segment'][data-disabled] { background: Canvas; color: GrayText; opacity: 1; }
+    [data-hz='segmented-control'][data-disabled] [data-slot='segment'][data-selected] { border-color: GrayText; }
+  }
+}

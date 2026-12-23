@@ -1,0 +1,52 @@
+/*
+ * Recipe: link (S3). Reads only --hz-component-link-* tokens.
+ * Anatomy: a[data-hz=link] > text, [data-slot=icon] (external or new tab)
+ * Variants: data-tone (accent|neutral) × data-underline (always|hover). States: :hover, :focus-visible,
+ * [aria-current], [data-disabled].
+ * The underline sits below the Arabic bowls and dots (offset in em) and skips the ink it still meets.
+ * Cascade: everything is inside `@layer hayzo` (order declared in recipes/layer.css), so host CSS can override.
+ */
+@layer hayzo {
+  [data-hz='link'] {
+    --_fg: var(--hz-component-link-color-accent);
+    --_fg-hover: var(--hz-component-link-color-accent-hover);
+
+    color: var(--_fg);
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--hz-component-link-underline-width);
+    text-decoration-skip-ink: auto;
+    text-underline-offset: 0.36em;
+    border-radius: var(--hz-component-link-radius);
+    cursor: pointer;
+    transition: color var(--hz-component-link-transition-duration) var(--hz-component-link-transition-easing);
+  }
+  [data-hz='link'][data-tone='neutral'] {
+    --_fg: var(--hz-component-link-color-neutral);
+    --_fg-hover: var(--hz-component-link-color-neutral-hover);
+  }
+  [data-hz='link'][data-underline='hover'] { text-decoration-line: none; }
+
+  @media (hover: hover) {
+    [data-hz='link']:hover:not([data-disabled]) { color: var(--_fg-hover); text-decoration-line: underline; }
+  }
+  [data-hz='link']:focus-visible {
+    outline: var(--hz-component-link-focus-width) solid var(--hz-component-link-focus-color);
+    outline-offset: var(--hz-component-link-focus-offset);
+    text-decoration-line: underline;
+  }
+  [data-hz='link'][aria-current]:not([aria-current='false']) { font-weight: var(--hz-component-link-weight-current); }
+  [data-hz='link'][data-disabled] { opacity: var(--hz-component-link-disabled-opacity); cursor: not-allowed; text-decoration-line: none; }
+
+  /* A word joiner before the glyph keeps it on the line of the last word; the gap is a margin, so it is not underlined. */
+  [data-hz='link'] [data-slot='icon'] { white-space: nowrap; }
+  [data-hz='link'] [data-slot='icon'] > svg { inline-size: 1em; block-size: 1em; margin-inline-start: 0.25em; vertical-align: -0.14em; }
+
+  @media (forced-colors: active) {
+    [data-hz='link'] { --_fg: LinkText; --_fg-hover: LinkText; }
+    [data-hz='link'][data-disabled] { opacity: 1; color: GrayText; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-hz='link'] { transition: none; }
+  }
+  [data-motion='reduced'] [data-hz='link'] { transition: none; }
+}

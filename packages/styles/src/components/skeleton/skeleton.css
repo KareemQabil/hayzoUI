@@ -1,0 +1,50 @@
+/*
+ * Recipe: skeleton (S3). Reads only --hz-component-skeleton-* tokens.
+ * Anatomy: [data-hz=skeleton] > [data-slot=label] (hidden text), [data-slot=bone] (one per line). Variant: data-shape (text|block|circle).
+ * State: bone [data-last] — the short last line, at the start of the line. Sizes given by the caller are inline logical sizes.
+ * The highlight crosses in the reading direction. It moves only when nobody asked for less motion.
+ */
+@layer hayzo {
+  [data-hz='skeleton'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--hz-component-skeleton-gap);
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 100%;
+  }
+  [data-hz='skeleton'] > [data-slot='bone'] {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    overflow: hidden; /* no text inside: only the highlight is cut */
+    background: var(--hz-component-skeleton-background);
+    border-radius: var(--hz-component-skeleton-radius);
+  }
+  [data-hz='skeleton'][data-shape='text'] > [data-slot='bone'] { block-size: var(--hz-component-skeleton-line-font-size); }
+  [data-hz='skeleton'] > [data-slot='bone'][data-last] { inline-size: 60%; }
+  [data-hz='skeleton'][data-shape='block'] { min-block-size: var(--hz-component-skeleton-block-height); }
+  [data-hz='skeleton'][data-shape='block'] > [data-slot='bone'] { flex: 1 1 auto; }
+  [data-hz='skeleton'][data-shape='circle'] { flex: none; inline-size: var(--hz-component-skeleton-circle-size); block-size: var(--hz-component-skeleton-circle-size); }
+  [data-hz='skeleton'][data-shape='circle'] > [data-slot='bone'] { flex: 1 1 auto; border-radius: 50%; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-hz='skeleton'] > [data-slot='bone']::after {
+      --_from: translateX(-100%);
+      --_to: translateX(100%);
+
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, var(--hz-component-skeleton-highlight), transparent);
+      transform: var(--_from);
+      animation: hz-skeleton-sweep 1.6s ease-in-out infinite;
+    }
+    [data-hz='skeleton']:dir(rtl) > [data-slot='bone']::after { --_from: translateX(100%); --_to: translateX(-100%); }
+  }
+  [data-motion='reduced'] [data-hz='skeleton'] > [data-slot='bone']::after { content: none; }
+  @keyframes hz-skeleton-sweep { from { transform: var(--_from); } to { transform: var(--_to); } }
+
+  /* Forced colours remove the fill: an outline keeps the shape. */
+  @media (forced-colors: active) { [data-hz='skeleton'] > [data-slot='bone'] { border: thin solid GrayText; } }
+}

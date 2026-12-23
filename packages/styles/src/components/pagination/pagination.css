@@ -1,0 +1,106 @@
+/*
+ * Recipe: pagination (S3). Reads only --hz-component-pagination-* tokens.
+ * Anatomy: [data-hz=pagination] > [data-slot=range] · [data-slot=list] > li > [data-slot=previous|page|next] ([data-slot=icon]),
+ *          li[data-slot=ellipsis], li[data-slot=position] · [data-slot=page-size] > [data-slot=field-label] [data-slot=select]
+ *          · [data-slot=jump] > [data-slot=field-label] [data-slot=jump-input] [data-slot=error]
+ * States: [aria-current=page], [aria-disabled=true], [aria-invalid=true]. Everything flows with the direction.
+ */
+@layer hayzo {
+  [data-hz='pagination'] {
+    --_h: max(var(--hz-component-pagination-height-md), var(--hz-component-pagination-target-min));
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--hz-component-pagination-gap) calc(var(--hz-component-pagination-gap) * 2);
+    min-inline-size: 0;
+    font-family: var(--hz-component-pagination-font-family);
+    font-size: var(--hz-component-pagination-font-size);
+    line-height: 1.75;
+    color: var(--hz-component-pagination-foreground);
+  }
+  [data-hz='pagination'][data-size='sm'] { --_h: max(var(--hz-component-pagination-height-sm), var(--hz-component-pagination-target-min)); }
+  [data-hz='pagination'][data-size='lg'] { --_h: max(var(--hz-component-pagination-height-lg), var(--hz-component-pagination-target-min)); }
+
+  [data-hz='pagination'] > [data-slot='range'] {
+    margin: 0;
+    margin-inline-end: auto;
+    color: var(--hz-component-pagination-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-hz='pagination'] > [data-slot='list'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--hz-component-pagination-gap) / 2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  [data-hz='pagination'] [data-slot='position'] { padding-inline: var(--hz-component-pagination-gap); font-variant-numeric: tabular-nums; }
+  [data-hz='pagination'] [data-slot='ellipsis'] { min-inline-size: calc(var(--_h) * 0.75); text-align: center; color: var(--hz-component-pagination-muted); }
+
+  [data-hz='pagination'] :is([data-slot='page'], [data-slot='previous'], [data-slot='next']) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: var(--_h);
+    min-block-size: var(--_h);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: calc(var(--hz-component-pagination-gap) / 2);
+    border: var(--hz-component-pagination-border-width) solid transparent;
+    border-radius: var(--hz-component-pagination-radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--hz-component-pagination-font-weight);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: background-color var(--hz-component-pagination-transition-duration) var(--hz-component-pagination-transition-easing);
+  }
+  [data-hz='pagination'] [data-slot='icon'] { inline-size: 1.15em; block-size: 1.15em; }
+  @media (hover: hover) {
+    [data-hz='pagination'] :is([data-slot='page'], [data-slot='previous'], [data-slot='next']):hover:not([aria-disabled='true'], [aria-current]) { background: var(--hz-component-pagination-background-hover); border-color: var(--hz-component-pagination-field-border-color); }
+  }
+  [data-hz='pagination'] [data-slot='page'][aria-current] { background: var(--hz-component-pagination-accent); color: var(--hz-component-pagination-on-accent); }
+  [data-hz='pagination'] :is([data-slot='page'], [data-slot='previous'], [data-slot='next'])[aria-disabled='true'] { opacity: var(--hz-component-pagination-disabled-opacity); cursor: not-allowed; }
+  [data-hz='pagination'] :is(button, a, select, input):focus-visible {
+    outline: var(--hz-component-pagination-focus-width) solid var(--hz-component-pagination-focus-color);
+    outline-offset: var(--hz-component-pagination-focus-offset);
+  }
+
+  [data-hz='pagination'] :is([data-slot='page-size'], [data-slot='jump']) { display: inline-flex; flex-wrap: wrap; align-items: center; gap: calc(var(--hz-component-pagination-gap) / 2) var(--hz-component-pagination-gap); }
+  [data-hz='pagination'] [data-slot='field-label'] { color: var(--hz-component-pagination-muted); }
+  [data-hz='pagination'] :is([data-slot='select'], [data-slot='jump-input']) {
+    box-sizing: border-box;
+    min-block-size: var(--_h);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: calc(var(--hz-component-pagination-padding-inline) / 2);
+    border: var(--hz-component-pagination-border-width) solid var(--hz-component-pagination-field-border-color);
+    border-radius: var(--hz-component-pagination-radius);
+    background: var(--hz-component-pagination-field-background);
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-hz='pagination'] [data-slot='jump-input'] { inline-size: 5em; text-align: start; }
+  [data-hz='pagination'] [data-slot='jump-input'][aria-invalid='true'] { border-color: var(--hz-component-pagination-error-color); }
+  [data-hz='pagination'] :is([data-slot='select'], [data-slot='jump-input']):disabled { opacity: var(--hz-component-pagination-disabled-opacity); cursor: not-allowed; }
+  [data-hz='pagination'] [data-slot='error'] { flex-basis: 100%; font-size: var(--hz-component-pagination-help-size); line-height: 1.92; color: var(--hz-component-pagination-error-color); }
+
+  @media (prefers-reduced-motion: reduce) { [data-hz='pagination'] :is(button, a) { transition: none; } }
+  [data-motion='reduced'] [data-hz='pagination'] :is(button, a) { transition: none; }
+
+  /* Forced colours drop the fill of the current page. */
+  @media (forced-colors: active) {
+    [data-hz='pagination'] [data-slot='page'][aria-current] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    [data-hz='pagination'] :is([data-slot='page'], [data-slot='previous'], [data-slot='next'])[aria-disabled='true'] { forced-color-adjust: none; background: Canvas; border-color: GrayText; color: GrayText; opacity: 1; }
+    [data-hz='pagination'] :is([data-slot='select'], [data-slot='jump-input']):disabled { opacity: 1; }
+  }
+}

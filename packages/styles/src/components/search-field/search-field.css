@@ -1,0 +1,138 @@
+/*
+ * Recipe: search-field (S3). Reads only --hz-component-search-field-* tokens.
+ * Anatomy: [data-hz=search-field] > label (required) · control > icon + input + clear · status · error (error-icon) · description
+ * States on the root: [data-invalid], [data-disabled], [data-readonly]; focus from :focus-visible. Logical properties
+ * only, except `data-align`: content with its own direction is put at the interface's edge, which is a physical side.
+ * Line heights: labels and messages keep neighbouring lines apart; a line of typed text is given the whole height of
+ * the control, so tashkeel is not cut at the edge of a shorter line box.
+ * Cascade: everything is inside `@layer hayzo` (order declared in recipes/layer.css), so host CSS can override.
+ */
+@layer hayzo {
+  [data-hz='search-field'] {
+    position: relative;
+    display: grid;
+    /* One column no wider than the place it is in (an input has a width of its own), and rows that are not stretched
+       when the field sits beside a taller one. */
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--hz-component-search-field-gap);
+    min-inline-size: 0;
+    font-family: var(--hz-component-search-field-font-family);
+  }
+
+  [data-hz='search-field'] [data-slot='label'] {
+    justify-self: start;
+    font-size: var(--hz-component-search-field-label-size);
+    font-weight: var(--hz-component-search-field-label-weight);
+    line-height: 1.6;
+    color: var(--hz-component-search-field-label-color);
+  }
+  [data-hz='search-field'] [data-slot='required'] {
+    margin-inline-start: 0.4em;
+    font-size: var(--hz-component-search-field-help-size);
+    font-weight: 400;
+    color: var(--hz-component-search-field-help-color);
+  }
+
+  [data-hz='search-field'] [data-slot='control'] {
+    display: flex;
+    align-items: center;
+    gap: var(--hz-component-search-field-content-gap);
+    min-block-size: max(var(--hz-component-search-field-height), var(--hz-component-search-field-target-min));
+    padding-inline: var(--hz-component-search-field-padding-inline);
+    box-sizing: border-box;
+    background: var(--hz-component-search-field-background);
+    border-style: solid;
+    border-color: var(--hz-component-search-field-border-color);
+    border-inline-width: var(--hz-component-search-field-border-width-inline);
+    border-block-start-width: var(--hz-component-search-field-border-width-block-start);
+    border-block-end-width: var(--hz-component-search-field-border-width-block-end);
+    border-radius: var(--hz-component-search-field-radius);
+    cursor: text;
+  }
+  [data-hz='search-field'] [data-slot='input'] {
+    flex: 1;
+    align-self: stretch;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: var(--hz-component-search-field-font-size);
+    line-height: 1.75;
+    color: var(--hz-component-search-field-foreground);
+    text-align: start;
+    outline: none;
+    appearance: none;
+  }
+  [data-hz='search-field'] [data-slot='input'][data-align='right'] { text-align: right; }
+  [data-hz='search-field'] [data-slot='input'][data-align='left'] { text-align: left; }
+  [data-hz='search-field'] [data-slot='input']::placeholder { color: var(--hz-component-search-field-placeholder); opacity: 1; }
+  /* The field has its own clear button, named in the interface's language. */
+  [data-hz='search-field'] [data-slot='input']::-webkit-search-cancel-button,
+  [data-hz='search-field'] [data-slot='input']::-webkit-search-decoration { appearance: none; display: none; }
+
+  [data-hz='search-field'] [data-slot='icon'] {
+    flex: none;
+    inline-size: var(--hz-component-search-field-icon-size);
+    block-size: var(--hz-component-search-field-icon-size);
+    color: var(--hz-component-search-field-icon-color);
+  }
+  [data-hz='search-field'] [data-slot='clear'] {
+    flex: none;
+    display: grid;
+    place-items: center;
+    min-inline-size: var(--hz-component-search-field-target-min);
+    min-block-size: var(--hz-component-search-field-target-min);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--hz-component-search-field-clear-radius);
+    background: transparent;
+    color: var(--hz-component-search-field-clear-color);
+    cursor: pointer;
+  }
+  [data-hz='search-field'] [data-slot='clear'] > svg { inline-size: var(--hz-component-search-field-icon-size); block-size: var(--hz-component-search-field-icon-size); }
+  [data-hz='search-field'] [data-slot='clear']:focus-visible {
+    outline: var(--hz-component-search-field-focus-width) solid var(--hz-component-search-field-focus-color);
+    outline-offset: 0;
+  }
+
+  @media (hover: hover) {
+    [data-hz='search-field']:not([data-disabled]):not([data-readonly]):not([data-invalid]) [data-slot='control']:hover { border-color: var(--hz-component-search-field-border-color-hover); }
+    [data-hz='search-field'] [data-slot='clear']:hover { color: var(--hz-component-search-field-clear-color-hover); }
+  }
+
+  /* Text inputs match :focus-visible whenever focused, so the ring shows for pointer and keyboard alike. */
+  [data-hz='search-field'] [data-slot='control']:has([data-slot='input']:focus-visible) {
+    outline: var(--hz-component-search-field-focus-width) solid var(--hz-component-search-field-focus-color);
+    outline-offset: var(--hz-component-search-field-focus-offset);
+  }
+
+  [data-hz='search-field'][data-invalid] [data-slot='control'] { border-color: var(--hz-component-search-field-border-color-invalid); }
+  [data-hz='search-field'][data-disabled] [data-slot='control'],
+  [data-hz='search-field'][data-readonly] [data-slot='control'] { background: var(--hz-component-search-field-background-disabled); cursor: default; }
+  [data-hz='search-field'][data-disabled] [data-slot='control'],
+  [data-hz='search-field'][data-disabled] [data-slot='input'] { cursor: not-allowed; }
+  [data-hz='search-field'][data-disabled] [data-slot='input'],
+  [data-hz='search-field'][data-disabled] [data-slot='icon'],
+  [data-hz='search-field'][data-disabled] [data-slot='label'] { opacity: var(--hz-component-search-field-disabled-opacity); }
+
+  [data-hz='search-field'] [data-slot='description'],
+  [data-hz='search-field'] [data-slot='error'] {
+    margin: 0;
+    font-size: var(--hz-component-search-field-help-size);
+    line-height: 1.75;
+  }
+  [data-hz='search-field'] [data-slot='description'] { color: var(--hz-component-search-field-help-color); }
+  [data-hz='search-field'] [data-slot='error'] { display: flex; align-items: flex-start; gap: 0.35em; color: var(--hz-component-search-field-error-color); }
+  [data-hz='search-field'] [data-slot='error-icon'] { flex: none; inline-size: 1.15em; block-size: 1.75em; }
+
+  /* Forced colours: every border is one colour, so an invalid field is told apart by its line, a disabled one by GrayText. */
+  @media (forced-colors: active) {
+    [data-hz='search-field'][data-invalid] [data-slot='control'] { border-style: dashed; }
+    [data-hz='search-field'][data-disabled] [data-slot='label'],
+    [data-hz='search-field'][data-disabled] [data-slot='input'] { color: GrayText; opacity: 1; }
+  }
+}

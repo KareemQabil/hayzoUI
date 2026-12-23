@@ -10,7 +10,7 @@ import { ALL_SELECTIONS, BASE_LAYERS, BRAND, CONTEXTS, VISUAL_SYSTEMS, type Expe
 import { semanticLayer, primitiveLayer } from '@hayzo/styles'
 import { componentOverlayLayer } from '@hayzo/styles'
 import { layerCount, scrollLockCount } from '../behavior/overlay'
-import { EVERY_SELECTION_TIMEOUT } from '../testing'
+import { EVERY_SELECTION_TIMEOUT, tokenOn } from '../testing'
 import { Button } from './button'
 import { Dialog, type DialogProps } from './dialog'
 import { Drawer, type DrawerProps } from './drawer'
@@ -87,7 +87,7 @@ describe('Popover', () => {
     const wrapper = panel.closest<HTMLElement>('[data-hz-portal]')!
     expect(wrapper.parentElement).toBe(document.body)
     expect([wrapper.dir, wrapper.lang, wrapper.dataset.numerals, wrapper.dataset.density]).toEqual(['rtl', 'ar-EG', 'arab', 'touch'])
-    expect(wrapper.style.getPropertyValue('--hz-component-button-height-md')).toBe('52px')
+    expect(tokenOn(wrapper, '--hz-component-button-height-md')).toBe('52px')
   })
 
   test('PO-02 Escape closes and returns focus to the trigger', () => {
@@ -235,7 +235,7 @@ describe('Dialog', () => {
     expect(wrapper.parentElement).toBe(document.body)
     expect([wrapper.dir, wrapper.lang, wrapper.dataset.numerals, wrapper.dataset.density, wrapper.dataset.motion]).toEqual(['rtl', 'ar-EG', 'arab', 'touch', 'full'])
     expect(wrapper.getAttribute('data-hz-experience')).toBe('soft · pos-touch · ar-EG')
-    expect(wrapper.style.getPropertyValue('--hz-component-button-height-md')).toBe('52px')
+    expect(tokenOn(wrapper, '--hz-component-button-height-md')).toBe('52px')
     expect(screen.getByRole('button', { name: 'إغلاق' }).getAttribute('data-slot')).toBe('close')
   })
 
@@ -307,7 +307,7 @@ describe('Dialog', () => {
     expect(scrollLockCount()).toBe(2)
     const innerDialog = document.querySelectorAll<HTMLElement>("[data-slot='panel']")[1]!
     expect(innerDialog.closest('[data-hz-portal]')?.getAttribute('dir')).toBe('rtl') // scope carried through two portals
-    expect(innerDialog.closest('[data-hz-portal]')?.getAttribute('style')).toContain('--hz-component-button-height-md: 52px')
+    expect(tokenOn(innerDialog.closest('[data-hz-portal]')!, '--hz-component-button-height-md')).toBe('52px')
     expect(screen.getByText('الخارجي', { selector: 'h2' }).closest('[data-hz-portal]')?.hasAttribute('inert')).toBe(true)
     key('Escape')
     await flush()
