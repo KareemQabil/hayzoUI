@@ -1,0 +1,29 @@
+name: توثيق · Documentation
+description: Something is missing, wrong or hard to follow, in either language.
+labels: [documentation]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: المكان · Where
+      description: File, page or package.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: المشكلة · What is wrong or missing
+      description: What you were trying to do, and where the text let you down.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: اقتراحك · Suggested wording
+  - type: checkboxes
+    id: language
+    attributes:
+      label: اللغة · Language
+      options:
+        - label: العربية
+        - label: English
