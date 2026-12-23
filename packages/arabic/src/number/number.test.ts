@@ -157,14 +157,12 @@ describe('parseNumber — the ambiguous comma', () => {
   test('NUM-07 only readings that are valid numbers are suggested, and the error stays even when one is left', () => {
     const suggestions = (text: string, o?: ParseNumberOptions) => parseNumber(text, o).suggestions.map((s) => `${s.kind}=${s.canonical}`)
     expect(suggestions('12,5')).toEqual(['comma-as-decimal=12.5'])
-    expect(suggestions('1,234.50')).toEqual(['comma-as-grouping=1234.50'])
     expect(suggestions('1.234,56')).toEqual(['comma-as-decimal=1234.56'])
-    expect(suggestions('1,234,567')).toEqual(['comma-as-grouping=1234567'])
     expect(suggestions('1 250,50')).toEqual(['comma-as-decimal=1250.50'])
     expect(suggestions('1.5,2')).toEqual([])
     expect(suggestions('1,234', { maxFractionDigits: 2 })).toEqual(['comma-as-grouping=1234'])
     expect(suggestions('1,234', { max: 100 })).toEqual(['comma-as-decimal=1.234'])
-    for (const text of ['12,5', '1,234.50', '1.234,56', '1,234,567', '1.5,2', '1,', ',5']) expect(code(text), text).toBe('ambiguous-comma')
+    for (const text of ['12,5', '1.234,56', '1.5,2', '1,', ',5']) expect(code(text), text).toBe('ambiguous-comma')
     expect(code(',')).toBe('no-digits')
     // The inputs that made the amount parser recurse without end (corpus audit, AM-044 family) return normally.
     for (const text of ['1.234,56', '1.2,3', '0.5,5', '12.5,', '١٫٢٣٤،٥٦']) expect(parseNumber(text).status, text).toBe('invalid')
@@ -199,7 +197,7 @@ describe('parseNumber — the ambiguous comma', () => {
   })
 
   test('NUM-10 re-parsing with a suggestion’s pin gives exactly that suggestion', () => {
-    for (const text of ['1,234', '12,5', '1,234.50', '1.234,56', '-1,000', '1 250,50', '٣،٥']) {
+    for (const text of ['1,234', '12,5', '1.234,56', '-1,000', '1 250,50', '٣،٥']) {
       const r = parseNumber(text)
       expect(r.suggestions.length, text).toBeGreaterThan(0)
       for (const s of r.suggestions) {
@@ -645,9 +643,10 @@ describe('round trip and model properties', () => {
             const text = formatNumber(v, { numerals, grouping, percent, signDisplay, isolate, ...pin })
             const back = parseNumber(text, pin)
             const label = `${toCanonical(v)} ${numerals} grouping=${grouping} ${JSON.stringify(pin)} → ${JSON.stringify(text)}`
-            const commaInText = text.includes(',')
-            if (Object.keys(pin).length === 0 && commaInText) {
-              // Latin grouped output read without a pin: the comma is reported, never guessed, and the value is offered.
+            // One comma and no decimal point («1,250»): the only grouped output that has two readings.
+            const oneComma = text.split(',').length === 2 && !text.includes('.')
+            if (Object.keys(pin).length === 0 && oneComma) {
+              // Read without a pin, the comma is reported, never guessed, and the value is offered.
               expect(numerals, label).toBe('latn')
               expect(back.error?.code, label).toBe('ambiguous-comma')
               expect(back.suggestions.map((s) => s.value), label).toContainEqual(v)
@@ -740,8 +739,14 @@ describe('corpus fixtures (research corpus @ b833d48, read through the amount ma
     allowPercent: false,
     trailingSign: 'reject',
   })
+  // The corpus is an import and keeps its text. ADR 0011 replaced these three expectations: the comma has one reading.
+  const REPLACED: Record<string, NonNullable<CorpusAmountCase['expected']>> = {
+    'CI-F09': { status: 'valid', canonical: '1234.50' },
+    'AM-043': { status: 'valid', canonical: '1234567.00' },
+    'AM-072': { status: 'valid', canonical: '1234.50' },
+  }
   const check = (c: CorpusAmountCase) => {
-    const e = c.expected!
+    const e = REPLACED[c.id] ?? c.expected!
     const minorDigits = c.minorDigits!
     const r = parseNumber(c.text, asAmount(c))
     expect(r.status, c.id).toBe(e.status)
@@ -752,14 +757,14 @@ describe('corpus fixtures (research corpus @ b833d48, read through the amount ma
     if (e.suggestions !== undefined) expect(r.suggestions.map((s) => toCanonical(padDecimal(s.value, minorDigits))), c.id).toEqual(e.suggestions)
   }
 
-  test('NUM-36 amounts-harvested: all 18 cases (corpus confidence: verified) hold', () => {
+  test('NUM-36 amounts-harvested: all 18 cases (corpus confidence: verified) hold, CI-F09 as replaced by ADR 0011', () => {
     const cases = CORPUS_AMOUNT_CASES.filter((c) => c.set === 'amounts-harvested')
     expect(cases).toHaveLength(18)
     expect(cases.every((c) => c.confidence === 'verified' && c.expected !== null)).toBe(true)
     for (const c of cases) check(c)
   })
 
-  test('NUM-37 amounts: all 63 cases that carry an expected value (corpus confidence: needs-review) hold', () => {
+  test('NUM-37 amounts: all 63 cases that carry an expected value (corpus confidence: needs-review) hold, two as replaced by ADR 0011', () => {
     const cases = CORPUS_AMOUNT_CASES.filter((c) => c.set === 'amounts' && c.expected !== null)
     expect(cases).toHaveLength(63)
     expect(cases.every((c) => c.confidence === 'needs-review')).toBe(true)

@@ -16,6 +16,7 @@
 | [0008](0008-arabic-first-in-documentation-english-beside-it.md) | العربية أولًا في التوثيق، والإنجليزية بجانبها (حلّ محله 0010) |
 | [0009](0009-experience-is-described-in-layers-above-the-style-plane.md) | توصف التجربة في طبقات فوق مستوى الشكل |
 | [0010](0010-arabic-is-the-language-of-the-repository.md) | العربية لغة المستودع |
+| [0011](0011-a-comma-that-cannot-be-decimal-is-grouping.md) | الفاصلة التي لا يمكن أن تكون عشرية هي فاصلة آلاف |
 
 لاقتراح سجل، انسخ بنية سجل موجود (السياق، القرار، التبعات)، وافتح طلب دمج (pull request)، واربط المسألة التي نوقش فيها.
 

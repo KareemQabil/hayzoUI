@@ -12,6 +12,7 @@ import fs from 'node:fs'
 import { afterAll, describe, expect, test } from 'vitest'
 import { buildGraph, serialize, writeGraph } from '../graph/build.mjs'
 import { ADAPTERS, deepEqual, loadFixtureSets, planCase, runAll, runCase, runFixtureSet } from './index'
+import { DECISIONS, decidedExpectation } from './decisions'
 import type { FixtureCase } from './types'
 import { COVERAGE_FILE, RESULTS_FILE, renderCoverage, serializeResults, toResults, writeAtomic } from './report'
 
@@ -329,5 +330,21 @@ describe('conformance under attack', () => {
         expect(plan.run, `currency ${JSON.stringify(currency)}`).toBe(false)
       }
     }
+  })
+
+  test('KN-65 every replaced expectation names an existing ADR and the value the corpus holds today, and lapses when that value changes', () => {
+    const adrs = fs.readdirSync(new URL('../../docs/adr/', import.meta.url))
+    const cases = new Map(sets.flatMap((s) => s.cases.map((c) => [c.id, c] as const)))
+    for (const [id, decision] of Object.entries(DECISIONS)) {
+      expect(adrs.some((file) => file.startsWith(`${decision.adr}-`)), id).toBe(true)
+      expect(cases.get(id)?.expected, id).toEqual(decision.was)
+      expect(decision.now, id).not.toEqual(decision.was)
+      expect(decidedExpectation(id, decision.was), id).toEqual(decision.now)
+      const changed = { status: 'valid', canonical: '1.00' }
+      expect(decidedExpectation(id, changed), id).toBe(changed)
+    }
+    const untouched = { status: 'invalid' }
+    expect(decidedExpectation('AM-044', untouched)).toBe(untouched)
+    expect(decidedExpectation('constructor', untouched)).toBe(untouched)
   })
 })

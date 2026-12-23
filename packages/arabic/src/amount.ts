@@ -5,11 +5,12 @@
  * - Accepts Latin (0-9), Arabic-Indic (٠-٩) and Extended Arabic-Indic (۰-۹) digits.
  * - Decimal separator: "." or "٫" (U+066B). More than one is invalid.
  * - Grouping: "٬" (U+066C) and spaces are accepted only in valid groups of three in the integer part.
- * - "," and "،" are ambiguous (decimal or grouping); they are never interpreted silently.
- *   The parser returns explicit suggestions instead.
+ * - "," and "،" group thousands when they cannot be the decimal mark: "1,250.50", "1,234,567" (./comma).
+ *   Any other comma is ambiguous and never interpreted silently: explicit suggestions are returned instead.
  * - Fraction digits beyond the currency's minor unit are rejected, never rounded.
  * - The value is returned as an integer number of minor units, built from strings (no float math).
  */
+import { isCommaGrouping } from './comma'
 import { normalizeDigits, stripBidiControls, toDisplayDigits, type DisplayNumerals } from './digits'
 
 export type CurrencyCode = 'EGP' | 'SAR' | 'KWD'
@@ -154,7 +155,11 @@ export function parseAmount(input: string, options: AmountOptions): AmountParseR
   const decimalCount = (body.match(DECIMAL) ?? []).length
   if (decimalCount > 1) return invalid(input, normalized, steps, { code: 'multiple-decimal' })
 
-  if (AMBIGUOUS_COMMA.test(body)) {
+  if (isCommaGrouping(body)) {
+    const count = (body.match(/[,\u060c]/g) ?? []).length
+    body = body.replace(/[,\u060c]/g, '')
+    steps.push({ kind: 'grouping', count })
+  } else if (AMBIGUOUS_COMMA.test(body)) {
     return invalid(input, normalized, steps, { code: 'ambiguous-comma', char: body.match(AMBIGUOUS_COMMA)![0] }, commaSuggestions(body, negative, options))
   }
 
