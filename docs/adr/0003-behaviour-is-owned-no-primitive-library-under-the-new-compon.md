@@ -1,19 +1,23 @@
-# ADR 0003: Behaviour is owned: no primitive library under the new components
+<div dir="rtl" lang="ar">
 
-- Status: accepted
-- Date: 2026-12-23
-- Decided by: Kareem Qabil (owner)
+# ADR 0003: السلوك ملكنا: لا مكتبة أوّليات تحت المكوّنات الجديدة
 
-## Context
+- الحالة: معتمد
+- التاريخ: <span dir="ltr">2026-12-23</span>
+- صاحب القرار: Kareem Qabil (المالك)
 
-The first prototype put Combobox and DatePicker on React Aria behind an adapter, after a spike on 2026-11-05. The later direction was to own behaviour from the core up, and the owner confirmed it on 2026-12-23.
+## السياق
 
-## Decision
+بنى النموذج الأول مكوّني Combobox وDatePicker على React Aria خلف محوّل، بعد تجربة استكشافية في <span dir="ltr">2026-11-05</span>. ثم صار الاتجاه أن نملك السلوك من النواة صعودًا، وأكده المالك في <span dir="ltr">2026-12-23</span>.
 
-- New components bind to this repository's own pure engines (`@hayzo/headless`) and language logic (`@hayzo/arabic`). No third-party primitive or component library is a runtime dependency of any package, including for dates: calendar arithmetic and the Umm al-Qura table are implemented here.
-- The legacy components in `src/system`, including the React Aria adapter, stay in the workbench as a behavioural reference until each has a replacement with equal or better evidence. They are not part of any package.
-- The spike's findings remain valid evidence about those libraries at those versions; they are not a reason to wrap one.
+## القرار
 
-## Consequences
+- ترتبط المكوّنات الجديدة بالمحرّكات الخالصة في هذا المستودع (<span dir="ltr">`@hayzo/headless`</span>) وبمنطق اللغة (<span dir="ltr">`@hayzo/arabic`</span>). ولا تعتمد أي حزمة وقت التشغيل على مكتبة أوّليات أو مكوّنات خارجية، والتواريخ من ذلك: حساب التقويم وجدول أم القرى منفّذان هنا.
+- تبقى المكوّنات القديمة في `src/system`، ومعها محوّل React Aria، في بيئة العمل مرجعًا للسلوك، إلى أن يصبح لكل منها بديل بأدلة مساوية أو أقوى. وليست جزءًا من أي حزمة.
+- تظل نتائج التجربة الاستكشافية دليلًا صالحًا على تلك المكتبات في إصداراتها تلك، وليست سببًا لتغليف إحداها.
 
-Full control over Arabic behaviour (digits in every field, logical keys, calendars) and a smaller bundle, at the price of implementing and proving accessibility patterns ourselves. Browser, keyboard and assistive-technology evidence is therefore a release gate, not a nice-to-have.
+## التبعات
+
+تحكم كامل في السلوك العربي (الأرقام في كل حقل، والمفاتيح المنطقية، والتقاويم) وحجم أصغر، والثمن أن ننفّذ أنماط إمكانية الوصول ونثبتها بأنفسنا. ولذلك فأدلة المتصفح ولوحة المفاتيح والتقنيات المساعدة شرط للإصدار، لا ميزة إضافية.
+
+</div>

@@ -1,17 +1,21 @@
-# Workbench deployment (Vercel)
+<div dir="rtl" lang="ar">
 
-The workbench app (labs, docs, legacy reference) is deployed by Vercel's Git integration for `KareemQabil/hayzoUI`. Nothing in this repository triggers a deploy; Vercel builds on every push.
+# نشر بيئة العمل على Vercel
 
-- Address: https://hayzoui.vercel.app
-- Build: `pnpm install --frozen-lockfile`, then `pnpm run build`; output `dist` (see `vercel.json`). Node 22.
-- Every push to a branch gets its own preview deployment; the production address follows the production branch set in the Vercel project (Settings → Git).
-- The site is served with `X-Robots-Tag: noindex, nofollow` (`vercel.json`) and a matching meta tag (`index.html`) while the project is in its founding stage. Remove both when the showcase is meant to be found.
+ينشر تكامل Git في Vercel تطبيق بيئة العمل (المعامل والتوثيق والمرجع القديم) من المستودع `KareemQabil/hayzoUI`. لا شيء في هذا المستودع يطلق النشر، بل يبني Vercel عند كل دفع (push).
 
-## Observed on 2026-12-23
+- العنوان: https://hayzoui.vercel.app
+- البناء: `pnpm install --frozen-lockfile` ثم `pnpm run build`، والمخرجات في `dist` (انظر `vercel.json`)، على Node 22.
+- ينتج عن كل دفع إلى فرع نشر معاينة خاص به. ويتبع عنوان الإنتاج فرع الإنتاج المحدد في مشروع Vercel ضمن *Settings → Git*.
+- يُقدَّم الموقع مع الترويسة `X-Robots-Tag: noindex, nofollow` (في `vercel.json`) ووسم meta مماثل (في `index.html`) ما دام المشروع في مرحلة التأسيس. أزِل الاثنين حين يحين وقت ظهور الموقع في محركات البحث.
 
-Vercel reported "Deployment has completed" on the pull request branch for the commits that restructured the repository into a workspace (`2199dfb`), removed the Figma Make scaffold (`23a0149`) and added the decision records (`52480c8`). That confirms the build works from the workspace layout. The deployed pages were not opened or checked in a browser as part of that observation.
+## ما لوحظ في <span dir="ltr">2026-12-23</span>
 
-## Not controlled from this repository
+أفاد Vercel بعبارة «Deployment has completed» على فرع طلب الدمج (pull request) للإيداعات التي أعادت هيكلة المستودع إلى مساحة عمل (`2199dfb`)، وأزالت هيكل Figma Make (`23a0149`)، وأضافت سجلات القرارات (`52480c8`). يؤكد ذلك أن البناء يعمل من بنية مساحة العمل. ولم تُفتح الصفحات المنشورة ولم تُفحص في متصفح ضمن هذه الملاحظة.
 
-- Which branch is "production", and whether preview deployments require a Vercel login (Deployment Protection), are settings in the Vercel project.
-- Environment variables: none are needed.
+## ما لا يتحكم فيه هذا المستودع
+
+- فرع الإنتاج، واشتراط تسجيل الدخول إلى Vercel لفتح نسخ المعاينة (Deployment Protection)، كلاهما من إعدادات مشروع Vercel.
+- متغيرات البيئة: لا حاجة إلى أي منها.
+
+</div>

@@ -1,29 +1,33 @@
-## What this changes, and why
+<div dir="rtl" lang="ar">
 
-<!-- The specific problem, in one or two sentences. Arabic or English. Link the issue: Closes #… -->
+## ما الذي يتغير، ولماذا
 
-## How it was checked
+<!-- المشكلة المحددة في جملة أو جملتين، بالعربية أو الإنجليزية. اربط المسألة: Closes #… -->
 
-<!-- What you ran and what you saw. "Unit-verified" is not browser-, screen-reader- or device-verified: say which. -->
+## كيف تحققت منه
 
-## Review checklist
+<!-- ما شغّلته وما رأيته. نجاح اختبارات الوحدة لا يعني التحقق في متصفح أو مع قارئ شاشة أو على جهاز: حدّد أيها جرّبت. -->
 
-Tick what holds. If a line does not apply, write "n/a" and a reason beside it.
+## قائمة المراجعة
 
-- [ ] The change is needed and solves a specific problem.
-- [ ] It respects the atomic layered architecture ([ARCHITECTURE.md](https://github.com/KareemQabil/hayzoUI/blob/main/ARCHITECTURE.md)).
-- [ ] It does not duplicate logic that already exists in another layer.
-- [ ] It does not hard-code a direction or a numbering system.
-- [ ] It supports native Arabic behaviour and mixed-direction text.
-- [ ] It does not break the API or change a contract without a recorded decision (ADR).
-- [ ] It keeps accessibility and keyboard behaviour.
-- [ ] It includes tests for normal and edge cases, each with a unique ID.
-- [ ] New dependencies and assets are trustworthy and licence-compatible (or there are none).
-- [ ] It does not weaken existing tests or change CI to get around them.
-- [ ] The documentation matches the implementation.
-- [ ] All acceptance checks pass: `pnpm typecheck`, `pnpm test`, `pnpm build`.
+ضع علامة على ما تحقق. وإذا لم ينطبق بند، فاكتب بجانبه «لا ينطبق» مع السبب.
 
-## Declarations
+- [ ] التغيير لازم ويحل مشكلة محددة.
+- [ ] يحترم المعمارية الذرية الطبقية ([المعمارية](https://github.com/KareemQabil/hayzoUI/blob/main/ARCHITECTURE.md)).
+- [ ] لا يكرر منطقًا موجودًا في طبقة أخرى.
+- [ ] لا يثبّت في الكود اتجاهًا أو نظام أرقام.
+- [ ] يدعم السلوك العربي الأصيل والنص المختلط.
+- [ ] لا يكسر الواجهة البرمجية ولا يغيّر عقدًا من دون سجل قرار (ADR).
+- [ ] يحافظ على إمكانية الوصول وسلوك لوحة المفاتيح.
+- [ ] يتضمن اختبارات للحالات المعتادة والحدّية، لكل منها معرّف فريد.
+- [ ] التبعيات والأصول الجديدة موثوقة ومتوافقة الرخص (أو لا يوجد جديد).
+- [ ] لا يُضعف الاختبارات الموجودة ولا يغيّر CI للالتفاف عليها.
+- [ ] التوثيق مطابق للتنفيذ.
+- [ ] تنجح كل فحوص القبول: `pnpm typecheck` و`pnpm test` و`pnpm build`.
 
-- [ ] Every commit is signed off (`git commit -s`) under the [DCO](https://developercertificate.org/).
-- [ ] **AI use** ([policy](https://github.com/KareemQabil/hayzoUI/blob/main/AI_POLICY.md)): none / assisted / substantially generated — <!-- keep one; if substantial, name the tool and which parts -->
+## إقرارات
+
+- [ ] كل إيداع موقّع (`git commit -s`) وفق [DCO](https://developercertificate.org/).
+- [ ] **استخدام الذكاء الاصطناعي** ([السياسة](https://github.com/KareemQabil/hayzoUI/blob/main/AI_POLICY.md)): لم يُستخدم / مساعدة / توليد جزء كبير — <!-- أبقِ خيارًا واحدًا، وإن كان الجزء كبيرًا فاذكر الأداة والأجزاء -->
+
+</div>

@@ -1,19 +1,23 @@
-# ADR 0006: Egypt and Saudi Arabia first; everything else says so
+<div dir="rtl" lang="ar">
 
-- Status: accepted
-- Date: 2026-12-23
-- Decided by: Kareem Qabil (owner)
+# ADR 0006: مصر والسعودية أولًا، وما عداهما يُعلن أنه غير مدعوم
 
-## Context
+- الحالة: معتمد
+- التاريخ: <span dir="ltr">2026-12-23</span>
+- صاحب القرار: Kareem Qabil (المالك)
 
-The corpus has data for 22 countries, most of it unreviewed. Supporting all of them at once would mean shipping guesses.
+## السياق
 
-## Decision
+تضم قاعدة المعرفة بيانات 22 بلدًا، أغلبها لم يُراجَع. ودعمها كلها دفعة واحدة يعني أن ننشر تخمينات.
 
-- The first supported regions are Egypt and Saudi Arabia, plus English as a first-class interface language.
-- For any other region, functions return an explicit "unsupported" result (or a structurally valid result labelled with its confidence where an international standard applies, such as IBAN length). They never fall back silently to another country's rules.
-- A region is added when its facts are verified against current sources and covered by tests.
+## القرار
 
-## Consequences
+- أول البلدان المدعومة مصر والسعودية، ومعهما الإنجليزية لغةَ واجهة لها المكانة نفسها.
+- لأي بلد آخر تعيد الدوال نتيجة صريحة بأنه «غير مدعوم»، أو نتيجة صحيحة البنية موسومة بدرجة الثقة حيث ينطبق معيار دولي، مثل طول IBAN. ولا تلجأ في صمت إلى قواعد بلد آخر أبدًا.
+- يُضاف البلد حين يُتحقق من معلوماته في مصادر حديثة وتغطيها الاختبارات.
 
-A smaller surface that can be trusted. The data model already holds the other regions, so adding one is verification work, not redesign.
+## التبعات
+
+نطاق أصغر يمكن الوثوق به. ونموذج البيانات يحمل البلدان الأخرى منذ الآن، فإضافة بلد عمل تحقق لا إعادة تصميم.
+
+</div>

@@ -1,61 +1,65 @@
-# Roadmap
+<div dir="rtl" lang="ar">
 
-Ordered by dependency, not by date. A stage is finished when its gate passes, and later work may start early only where it depends on nothing unfinished. What exists today is in the [README status table](README.md#status).
+# خارطة الطريق
 
-## 0. Foundations — in progress
+المراحل مرتبة بحسب اعتماد بعضها على بعض، لا بحسب التواريخ. تنتهي المرحلة حين يتحقق شرط عبورها، ولا يبدأ عمل لاحق مبكرًا إلا إذا لم يعتمد على شيء ناقص. ما هو موجود اليوم في [جدول الحالة](README.md#الحالة).
 
-- Recover and test the seven headless engines: collection, selection, keyboard, typeahead, virtual, table, form.
-- Split the source into packages with enforced import boundaries.
-- Decide how the research corpus joins the main line, and which small part of it feeds runtime tables first.
-- Continuous integration, contribution process, decision records.
+## 0. الأساسات — قيد العمل
 
-**Gate:** a clean checkout installs, typechecks, tests and builds in CI; no known failure is hidden; every package imports only what it may.
+- استعادة المحرّكات السبعة واختبارها: المجموعات والتحديد ولوحة المفاتيح والبحث بالكتابة والعرض الافتراضي والجدول والنموذج.
+- تقسيم المصدر إلى حزم ذات حدود استيراد مفروضة.
+- تقرير كيف تنضم قاعدة المعرفة إلى الخط الرئيسي، وأي جزء صغير منها يغذّي جداول وقت التشغيل أولًا.
+- التكامل المستمر (CI)، وإجراءات المساهمة، وسجلات القرارات.
 
-## 1. Arabic core and input
+**شرط العبور:** تنجح النسخة النظيفة في التثبيت وفحص الأنواع والاختبارات والبناء على CI، ولا يُخفى فشل معروف، ولا تستورد أي حزمة إلا ما يجوز لها.
 
-- Extend `@hayzo/arabic`: plurals and messages, dates and calendars (Gregorian and Umm al-Qura), IBAN, Saudi phone numbers.
-- Check the Egyptian and Saudi facts these depend on against primary sources.
-- Input hooks first, components second: number, money, phone, search, name, date.
-- Menu, select and combobox on the shared engines.
-- Forms: validation, dependent fields, first-error focus, protection from double submission.
+## 1. نواة العربية والإدخال
 
-**Gate:** canonical values are identical across numeral systems and languages; ambiguous input is rejected with a suggestion; behaviour is the same in every visual system and direction; limits are documented.
+- توسيع <span dir="ltr">`@hayzo/arabic`</span>: صيغ الجمع والرسائل، والتواريخ والتقويمان الميلادي وأم القرى، وIBAN، وأرقام الهواتف السعودية.
+- مراجعة المعلومات المصرية والسعودية التي يعتمد عليها ذلك من مصادرها الأولية.
+- خطّافات الإدخال أولًا ثم المكوّنات: الرقم والمال والهاتف والبحث والاسم والتاريخ.
+- القائمة وحقل الاختيار وcombobox على المحرّكات المشتركة.
+- النماذج: التحقق، والحقول المترابطة، ونقل التركيز إلى أول خطأ، والحماية من الإرسال المزدوج.
 
-## 2. Tables and the first real workflow
+**شرط العبور:** تتطابق القيم المعيارية مهما اختلف نظام الأرقام أو اللغة، ويُرفض الإدخال الملتبس مع اقتراح، ويبقى السلوك واحدًا في كل نمط بصري وكل اتجاه، وتُوثَّق الحدود.
 
-- Table: filters, multi-column sort, grouping, pinned columns, selection scope, saved views; virtual scrolling as a separate, separately proven step.
-- Point of sale: collect a payment from start to receipt, with errors, retry and Arabic wording.
-- `@hayzo/experience`: describe a task once and compose it for touch, compact and responsive contexts.
+## 2. الجداول وأول مسار عمل حقيقي
 
-**Gate:** the payment flow runs on the new components only, by keyboard and by touch, in Arabic and English; performance is reported with its data size and hardware.
+- الجدول: المرشّحات، والترتيب بأعمدة متعددة، والتجميع، وتثبيت الأعمدة، ونطاق التحديد، وطرق العرض المحفوظة. أما التمرير الافتراضي فخطوة منفصلة تُثبَت وحدها.
+- نقطة البيع: تحصيل دفعة من البداية إلى الإيصال، بما في ذلك الأخطاء وإعادة المحاولة والصياغة العربية.
+- <span dir="ltr">`@hayzo/experience`</span>: وصف المهمة مرة واحدة، وتركيبها لسياقات اللمس والعرض المضغوط والعرض المتجاوب.
 
-## 3. Visual systems
+**شرط العبور:** يعمل مسار الدفع على المكوّنات الجديدة وحدها، بلوحة المفاتيح وباللمس، بالعربية والإنجليزية، ويُذكر الأداء مع حجم البيانات والعتاد المستخدم.
 
-- Dark appearance for the new components, contrast rules, forced colours, reduced motion.
-- Visual systems designed by designers. Today's quiet, editorial and soft are proofs of the mechanism, not finished styles.
-- Measured Arabic typography: line height, size beside Latin, numerals.
-- A token inspector that shows which layer set a value and which override was refused.
+## 3. الأنماط البصرية
 
-**Gate:** human visual review; identical behaviour DOM across styles; unsupported combinations are rejected explicitly.
+- المظهر الداكن للمكوّنات الجديدة، وقواعد التباين، والألوان الإلزامية (forced colors)، وتقليل الحركة.
+- أنماط بصرية من عمل مصممين. الأنماط الحالية quiet وeditorial وsoft إثبات للآلية، لا أنماط مكتملة.
+- خطوط عربية مضبوطة بالقياس: ارتفاع السطر، والحجم إلى جانب اللاتينية، والأرقام.
+- أداة لفحص رموز التصميم تُظهر أي طبقة حددت القيمة وأي تجاوز رُفض.
 
-## 4. Verification
+**شرط العبور:** مراجعة بصرية من إنسان، وتطابق DOM الخاص بالسلوك في كل الأنماط، ورفض صريح للتركيبات غير المدعومة.
 
-- Browser matrix, automated accessibility checks, manual screen-reader passes in Arabic, real touch devices, printed receipts.
+## 4. التحقق
 
-**Gate:** a component may be called *beta* only after passing this, and the record says what was tested, where and when.
+- مجموعة المتصفحات، وفحوص إمكانية الوصول الآلية، ومراجعات يدوية بقارئات الشاشة بالعربية، وأجهزة لمس حقيقية، وإيصالات مطبوعة.
 
-## 5. Distribution
+**شرط العبور:** لا يُسمى مكوّن *beta* إلا بعد اجتياز هذه المرحلة، على أن يذكر السجل ما اختُبر وأين ومتى.
 
-- `@hayzo/audit`: a CLI that finds Arabic and RTL defects in an existing project.
-- npm packages, and an own-the-code registry generated from the same source.
-- Documentation in Arabic first, English second.
+## 5. التوزيع
 
-**Gate:** a fresh app outside this repository installs, builds and renders from the distributed output; the lead maintainer approves the release.
+- <span dir="ltr">`@hayzo/audit`</span>: أداة سطر أوامر تكتشف عيوب العربية وRTL في مشروع قائم.
+- حزم npm، وسجل مكوّنات يمنحك الكود لتملكه، يُولَّدان من المصدر نفسه.
+- التوثيق بالعربية.
 
-## 6. Breadth
+**شرط العبور:** ينجح تطبيق جديد خارج هذا المستودع في التثبيت والبناء والعرض اعتمادًا على ما يُوزَّع، ويعتمد المشرف الرئيسي الإصدار.
 
-ERP and SaaS patterns, then ordinary websites. More regions, as people verify them. Further components in the order real products need them, not to reach a count.
+## 6. الاتساع
 
-## Not planned now
+أنماط ERP وSaaS، ثم المواقع العادية. وبلدان أخرى كلما تحقق أحد من معلوماتها. ومكوّنات إضافية بالترتيب الذي تحتاج إليه المنتجات الحقيقية، لا لبلوغ عدد معيّن.
 
-Other frameworks before the pure APIs settle, a general Arabic language-processing engine, and certification of any kind for invoicing, tax or identity.
+## خارج الخطة حاليًا
+
+أطر العمل الأخرى قبل أن تستقر الواجهات البرمجية الخالصة، ومحرّك عام لمعالجة اللغة العربية، وأي نوع من شهادات الاعتماد للفوترة أو الضرائب أو الهوية.
+
+</div>

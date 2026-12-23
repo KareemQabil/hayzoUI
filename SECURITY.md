@@ -1,28 +1,32 @@
-# Security policy
+<div dir="rtl" lang="ar">
 
-## Supported versions
+# سياسة الأمان
 
-None has been released. Only the current `main` branch receives fixes, and nothing here is recommended for production yet.
+## الإصدارات المدعومة
 
-## Reporting a vulnerability
+لم يصدر أي إصدار بعد. لا تصل الإصلاحات إلا إلى الفرع `main` بحالته الراهنة، ولا نوصي باستخدام أي شيء هنا في الإنتاج حتى الآن.
 
-Please do not open a public issue. Use GitHub's private form: the repository's **Security** tab → **Report a vulnerability** ([direct link](https://github.com/KareemQabil/hayzoUI/security/advisories/new)). Arabic and English are both fine.
+## الإبلاغ عن ثغرة
 
-Include the affected package or file, the commit, the smallest input or steps that show the problem, and what an attacker gains. Do not include real personal or payment data.
+لا تفتح مسألة عامة. استخدم نموذج GitHub الخاص: تبويب **Security** في المستودع ثم **Report a vulnerability** ([رابط مباشر](https://github.com/KareemQabil/hayzoUI/security/advisories/new)). اكتب بالعربية أو الإنجليزية.
 
-## What counts
+اذكر الحزمة أو الملف المتأثر، والإيداع (commit)، وأصغر مدخل أو خطوات تُظهر المشكلة، وما يكسبه المهاجم. لا ترسل بيانات شخصية أو بيانات دفع حقيقية.
 
-- **Text that deceives the reader.** Bidirectional control characters or look-alike characters that make a rendered amount, name, file name, address or identifier read differently from its stored value, where our code should have isolated or removed them.
-- **Values that change silently.** Input that our parsers accept as a different number, amount, phone or date from the one written.
-- Script injection through a component, hook or generated CSS.
-- Prototype pollution, or input that makes a parser or engine hang.
-- A vulnerable or malicious dependency that actually reaches our code or build.
-- Weaknesses in CI or repository configuration that could let someone change what is merged or published.
+## ما الذي يُعد ثغرة
 
-An ordinary display bug with no way to mislead or harm is a normal [defect report](https://github.com/KareemQabil/hayzoUI/issues/new/choose). If unsure, report it privately.
+- **نص يخدع القارئ.** محارف تحكم في الاتجاه، أو محارف متشابهة الشكل، تجعل مبلغًا أو اسمًا أو اسم ملف أو عنوانًا أو معرّفًا يُقرأ على غير قيمته المخزّنة، في موضع كان على كودنا أن يعزلها فيه أو يزيلها.
+- **قيم تتغير في صمت.** مدخل يقبله المحلّل على أنه رقم أو مبلغ أو هاتف أو تاريخ غير المكتوب.
+- حقن شيفرة عبر مكوّن أو خطّاف أو CSS مولّد.
+- تلويث النموذج الأولي (prototype pollution)، أو مدخل يعلّق محلّلًا أو محرّكًا.
+- تبعية خبيثة أو مصابة بثغرة تصل فعلًا إلى الكود أو البناء.
+- ضعف في إعداد CI أو المستودع قد يتيح لأحد تغيير ما يُدمج أو يُنشر.
 
-## What to expect
+خلل العرض العادي الذي لا يُضلل ولا يضر [بلاغ خلل](https://github.com/KareemQabil/hayzoUI/issues/new/choose) عادي. وعند الشك، أبلغ عنه على نحو خاص.
 
-One person maintains the project, so these are aims, not guarantees: an acknowledgement within a week, an assessment after that, and updates until it is settled. We will agree on when to publish, and credit you in the advisory unless you prefer otherwise. There is no bounty programme.
+## ما الذي تتوقعه
 
-Good-faith research on your own copy of the code is welcome. Please do not test against other people's systems or data.
+يدير المشروع شخص واحد، فهذه أهداف لا ضمانات: إشعار بالاستلام خلال أسبوع، ثم تقييم، ثم مستجدات إلى أن تُحسم المشكلة. نتفق معك على موعد النشر، ونذكر فضلك في التنبيه الأمني ما لم تفضّل غير ذلك. لا يوجد برنامج مكافآت.
+
+نرحب بالبحث الأمني حسن النية على نسختك من الكود. لا تختبر أنظمة الآخرين أو بياناتهم.
+
+</div>

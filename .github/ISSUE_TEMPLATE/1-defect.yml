@@ -1,56 +1,56 @@
-name: خلل في العربية أو الاتجاه · Arabic / RTL defect
-description: Something in hayzoUI reads, sorts, parses, displays or behaves wrongly.
+name: خلل في العربية أو الاتجاه
+description: شيء في hayzoUI يقرأ أو يرتّب أو يحلّل أو يعرض أو يتصرف على نحو خاطئ.
 labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: اكتب بالعربية أو الإنجليزية. Write in Arabic or English. One defect per issue, please.
+      value: اكتب بالعربية أو الإنجليزية، وخصّص المسألة لخلل واحد.
   - type: textarea
     id: input
     attributes:
-      label: أصغر مدخل يُظهر الخلل · Minimal input
-      description: The exact text, value or code. Paste text, not a screenshot. If invisible characters matter, name their code points (for example U+202F).
+      label: أصغر مدخل يُظهر الخلل
+      description: النص أو القيمة أو الكود كما هو تمامًا. الصق نصًا لا لقطة شاشة. وإن كان للمحارف الخفية أثر، فاذكر رموزها في يونيكود (مثل U+202F).
       render: text
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: المتوقع · Expected
-      description: What should happen, and why, if a rule or standard says so.
+      label: المتوقع
+      description: ما ينبغي أن يحدث، ولماذا إن كانت هناك قاعدة أو معيار ينص عليه.
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
-      label: ما حدث · Actual
-      description: What you saw. A screenshot helps for visual order.
+      label: ما حدث
+      description: ما رأيته. لقطة الشاشة مفيدة حين يتعلق الأمر بترتيب العرض.
     validations:
       required: true
   - type: dropdown
     id: area
     attributes:
-      label: المجال · Area
+      label: المجال
       options:
-        - Numbers and money
-        - Mixed-direction text
-        - Search and sorting
-        - Dates and calendars
-        - Phone and identifiers
-        - Typography
-        - Plurals and wording
-        - Tables
-        - Keyboard and focus
-        - Screen reader
-        - Printing
-        - Other
+        - الأرقام والمبالغ
+        - النص المختلط الاتجاه
+        - البحث والترتيب
+        - التواريخ والتقاويم
+        - الهاتف والمعرّفات
+        - الخطوط
+        - الجمع والصياغة
+        - الجداول
+        - لوحة المفاتيح والتركيز
+        - قارئ الشاشة
+        - الطباعة
+        - غير ذلك
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
-      label: البيئة · Environment
-      description: Commit or branch, browser and version, operating system, and assistive technology if used. For pure functions, the Node version is enough.
-      placeholder: "main at 9b4eb32, Chrome 1xx on Windows 11, ar-EG, Arabic-Indic numerals"
+      label: البيئة
+      description: الإيداع أو الفرع، والمتصفح وإصداره، ونظام التشغيل، والتقنية المساعدة إن استُخدمت. في الدوال الخالصة يكفي إصدار Node.
+      placeholder: "الفرع main عند 9b4eb32، متصفح Chrome 1xx على Windows 11، اللغة ar-EG، أرقام عربية مشرقية"
     validations:
       required: true

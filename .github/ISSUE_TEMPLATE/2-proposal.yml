@@ -1,45 +1,45 @@
-name: اقتراح مكوّن أو ميزة · Component or feature proposal
-description: Start with the problem. The solution comes second.
+name: اقتراح مكوّن أو ميزة
+description: ابدأ بالمشكلة، ثم يأتي الحل.
 labels: [enhancement]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: المشكلة · Problem
-      description: Who hits it, doing what, and what goes wrong today. A real case is worth more than a general one.
+      label: المشكلة
+      description: من تواجهه، وماذا يفعل حينها، وما الذي يتعطل اليوم. حالة حقيقية أنفع من وصف عام.
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: الاقتراح · Proposal
-      description: The behaviour you want. An API sketch is welcome but optional.
+      label: الاقتراح
+      description: السلوك الذي تريده. نرحب بتصور للواجهة البرمجية، وهو اختياري.
     validations:
       required: true
   - type: dropdown
     id: layer
     attributes:
-      label: الطبقة · Layer
-      description: The lowest layer that can solve it. See ARCHITECTURE.md.
+      label: الطبقة
+      description: أدنى طبقة تستطيع حل المشكلة. انظر ARCHITECTURE.md.
       options:
-        - "@hayzo/arabic — language and data logic"
-        - "@hayzo/headless — behaviour engine"
-        - "@hayzo/tokens — token engine"
-        - "@hayzo/styles — recipes and visual systems"
-        - "@hayzo/react — hook or component"
-        - "@hayzo/experience — task composition (planned)"
-        - "@hayzo/audit — scanner CLI (planned)"
-        - Knowledge corpus
-        - Not sure
+        - "@hayzo/arabic — منطق اللغة والبيانات"
+        - "@hayzo/headless — محرّك سلوك"
+        - "@hayzo/tokens — محرّك رموز التصميم"
+        - "@hayzo/styles — الوصفات والأنماط البصرية"
+        - "@hayzo/react — خطّاف أو مكوّن"
+        - "@hayzo/experience — تركيب المهام (مخطط لها)"
+        - "@hayzo/audit — أداة الفحص (مخطط لها)"
+        - قاعدة المعرفة
+        - لا أعرف
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: بدائل فكرت فيها · Alternatives
-      description: Including what you do today, and why an existing part of hayzoUI is not enough.
+      label: بدائل فكرت فيها
+      description: ومنها ما تفعله اليوم، ولماذا لا يكفي جزء موجود من hayzoUI.
   - type: textarea
     id: cases
     attributes:
-      label: حالات يجب أن تنجح · Cases that must work
-      description: Inputs and expected results, including at least one that should be rejected.
+      label: حالات يجب أن تنجح
+      description: مدخلات ونتائجها المتوقعة، ومنها مدخل واحد على الأقل ينبغي رفضه.

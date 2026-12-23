@@ -1,50 +1,54 @@
-# Vision
+<div dir="rtl" lang="ar">
 
-> Build once. Compose many experiences. Arabic by construction. Prove every claim.
+# الرؤية
 
-## The problem
+> نبني مرة، ونركّب تجارب كثيرة. العربية في الأساس، ولكل ادعاء دليل.
 
-Arabic business software often feels translated because it is. The model underneath is English, and mirroring the layout does not repair it. It does not fix how a typed number is read, how a phone number is ordered inside a sentence, how a name is searched, how a count agrees with its noun, or whether a line has room for vowel marks.
+## المشكلة
 
-In a shop or an accounts department these are not cosmetic faults. A misread amount is a wrong amount.
+كثيرًا ما تبدو برمجيات الأعمال العربية مترجمة، لأنها مترجمة فعلًا. النموذج الذي تقوم عليه إنجليزي، وعكس التخطيط لا يصلحه: لا يصلح قراءة رقم مكتوب، ولا ترتيب رقم هاتف داخل جملة، ولا البحث عن اسم، ولا توافق العدد مع المعدود، ولا ضيق السطر عن التشكيل.
 
-hayzoUI exists so that these problems are solved once, in the open, with their sources and tests, and do not have to be patched again in every project.
+في متجر أو قسم حسابات ليست هذه عيوبًا شكلية. المبلغ الذي يُقرأ خطأً مبلغ خاطئ.
 
-## What we are building
+وُجد hayzoUI لتُحل هذه المشكلات مرة واحدة، علنًا، بمصادرها واختباراتها، بدل أن يرقّعها كل مشروع من جديد.
 
-**Infrastructure anyone can adopt.** A team on shadcn/ui, MUI or Ant Design should be able to take one package and keep everything else. Every input-like component is a thin shell over a hook, and every hook sits on pure logic, so there is always a smaller piece to take.
+## ما الذي نبنيه
 
-**A component system on the same infrastructure.** Behaviour, visual language and product context are separate layers. A touch-first till, a dense ERP table and a roomy website can share one button implementation. A visual difference is never a second component.
+**بنية تحتية يستطيع أي مشروع اعتمادها.** ينبغي لفريق يعمل على shadcn/ui أو MUI أو Ant Design أن يأخذ حزمة واحدة ويُبقي على كل ما عداها. كل مكوّن إدخال غلاف رقيق فوق خطّاف (hook)، وكل خطّاف يقوم على منطق خالص، فهناك دائمًا جزء أصغر يمكن أخذه.
 
-**A body of knowledge.** Rules, regional facts and test cases, each with its source, licence and confidence. It is useful even to someone who never uses our code.
+**نظام مكوّنات على البنية نفسها.** السلوك واللغة البصرية وسياق المنتج طبقات منفصلة. تستطيع شاشة بيع تعمل باللمس، وجدول ERP كثيف، وموقع رحب المساحات أن تشترك في تنفيذ واحد للزر. الاختلاف البصري لا يبرر مكوّنًا ثانيًا أبدًا.
 
-## Principles
+**قاعدة معرفة.** قواعد ومعلومات عن البلدان وحالات اختبار، لكل منها مصدره ورخصته ودرجة الثقة فيه. وهي تفيد حتى من لن يستخدم الكود.
 
-1. **Arabic is the starting point.** Direction, language, region, numerals, calendar, currency and time zone are separate and explicit. None is guessed from another.
-2. **The user's input is theirs.** We never silently correct, round or reinterpret it. Ambiguity is an error with suggestions.
-3. **Unknown is an answer.** An unverified region or fact is reported as unsupported or unknown.
-4. **Every claim has evidence.** A feature is as mature as what was checked, not as what was written.
-5. **Other languages are first-class too.** Bilingual work is normal, so English must be as good inside this system as Arabic is.
-6. **Easiest by default.** The depth inside should mean less work outside: correct with no configuration, with more control when you ask for it.
-7. **Depth before breadth.** One payment flow that is right beats a hundred components that render.
+## المبادئ
 
-## Who it is for
+1. **العربية نقطة البداية.** الاتجاه واللغة والبلد ونظام الأرقام والتقويم والعملة والمنطقة الزمنية أمور مستقلة وصريحة، ولا يُستنتج أحدها من الآخر.
+2. **ما يكتبه المستخدم ملكه.** لا نصححه ولا نقرّبه ولا نعيد تفسيره في صمت. الالتباس خطأ ترافقه اقتراحات.
+3. **«لا نعرف» إجابة.** البلد أو المعلومة التي لم نتحقق منها نعلن أنها غير مدعومة أو غير معروفة.
+4. **لكل ادعاء دليل.** تُقاس الميزة بما فُحص منها، لا بما كُتب.
+5. **للغات الأخرى المكانة نفسها.** العمل بلغتين هو المعتاد، فيجب أن تكون الإنجليزية داخل هذا النظام بجودة العربية.
+6. **الأسهل هو الافتراضي.** العمق في الداخل ينبغي أن يعني جهدًا أقل في الخارج: نتيجة صحيحة بلا إعداد، وتحكم أكبر لمن يطلبه.
+7. **العمق قبل الاتساع.** مسار دفع واحد صحيح خير من مئة مكوّن تظهر على الشاشة فحسب.
 
-- React developers building bilingual products who are tired of patch code.
-- POS, ERP, CRM and SaaS teams who need tables, forms, search and money to be right.
-- Designers who want to change a visual language without breaking behaviour.
-- Localisation specialists and UX writers who want rules that can be tested.
-- Coding agents and tool authors who need contracts and known limits, not screenshots.
+## لمن هذا المشروع
 
-## Where it goes first
+- لمطوّري React الذين يبنون منتجات بلغتين وسئموا كود الترقيع.
+- لفرق POS وERP وCRM وSaaS التي تحتاج إلى جداول ونماذج وبحث ومبالغ صحيحة.
+- للمصممين الذين يريدون تغيير اللغة البصرية من دون كسر السلوك.
+- لمتخصصي التعريب وكتّاب واجهات المستخدم الذين يريدون قواعد يمكن اختبارها.
+- لوكلاء البرمجة ومطوّري الأدوات الذين يحتاجون إلى عقود وحدود معلنة، لا إلى لقطات شاشة.
 
-Point of sale, because mistakes there are immediate and visible: large touch targets, fast repeated entry, money, receipts. Then ERP and SaaS, then ordinary websites. Egypt and Saudi Arabia come first; other regions follow when someone verifies them.
+## من أين نبدأ
 
-Distribution will take two forms from the same source: npm packages, and a registry that gives you the code to own.
+من نقاط البيع، لأن الخطأ فيها فوري وظاهر: أهداف لمس كبيرة، وإدخال سريع متكرر، ومبالغ، وإيصالات. ثم أنظمة ERP وSaaS، ثم المواقع العادية. مصر والسعودية أولًا، وتلحق بهما البلدان الأخرى حين يتحقق أحد من معلوماتها.
 
-## What we will not do
+وسيكون التوزيع بصورتين من مصدر واحد: حزم على npm، وسجل مكوّنات يمنحك الكود لتملكه.
 
-- Copy another library's look, or wrap one and call it ours.
-- Generate a long list of components without contracts and evidence.
-- Present regional, tax or identity data as legal advice.
-- Compare ourselves with other libraries without a pinned version, a reproducible test and a date.
+## ما لن نفعله
+
+- لن ننسخ شكل مكتبة أخرى، ولن نغلّف مكتبة ونقول إنها لنا.
+- لن نولّد قائمة طويلة من المكوّنات بلا عقود ولا أدلة.
+- لن نقدّم معلومات البلدان أو الضرائب أو الهوية على أنها مشورة قانونية.
+- لن نقارن أنفسنا بمكتبات أخرى من دون إصدار محدد واختبار يمكن تكراره وتاريخ.
+
+</div>
