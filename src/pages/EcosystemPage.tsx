@@ -68,12 +68,10 @@ export function EcosystemPage() {
         </ol>
       </Section>
 
-      <Section eyebrow="Figma" title="حدود Figma الأصلية" intro="هذا النموذج تطبيق كود في Figma Make. لم يُنشأ أي Variables أو Components أو Variants أصلية في Figma Design، ولم يُنشأ Make kit ولم يُنشر.">
+      <Section eyebrow="Figma" title="حدود Figma الأصلية" intro="لم تُنشأ بعد أي Variables أو Components أصلية في Figma. الجدول المقابل خريطة مقترحة للتصدير لاحقًا.">
         <div className="grid gap-8 md:grid-cols-2">
           <ul className="flex flex-col divide-y divide-line border-y border-line">
             {[
-              ['نسخ المعاينة إلى Figma Design', 'لقطة طبقات قابلة للتحرير، لا مكتبة متزامنة ولا متغيرات.'],
-              ['Make kit', 'غير منشأ. الكود منظم ليُعاد استخدامه (رموز، مكونات، إرشادات)، والنشر يحتاج تعليمات منفصلة.'],
               ['Variables أصلية', 'غير موجودة. الجدول المقابل خريطة مقترحة لبنائها لاحقًا.'],
             ].map(([k, v]) => (
               <li key={k} className="py-3">
