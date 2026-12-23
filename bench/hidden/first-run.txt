@@ -1,0 +1,118 @@
+# 120 messages. Cells are certain/likely/unsure.
+field	right	missed	wrong	unwanted	ask: certain	ask: not certain
+name	10/6/0	7	1/2/0	0/0/0	0	1/0
+phone	19/2/0	1	0/0/1	1/0/0	1	3/2
+total	9/2/1	3	0/0/1	1/0/1	2	0/0
+item	56/39/5	0	0/0/0	0/10/0	0	4/1
+quantity	56/21/2	5	0/2/2	0/0/0	0	5/0
+date	7/10/1	1	0/0/1	0/1/2	0	1/1
+place	21/5/1	1	0/0/1	1/0/0	1	1/2
+street	6/5/0	1	1/1/0	0/0/0	0	0/0
+building	11/1/0	2	0/0/0	0/0/0	0	0/0
+floor	8/0/0	0	1/0/0	0/0/0	0	0/0
+apartment	9/0/0	1	0/0/0	0/0/0	0	0/0
+
+# CERTAIN BUT WRONG: 10
+E18	place	askCertain	certain	got "كفر الشيخ"	want "ask"
+E36	name	wrong	certain	got "محمد المدير"	want "علي"
+E46	phone	askCertain	certain	got "+201066677788"	want "ask"
+E48	street	wrong	certain	got "الملك"	want "الملك فيصل"
+E48	floor	wrong	certain	got "ground"	want "الارضي"
+E64	phone	unwanted	certain	got "+201000011122"	want null
+E68	place	unwanted	certain	got "العجمي"	want null
+E72	total	askCertain	certain	got {"minor":10000,"currency":"EGP"}	want "ask"
+S10	total	askCertain	certain	got {"minor":45000,"currency":"SAR"}	want "ask"
+S35	total	unwanted	certain	got {"minor":28000,"currency":"SAR"}	want null
+
+# wrong or unwanted, likely or unsure: 25
+E10	phone	wrong	unsure	got "+201098765432"	want "+201234567890"
+E12	item	unwanted	likely	got "فستان × null"	want null
+E18	item	unwanted	likely	got "بقلاوة × 1 kg"	want null
+E21	name	wrong	likely	got "is Omar Khaled number"	want "Omar Khaled"
+E25	date	unwanted	unsure	got "2027-10-06"	want null
+E26	date	unwanted	unsure	got "2027-10-06"	want null
+E29	item	unwanted	likely	got "زيت × null"	want null
+E33	quantity	wrong	likely	got "كفر موبايل × 13"	want "2"
+E33	quantity	wrong	unsure	got "باور بانك × 20000"	want "1"
+E34	date	unwanted	likely	got "2026-12-22"	want null
+E37	item	unwanted	likely	got "سلطة × null"	want null
+E48	place	wrong	unsure	got "فيصل"	want "الهرم"
+E54	total	unwanted	unsure	got {"minor":60000,"currency":"EGP"}	want null
+E55	street	wrong	likely	got "بورسعيد ع"	want "بورسعيد"
+E56	quantity	wrong	unsure	got "كباب × 480"	want "1.5 كيلو"
+E62	item	unwanted	likely	got "حواوشي × null"	want null
+E65	quantity	wrong	likely	got "سماعة × 1"	want "3"
+E76	item	unwanted	likely	got "قميص × null"	want null
+S03	total	wrong	unsure	got {"minor":125,"currency":"SAR"}	want {"minor":125000,"currency":"SAR"}
+S04	item	unwanted	likely	got "دهن عود × null"	want null
+S07	item	unwanted	likely	got "حليب × null"	want null
+S21	item	unwanted	likely	got "سكر × null"	want null
+S35	item	unwanted	likely	got "عباية سوداء × null"	want null
+S36	date	wrong	unsure	got "2026-12-24"	want "2026-12-31"
+S40	name	wrong	likely	got "محمد"	want "هيا السبيعي"
+
+# missed: 22
+E07	quantity	missed	-	got "شاي × null"	want "0.125 كيلو"
+E13	name	missed	-	got null	want "أم يوسف"
+E15	quantity	missed	-	got "كفتة × null"	want "40 وجبة"
+E17	name	missed	-	got null	want "هاني السيد"
+E24	quantity	missed	-	got "شاي × null"	want "2 علبة"
+E25	place	missed	-	got null	want "6 أكتوبر"
+E32	phone	missed	-	got null	want "+201012345678"
+E35	total	missed	-	got null	want {"minor":45000,"currency":"EGP"}
+E38	name	missed	-	got null	want "حسام الدين صلاح"
+E38	quantity	missed	-	got "كفتة × null"	want "100 وجبة"
+E55	name	missed	-	got null	want "ابراهيم عوض الله"
+E55	building	missed	-	got null	want "11"
+E55	apartment	missed	-	got null	want "3"
+E59	date	missed	-	got null	want "2026-12-28"
+E66	total	missed	-	got null	want {"minor":120000,"currency":"EGP"}
+E71	name	missed	-	got null	want "محمود"
+E75	building	missed	-	got null	want "114"
+S02	quantity	missed	-	got "كبسة لحم × null"	want "2 نفر"
+S18	street	missed	-	got null	want "الأمير محمد"
+S22	name	missed	-	got null	want "عبدالعزيز الشمري"
+S38	name	missed	-	got null	want "تركي الدوسري"
+S40	total	missed	-	got null	want {"minor":18000,"currency":"SAR"}
+
+# unit differs: 0
+
+# amounts returned with a role other than total (not scored as a total): 1
+E15 likely paid 500
+
+# 200 pairs
+truth	same	likely	unsure	different
+true	62	19	4	11
+false	0	0	12	82
+unclear	1	1	5	3
+
+# DIFFERENT PEOPLE CALLED same: 0
+
+
+# ONE PERSON CALLED different: 11
+P025	Jihan Mahmoud | چيهان محمود	one phone	different -20	چ
+P032	George Samir | جورج سمير	one phone	different -20	English spelling
+P046	ميدو حسن | محمد حسن	one phone	different -20	nickname
+P047	حمادة سعيد | محمد سعيد	one phone	different -20	nickname
+P048	زيزو كمال | عبد العزيز كمال	one phone	different -20	nickname
+P049	فطوم علي | فاطمة علي	one phone	different -20	nickname
+P050	منة الله سامي | منه سامي	one phone	different -20	compound shortened
+P077	كابتن وائل صبحي | وائل صبحي	one phone	different -20	title
+P078	دكتورة رشا عاطف | د رشا عاطف	one phone	different -20	two forms of a title
+P079	مدام سهير زكي | سهير زكى	one phone	different -20	title
+P096	عبده فتحي | عبدالرحمن فتحي	one phone	different -20	nickname
+
+# unclear, but decided: 4
+P193	يسرى نصر | يسري نصر	one phone	same 134	a woman and a man, or one spelling slip
+P198	م. أحمد | محمد أحمد	one phone	different -20	م. may be engineer or an initial
+P199	أبو خالد | خالد إبراهيم	one phone	different -20	a father and his son, perhaps
+P200	Nour Adel | نورا عادل	one phone	different -20	Nour or Noura
+
+# different people called likely: 0
+
+
+# one person called unsure: 4
+P004	عبد الرحمن إبراهيم السيد | عبدالرحمن ابراهيم السيد	no shared phone data	unsure 54	three parts, spelling only
+P081	عبدالله عبدالعزيز عبدالرحمن | عبد الله عبد العزيز عبد الرحمن	no shared phone data	unsure 60	three عبد names
+P082	ياسمين صلاح | ياسمبن صلاح	one phone	unsure 104	typo
+P084	كريم مدحت | كربم مدحت	one phone	unsure 104	typo
