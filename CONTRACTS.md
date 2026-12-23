@@ -1,5 +1,7 @@
 # Contracts — Arabic Experience (working name)
 
+> **Historical.** This records the conventions of the first prototype (`src/system`, the legacy reference in the workbench). For the packages, `AGENTS.md` and `docs/adr/` are current; see ADR 0004 for the prop vocabulary that carried over and the two points that changed.
+
 Status: **draft, prototype release 0**. This records the conventions the code in `src/` actually follows. Items marked _open_ are not decided.
 
 ## Layers (as implemented here)
