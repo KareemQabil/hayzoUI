@@ -110,11 +110,11 @@ export function readMoney(ctx: Context, phrases: readonly Phrase[], options: Mon
       // «الإجمالي ٤٥٠», «ب٢٠٠»: a number that a price word points at.
       const gram = unit?.id === 'g' && ctx.tokens[p.end - 1]?.text === 'جم'
       const label = beforeFree.find((w) => TOTAL.has(w) || AMOUNT_LABEL.has(w) || ROLE_WORDS.some(([, words]) => words.has(w)))
-      const glued = ctx.tokens[start - 1]?.text === 'ب' && ctx.tokens[start]?.glued === true
+      const glued = ctx.word(start - 1) === 'ب'
       const named = isItem(end) || (ctx.word(end) !== '' && !AMOUNT_LABEL.has(ctx.word(end)) && !TOTAL.has(ctx.word(end)) && !isStop(ctx.word(end)) && !['فقط', 'شامل', 'كاش', 'صح'].includes(withoutAnd(ctx.word(end))) && !glued)
       const wanted = (label !== undefined && (unit === null || gram) && !(named && !gram)) || (glued && unit === null && !isItem(end))
       const digitsOnly = ctx.tokens[p.start]?.text ?? ''
-      if (!wanted || !first || first.implied || SIZE_WORDS.has(before[0] ?? '') || (p.digits && /^\d{7,}$/.test(digitsOnly)) || digitsOnly === 'ميه') {
+      if (!wanted || !first || first.implied || /^ل?كل$/.test(before[0] ?? '') || SIZE_WORDS.has(before[0] ?? '') || (p.digits && /^\d{7,}$/.test(digitsOnly)) || digitsOnly === 'ميه') {
         rest.push(p)
         continue
       }
@@ -173,6 +173,8 @@ export function readMoney(ctx: Context, phrases: readonly Phrase[], options: Mon
     const behind = ctx.closeAfter(end, 3)
     const foreign = beforeFree.some(givenBack) || (role !== 'total' && behind.some(givenBack))
     if (foreign) limit('unsure', 'not-the-total')
+    // «الواحدة ب ٨٠ جنيه»: the price of one is no answer to what the order costs.
+    if (role === 'price' && [...beforeFree, ctx.word(end)].some((w) => PER_ONE.has(w))) limit('unsure', 'not-the-total')
     if (role !== 'total' && role !== 'unspecified') limit('likely', 'not-the-total')
     if (role !== 'total' && [...beforeFree, ...behind].some(moved)) limit('likely', 'not-the-total')
     // An amount is the total only when the message says so.

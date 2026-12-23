@@ -6,6 +6,7 @@ import { NUMBER_WORDS, OR_WORDS } from '../quantity/lexicon'
 import { Scanner } from '../quantity/scan'
 import { afterLabel, clauseBefore, endsAsQuestion, isStop, lineStart, phraseFrom, withoutAnd, type Context, type Hit, type Phrase } from './context'
 import { AFTER_A_WORD, ASKED, ASKS_DELIVERY, BUSINESS, COUNTED, DELIVER_TO, GIVEN_NAMES, IF, NAME_OR_WORD, NAME_PARTICLES, NEGATION, NO_LONGER, NOT_A_NAME, NOT_LANDMARK, PLACE_NOUNS, QUESTION_WORD, SOMEONE_ELSE, THEIRS } from './lexicon'
+import { SMALL } from './scope'
 import type { PlaceEntry, TextKind } from './types'
 
 type TextHit = Hit<string>
@@ -93,7 +94,7 @@ const isGiven = (word: string): boolean => GIVEN_NAMES.has(word)
 export function readNames(ctx: Context, isItem: (i: number) => boolean): TextHit[] {
   const out: TextHit[] = []
   let unread = false
-  const stop = (word: string, i: number): boolean => NOT_NAME.has(word) || NOT_A_NAME.has(word) || /^(?:ابعت|ارسل|هات|وصل|كلم|اتصل)/.test(word) || NEGATION.has(word) || NUMBER_WORDS.has(word) || isItem(i)
+  const stop = (word: string, i: number): boolean => phoneLetter(ctx, i) || NOT_NAME.has(word) || NOT_A_NAME.has(word) || /^(?:ابعت|ارسل|هات|وصل|كلم|اتصل)/.test(word) || NEGATION.has(word) || NUMBER_WORDS.has(word) || isItem(i)
   const stopUnlessName = (allow: (word: string, i: number) => boolean) => (word: string, i: number): boolean => stop(word, i) && !(NAME_OR_WORD.has(word) && !isItem(i) && allow(word, i))
   const add = (p: Phrase, conf: TextHit['conf'], reason: TextHit['reason'], rank: number, label: [number, number] | null): void => {
     const hit = textHit(ctx, p.a, p.b, conf, reason, rank, label)
@@ -210,20 +211,31 @@ function knownPart(ctx: Context, i: number, p: Phrase): Phrase | null {
   return { ...p, words: p.words.slice(0, n), b: tok(ctx, i + n - 1).b, next: i + n }
 }
 
+/** «منى سعيد ت: 010…», «احمد حسن ت 010…»: the «ت» of «تليفون», and no part of the name. */
+function phoneLetter(ctx: Context, i: number): boolean {
+  const next = ctx.tokens[i + 1]
+  return /^[تمج]$/.test(ctx.word(i)) && (next?.kind === 'num' || (next?.kind === 'punct' && /^[:/.+-]$/.test(next.text) && ctx.tokens[i + 2]?.kind === 'num'))
+}
+
 /** A line that is only a name: common in messages sent as name, address and phone on separate lines. */
 export function readLoneNames(ctx: Context, isItem: (i: number) => boolean): TextHit[] {
   const out: TextHit[] = []
   for (let i = 0; i < ctx.tokens.length; i++) {
-    if (ctx.free(i)?.kind !== 'word' || !lineStart(ctx, i)) continue
+    if (ctx.free(i)?.kind !== 'word') continue
+    // «عايز ٢ برجر. منى سعيد»: a sentence that is only a name, by the same rule and with every word known.
+    const inLine = !lineStart(ctx, i)
+    if (inLine && !(ctx.tokens[i - 1]?.kind === 'punct' && /^[.!]$/.test(ctx.tokens[i - 1]?.text ?? '') && !(ctx.tokens[i]?.glued && ctx.tokens[i - 1]?.glued))) continue
     // Alone on a line «علي حسن» is a name when it is spelled as one; «هنا» and «صباح» are not enough.
     const collides = NAME_OR_WORD.has(ctx.word(i))
     if (collides && !NAME_OR_WORD.get(ctx.word(i))?.test(typed(ctx, i))) continue
     const allow = nameAllows(ctx, collides ? i : -1)
-    const p = phraseFrom(ctx, i, 5, (w, k) => NEGATION.has(w) || NOT_NAME.has(w) || (NUMBER_WORDS.has(w) && !allow(w, k)) || isItem(k), allow)
+    const p = phraseFrom(ctx, i, 5, (w, k) => phoneLetter(ctx, k) || NEGATION.has(w) || NOT_NAME.has(w) || (NUMBER_WORDS.has(w) && !allow(w, k)) || isItem(k), allow)
     if (!p) continue
     let end = p.next
     while (ctx.free(end)?.kind === 'punct') end++
-    const closed = p.closed && (end >= ctx.tokens.length || ctx.tokens[end]?.kind === 'nl' || ctx.taken[end] === 1)
+    if (phoneLetter(ctx, end)) while (end < ctx.tokens.length && !ctx.taken[end]) end++
+    if (inLine && (p.words.length < 2 || !nameLike(p.words))) continue
+    const closed = p.closed && ((inLine && /^[.!]$/.test(ctx.tokens[p.next]?.text ?? '')) || end >= ctx.tokens.length || ctx.tokens[end]?.kind === 'nl' || ctx.taken[end] === 1)
     if (!closed || !isGiven(p.words[0] as string) || p.words.length > 5) continue
     const hit = textHit(ctx, p.a, p.b, p.words.length >= 2 ? 'likely' : 'unsure', 'name-alone-on-line', 1, null)
     out.push({ ...hit, key: normalizeNameForMatch(hit.value) })
@@ -249,6 +261,11 @@ const STREET = set('شارع الشارع طريق الطريق')
 const NUMBER_OF = set('رقم no number num')
 /** «شارع الملك فيصل», «شارع الشهيد أحمد», «طريق مطار القاهرة»: the word after these belongs to the street. */
 const OPENS_A_NAME = set('الملك الملكة الأمير الأميرة الشيخ الشيخة الشهيد الشهيدة الرئيس الزعيم الإمام السلطان الخليفة القائد اللواء العميد المشير الفريق الدكتور دكتور المهندس الأستاذ الحاج سيدي ابو ابي ابن بن ام عبد جمال')
+/** «شارع النور البيت الأصفر»: the building begins here. */
+const BUILDING_BEGINS = set('البيت العمارة البرج الفيلا المبنى البناية المدخل الباب البوابة المحل الشقة الناحية الناصية الجهة الجهه الاتجاه الدور')
+/** What describes the building or its door, and does not agree with «شارع»; and what could be said of either. */
+const HER_LOOK = set('البيضا البيضاء الحمرا الحمراء الزرقا الزرقاء الخضرا الخضراء الصفرا الصفراء السودا السوداء الجديدة القديمة الكبيرة الصغيرة العالية التانية الاولى الاخيرة')
+const ANY_LOOK = set('الابيض الاحمر الازرق الاخضر الاصفر الاسود البني البيج الرمادي الجديد القديم الكبير الصغير العالي الاول التاني الاخير الخلفي الامامي الجانبي')
 /** Streets known by one word, so that a place after them is the place. */
 const WHOLE_STREET = set('النصر التحرير الثورة الجمهورية الجلاء الوحدة الهرم النيل البحر الجامعة المحطة الجيش الحرية السلام الاستقلال الكورنيش التسعين التحلية العليا')
 const BUSINESS_ADDRESS = /^[وبل]?(?:ال)?(?:محل|فرع|متجر|شرك[هت]|معرض|مخزن)(?:ك|كم|كو|كوا|هم|نا)?$/
@@ -270,10 +287,20 @@ function standing(ctx: Context, from: number, next: number): { refused: boolean;
   return { refused: back.some(denies) || (moved && !arrived) || denied, asked: back.some((w) => ASKS_DELIVERY.test(w)) || endsAsQuestion(ctx, next) }
 }
 
-const RELATION = set('جنب بجانب بجوار قدام أمام خلف ورا وراء قصاد مقابل قبال جمب')
+const RELATION = set('جنب بجانب بجوار قدام أمام خلف ورا وراء قصاد مقابل قبال جمب بعد قبل')
 
 /** «الشارع اللي بعد شارع الورد», «عنواني القديم ٥ شارع الورد» */
 const NOT_THIS_ONE = set('بعد قبل بين ناصية تقاطع القديم')
+
+/** Somebody or something else that a floor, a flat or a street can be told of: a neighbour, the lift, the driver, the shop. */
+const NOT_THE_HOME = /^[وفب]?(?:ال)?(?:جاري|جارتي|جارنا|جيران|جيراني|جيرانا|اسانسير|مصعد|سلم|سباك|كهربايي|حادثه|حريق|تسريب|ماسوره|عطل|عطلان|عطلانه|واقف|واقفه|وقف|اتسلم|اتسلمت|سلمه|سلموه|سلمتوه|طلع|طلعوا|راح|راحوا|نزل|انتوا|انتو|انتم|عندكم|عندكو|عندهم|عنده|عندها|بتاعكم|بتاعكو|مكتبكم|عيادتكم|عياده)$/
+/** What is said after a floor when the sentence is about the floor itself: «الدور التالت عندنا بيترمم». */
+const SAID_OF_IT = /^(?:ب[تينا]\p{L}{3,}|ات\p{L}{3,}|كان\p{L}{0,2}|عند(?:ي|نا|كم|كو|هم|ه|ها)|فيه|فيها|عطلان\p{L}*|واقف\p{L}*|مقفول\p{L}*|فاضي\p{L}*|محروق|للايجار|للبيع|غلط)$/u
+const USED_AS = /^(?:ال)?(?:محل|عياده|مكتب|شركه|مخزن|جيم|معرض|صيدليه|كافيه)$/
+/** «التوصيل للدور ٧», «انا في الدور ٦», «ابعتوه شقة ٥»: the writer's own. */
+const MY_PLACE = /^[وف]?(?:انا|احنا|نحن|ساكن|ساكنه|ساكنين|مقيم|مقيمه|بيتي|بيتنا|شقتي|شقتنا|عمارتي|عمارتنا|ابعت\p{L}*|ابعث\p{L}*|ارسل\p{L}*|وصلو\p{L}*|وصله|وصلها|توصل\p{L}*|يوصل\p{L}*|هات\p{L}*|جيب\p{L}*|طلعوه|طلعوها|استلم|هستلم|الاستلام|التسليم)$/u
+const RELATIVE_OF_MINE = set('أخويا اخوي أختي جوزي زوجي مراتي زوجتي ابني بنتي والدي والدتي ماما بابا صاحبي صاحبتي زميلي زميلتي')
+const ADDRESS_WORD = /^[وبل]?(?:ال|لل)?(?:دور|طابق|شقه|عماره|مبني|بنايه|برج|فيلا|بيت|منزل|شارع|طريق|حي|منطقه|مدينه|محافظه|ميدان|رقم|كومباوند|مجمع|قطعه|بلوك|عنوان|توصيل)$/
 
 export interface AddressHits {
   street: TextHit[]
@@ -288,6 +315,45 @@ export function readAddress(ctx: Context, isItem: (i: number) => boolean, places
   const out: AddressHits = { street: [], building: [], floor: [], apartment: [], landmark: [], place: [] }
   const scanner = new Scanner(ctx.folded, ctx.tokens, ctx.units)
 
+  /**
+   * Whose floor, flat or street it is, by the nearest word before it in its clause that says so: a word of delivering or
+   * living, or somebody or something else. With neither, a word that belongs to no address leaves it open.
+   */
+  const ownerOf = (from: number, next: number): 'said' | 'mine' | 'other' | 'open' => {
+    const said = ctx.tokens[next]
+    if (said?.kind === 'word' && (SAID_OF_IT.test(said.text) || (USED_AS.test(said.text) && ctx.tokens[next + 1]?.kind !== 'num'))) return 'other'
+    let open = false
+    let kin = false
+    for (let k = from - 1; k >= Math.max(0, from - 24); k--) {
+      const t = ctx.tokens[k] as { kind: string; text: string }
+      if (t.kind === 'nl' || ctx.taken[k] === 2 || (t.kind === 'punct' && /^[,;.?!]$/.test(t.text))) break
+      if (t.kind === 'num' && t.text.length > 6) break
+      if (t.kind !== 'word') continue
+      const w = t.text
+      if (DELIVER_TO.has(withoutAnd(w)) || MY_PLACE.test(w)) return kin ? 'open' : 'said'
+      // «ابعتوه على عنوان اختي»: hers, and where the order goes.
+      if (RELATIVE_OF_MINE.has(w)) kin = true
+      // «جنب المحل»: a landmark.
+      if (RELATION.has(ctx.tokens[k - 1]?.text ?? '')) continue
+      if (NOT_THE_HOME.test(w) || (SOMEONE_ELSE.has(w) && !kin) || BUSINESS_ADDRESS.test(w)) return 'other'
+      if (!ctx.taken[k] && !isStop(w) && !ADDRESS_WORD.test(w) && !SMALL.has(withoutAnd(w)) && !COUNTED.has(w) && !GIVEN_NAMES.has(w) && !HER_LOOK.has(w) && !ANY_LOOK.has(w) && !PLACE_NOUNS.has(w.replace(/^ال/, '')) && !RELATION.has(w) && !NUMBER_WORDS.has(w) && !ORDINALS.has(w) && !isItem(k) && places.at(ctx, k) === null) open = true
+    }
+    return kin ? 'other' : open ? 'open' : 'mine'
+  }
+  /** «ورا بنزينة شارع النصر», «قصاد مدرسة النور عمارة ٥»: the relation reaches over the noun it stands before. */
+  const besideNoun = (from: number): boolean => {
+    let noun = false
+    for (let k = from - 1; k >= Math.max(0, from - 7); k--) {
+      const t = ctx.tokens[k] as { kind: string; text: string }
+      // «جنب جامع النور شارع ٩ عمارة ٣»
+      if (t.kind === 'num' && ctx.taken[k] === 1 && t.text.length < 5) continue
+      if (t.kind !== 'word' || ctx.taken[k] === 2) return false
+      if (RELATION.has(t.text)) return noun
+      noun = PLACE_NOUNS.has(t.text.replace(/^ال/, ''))
+    }
+    return false
+  }
+
   const put = (kind: Exclude<TextKind, 'name' | 'note' | 'iban'>, value: string, a: number, b: number, conf: TextHit['conf'], reason: TextHit['reason'], label: [number, number] | null): void => {
     const hit: TextHit = { value, key: value.replace(/\s/g, ''), a, b, conf, reason, rank: 1, label, alts: [] }
     let from = ctx.tokenAt(label ? Math.min(label[0], a) : a)
@@ -300,6 +366,7 @@ export function readAddress(ctx: Context, isItem: (i: number) => boolean, places
       hit.conf = 'likely'
       hit.reason = 'beside-it'
     }
+    if ((kind === 'street' || kind === 'building') && hit.conf === 'certain' && besideNoun(from)) Object.assign(hit, { conf: 'likely', reason: 'beside-it' })
     if (NEGATION.has(prev)) {
       ctx.reject(kind, 'negated', a, b)
       ctx.take(label ? Math.min(label[0], a) : a, b)
@@ -312,6 +379,11 @@ export function readAddress(ctx: Context, isItem: (i: number) => boolean, places
       else if (business) Object.assign(hit, { conf: 'likely', reason: 'other-address' })
       else if (asked) Object.assign(hit, { conf: 'likely', reason: 'asked' })
     }
+    const owner = kind === 'landmark' ? 'mine' : ownerOf(from, ctx.tokenAt(Math.max(b, label ? label[1] : b)))
+    if (owner === 'other') Object.assign(hit, { conf: 'unsure', reason: 'other-address', rank: 0 })
+    // «الدور الأول محل، واحنا الدور التالت»
+    else if (owner === 'said' && hit.rank === 1 && kind !== 'street') hit.rank = 2
+    else if (owner === 'open' && hit.conf === 'certain') Object.assign(hit, { conf: 'likely', reason: 'open-ended' })
     // «الدور ٣ أو ٤»
     const next = ctx.tokenAt(b)
     const other = OR_WORDS.has(ctx.word(next)) ? (ORDINALS.get(ctx.word(next + 1))?.toString() ?? numberAt(next + 1)?.value) : undefined
@@ -366,7 +438,8 @@ export function readAddress(ctx: Context, isItem: (i: number) => boolean, places
   for (let i = 0; i < ctx.tokens.length; i++) {
     const raw = ctx.word(i)
     if (raw === '') continue
-    const w = withoutAnd(raw)
+    // «للدور ٧», «لشقة ٥»
+    const w = withoutAnd(raw).replace(/^[بل](?=(?:ال)?(?:دور|طابق|شقه|عماره)$)|^لل(?=(?:دور|طابق|شقه|عماره)$)/, '')
 
     if (FLOOR.has(w)) {
       const k = skipMarks(i + 1)
@@ -447,7 +520,7 @@ export function readAddress(ctx: Context, isItem: (i: number) => boolean, places
         const names = nameAllows(ctx, k)
         const inName = (word: string, at: number): boolean => opens(k)(word, at) || names(word, at) || (at === k && (word === 'ابي' || word === 'باسم' || word === 'صباح'))
         // «شارع النصر مسجد الرحمة», «شارع البحر أول ناصية»: a landmark or a direction is not part of the name.
-        const beyond = (word: string, at: number): boolean => at > k && ((/^(?:اول|اخر|نهايه|بدايه|ناصيه|تقاطع|علي ناصيه|داخل|ورا|يمين|شمال|علي)$/.test(word) && !names(word, at)) || (PLACE_NOUNS.has(word.replace(/^ال/, '')) && !joined(at)))
+        const beyond = (word: string, at: number): boolean => at > k && (BUILDING_BEGINS.has(word) || (HER_LOOK.has(word) && !joined(at)) || (/^(?:اول|اخر|نهايه|بدايه|ناصيه|تقاطع|علي ناصيه|داخل|ورا|يمين|شمال|علي)$/.test(word) && !names(word, at)) || (PLACE_NOUNS.has(word.replace(/^ال/, '')) && !joined(at)))
         const read = (whole: boolean): Phrase | null => phraseFrom(ctx, k, 4, (word, at) => beyond(word, at) || (at > k && (isItem(at) || (places.at(ctx, at) !== null && !joined(at) && !whole))) || ctx.units.has(word) || word === 'واحد', inName)
         p = read(false)
         // «شارع أحمد فيصل», «طريق القاهرة الإسكندرية», «شارع الورود القاهرة»: does the place word belong to the street?
@@ -463,7 +536,9 @@ export function readAddress(ctx: Context, isItem: (i: number) => boolean, places
           }
         }
         // «شارع السكر البني» with «سكر» in the catalogue.
-        if (p && (isItem(p.next) || beyond(ctx.word(p.next), p.next))) cut = true
+        if (p && (isItem(p.next) || (beyond(ctx.word(p.next), p.next) && !BUILDING_BEGINS.has(ctx.word(p.next))))) cut = true
+        // «شارع البحر الجديد», «شارع النصر الكيت كات»: part of the name, or said of what stands on it.
+        if (p && p.words.length > 1 && (p.words.some((w, n) => n > 0 && ANY_LOOK.has(w)) || p.words.some((w, n) => n > 0 && w.startsWith('ال') && !isGiven(w) && !(p as Phrase).words.slice(0, n).some((v) => isGiven(v) || OPENS_A_NAME.has(v) || !v.startsWith('ال'))))) cut = true
         // «شارع محمد علي الناصية»: the name, or «على» typed with a «ي».
         if (p && p.words.some((w, n) => n > 0 && NAME_OR_WORD.has(w) && n < (p as Phrase).words.length - 1)) cut = true
       }
@@ -508,11 +583,18 @@ export function readAddress(ctx: Context, isItem: (i: number) => boolean, places
       const head = ctx.word(k)
       const noun = PLACE_NOUNS.has(head) || PLACE_NOUNS.has(head.replace(/^ال/, ''))
       if (NOT_LANDMARK.has(head) || !(noun || head.startsWith('ال'))) continue
-      if ((w === 'خلف' || w === 'امام' || w === 'مقابل') && !noun) continue
-      const p = phraseFrom(ctx, k, 4, (word, at) => (at > k && (isItem(at) || (places.at(ctx, at) !== null && ctx.tokens[at - 1]?.kind !== 'word'))) || (at > k && NUMBER_WORDS.has(word)), opens(k))
+      if (/^(?:خلف|امام|مقابل|بعد|قبل)$/.test(w) && !noun) continue
+      const p = phraseFrom(ctx, k, 4, (word, at) => (at > k && (isItem(at) || (places.at(ctx, at) !== null && ctx.tokens[at - 1]?.kind !== 'word'))) || (at > k && (NUMBER_WORDS.has(word) || (ORDINALS.has(word) && !word.startsWith('ال')))), opens(k))
       if (p) {
-        const good = solid(p) && noun
-        put('landmark', textHit(ctx, p.a, p.b, 'likely', 'labelled', 1, null).value, p.a, p.b, good ? 'certain' : 'likely', good ? 'labelled' : 'open-ended', [tok(ctx, i).a, p.a])
+        // «قدام مسجد»: which one is not said.
+        const good = solid(p) && noun && (p.words.length > 1 || head.startsWith('ال'))
+        // «ورا بنزينة شارع النصر»: which one it is, is told by the street after it.
+        const street = p.words.length === 1 && !head.startsWith('ال') && STREET.has(ctx.word(p.next)) ? phraseFrom(ctx, p.next + 1, 3, (_, at) => isItem(at)) : null
+        if (street) {
+          const hit = textHit(ctx, p.a, street.b, 'likely', 'open-ended', 1, [tok(ctx, i).a, p.a])
+          out.landmark.push({ ...hit, key: hit.value.replace(/\s/g, '') })
+          ctx.take(p.a, p.b)
+        } else put('landmark', textHit(ctx, p.a, p.b, 'likely', 'labelled', 1, null).value, p.a, p.b, good ? 'certain' : 'likely', good ? 'labelled' : 'open-ended', [tok(ctx, i).a, p.a])
       }
     }
   }

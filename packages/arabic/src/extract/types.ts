@@ -118,7 +118,7 @@ export interface ExtractOptions {
   currency?: string
 }
 
-export type RejectedCode = 'invalid-phone' | 'unsupported-phone' | 'invalid-iban' | 'today-not-given' | 'invalid-date' | 'currency-ambiguous' | 'amount-range' | 'amount-invalid' | 'negated' | 'asked' | 'not-in-catalogue'
+export type RejectedCode = 'invalid-phone' | 'unsupported-phone' | 'invalid-iban' | 'today-not-given' | 'invalid-date' | 'currency-ambiguous' | 'amount-range' | 'amount-invalid' | 'negated' | 'asked' | 'not-in-catalogue' | 'not-a-quantity'
 
 /** Something that looked like a field and was not accepted. It stays in `leftover` too. */
 export interface Rejected extends Span {

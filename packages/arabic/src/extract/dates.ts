@@ -5,8 +5,8 @@ import { monthNames, weekdayNames } from '../date/names'
 import { parseDateText } from '../date/parse'
 import { foldWord } from '../quantity/fold'
 import { NUMBER_WORDS } from '../quantity/lexicon'
-import type { Context, Hit } from './context'
-import { DATE_BOUND, NEGATION, PAST_VERB, TIME_WORDS } from './lexicon'
+import { clauseBefore, type Context, type Hit } from './context'
+import { DATE_BOUND, NEGATION, PAST_VERB, TIME_WORDS, WANT } from './lexicon'
 import type { DateValue } from './types'
 
 const PART = '(?:ص|م|صباحا|مسا|مساا|الصبح|الصباح|بالليل|بليل|ليلا|العصر|الضهر|الظهر|المغرب|العشا|الفجر|am|pm)'
@@ -65,6 +65,9 @@ const RELATIVE = new Map<string, number>()
 for (const w of ['اليوم', 'النهارده', 'النهاردا', 'انهارده', 'انهاردا', 'نهارده', 'today', 'tonight']) RELATIVE.set(w, 0)
 for (const w of ['بكره', 'بكرا', 'بكرة', 'باكر', 'غدا', 'الغد', 'tomorrow', 'tmrw']) RELATIVE.set(foldWord(w), 1)
 for (const w of ['امبارح', 'مبارح', 'امس', 'البارح', 'البارحه', 'yesterday']) RELATIVE.set(w, -1)
+
+/** «كنت عندكم الخميس», «جيتلكم يوم الاحد», «زرتكم السبت»: a visit, a purchase or a call that has been. */
+const BEEN = /^[وف]?(?:كن(?:ت|ا)|جي(?:ت|نا)\p{L}{0,4}|جه|جم|زر(?:ت|نا)\p{L}{0,3}|مري(?:ت|نا)|عدي(?:ت|نا)|رح(?:ت|نا)|لقي(?:ت|نا)|ا?خد(?:ت|نا)\p{L}{0,3}|اخذ(?:ت|نا)\p{L}{0,3}|اشتري(?:ت|نا)\p{L}{0,3}|استلم(?:ت|نا)\p{L}{0,3}|طلب(?:ت|نا)\p{L}{0,3}|اتصل(?:ت|نا)|كلم(?:ت|نا)\p{L}{0,3}|دفع(?:ت|نا)|حول(?:ت|نا))$/u
 
 export interface DateBase {
   iso: IsoDate
@@ -193,6 +196,16 @@ export function readDates(ctx: Context, today: IsoDate | null, baseAt: (a: numbe
     }
   }
 
+  /** A past verb in the clause of the day. «كنت عايز اطلب الجمعة» is a polite wish. */
+  const been = (from: number, next: number): boolean => {
+    const clause = clauseBefore(ctx, from).slice(0, 6)
+    for (let k = next; k < next + 2 && ctx.tokens[k]?.kind === 'word'; k++) clause.push(ctx.tokens[k]?.text ?? '')
+    if (clause.some((v) => WANT.has(v.replace(/^و/, '')))) return false
+    const near = ctx.before(from, 3)
+    // «طلبت ٢ برجر يوصلوا الجمعة», «حولت الخميس والاستلام الجمعة»: the day belongs to the nearest word that takes one.
+    if (/^و?(?:يوصل|يتسلم|هستلم|توصل)\p{L}*$|^و?(?:ال)?(?:توصيل|تسليم|استلام)$/u.test(near[0] ?? '') && !near.some((v) => /^و?كان(?:ت)?$/.test(v))) return false
+    return near.some((v) => PAST_VERB.has(v)) || clause.some((v) => BEEN.test(v))
+  }
   const absolute = out.filter((h) => !h.value.relative).map((h) => h.value.iso)
   for (let i = 0; i < ctx.tokens.length; i++) {
     const w = ctx.word(i)
@@ -248,7 +261,7 @@ export function readDates(ctx: Context, today: IsoDate | null, baseAt: (a: numbe
       }
       const sameDay = ahead === 0
       if (sameDay) ahead = 7
-      if (!past && !coming && !afterNext && ctx.before(said ? i - 1 : i, 3).some((v) => PAST_VERB.has(v))) {
+      if (!past && !coming && !afterNext && been(said ? i - 1 : i, i + 1)) {
         // «طلبته يوم الأحد»: most likely the one that passed.
         const ago = addDays(base.iso, sameDay ? 0 : ahead - 7)
         add(ago, a, b, 'unsure', 'past-day', 0, [alt(addDays(base.iso, ahead), a, b, 'weekday', true)], true)
