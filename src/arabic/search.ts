@@ -72,11 +72,11 @@ export function matchText(query: string, target: string, opts: SearchOptions): M
   const t = normalizeForSearch(target, opts)
   const at = t.text.indexOf(q)
   if (at < 0) return { match: false, ranges: [] }
-  const start = t.map[at]
-  const lastIdx = t.map[at + q.length - 1]
+  const start = t.map[at] ?? 0
+  const lastIdx = t.map[at + q.length - 1] ?? start
   // extend end past the last matched char and any trailing combining marks
-  let end = lastIdx + (target.codePointAt(lastIdx)! > 0xffff ? 2 : 1)
-  while (end < target.length && DIACRITICS.test(target[end])) end++
+  let end = lastIdx + ((target.codePointAt(lastIdx) ?? 0) > 0xffff ? 2 : 1)
+  while (end < target.length && DIACRITICS.test(target.charAt(end))) end++
   return { match: true, ranges: [[start, end]] }
 }
 
