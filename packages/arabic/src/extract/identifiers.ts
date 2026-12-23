@@ -222,7 +222,7 @@ export function settlePhones(ctx: Context, hits: Hit<PhoneValue>[], beside: Read
   const wallet = spoken(0, tokens.length).some((w) => WALLET.has(w))
   const isLabel = (k: number): boolean => PHONE_LABEL.has(bare(tokens[k]?.text ?? '')) && !CALL.has(bare(tokens[k]?.text ?? ''))
   const failed = ctx.rejected.some((r) => r.kind === 'phone')
-  const verdicts = hits.map((h): 'own' | 'stated' | 'open' | 'other' => {
+  const verdicts = hits.map((h): 'own' | 'stated' | 'open' | 'other' | 'wallet' => {
     const first = ctx.tokenAt(h.a)
     const end = ctx.tokenAt(h.b)
     // «جنب المحل، موبايل 010…»: the clause of the number speaks first; «ده رقم المندوب، 010…» has only the one before.
@@ -243,6 +243,8 @@ export function settlePhones(ctx: Context, hits: Hit<PhoneValue>[], beside: Read
     const said = ownAt >= 0 && !NEGATION.has(near[ownAt + 1] ?? '') && !(invited && near.some((w) => notTheirs(w)))
     if (behind.slice(0, said ? 2 : 4).some((w) => notTheirs(w) && !WALLET.has(w) && !w.startsWith('عند'))) return 'other'
     if (said || (near.length === 0 && OWN_PHONE.has(behind[0] ?? ''))) return 'own'
+    // «فودافون كاش 010…», «حولت من 010…»: where money went, and nobody's phone until they say so.
+    if (near.some((w) => WALLET.has(w)) || behind.some((w) => WALLET.has(w))) return 'wallet'
     if (h.rank === 0 || near.some((w) => notTheirs(w) || REACHED.has(w)) || behind.some((w) => WALLET.has(w) || REACHED.has(w))) return 'other'
     if (clauseBefore(ctx, first).some((w) => NEGATION.has(w))) return 'other'
 
@@ -261,7 +263,8 @@ export function settlePhones(ctx: Context, hits: Hit<PhoneValue>[], beside: Read
     }
     const openLabel = label >= 0 && (lineStart(ctx, label) || tokens[label - 1]?.kind === 'punct' || tokens[label - 1]?.kind === 'num' || (tokens[label]?.text ?? '').startsWith('و') || beside.some(([, b]) => ctx.tokenAt(b) === label))
     if (openLabel) return previous.some((w) => SEEN_IN.has(w) || THEIRS.test(w)) ? 'open' : 'stated'
-    if (wallet) return 'open'
+    // «حولت ٢٠٠ جنيه من 010…»
+    if (wallet) return /^(?:من|علي|الي|ل)$/.test(tokens[first - 1]?.text ?? '') ? 'wallet' : 'open'
     let e = end
     while (tokens[e]?.kind === 'punct') e++
     const below = spoken(e + 1, tokens.findIndex((t, i) => i > e && t.kind === 'nl') < 0 ? tokens.length : tokens.findIndex((t, i) => i > e && t.kind === 'nl'))
@@ -275,16 +278,17 @@ export function settlePhones(ctx: Context, hits: Hit<PhoneValue>[], beside: Read
     const all = verdicts.filter((_, n) => hits[n]?.key === h.key)
     const own = all.includes('own')
     const other = all.includes('other')
-    const cap = (reason: Hit<PhoneValue>['reason']): void => {
-      if (h.conf !== 'certain') return
-      h.conf = weaker(h.conf, 'likely')
+    const cap = (reason: Hit<PhoneValue>['reason'], to: Hit<PhoneValue>['conf'] = 'likely'): void => {
+      if (weaker(h.conf, to) === h.conf) return
+      h.conf = to
       h.reason = reason
     }
-    if (other) cap('someone-else')
+    if (all.includes('wallet')) cap('wallet-number', 'unsure')
+    else if (other) cap('someone-else')
     else if (!own && !all.includes('stated')) cap('owner-unstated')
     if (failed) cap('several-values')
     if (verdicts[i] === 'own') h.rank = Math.max(h.rank, 2)
-    else if (verdicts[i] === 'other') h.rank = 0
+    else if (verdicts[i] === 'other' || verdicts[i] === 'wallet') h.rank = 0
   })
 }
 

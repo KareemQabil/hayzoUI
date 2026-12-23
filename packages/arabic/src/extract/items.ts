@@ -14,7 +14,7 @@ import type { Phrase } from '../quantity/scan'
 import { isStop, weaker, type Context, type Hit } from './context'
 import { BROKEN_PLURALS } from './plurals'
 import type { Scope } from './scope'
-import { CORRECTION, COUNT_LABEL, FILLER, HEDGE, NEGATION, SIZE_WORDS, WANT } from './lexicon'
+import { CORRECTION, COUNT_LABEL, FILLER, NEGATION, SIZE_WORDS, WANT } from './lexicon'
 import { oneEdit } from './people'
 import type { CatalogueEntry, ItemValue } from './types'
 
@@ -188,6 +188,10 @@ type Element = Q | M
 
 /** «شيلوا البرجر», «بلاش البيتزا»: taken out of the order. */
 const TAKE_OUT = /^[وف]?(?:شيل|شيلو|شيلوا|شيلي|الغي|الغو|الغوا|احذف|احذفوا|كنسل|كنسلوا|امسح|امسحوا|بلاش|استغني|استغنوا)$/
+/** A number after one of these describes something: a year, a measure, a price, a budget, a rating, a code, a duration. */
+const DESCRIBES = /^[وب]?(?:ال)?(?:سنه|عام|اصدار|نسخه|مقاس|حجم|طول|عرض|ارتفاع|وزن|عمر|سن|ميزاني[هت]|تقييم|كود|رام|رامات|مساحه|سعه|ذاكره|ضمان|بطاريه|شاشه|خصم|ساعه|خلال|سعر|قوه|سرعه|قطر|عمق)(?:ي|ه|ها|ك|كم|نا|تي|ته|تها|تنا)?$|^(?:بعد|عنده|عندها|ب|موديل|موديله|اخري|اخرنا|حدودي|بحوالي|اقصي|ادني)$/
+/** «٣ غرف», «١٢ سنة», «٣٠ دقيقة»: what the number counts, when it is not the item. */
+const COUNTS_ELSE = /^(?:سنه|سنين|سنوات|عام|شهر|شهور|اشهر|يوم|ايام|اسبوع|اسابيع|دقيقه|دقايق|دقيقة|ساعه|ساعات|ثانيه|ثواني|جيجا|جيجابايت|ميجا|تيرا|gb|tb|بوصه|انش|واط|وات|فولت|امبير|حصان|درجه|نجوم|نجمه|اشخاص|شخص|افراد|فرد|نفر|انفار|ضيوف|اطفال|غرف|غرفه|اوض|اوضه|ادوار|حمامات)$/
 const VOLUME_OR_MASS = new Set(['l', 'ml', 'kg', 'g', 'ton'])
 
 export function readItems<T extends string | CatalogueEntry>(ctx: Context, catalogue: Catalogue<T>, phrases: readonly Phrase[], scope: Scope): ItemHit<T>[] {
@@ -199,13 +203,17 @@ export function readItems<T extends string | CatalogueEntry>(ctx: Context, catal
     // «مية» is a hundred and also water: with nothing counted after it, it is left to the catalogue.
     if (single === 'ميه' && catalogue.exact(ctx, p.start)) continue
     const before = ctx.closeBefore(p.start, 1)[0] ?? ''
-    // «من كل واحد»
-    if (before === 'كل') continue
+    // «من كل واحد», «لكل واحد»
+    if (/^[وف]?ل?كل$/.test(before)) continue
     if (SIZE_WORDS.has(before) || (p.digits && /^\d{7,}$/.test(tokens[p.start]?.text ?? ''))) continue
     // «مش ٣ كيلو رز»: neither the quantity nor what follows it is ordered.
     if (isNegation(before)) {
       refused.add(p.end)
       for (let i = p.start; i < p.end; i++) ctx.taken[i] = 1
+      continue
+    }
+    if (!COUNT_LABEL.has(before) && describes(ctx, p, (i) => catalogue.exact(ctx, i) !== null)) {
+      if (p.body.kind === 'exact' || p.digits) ctx.reject('items', 'not-a-quantity', (tokens[p.start] as { a: number }).a, (tokens[p.end - 1] as { b: number }).b)
       continue
     }
     quantities.push({ kind: 'q', phrase: p, start: p.start, end: p.end, counted: COUNT_LABEL.has(before) || COUNT_LABEL.has(ctx.word(p.start)) })
@@ -351,6 +359,8 @@ export function readItems<T extends string | CatalogueEntry>(ctx: Context, catal
           other = take
         }
       } else if (!paired && group.length > 2) limit('loose-link')
+      // «تنظيف ٣ مكيفات», «برجر ٢ بيتزا»: the number stands between two things and touches both.
+      if (group.length === 3 && ms.length === 2 && left === undefined && right?.kind === 'q' && right.end === (group[2] as Element).start && gap === 0) limit('loose-link', 'unsure')
       if (paired && !quantityFirst && ms.length > 1) limit('loose-link')
       if (q === r) {
         const next = group[i + 2]
@@ -364,11 +374,14 @@ export function readItems<T extends string | CatalogueEntry>(ctx: Context, catal
           r = count
           q = count
           limit('size-or-quantity')
-        } else if (unit?.id === 'l' || unit?.id === 'ml') limit('size-or-quantity')
+          // «مكيف ٢ طن»: what it cools, or how much of it.
+        } else if (unit?.id === 'l' || unit?.id === 'ml' || unit?.id === 'ton') limit('size-or-quantity')
         // «تيشيرت ٢ أسود», «رز ٤ أفراد»: something else is right after the number.
         else if (!unit && wordAfter(ctx, q.end)) limit('loose-link')
         // «جزمة ٤٢» is a shoe size, not forty-two pairs.
         const n = q.phrase.body.kind === 'exact' ? q.phrase.body.amount.v : null
+        // «شنطة لبنتي في الجامعة ٣٠»: a large number that does not touch the item.
+        if (gap > 0 && !unit && n && !q.counted && n.n >= 10n * n.d) limit('loose-link', 'unsure')
         if (!unit && n && !q.counted && n.n >= 10n * n.d && q.start === m.end) limit('size-or-quantity', n.n >= 20n * n.d ? 'unsure' : 'likely')
       }
       if (unit && q.phrase.body.kind === 'exact' && q.phrase.body.amount.implied && q !== l) limit('loose-link')
@@ -405,11 +418,11 @@ export function readItems<T extends string | CatalogueEntry>(ctx: Context, catal
       }
     }
     if (mention.match === 'partial') cap(mention.others.length > 0 ? 'unsure' : 'likely', 'partial-name')
+    // «ايفون ١٥» with «ايفون 13» in the list: another model, and not fifteen of it.
+    if (mention.match === 'partial' && b.q && b.q.start === b.m.end && /\d/.test(foldWord(catalogue.names[mention.entry] ?? ''))) cap('unsure', 'size-or-quantity')
     if (mention.match === 'misspelled') cap(mention.others.length > 0 ? 'unsure' : 'likely', 'misspelled')
     if (b.q && value.quantity === null) cap('unsure', value.quantityStatus === 'approximate' ? 'estimate' : 'ambiguous-number')
     else if (value.reading) cap('likely', 'separator-read')
-    const around = [...ctx.closeBefore(Math.min(b.m.start, b.q?.start ?? b.m.start), 4), ...ctx.closeAfter(Math.max(b.m.end, b.q?.end ?? b.m.end), 2)]
-    if (around.some((w) => HEDGE.has(w))) cap('likely', 'hedged')
     if (OR_WORDS.has(ctx.word(Math.min(b.m.start, b.q?.start ?? b.m.start) - 1)) || OR_WORDS.has(ctx.word(Math.max(b.m.end, b.q?.end ?? b.m.end)))) cap('unsure', 'several-values')
     // «1.000 كيلو» is one kilo or a thousand.
     if (b.q && b.q.phrase.digits && /^\d{1,3}\.\d{3}$/.test(tokens[b.q.start]?.text ?? '')) cap('likely', 'separator-read')
@@ -533,7 +546,7 @@ export function readItems<T extends string | CatalogueEntry>(ctx: Context, catal
     }
     const from = ctx.tokenAt(Math.min(h.a, h.itemSpan[0]))
     const to = ctx.tokenAt(Math.max(h.b, h.itemSpan[1]))
-    const s = scope.over(from, to)
+    const s = scope.over(from, to, true)
     if (s.reason && weaker(h.conf, s.max) !== h.conf) {
       h.conf = weaker(h.conf, s.max)
       h.reason = s.reason
@@ -606,4 +619,28 @@ const isNegation = (w: string | undefined): boolean => w !== undefined && NEGATI
 function wordAfter(ctx: Context, i: number): boolean {
   const w = ctx.word(i)
   return w !== '' && !isStop(w) && w !== 'و' && !w.startsWith('و')
+}
+
+/** Whether the number says something other than how many: its neighbours name what it measures, or it reads as a year. */
+function describes(ctx: Context, p: Phrase, isItem: (i: number) => boolean): boolean {
+  if (isItem(p.end)) return false
+  const { tokens } = ctx
+  const digits = p.end === p.start + 1 ? (tokens[p.start]?.text ?? '') : ''
+  if (/^(?:19[5-9]\d|20[0-4]\d)$/.test(digits)) return true
+  const next = ctx.word(p.end)
+  if (COUNTS_ELSE.test(next) || /^[%٪]$/.test(tokens[p.end]?.text ?? '')) return true
+  // «٨ من ١٠», «4/5»
+  const outOf = (i: number): boolean => ctx.word(i) === 'من' && tokens[i + 1]?.kind === 'num'
+  if (outOf(p.end) || (ctx.word(p.start - 1) === 'من' && tokens[p.start - 2]?.kind === 'num')) return true
+  const unit = p.body.kind === 'exact' ? p.body.amount.unit : null
+  if (!unit && p.digits && p.body.kind === 'exact' && (p.body.amount.v.d === 5n || p.body.amount.v.d === 10n) && tokens.slice(p.start, p.end).some((t) => t.text === '/')) return true
+  // «سماعة 5.3»: a version. «رز 1.5» is an amount.
+  if (!unit && /^\d+[.,]\d+$/.test(digits) && !/[.,](?:5|25|75|50|0+)$/.test(digits) && !/[.,]\d{3}$/.test(digits)) return true
+  let k = p.start - 1
+  while (k >= 0 && (tokens[k]?.text === ':' || /^(?:رقم|حوالي|تقريبا|هو|هي|حدود|في)$/.test(ctx.word(k)))) k--
+  const word = ctx.word(k)
+  // «بعد ٣ برجر» does not arise: a number right before an item was let through above.
+  // «كنافة وزن ٢ كيلو» is an amount as well.
+  if (word === 'وزن' && unit) return false
+  return DESCRIBES.test(word) && !(word === 'بعد' && next === '')
 }

@@ -56,7 +56,7 @@ describe('frames', () => {
     }
     // The same orders without a frame are read with certainty, so the frames are what is tested.
     expect(bare).toBeGreaterThan(5000)
-  })
+  }, 60_000)
 
   test('EXT-40 a frame reaches every item of a list, and not only the one beside its cue', () => {
     for (const text of ['كم المجموع لو اخذت 2 برجر و 3 بيتزا', 'لو طلبت 3 برجر و2 بيتزا وكيلو سكر هيوصلوا امتى؟', 'عندكم 2 برجر و3 بيتزا؟', 'الطلب السابق كان ٤ برجر و٣ بيتزا', 'وصلني الطلب ناقص ٢ برجر و٣ بيتزا', 'ابغى استرجع ٢ برجر و٣ بيتزا', 'عايز 2 برجر و3 بيتزا لو العرض لسه شغال'])

@@ -1,8 +1,9 @@
 /**
  * Who says what about which part of the message. Built once, before any field is read: the message is cut into bubbles,
  * paragraphs and clauses, and every word gets the frames it stands in (a question, a condition, a denial, somebody's
- * words, a complaint, an earlier order, an advert, a forwarded text). A reader never asks about a stance itself: every
- * value passes through {@link Scope.over}, so a frame reaches a whole list and not only the value beside its cue.
+ * words, a complaint, an earlier order, an advert, a forwarded text, an amount for each person, what somebody else had,
+ * an order announced for later, a doubt). A reader never asks about a stance itself: every value passes
+ * through {@link Scope.over}, so a frame reaches a whole list and not only the value beside its cue.
  *
  * A frame is opened by a cue and closed by structure (a mark, a line, a blank line, a new bubble) or by a cue of the
  * opposite kind («والحين», «ابعتوه»). Where the end cannot be told the frame goes on: a value that is wrongly doubted
@@ -14,19 +15,27 @@ import { isStop, withoutAnd, type Context } from './context'
 import { ASKS_DELIVERY, FILLER, WANT } from './lexicon'
 import type { Confidence, ReasonCode } from './types'
 
-export type Frame = 'asked' | 'conditional' | 'negated' | 'reported' | 'complaint' | 'previous' | 'offer' | 'forwarded'
+export type Frame = 'asked' | 'conditional' | 'negated' | 'reported' | 'complaint' | 'previous' | 'offer' | 'forwarded' | 'each' | 'compared' | 'later' | 'doubt' | 'undecided'
 
-const BIT: Readonly<Record<Frame, number>> = { asked: 1, conditional: 2, negated: 4, reported: 8, complaint: 16, previous: 32, offer: 64, forwarded: 128 }
-/** What a value may be at best inside a frame, strongest frame first, and whether a value outside it is preferred. */
-const VERDICT: ReadonlyArray<{ frame: Frame; max: Confidence; reason: ReasonCode; yields: boolean }> = [
+const BIT: Readonly<Record<Frame, number>> = { asked: 1, conditional: 2, negated: 4, reported: 8, complaint: 16, previous: 32, offer: 64, forwarded: 128, each: 256, compared: 512, later: 1024, doubt: 2048, undecided: 4096 }
+/**
+ * What a value may be at best inside a frame, strongest frame first, and whether a value outside it is preferred.
+ * `goods`: says something of the items only; «٢ برجر لكل واحد بكرة» doubts no day.
+ */
+const VERDICT: ReadonlyArray<{ frame: Frame; max: Confidence; reason: ReasonCode; yields: boolean; goods?: true }> = [
   { frame: 'offer', max: 'unsure', reason: 'in-an-offer', yields: true },
   { frame: 'previous', max: 'unsure', reason: 'earlier-order', yields: true },
+  { frame: 'each', max: 'unsure', reason: 'for-each', yields: false, goods: true },
+  { frame: 'compared', max: 'unsure', reason: 'like-another', yields: false },
+  { frame: 'undecided', max: 'unsure', reason: 'hedged', yields: false },
   { frame: 'negated', max: 'likely', reason: 'ruled-out', yields: true },
   { frame: 'reported', max: 'unsure', reason: 'somebody-said', yields: true },
   { frame: 'complaint', max: 'likely', reason: 'reported', yields: true },
   { frame: 'asked', max: 'likely', reason: 'asked', yields: true },
   { frame: 'conditional', max: 'likely', reason: 'conditional', yields: false },
   { frame: 'forwarded', max: 'likely', reason: 'forwarded', yields: false },
+  { frame: 'doubt', max: 'likely', reason: 'hedged', yields: false },
+  { frame: 'later', max: 'likely', reason: 'announced', yields: false, goods: true },
 ]
 
 export interface Standing {
@@ -51,6 +60,35 @@ const PAST_WORD = /^و?(?:ال)?(?:سابق|سابقه|ماضي|ماضيه|فا�
 const PAST_VERB = /^[وف]?(?:كان|كانت|كنت|كنا|طلبت|طلبنا|طلبته|طلبتها|طالب|طالبه|طالبين|اخدت|اخذت|اخدنا|اشتريت|زمان|سابقا|مقفول|اتقفل|اتسرق|ضاع|ملغي|لغيته|امبارح|مبارح|امس)$/
 const KIN = /^(?:صاحب|صديق|زميل|اخو|اخ|اخت|ابن|بنت|زوج|جوز|مرات|جار|ام|ابو)(?:ي|تي|يا|نا)$/
 const REPEATS = words('نفس زي مثل بنفس كنفس')
+/** «جيراني», «خالتي», «اصحابي», «الزملا»: people other than the writer. */
+const OTHERS = /^(?:(?:صاحب|صحاب|اصحاب|صديق|اصدقا|زميل|زمايل|زملا|اخو|اخ|اخوات|اخت|ابن|بنت|زوج|جوز|مرات|جار|جير|جيران|ام|ابو|خال|خالت|عم|عمت|حما|حمات|قريب|قرايب|نسيب)(?:ي|تي|يا|ا?نا|تنا)|(?:ال)?(?:جيران|زملا|شباب|ناس)|غيري|غيرنا|التانيين|الباقيين)$/
+/** «زي اللي اخدوه», «مثل ما طلبت خالتي»: goods that somebody got. */
+const GOT = /^[وف]?(?:ا?خد|اخذ|طلب|جاب|جبت|اشتر|عمل|سوي|بعت|استلم|وصل)\p{L}*$/u
+/** After «لكل» or «كل»: what the amount is multiplied by. «لكل الأولاد» is for all of them. */
+const PERSON = /^(?:طفل|طفله|شخص|فرد|نفر|ولد|بنت|عيل|ضيف|ضيفه|موظف|موظفه|عامل|طالب|طالبه|راس|بيت|اسره|عيله|عايله)$/
+/** «البوكس فيه ٣ بسبوسة»: what one box holds. */
+const BOX = /^[وف]?(?:ال)?(?:بوكس|علبه|كرتونه|طبق|كيس|سله|شنطه|صينيه|توزيعه|وجبه|باكدج|واحد|واحده)$/
+const FOR_ONE = /^[وف]?(?:لل|ل)(?:فرد|شخص|نفر|راس|طفل|ضيف|طالب|موظف|واحد|واحده)$/
+const PERIOD = /^(?:يوم|اسبوع|شهر|جمعه|مره|وجبه)$/
+const TAKES = /^[وف]?(?:ه|ح|ب)?(?:ياخد|ياخذ|ياكل|يشرب|يستلم|يجيله|ليه|له|لها|ليها|عايز|عاوز|يبي|يبغي|محتاج|نصيبه)$/
+/** «هبعتلك», «بارسل», «هاكد»: a thing the writer will do. «ابعت» asks the shop to do it. */
+const WILL_SEND = /^[وف]?(?:(?:ها?|حا?|سا?|با|هن|حن|بن|سن)(?:بعت|رسل|كتب|كمل|حدد|قول|كلم|بلغ|رد))(?:ل?ك|ل?كم|ل?كو|لهم|ه|ها)?$/
+const WILL_CONFIRM = /^[وف]?(?:(?:ه|ح|س|ب)ا?ا?كد|اا?ا?كد|ناا?كد|هناكد|حناكد|بناكد)(?:لك|لكم|لكو|ه|ها)?$/
+const ORDER_ITSELF = /^[وبل]?(?:ال)?(?:طلب|طلبي|طلبيه|اوردر|اوردري|تفاصيل|كميه|كميات|عدد|اعداد|قايمه|ليسته|لسته|اصناف|تاكيد)$/
+const AFTERWARDS = words('بعدين لاحقا وبعدين')
+/** What else may be sent later: it says nothing of the goods. */
+const NOT_THE_GOODS = /^[وبل]?(?:ال)?(?:عنوان|عنواني|لوكيشن|لوكيشين|موقع|موقعي|مندوب|حد|سواق|فلوس|مبلغ|تحويل|وصل|صوره|رقم|رقمي)$/
+/** The writer is not sure of an amount or a thing. */
+const DOUBT = words('غالبا وغالبا تقريبا وتقريبا يمكن ويمكن احتمال واحتمال المفروض فاكر فاكره اظن اظنه اعتقد باين شكله شكلها مبدييا مدري حوالي وحوالي بالتقريب بالكتير بالكثير maybe about')
+/** «على حسب عدد الضيوف», «كحد أقصى»: said of what stands before, whatever follows. */
+const DEPENDS = words('حسب كحد')
+/** «ممكن أكون محتاج», «يمكن نحتاج»: no polite order. */
+const MAY_NEED = /^(?:اكون|نكون|احتاج|نحتاج|هحتاج|هنحتاج)$/
+/** «ما تبعتوش غير لما أكلمكم», «استنوا لحد ما أأكد». */
+const WILL_CALL = /^(?:ا|ن)(?:كلم|قول|رد|رن|تصل|بلغ|اكد|رجع)(?:ك|كم|كو|لك|لكم|عليك|عليكم)?$/
+/** Asks politely in front of the goods, and doubts them after: «ممكن ٢ برجر», «٢ برجر ممكن». */
+const DOUBT_AFTER = words('ممكن محتمل')
+const UNDECIDED = /^[وف]?(?:ه|ح|ب|س)?(?:ا?قرر|نقرر)$|^محتاره?$|^مقرر(?:ت|ه)?ش?$/
 const IFS = words('لو اذا ولو واذا فلو if بشرط لوكان')
 const ASK = /^[وف]?(?:بكام|بكم|كام|كم|هل|متي|امتي|ايمتي|ايه|ايش|وش|شو|وين|فين|مين|كيف|ازاي|ليه|ليش|how|what|when)$/
 /** Asks only when a question mark closes it; otherwise it is a polite order. */
@@ -62,7 +100,7 @@ const STILL = words('شغال شغاله ساري ساريه متاح متاحه
 const DENY = words('لا مش مو موب مب ما ليس بدون بلا بلاش ماعدا مابي مابغي مفيش مافي مافيش not no without')
 const DENY_VERB = /^و?م(?:ا)?(?:ت|ي|ب|ن)\p{L}{3,}ش$/u
 /** «لا تنسوا», «مش مشكلة», «ما شاء الله», «مش عارف»: a denial that denies nothing that follows. */
-const DENIES_NOTHING = /^(?:تنس\p{L}*|مشكله|مانع|باس|غير|مواخذه|اله|حول|شا|شاالله|هو|هي|لازم|مهم|بس|اقل|كده|كذا|عارف|عارفه|ادري|شكرا)$/u
+const DENIES_NOTHING = /^(?:تنس\p{L}*|مشكله|مانع|باس|غير|مواخذه|اله|حول|شا|شاالله|هو|هي|لازم|مهم|بس|اقل|كده|كذا|عارف|عارفه|ادري|شكرا|متاكد|متاكده|اكيد|ضامن|ضامنه|فاكر|فاكره|نهايي|نهاييه)$/u
 const DENY_JOINED = /^و?مت?نس\p{L}*ش$/u
 /** «قلتوا», «تقولون», «قالولي», «بيقولوا», «قلتلي»: one stem, so it is a pattern. «قلت» is the writer’s own. */
 const SAID = /^[وف]?(?:(?:ب?[تي])?ق[او]?ل(?:تو|توا|تم|وا|و|ون)?(?:لي|ولي|يلي|لنا|ولنا)|(?:ب?[تي])قول(?:وا|و|ون)?|قا?لت?وا?|قلتم|قال|وعدت?و?ا?(?:ني|نا)|كتبتوا|كاتبين|مكتوب|كلامكم)$/
@@ -78,7 +116,7 @@ const FORWARD_MARK = /(?<=^|\n)[^\S\n]*(?:>+[^\n]*|(?:-+[^\S\n]*)?(?:forwarded(?
 const QUOTED = /«[^»\n]{8,}»|“[^”\n]{8,}”|"[^"\n]{8,}"/gu
 
 export class Scope {
-  private readonly bits: Uint8Array
+  private readonly bits: Uint16Array
   /** The word stands in a clause that asks for the goods («عايز», «ابعتوا»), or in the list that goes on from it. */
   private readonly wanted: Uint8Array
   /** Answers that cost a look around, kept: a message may repeat one word a thousand times. */
@@ -95,9 +133,10 @@ export class Scope {
   /** Where the whole order is called off, or -1. */
   readonly cancelled: number
 
-  constructor(private readonly ctx: Context) {
+  /** `isItem`: whether a catalogue name starts at the token. A doubt inside a list is told from one that closes it by it. */
+  constructor(private readonly ctx: Context, private readonly isItem: (i: number) => boolean) {
     const n = ctx.tokens.length
-    this.bits = new Uint8Array(n)
+    this.bits = new Uint16Array(n)
     this.wanted = new Uint8Array(n)
     const blank = (): Int8Array => new Int8Array(n + 1).fill(-1)
     this.memo = { wants: blank(), label: blank(), now: blank(), asks: blank() }
@@ -109,6 +148,8 @@ export class Scope {
     this.readBlocks()
     this.readFrames()
     this.readQuestions()
+    this.readShares()
+    this.readDoubts()
   }
 
   private text(i: number): string {
@@ -171,15 +212,17 @@ export class Scope {
   }
   private readAsks(i: number): boolean {
     const w = this.text(i)
-    return ASK.test(w) || (ASKS_DELIVERY.test(w) && !/^(?:متوفر|متاح)$/.test(w)) || (w === 'سعر' && !/^\d/.test(this.ctx.tokens[i + 2]?.text ?? '') && this.separated(i) && (this.marks[i] as number) >= 0) || WANTS_TO_KNOW.test(w)
+    return ASK.test(w) || (ASKS_DELIVERY.test(w) && !/^(?:متوفر|متاح)$/.test(w) && !DENY.has(this.text(i - 1)) && !(/^عندك/.test(w) && this.wants(i - 1))) || (w === 'سعر' && !/^\d/.test(this.ctx.tokens[i + 2]?.text ?? '') && this.separated(i) && (this.marks[i] as number) >= 0) || WANTS_TO_KNOW.test(w)
   }
   private denies(i: number): boolean {
     const w = this.text(i)
     const next = this.text(i + 1)
     if (/^و?من$/.test(w) && next === 'غير') return true
+    // «زي ما طلب», «بعد ما», «لحد ما»: joins, and denies nothing.
+    if (w === 'ما' && (REPEATS.has(this.text(i - 1)) || /^(?:بعد|قبل|كل|لحد|لين|عند|وقت|اول|علي|يا)$/.test(this.text(i - 1)))) return false
     // «invoice no 5561»
     if (w === 'no' && this.ctx.tokens[i + 1]?.kind !== 'word') return false
-    if (DENY_VERB.test(w)) return !DENY_JOINED.test(w) && !WRONG.test(w)
+    if (DENY_VERB.test(w)) return !this.isItem(i) && !DENY_JOINED.test(w) && !WRONG.test(w)
     if (!DENY.has(withoutAnd(w)) && !DENY.has(w)) return false
     // «لا المنصورة» answers what came before; «لا ترسلونه», «لا ابي», «لا اليوم» deny what follows.
     if (w === 'لا' && !/^[تني]\p{L}{3,}/u.test(next) && !WANT.has(next) && !WANTS.test(next) && !/^(?:اليوم|النهارده|بكره|باكر|بكرا)$/.test(next)) return false
@@ -281,9 +324,9 @@ export class Scope {
       }
 
       const pastPhrase = (PAST_WORD.test(w) && !NOW.has(w)) || (PAST_NOUN.test(w) && (PAST_WORD.test(next) || (next === 'اللي' && /^(?:فات|فاتت|قبل|قبله|قبلها|راح|راحت)$/.test(this.text(i + 2)))))
-      const theirs = /^(?:طلب|جاب|اخد|اخذ)$/.test(w) && KIN.test(this.text(i - 1))
+      const theirs = (/^(?:طلب|جاب|اخد|اخذ)$/.test(w) && KIN.test(this.text(i - 1))) || (/^(?:طلب|جاب|ا?خد|اخذ|اشتر)(?:ت|و|وا|ي)$/.test(w) && OTHERS.test(this.text(i - 1)))
       // «رقمي 010… مش بيرن»
-      const dead = /^(?:مقفول|اتقفل|اتسرق|ضاع)$/.test(w) || /^(?:بيرن|بيجمع|شغال|شغاله|شغالين)$/.test(w) && /^(?:مش|مو|ما)$/.test(this.text(i - 1)) && !IFS.has(this.text(i - 2)) && (this.marks[i] as number) < 0
+      const dead = /^(?:مقفول|اتقفل|اتسرق|ضاع)$/.test(w) || /^(?:بيرن|بيجمع|شغال|شغاله|شغالين)$/.test(w) && /^(?:مش|مو|ما)$/.test(this.text(i - 1)) && !IFS.has(this.text(i - 2)) && (this.marks[i] as number) < 0 && (this.text(i - 2) === '' || LABEL.has(withoutAnd(this.text(i - 2))) || !this.text(i - 2).startsWith('و'))
       const wish = (this.wants(i + 1) || WANT.has(next)) && !PAST_NOUN.test(next)
       // «واتس 012… القديم 010…»: the word looks forward, to the second number.
       const forward = PAST_WORD.test(w) && this.ctx.tokens[i - 1]?.kind === 'num' && this.ctx.tokens[i + 1]?.kind === 'num'
@@ -417,6 +460,160 @@ export class Scope {
     }
   }
 
+  /** Start of the list that the clause of token i ends: back over commas, and over lines when `lines`, to a label or a wish.
+   * What stands before `done` has been looked at. */
+  private listStart(i: number, lines: boolean, done = 0): number {
+    let from = this.back(i)
+    while (from > done && !this.anyIn(from, Math.min(i, from + 40), (k) => this.wants(k))) {
+      let end = from - 1
+      if (this.is(end, /^[.!?]$/) || this.ctx.taken[end] === 2 || (this.line(end) && (!lines || this.line(end - 1)))) break
+      while (end > 0 && (this.line(end - 1) || this.is(end - 1, /^[,;]$/))) end--
+      const start = this.back(end)
+      if (start >= from || this.label(start)) break
+      from = start
+    }
+    return from
+  }
+  /** Where the sentence of token i ends, its lines included, up to a label or a wish of its own. */
+  private listEnd(kind: string, i: number): number {
+    return this.reach(kind, i, i, (k) => this.gap(k) || this.is(k, /^[.!?]$/) || (k > i + 1 && this.separated(k) && (this.label(k) || this.wants(k))))
+  }
+  /** «لكل واحد ٥٠ جنيه», «الواحدة ب ٨٠»: a price for each, and not an amount of goods for each. */
+  private priced(i: number): boolean {
+    const money = (k: number): boolean => this.ctx.units.get(this.text(k))?.unit.dimension.startsWith('currency:') === true
+    return this.text(i + 1) === 'ب' || /^ب?سعر/.test(this.text(i + 1)) || money(i + 2) || money(i + 3) || money(i - 2) || this.is(i - 2, /^[$€£]$/)
+  }
+
+  /** Amounts for each person, what others had, and an order that is still to come: said once of a whole list. */
+  private readShares(): void {
+    const n = this.bits.length
+    const { tokens } = this.ctx
+    let paragraph = 0
+    for (let i = 0; i < n; i++) {
+      if (this.gap(i)) paragraph = i
+      const w = this.text(i)
+      if (w === '') continue
+      const next = this.text(i + 1)
+
+      const whole = /^[وف]?لكل$/.test(w) || /^[وف]?كل$/.test(w)
+      const counted = tokens[i + 2]?.kind === 'num' || NUMBER_WORDS.has(this.text(i + 2))
+      const open = next !== '' && !next.startsWith('ال') && !/^(?:حاجه|شي|ما|سنه|عام|ده|دي)$/.test(next)
+      const person = (whole && open && !this.priced(i + 1) && (/لكل$/.test(w) || PERSON.test(next) || TAKES.test(this.text(i + 2)) || (counted && !PERIOD.test(next)))) || (BOX.test(w) && /^(?:فيه|فيها|يكون|جواه|جواها)$/.test(next) && counted)
+      if (person || (FOR_ONE.test(w) && !this.priced(i)) || (/^و?من$/.test(this.text(i - 1)) && w === 'كل' && next !== '' && !next.startsWith('ال') && tokens[i - 2]?.kind !== 'num' && !NUMBER_WORDS.has(this.text(i - 2)) && !this.ctx.units.has(this.text(i - 2)))) {
+        this.paint(this.listStart(i, this.separated(i)), i, 'each')
+        this.paint(i, this.listEnd('each', i), 'each')
+      } else if (/^[وف]?كل$/.test(w) && PERIOD.test(next) && !REPEATS.has(this.text(i - 1))) {
+        let to = i
+        while (to < n && !this.line(to) && !this.is(to, /^[,;.!?]$/)) to++
+        this.paint(this.back(i), to, 'each')
+      }
+
+      if (REPEATS.has(w) || /^[وب]?نفس$/.test(w)) {
+        let found = false
+        for (let k = i + 1; k <= i + 5 && !found; k++) {
+          const word = this.text(k)
+          if (word === '') break
+          const own = /^(?:طلبي|اوردري|طلب|طلبيه)$/.test(word)
+          found = (GOT.test(word) && !own && /^(?:اللي|ما|الي|الذي)$/.test(this.text(k - 1))) || OTHERS.test(word)
+        }
+        if (found) {
+          this.paint(this.listStart(i, false), i, 'compared')
+          this.paint(i, this.listEnd('compared', i), 'compared')
+        }
+      }
+
+      const sends = WILL_SEND.test(w) || (/^(?:راح|رح)$/.test(this.text(i - 1)) && /^(?:ا|ن)?(?:بعت|رسل|حدد|كتب)/.test(w))
+      const confirms = WILL_CONFIRM.test(w) || (w === 'اكد' && /^(?:عليك|عليكم|لك|لكم)$/.test(next)) || (w === 'تاكيد' && /^(?:مني|مننا|منا)$/.test(this.text(i - 1)))
+      const until = WILL_CALL.test(w) && (/^(?:لما|لين)$/.test(this.text(i - 1)) && /^(?:غير|الا|استني|استنوا|استنا)$/.test(this.text(i - 2)) || (this.text(i - 1) === 'ما' && /^(?:لحد|لغايه|قبل)$/.test(this.text(i - 2))))
+      let announced = confirms || until
+      if (!announced && (sends || (/^(?:ه|ح|ب|س)?ا?طلب$/.test(w) && w !== 'طلب'))) {
+        for (let k = i + 1; k <= i + 6; k++) {
+          const word = this.text(k)
+          if (word === '' || NOT_THE_GOODS.test(word)) break
+          if ((sends && ORDER_ITSELF.test(word)) || AFTERWARDS.has(word) || WILL_CONFIRM.test(word)) announced = true
+        }
+      }
+      if (announced && !this.in(i, 'later')) {
+        let to = i
+        while (to < n && !this.gap(to + 1)) to++
+        this.paint(paragraph, to, 'later')
+      }
+    }
+  }
+
+  /**
+   * How far a doubt goes. After the last thing of a list («٣ بيتزا و٢ برجر تقريبا») it is said of the list; after one
+   * thing in the middle, of that thing; in front of things («غالبا هاخد …»), of what follows in its clause.
+   */
+  private readDoubts(): void {
+    const n = this.bits.length
+    const nextItem = new Int32Array(n + 1).fill(n)
+    for (let i = n - 1; i >= 0; i--) nextItem[i] = this.text(i) !== '' && this.isItem(i) ? i : (nextItem[i + 1] as number)
+    let before = 0
+    /** Up to where a closing doubt has reached: a message may repeat one word a thousand times. */
+    let done = 0
+    for (let i = 0; i < n; i++) {
+      if (this.line(i) || this.gap(i) || this.is(i, /^[.!?]$/)) before = i + 1
+      const w = this.text(i)
+      if (w === '') continue
+      const next = this.text(i + 1)
+      if (UNDECIDED.test(w) && !(DENY.has(next))) {
+        this.paint(this.listStart(i, false), i, 'undecided')
+        this.paint(i, this.listEnd('undecided', i), 'undecided')
+        continue
+      }
+      // «احتمال نزود», «ممكن العدد يتغير», «الكميات مش نهائية», «حاجة زي كده»: said of the list above.
+      if (this.open(i) && (nextItem[i] === n || this.anyIn(i, nextItem[i] as number, (k) => this.line(k) || this.is(k, /^[.!?]$/)))) {
+        this.paint(this.listStart(this.back(i), true, done), i, 'doubt')
+        done = i
+        continue
+      }
+      let end = i + 1
+      const after = DOUBT_AFTER.has(w) && !MAY_NEED.test(next)
+      const needs = DOUBT_AFTER.has(w) && !after
+      const depends = DEPENDS.has(w)
+      const unsure = /^(?:مش|مو|ما)$/.test(this.text(i - 1)) && /^(?:متاكد|متاكده|اكيد|ضامن|ضامنه|فاكر|فاكره)$/.test(w)
+      // «٢ أو أكتر», «٣ زيادة او نقص»
+      const open = /^(?:او|ولا|يا)$/.test(w) && /^(?:اكتر|اكثر|ازيد|اقل)$/.test(next)
+      if (!after && !needs && !depends && !unsure && !open && !DOUBT.has(w)) continue
+      // «لا يمكن», «باين عليه»: no doubt about an amount.
+      if (w === 'يمكن' && DENY.has(this.text(i - 1))) continue
+      if (open || /^(?:اكتر|اكثر|ازيد|اقل|زياده)$/.test(next)) end++
+      const from = unsure || (/^(?:اظن|اعتقد)$/.test(w) && this.text(i - 1) === 'ما') ? (this.text(i - 2) === 'علي' ? i - 2 : i - 1) : i
+      // «مش متأكد من العدد»
+      if (unsure && /^(?:من|في)$/.test(this.text(end)) && /^(?:ال)?(?:عدد|اعداد|كميه|كميات|ارقام|طلب)$/.test(this.text(end + 1))) end += 2
+      while (/^(?:يعني|كده|كدا|والله)$/.test(this.text(end))) end++
+      const closes = depends || end >= n || this.line(end) || this.is(end, /^[,;.!?)\]]$/) || this.text(end).startsWith('و') || this.ctx.taken[end] === 2
+      if (!closes) {
+        // «ممكن ٢ برجر» is an order.
+        if (after) continue
+        const opening = nextItem[before] as number > i
+        this.paint(from, this.reach('doubt', i, end, (k) => this.gap(k) || this.line(k) || this.is(k, opening ? /^[.!?]$/ : /^[,;.!?]$/)), 'doubt')
+        continue
+      }
+      let stop = end
+      while (stop < n && !this.line(stop) && !this.is(stop, /^[.!?]$/) && stop < (nextItem[end] as number)) stop++
+      if (stop < n && stop === nextItem[end]) {
+        // In the middle: back over one thing of the list.
+        let k = from - 1
+        while (k > this.back(from) && !this.text(k).startsWith('و')) k--
+        this.paint(Math.max(k, 0), end, 'doubt')
+      } else {
+        this.paint(this.listStart(from, this.separated(from), done), end, 'doubt')
+        done = end
+      }
+    }
+  }
+
+  private open(i: number): boolean {
+    const w = this.text(i)
+    const back = [this.text(i - 1), this.text(i - 2), this.text(i - 3)]
+    if (/^نهايي(?:ه)?$/.test(w)) return DENY.has(back[0] as string)
+    if (w === 'كده') return back[0] === 'زي' && back[1] === 'حاجه'
+    if (!/^[هب]?(?:ن|ا|ي|تت|يت)?(?:زود|زيد|قلل|غير|عدل|نقص)(?:ه|ها|هم|وا)?$/.test(w) || w === 'غير') return false
+    return back.some((v) => /^[وف]?(?:احتمال|يمكن|ممكن|لو|اذا|غالبا|ربما|قد)$/.test(v)) || back.some((v) => v !== '' && ORDER_ITSELF.test(v) && v.startsWith('ال'))
+  }
+
   /** «زود واحد»: a number and nothing that it counts. */
   private bareNumber(i: number): boolean {
     const after = this.ctx.tokens[i + 1]
@@ -429,17 +626,17 @@ export class Scope {
       const w = this.text(i)
       if (w === '') continue
       const next = this.text(i + 1)
-      if (CHANGED.has(w) || /^محتاره?$/.test(w) || (/^متاكده?$/.test(w) && DENY.has(this.text(i - 1))) || (/^و?(?:زود|زودوا|زودي|ضيف|ضيفوا|نقص|نقصوا)$/.test(w) && this.bareNumber(i + 1)) || (/^اقولك/.test(w) && /^و?لا$/.test(this.text(i - 1))) || CHANGED_VERB.test(w) || (w === 'لا' && i > 0 && (this.separated(i) || this.ctx.tokens[i + 1]?.kind === 'punct') && !/^ت/.test(next) && !DENIES_NOTHING.test(next))) this.changes.push(i)
+      if (CHANGED.has(w) || /^محتاره?$/.test(w) || (/^متاكده?$/.test(w) && DENY.has(this.text(i - 1)) && this.separated(i - 1) && !this.is(i - 2, /^,$/)) || (/^و?(?:زود|زودوا|زودي|ضيف|ضيفوا|نقص|نقصوا)$/.test(w) && this.bareNumber(i + 1)) || (/^اقولك/.test(w) && /^و?لا$/.test(this.text(i - 1))) || CHANGED_VERB.test(w) || (w === 'لا' && i > 0 && (this.separated(i) || this.ctx.tokens[i + 1]?.kind === 'punct') && !/^ت/.test(next) && !DENIES_NOTHING.test(next))) this.changes.push(i)
       if ((CANCEL.test(w) || (/^(?:عايز|عايزه|ابي|ابغي|عاوز)$/.test(w) && DENY.has(this.text(i - 1)))) && (WHOLE.test(next) || (next === '' && this.ctx.word(i + 1) === '' && !/^\d/.test(this.ctx.tokens[i + 1]?.text ?? '')))) cancelled = i
     }
     return cancelled
   }
 
   /** What the frames around tokens [from, to) allow. */
-  over(from: number, to: number): Standing {
+  over(from: number, to: number, goods = false): Standing {
     let bits = 0
     for (let i = from; i < to; i++) bits |= this.bits[i] ?? 0
-    const all = VERDICT.filter((v) => bits & BIT[v.frame])
+    const all = VERDICT.filter((v) => bits & BIT[v.frame] && (goods || !v.goods))
     const worst = all.find((v) => v.max === 'unsure') ?? all[0]
     return { max: worst?.max ?? 'certain', reason: worst?.reason ?? null, yields: all.some((v) => v.yields) }
   }
@@ -467,12 +664,8 @@ export class Scope {
       this.plain = new Int8Array(this.bits.length).fill(-1)
     }
     const plain = (k: number): boolean => {
-      if ((this.plain[k] as number) < 0) this.plain[k] = placed(k) ? 1 : 0
+      if ((this.plain[k] as number) < 0) this.plain[k] = known(k) || this.placed(k) ? 1 : 0
       return this.plain[k] === 1
-    }
-    const placed = (k: number): boolean => {
-      const w = this.text(k)
-      return w === '' || known(k) || isStop(w) || FILLER.has(w) || NUMBER_WORDS.has(w) || SMALL.has(withoutAnd(w)) || this.ctx.units.has(w)
     }
     const edge = (k: number): boolean => k < 0 || k >= this.bits.length || this.line(k) || this.is(k, /^[,;.!?:+]$/) || this.ctx.taken[k] === 2
     for (let k = from - 1; !edge(k); k--) {
@@ -485,14 +678,27 @@ export class Scope {
     }
     return true
   }
+  /** A word that says nothing of whose order it is. */
+  private placed(k: number): boolean {
+    const w = this.text(k)
+    return w === '' || isStop(w) || FILLER.has(w) || NUMBER_WORDS.has(w) || SMALL.has(withoutAnd(w)) || this.ctx.units.has(w)
+  }
   private plainFor: ((i: number) => boolean) | null = null
   private plain = new Int8Array(0)
 
-  /** For goods a wish before them carries over the words in between: «عايز للعيال ٢ برجر». */
+  /**
+   * For goods a wish before them carries over the words in between («عايز للعيال ٢ برجر»), and into the clauses after it
+   * as long as each opens with goods: in «عايز ٢ برجر، احنا بنحب ٣ بيتزا» the second clause has a verb of its own.
+   */
   listed(from: number, to: number, known: (i: number) => boolean): boolean {
-    return this.wanted[from] === 1 || this.ordered(from, to, known)
+    if (this.ordered(from, to, known)) return true
+    if (this.wanted[from] !== 1) return false
+    let start = this.back(from)
+    for (let k = start; k < from; k++) if (this.wants(k)) return true
+    while (start < from && !known(start) && this.ctx.tokens[start]?.kind !== 'num') if (!this.placed(start++)) return false
+    return true
   }
 }
 
 /** Greetings, thanks and forms of address: they stand in an order and say nothing about it. */
-const SMALL = words('ان شا شاالله انشالله انشاالله باذن الله السلام سلام عليكم ورحمه رحمه الله وبركاته بركاته اهلا مرحبا هلا هاي الو الخير النور يا فندم استاذ حضرتك انا معاك معاكي معك فضلك سمحت سمحتوا تكرمت امكن شكرا جزيلا وايضا ايضا كمان وكمان عدد مقاس موديل لون رقم الموافق بالظبط فقط حياكم الله تسلم تسلمي طلبي الاوردر التوريد التوصيل الدفع نقدا كاش لارج ميديم سمول كبير كبيره صغير صغيره وسط التسليم الاستلام استلام تسليم الموعد موعد المعاد hi hello')
+export const SMALL: ReadonlySet<string> = words('ان شا شاالله انشالله انشاالله باذن الله السلام سلام عليكم ورحمه رحمه الله وبركاته بركاته اهلا مرحبا هلا هاي الو الخير النور يا فندم استاذ حضرتك انا معاك معاكي معك فضلك سمحت سمحتوا تكرمت امكن شكرا جزيلا وايضا ايضا كمان وكمان عدد مقاس موديل لون رقم الموافق بالظبط فقط حياكم الله تسلم تسلمي طلبي الاوردر التوريد التوصيل الدفع نقدا كاش لارج ميديم سمول كبير كبيره صغير صغيره وسط التسليم الاستلام استلام تسليم الموعد موعد المعاد hi hello')

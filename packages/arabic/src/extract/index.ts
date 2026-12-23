@@ -82,7 +82,7 @@ export function extractFields<const S extends ExtractSchema>(message: string, sc
   blockListNumbers(ctx)
   blockGreetings(ctx)
   // Who says what, decided once for the whole message and before any value is read.
-  const scope = new Scope(ctx)
+  const scope = new Scope(ctx, isItem)
   const ibans = readIbans(ctx)
   const phones = readPhones(ctx, options.region)
   const countsSomething = (i: number): boolean => ctx.units.has(ctx.word(i)) || isItem(i)
