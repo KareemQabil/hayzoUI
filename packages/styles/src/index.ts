@@ -2,6 +2,7 @@
 export * from './appearance'
 export * from './brand'
 export * from './catalogue'
+export * from './component-aliases'
 export * from './component-layers'
 export * from './contrast-pairs'
 export * from './environment'

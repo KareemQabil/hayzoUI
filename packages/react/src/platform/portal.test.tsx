@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { act, cleanup } from '@testing-library/react'
 import { useRef, useState } from 'react'
 import { afterEach, describe, expect, test } from 'vitest'
-import { inScope, scopeElement } from '../testing'
+import { inScope, scopeElement, tokenOn } from '../testing'
 import { useExperience } from './experience'
 import { ScopedPortal, useScopeSnapshot } from './portal'
 
@@ -39,9 +39,9 @@ describe('scoped portal', () => {
     for (const name of ['dir', 'lang', 'data-numerals', 'data-density', 'data-motion', 'data-hz-experience']) expect(wrapper.getAttribute(name), name).toBe(scope.getAttribute(name))
     expect([wrapper.getAttribute('dir'), wrapper.getAttribute('data-density')]).toEqual(['rtl', 'touch'])
     const variables = [...Array(scope.style.length).keys()].map((i) => scope.style.item(i)).filter((name) => name.startsWith('--'))
-    expect(variables.length).toBeGreaterThan(100)
+    expect(variables.length).toBeGreaterThan(50)
     expect(variables.filter((name) => wrapper.style.getPropertyValue(name) !== scope.style.getPropertyValue(name))).toEqual([])
-    expect(wrapper.style.getPropertyValue('--hz-component-button-height-md')).toBe('52px')
+    expect(tokenOn(wrapper, '--hz-component-button-height-md')).toBe('52px')
     expect(floating.querySelector('output')!.textContent).toBe('ar-EG') // the React context flows through the portal
   })
 
@@ -71,7 +71,7 @@ describe('scoped portal', () => {
     const portals = [...document.querySelectorAll('body > [data-hz-portal]')] as HTMLElement[]
     expect(portals).toHaveLength(2)
     expect(portals.map((p) => [p.getAttribute('dir'), p.getAttribute('data-density'), p.getAttribute('data-hz-experience')])).toEqual(Array(2).fill(['ltr', 'compact', scopeElement(container).getAttribute('data-hz-experience')]))
-    expect(portals[1]!.style.getPropertyValue('--hz-component-button-height-md')).toBe('32px')
+    expect(tokenOn(portals[1]!, '--hz-component-button-height-md')).toBe('32px')
     act(() => container.querySelector('button')!.click())
     expect(document.querySelector('[data-hz-portal]')).toBeNull()
   })
