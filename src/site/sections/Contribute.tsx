@@ -14,6 +14,9 @@ const WAYS: readonly { who: Bi; what: Bi; link: Bi; href: string }[] = [
 export default function Contribute() {
   return (
     <>
+      <div className="hzs-band hzs-room" data-ground="0">
+        <a href={repoFile('CONTRIBUTING.md')}><T text={{ ar: 'هذا الحيّز لك', en: 'This space is yours' }} /></a>
+      </div>
       <dl className="hzs-ways">
         {WAYS.map((w) => <div key={w.who.en}><dt><T text={w.who} /></dt><dd><T text={w.what} /></dd><dd><a href={w.href}><T text={w.link} /></a></dd></div>)}
       </dl>

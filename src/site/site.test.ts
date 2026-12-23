@@ -3,10 +3,13 @@ import { CASE_COUNT, describe as describeEntry, ENTRIES, parseProse, type SpotEn
 import { PROBLEMS_EN } from './blind-spots/problems.en'
 import { loadRunners, NotRunnable, runEntry, summarise, type Runner } from './blind-spots/run'
 import { discoverEngines, ENGINES, ENGINE_ENTRIES } from './demos/catalogue'
+import { groupLabs, groupOf, LAB_GROUPS } from './labs/groups'
 import { loadLabs, type Lab } from './labs/registry'
 import { DEFAULT_PREFS, pickText, readPrefs } from './prefs'
 import { isSiteRoute, mountsAll, sitePage } from './routes'
 import { readPasted } from './sections/Hero'
+import { drawnOrder } from './sections/Reversal'
+import { OUTLINES } from './headline/outlines'
 import { readStatus } from './data/status'
 
 const entry = (patch: Partial<SpotEntry> = {}): SpotEntry => ({ id: 'Z1', family: 'digits', owner: 'number', status: 'fact', name_ar: 'أ', name_en: 'a', op: 'double', needs_review: false, verified: '', rule_en: '', cases: [{ input: 2, expected: 4 }, { input: 3, expected: 7 }], ...patch })
@@ -69,6 +72,37 @@ describe('registries', () => {
     const { labs, broken } = await loadLabs({ './button.lab.tsx': async () => lab('button'), '../../pages/labs/button.lab.tsx': async () => lab('button'), '../../pages/labs/bad.lab.tsx': () => Promise.reject(new Error('x')) })
     expect(labs.map((l) => [l.id, l.origin])).toEqual([['button', 'family']])
     expect(broken).toEqual(['../../pages/labs/bad.lab.tsx'])
+  })
+})
+
+describe('the index of components and the drawn pieces', () => {
+  const labs = [['iban-field', 'حقل الآيبان', 'IBAN field'], ['alert', 'الرسائل', 'Alerts'], ['button', 'الزر', 'Button'], ['zzz', 'جديد', 'New']].map(([id, ar, en]) => ({ id: id!, title: { ar: ar!, en: en! } }))
+  test('ST-13 every lab appears exactly once in the index, also one nobody has listed', () => {
+    expect(groupLabs(labs).flatMap((g) => g.labs.map((l) => l.id)).sort()).toEqual(['alert', 'button', 'iban-field', 'zzz'])
+    expect(['time-picker', 'command-menu', 'stat-card', 'zzz'].map(groupOf)).toEqual(['dates', 'navigation', 'data', 'other'])
+    const listed = LAB_GROUPS.flatMap((g) => g.labs)
+    expect(new Set(listed).size).toBe(listed.length)
+  })
+  test('ST-14 a component is found by its Arabic name typed without hamza or madda, and by its English name', () => {
+    const find = (q: string) => groupLabs(labs, q).flatMap((g) => g.labs.map((l) => l.id))
+    expect(find('الايبان')).toEqual(['iban-field'])
+    expect(find('button')).toEqual(['button'])
+    expect(find('قطار')).toEqual([])
+    expect(find('  ')).toHaveLength(labs.length)
+  })
+  test('ST-15 the phone groups are drawn reversed with an ordinary space and in order with a no-break space, in both directions', () => {
+    for (const base of ['rtl', 'ltr'] as const) {
+      expect(drawnOrder(' ', base)).toEqual(['٥٦٧٨', '١٢٣٤', '٠١٠'])
+      expect(drawnOrder('\u00a0', base)).toEqual(['٠١٠', '١٢٣٤', '٥٦٧٨'])
+    }
+  })
+  test('ST-16 the drawn Arabic hero line keeps every dot and vowel as ink of its own, inside its box', () => {
+    // First line: two shaddas-and-dots groups of «لكلّ منتجٍ»; second line: «حيّزُه».
+    expect(OUTLINES.ar.marks.map((m) => m.length)).toEqual([6, 5])
+    for (const o of Object.values(OUTLINES)) {
+      const points = [...o.body, ...o.marks.flat()].join('').match(/-?[\d.]+ -?[\d.]+/g)!.map((p) => p.split(' ').map(Number) as [number, number])
+      expect(points.every(([x, y]) => x >= -0.1 && x <= 1000.1 && y >= -0.1 && y <= o.height + 0.1)).toBe(true)
+    }
   })
 })
 

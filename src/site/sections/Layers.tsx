@@ -19,6 +19,42 @@ const REGIONS: Record<string, Bi> = {
   navigator: { ar: 'المتصفّح', en: 'Navigator' }, 'navigator.lookup': { ar: 'بحث عند الطلب', en: 'Lookup' }, inspector: { ar: 'التفاصيل', en: 'Inspector' }, status: { ar: 'الحالة', en: 'Status' },
 }
 
+/** The ladder of packages/experience/README.md, from the task up to the brand. One plate each. */
+const LADDER: readonly { id: string; name: Bi; asks: Bi }[] = [
+  { id: 'intent', name: { ar: 'القصد', en: 'Intent' }, asks: { ar: 'ماذا يريد الشخص أن ينجز؟', en: 'What does the person want to get done?' } },
+  { id: 'information', name: { ar: 'المعلومات والإجراءات', en: 'Information and actions' }, asks: { ar: 'ماذا يلزم أن يعرف ويفعل، وما أهميته؟', en: 'What must they know and do, and how much does it matter?' } },
+  { id: 'composition', name: { ar: 'التركيب', en: 'Composition' }, asks: { ar: 'أي منطقة لكل عنصر، وبأي ترتيب؟', en: 'Which region does each item go to, and in what order?' } },
+  { id: 'hierarchy', name: { ar: 'الإبراز', en: 'Hierarchy' }, asks: { ar: 'كم يُبرَز كل عنصر؟', en: 'How much does each item stand out?' } },
+  { id: 'brand', name: { ar: 'الشكل والعلامة', en: 'Look and brand' }, asks: { ar: 'كيف يبدو، وبأي هوية؟', en: 'What does it look like, and whose is it?' } },
+]
+
+/** A layout tree as bare blocks. `emphasis` fills a slot by its weight; `brand` gives the primary action its colour. */
+function Plan({ node, primary, layer }: { node: EmbodiedNode; primary: string | null; layer: 'composition' | 'hierarchy' | 'brand' }): ReactNode {
+  if (node.type === 'split') return <div data-node="split" style={{ gridTemplateColumns: `${node.ratio.start}fr ${node.ratio.end}fr` }}><Plan node={node.start} primary={primary} layer={layer} /><Plan node={node.end} primary={primary} layer={layer} /></div>
+  if (node.type === 'stack') return <div data-node="stack" data-axis={node.axis}>{node.children.map((c, i) => <Plan key={i} node={c} primary={primary} layer={layer} />)}</div>
+  return <div data-node="region">{layer === 'composition' ? null : node.slots.map((s, i) => (s.type === 'separator' ? null : <i key={i} data-weight={s.treatment.weightStep} data-size={s.treatment.sizeStep} data-primary={s.id === primary || undefined} />))}</div>
+}
+
+/** Five plates lying on each other. They come apart as the section scrolls in; the finished picture is the open stack. */
+function Plates({ tree, items, actions, primary }: { tree: EmbodiedNode; items: number; actions: number; primary: string | null }) {
+  const { t } = useSite()
+  return (
+    <div className="hzs-plates" data-ground="dusk">
+      <div className="hzs-plates__scene" aria-hidden="true">
+        {LADDER.map((l, i) => (
+          <div key={l.id} className="hzs-plate" data-layer={l.id} style={{ '--i': i } as React.CSSProperties}>
+            {l.id === 'intent' ? <b /> : l.id === 'information' ? <div className="hzs-plate__bits">{Array.from({ length: items + actions }, (_, k) => <i key={k} data-action={k >= items || undefined} />)}</div>
+              : <Plan node={tree} primary={primary} layer={l.id as 'composition'} />}
+          </div>
+        ))}
+      </div>
+      <ol className="hzs-plates__names" reversed>
+        {[...LADDER].reverse().map((l, i) => <li key={l.id} style={{ '--i': LADDER.length - 1 - i } as React.CSSProperties}><strong>{t(l.name)}</strong><span><T text={l.asks} /></span></li>)}
+      </ol>
+    </div>
+  )
+}
+
 export default function Layers() {
   const { prefs, dir, t, n } = useSite()
   const [grammar, setGrammar] = useState<GrammarId>('touch-guided')
@@ -58,6 +94,7 @@ export default function Layers() {
 
   return (
     <>
+      <Plates tree={current.layers.embodied.root} items={current.layers.information.items.length} actions={current.layers.information.actions.length} primary={primaryId} />
       <p className="hzs-exp__note"><strong>{label(current.layers.information.intent.goal)}.</strong> <T text={{ ar: 'هذه مهمة واحدة موصوفة بالبيانات، تركّبها ثلاثة أنماط. الناتج أدناه محسوب الآن من الحزمة نفسها.', en: 'This is one task described as data and composed by three grammars. What follows is computed now by the package itself.' }} /></p>
       <div className="hzs-exp">
         <div>

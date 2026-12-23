@@ -5,6 +5,7 @@ import { describe, ENTRIES, FAMILIES, owners, STATUS_NAMES, type SpotEntry } fro
 import { runNaive } from '../blind-spots/naive'
 import { loadRunners, runEntry, sameValue, summarise, type CaseResult, type EntryResult, type Outcome } from '../blind-spots/run'
 import { Specimen } from '../blind-spots/specimens'
+import { Reversal } from './Reversal'
 import { Badge, Loading, PlainField, type BadgeTone } from '../ui/kit'
 import { codePoints, T, Verbatim } from '../ui/text'
 
@@ -203,9 +204,22 @@ function Gallery({ initial, full }: { initial: string | null; full: boolean }) {
               </li>
             ))}
           </ul>
-          <SpotDetail key={current.entry.id} result={current} headingLevel={full ? 2 : 3} />
+          <div key={current.entry.id} className="hzs-opens"><SpotDetail result={current} headingLevel={full ? 2 : 3} /></div>
         </div>
       ) : <p className="hzs-empty"><T text={{ ar: 'لا نتائج لهذا البحث.', en: 'Nothing matches this search.' }} /></p>}
+    </div>
+  )
+}
+
+/** One problem from each family, set large. The rows only travel while the page is scrolled, each in its own direction. */
+function Names() {
+  const first = FAMILIES.map((f) => f.entries[0]!)
+  const half = Math.ceil(first.length / 2)
+  return (
+    <div className="hzs-names" data-ground="deep" aria-hidden="true">
+      {[first.slice(0, half), first.slice(half)].map((row, i) => (
+        <p key={i} data-row={i}>{row.map((e) => <span key={e.id}><T verbatim text={{ ar: e.name_ar, en: e.name_en }} /></span>)}</p>
+      ))}
     </div>
   )
 }
@@ -213,6 +227,8 @@ function Gallery({ initial, full }: { initial: string | null; full: boolean }) {
 export default function BlindSpots() {
   return (
     <>
+      <div className="hzs-band" data-ground="1"><Reversal /></div>
+      <Names />
       <Gallery initial={null} full={false} />
       <p className="hzs-more"><a href="#/site/blind-spots/all"><T text={{ ar: 'كل المشكلات في صفحة واحدة', en: 'All problems on one page' }} /></a></p>
     </>
