@@ -62,7 +62,7 @@
   [data-hz='stepper'] > [data-slot='list'] [data-slot='mark'] { inline-size: var(--hz-component-stepper-icon-size); block-size: var(--hz-component-stepper-icon-size); }
   [data-hz='stepper'] > [data-slot='list'] [data-slot='step'] > [data-slot='text'] { display: grid; min-inline-size: 0; overflow-wrap: anywhere; }
   [data-hz='stepper'] > [data-slot='list'] [data-slot='step'] > [data-slot='text'] > [data-slot='label'] { font-weight: var(--hz-component-stepper-font-weight); color: var(--hz-component-stepper-muted); }
-  [data-hz='stepper'] > [data-slot='list'] [data-slot='optional'] { margin-inline-start: 0.4em; font-size: var(--hz-component-stepper-help-size); font-weight: 400; }
+  [data-hz='stepper'] > [data-slot='list'] [data-slot='optional'] { margin-inline-start: 0.15em; font-size: var(--hz-component-stepper-help-size); font-weight: 400; }
   [data-hz='stepper'] > [data-slot='list'] [data-slot='step'] > [data-slot='text'] > [data-slot='description'] { font-size: var(--hz-component-stepper-help-size); color: var(--hz-component-stepper-muted); }
 
   [data-hz='stepper'] > [data-slot='list'] > [data-slot='item'][data-state='current'] > [data-slot='step'] > [data-slot='marker'] { border-color: var(--hz-component-stepper-accent); color: var(--hz-component-stepper-accent); }
@@ -81,7 +81,8 @@
   }
 
   /* The line on to the next marker. */
-  [data-hz='stepper'] > [data-slot='list'] > [data-slot='item']:not(:last-child)::after { content: ''; position: absolute; box-sizing: border-box; border: 0 solid var(--_line, var(--hz-component-stepper-line-color)); }
+  [data-hz='stepper'] > [data-slot='list'] > [data-slot='item']:not(:last-child)::after { content: ''; position: absolute; box-sizing: border-box; border: 0 solid var(--_line); }
+  [data-hz='stepper'] > [data-slot='list'] > [data-slot='item'] { --_line: var(--hz-component-stepper-line-color); }
   [data-hz='stepper'] > [data-slot='list'] > [data-slot='item'][data-state='complete'] { --_line: var(--hz-component-stepper-accent); }
 
   /* Vertical: also what a narrow horizontal stepper looks like. */

@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { StrictMode, useState, type ReactNode } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { inScope as inExperience } from '../../testing'
-import { erase, pasteText, type } from './field-kit.testing'
+import { erase, pasteText, type } from '../../internal/field-kit.testing'
 import { PhoneField } from './index'
 
 afterEach(cleanup)

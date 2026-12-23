@@ -23,7 +23,6 @@ export const PHONE_FIELD_CONTRACT: AtomContract = {
     'Unit-verified in jsdom; looked at in one Chromium build through the lab page; not checked with a screen reader, a phone keyboard or other browsers',
     'Egypt and Saudi Arabia only, as @hayzo/arabic/phone',
     'Rewriting the text while typing ends the browser’s own undo history for the field',
-    'A half-typed number that becomes valid because `region` changed is stored when the field is next left, not at once; `onStatusChange` reports it immediately',
     'A controlled value that is already null cannot clear a half-typed number (the value does not change); reset the form or change `key`',
   ],
   tests: ['PN-01', 'PN-02', 'PN-03', 'PN-04', 'PN-05', 'PN-06', 'PN-07', 'PN-08', 'PN-09', 'PN-10', 'PN-11', 'PN-12', 'PN-13', 'PN-14', 'PN-15', 'PN-16', 'PN-17', 'PN-18', 'PN-19', 'PN-20', 'PN-21', 'PN-22', 'PN-23', 'PN-24', 'PN-25', 'PN-26', 'PN-27', 'PN-28', 'PN-29'],

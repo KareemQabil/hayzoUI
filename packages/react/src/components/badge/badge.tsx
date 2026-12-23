@@ -18,7 +18,7 @@ import { VisuallyHidden } from '../../internal/visually-hidden'
 import { useExperience } from '../../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/badge/badge.css'
-import { messageText } from '../alert/message-text'
+import { messageText } from '../../internal/message-text'
 import { ToneIcon } from '../alert/tone-icon'
 import { formatBadgeCount, type BadgeNoun } from './badge-count'
 

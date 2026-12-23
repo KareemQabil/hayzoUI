@@ -43,6 +43,13 @@ export const primitiveLayer: TokenLayer = {
     { path: 'color.palette.neutral.900', type: 'color', value: '#161C2A', overridableBy: [] },
     { path: 'color.palette.red.600', type: 'color', value: '#B42332', overridableBy: [] },
     { path: 'color.palette.red.700', type: 'color', value: '#951B28', overridableBy: [] },
+    { path: 'color.palette.red.50', type: 'color', value: '#FCEBEC', overridableBy: [] },
+    { path: 'color.palette.cyan.50', type: 'color', value: '#E2F1F9', overridableBy: [] },
+    { path: 'color.palette.cyan.700', type: 'color', value: '#0B5A85', overridableBy: [] },
+    { path: 'color.palette.green.50', type: 'color', value: '#E3F4E9', overridableBy: [] },
+    { path: 'color.palette.green.700', type: 'color', value: '#1A693B', overridableBy: [] },
+    { path: 'color.palette.amber.50', type: 'color', value: '#FDF0DB', overridableBy: [] },
+    { path: 'color.palette.amber.700', type: 'color', value: '#874700', overridableBy: [] },
     { path: 'font.sans', type: 'font-family', value: ['IBM Plex Sans Arabic', 'IBM Plex Sans', 'system-ui', 'sans-serif'], overridableBy: [] },
     { path: 'font.naskh', type: 'font-family', value: ['Noto Naskh Arabic', 'Noto Serif', 'Georgia', 'serif'], overridableBy: [] },
     { path: 'font.geometric', type: 'font-family', value: ['Readex Pro', 'system-ui', 'sans-serif'], overridableBy: [] },
@@ -72,6 +79,18 @@ const semanticTokens: Def[] = [
   { path: 'color.status.danger-hover', type: 'color', value: ref('color.palette.red.700'), overridableBy: [...COLOR_BY] },
   // Text on a danger fill. Separate from on-primary: a brand whose accent needs dark text still has a red that needs white.
   { path: 'color.status.on-danger', type: 'color', value: ref('color.palette.neutral.0'), overridableBy: [...COLOR_BY] },
+  // Status: the colour as text or a glyph (4.5:1 on every surface and on its own soft one), a soft surface that text
+  // sits on, and the text on a solid fill. A status is never said by the colour alone: its icon and words say it too.
+  { path: 'color.status.danger-soft', type: 'color', value: ref('color.palette.red.50'), overridableBy: [...COLOR_BY] },
+  { path: 'color.status.info', type: 'color', value: ref('color.palette.cyan.700'), overridableBy: [...COLOR_BY] },
+  { path: 'color.status.info-soft', type: 'color', value: ref('color.palette.cyan.50'), overridableBy: [...COLOR_BY] },
+  { path: 'color.status.on-info', type: 'color', value: ref('color.palette.neutral.0'), overridableBy: [...COLOR_BY] },
+  { path: 'color.status.success', type: 'color', value: ref('color.palette.green.700'), overridableBy: [...COLOR_BY] },
+  { path: 'color.status.success-soft', type: 'color', value: ref('color.palette.green.50'), overridableBy: [...COLOR_BY] },
+  { path: 'color.status.on-success', type: 'color', value: ref('color.palette.neutral.0'), overridableBy: [...COLOR_BY] },
+  { path: 'color.status.warning', type: 'color', value: ref('color.palette.amber.700'), overridableBy: [...COLOR_BY] },
+  { path: 'color.status.warning-soft', type: 'color', value: ref('color.palette.amber.50'), overridableBy: [...COLOR_BY] },
+  { path: 'color.status.on-warning', type: 'color', value: ref('color.palette.neutral.0'), overridableBy: [...COLOR_BY] },
   { path: 'color.focus.ring', type: 'color', value: ref('color.palette.neutral.900'), overridableBy: [...COLOR_BY] },
 
   { path: 'shape.radius.control', type: 'dimension', value: px(8), overridableBy: [...SHAPE_BY] },

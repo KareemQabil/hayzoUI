@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { rovingKeyDown, rovingMove, rovingTargetIndex } from '../behavior/roving'
@@ -234,6 +234,49 @@ describe('Switch', () => {
     expect(sw.disabled).toBe(true)
     fireEvent.click(sw)
     expect(onCheckedChange).not.toHaveBeenCalled()
+  })
+
+  test('SWT-04 error, invalid and required reach the control and are read in order: reason, then help', () => {
+    inScope(<Switch label="قبول الطلبات" description="يظهر المتجر للعملاء" error="يلزم التفعيل قبل النشر" required />)
+    const control = screen.getByRole('switch')
+    const described = control.getAttribute('aria-describedby')!.split(' ').map((id) => document.getElementById(id)!.textContent)
+    expect([described, control.getAttribute('aria-invalid'), control.getAttribute('aria-required'), control.closest('[data-hz]')!.hasAttribute('data-invalid')]).toEqual([['يلزم التفعيل قبل النشر', 'يظهر المتجر للعملاء'], 'true', 'true', true])
+    cleanup()
+    inScope(<Switch label="قبول الطلبات" invalid />)
+    expect([screen.getByRole('switch').getAttribute('aria-invalid'), document.querySelectorAll("[data-slot='error']").length]).toEqual(['true', 0])
+  })
+
+  test('SWT-05 with a name it is submitted like a checkbox, belongs to its form, and a form reset brings the first state back', () => {
+    const onCheckedChange = vi.fn()
+    inScope(
+      <form data-testid="form">
+        <Switch label="واتساب" name="channel" value="whatsapp" onCheckedChange={onCheckedChange} />
+        <Switch label="بريد" name="mail" defaultChecked />
+        <Switch label="معطّل" name="off" defaultChecked disabled />
+        <Switch label="بلا اسم" defaultChecked />
+      </form>,
+    )
+    const form = screen.getByTestId<HTMLFormElement>('form')
+    const sent = () => [...new FormData(form)].map(String)
+    expect(sent()).toEqual(['mail,on'])
+    fireEvent.click(screen.getByRole('switch', { name: 'واتساب' }))
+    fireEvent.click(screen.getByRole('switch', { name: 'بريد' }))
+    expect([sent(), onCheckedChange.mock.calls]).toEqual([['channel,whatsapp'], [[true]]])
+    act(() => form.reset())
+    expect([sent(), screen.getByRole('switch', { name: 'بريد' }).getAttribute('aria-checked')]).toEqual([['mail,on'], 'true'])
+    // The switches stay the only controls a person or a screen reader meets.
+    expect([screen.getAllByRole('switch').length, screen.queryAllByRole('checkbox').length]).toEqual([4, 0])
+  })
+
+  test('SWT-06 a required switch that is off stops the form, says why in Arabic and takes the focus; turning it on clears it', () => {
+    inScope(<form data-testid="form"><Switch label="الموافقة على الشروط" name="terms" required /></form>)
+    const form = screen.getByTestId<HTMLFormElement>('form')
+    const control = screen.getByRole('switch')
+    let valid = true
+    act(() => void (valid = form.checkValidity()))
+    expect([valid, document.querySelector("[data-slot='error']")?.textContent, document.activeElement === control]).toEqual([false, 'يلزم تفعيل هذا الخيار للمتابعة.', true])
+    fireEvent.click(control)
+    expect([form.checkValidity(), document.querySelectorAll("[data-slot='error']").length]).toEqual([true, 0])
   })
 })
 

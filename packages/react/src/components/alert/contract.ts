@@ -25,7 +25,6 @@ export const ALERT_CONTRACT: AtomContract = {
   supportedContexts: ['erp-compact', 'pos-touch', 'saas-responsive'],
   limitations: [
     'A live region inserted together with its text is announced by most screen readers for role="alert" and less reliably for role="status"; use a toast when the announcement matters',
-    'No semantic colour exists for success and warning: both use the primary text colour and are told apart by icon and text',
     'Unit-verified (jsdom) and looked at once in Chromium; not verified with a screen reader or on a device',
   ],
   tests: TESTS,

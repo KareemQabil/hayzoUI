@@ -12,7 +12,8 @@
 import { useMemo, type ComponentPropsWithRef, type HTMLAttributes, type ReactNode } from 'react'
 import { formatPhone, formatPhonePartial, parsePhone, PHONE_PLANS, toPhoneNumerals, type ParsedPhone, type ParsePhoneOptions, type PhoneNumberType, type PhoneRegion } from '@hayzo/arabic/phone'
 import { pickLabels } from '../../internal/locale'
-import { controlProps, useFieldChrome, useFieldSettings, useMergedRef, useParsedMessages, useParsedText, warnOnce, type FieldChromeOptions, type FieldSettingsOptions, type FieldValidation } from './field-kit'
+import { warnOnce } from '../../internal/warn-once'
+import { controlProps, useFieldChrome, useFieldSettings, useMergedRef, useParsedMessages, useParsedText, type FieldChromeOptions, type FieldSettingsOptions, type FieldValidation } from '../../internal/field-kit'
 
 export const PHONE_FIELD_LABELS = {
   ar: { required: 'مطلوب', region: 'الدولة', regions: { EG: 'مصر', SA: 'السعودية' } },
@@ -107,6 +108,7 @@ export function usePhoneField(options: UsePhoneFieldOptions = {}): UsePhoneField
       return shown === value ? formatPhonePartial(value, region, { numerals }).text : shown
     },
     typed: (input) => input.replace(NOT_TYPED, ''),
+    settings: read,
   })
   const { result } = state
   const messages = useParsedMessages(state, options, settings)

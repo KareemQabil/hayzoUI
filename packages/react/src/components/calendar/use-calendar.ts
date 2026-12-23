@@ -15,8 +15,9 @@ import { compareDates, daysInMonth, eraName, fromCalendarDate, isIsoDate, monthN
 import { calendarCellState, calendarKeyAction, calendarReducer, calendarView, calendarViewRange, createCalendarState, type CalendarAction, type CalendarCell, type CalendarCellState, type CalendarConfig, type CalendarState } from '@hayzo/headless/calendar'
 import { keyInputFromEvent } from '@hayzo/headless/keyboard'
 import { listSeparator, pickLabels } from '../../internal/locale'
+import { warnOnce } from '../../internal/warn-once'
 import { useControllableState } from '../../platform/controllable'
-import { dateDigits, monthHeading, otherCalendar, spokenDate, useDateEnvironment, warnOnce, type DateEnvironment, type DateEnvironmentOptions } from './date-environment'
+import { dateDigits, monthHeading, otherCalendar, spokenDate, useDateEnvironment, type DateEnvironment, type DateEnvironmentOptions } from './date-environment'
 
 /** A pair of canonical dates, both included. `null` stands for "no range"; half a range is never a value. */
 export interface CalendarDateRange {
@@ -151,7 +152,7 @@ function readValue(value: Stored, range: boolean): Stored {
   if (value === null) return null
   const ok = range ? typeof value === 'object' && isIsoDate(value.start) && isIsoDate(value.end) : isIsoDate(value)
   if (ok) return value
-  warnOnce(`Calendar: ${JSON.stringify(value)} is not a ${range ? '{ start, end } pair of dates' : 'date'} in the form YYYY-MM-DD, so nothing is selected. Pass a real Gregorian date such as "2026-12-23", or null. | القيمة ليست تاريخًا بالصيغة YYYY-MM-DD، فلا شيء محدَّد.`)
+  warnOnce(`[hz] Calendar: ${JSON.stringify(value)} is not a ${range ? '{ start, end } pair of dates' : 'date'} in the form YYYY-MM-DD, so nothing is selected. Pass a real Gregorian date such as "2026-12-23", or null. | القيمة ليست تاريخًا بالصيغة YYYY-MM-DD، فلا شيء محدَّد.`)
   return null
 }
 
@@ -162,7 +163,7 @@ function readLimits(calendar: CalendarId, min: string | null | undefined, max: s
   const read = (limit: string | null | undefined, name: string): IsoDate | null => {
     if (limit === null || limit === undefined) return null
     if (isIsoDate(limit)) return limit
-    warnOnce(`Calendar: ${name}=${JSON.stringify(limit)} is not a date in the form YYYY-MM-DD, so it is ignored. | الحد ${name} ليس تاريخًا بالصيغة YYYY-MM-DD، فلا يُطبَّق.`)
+    warnOnce(`[hz] Calendar: ${name}=${JSON.stringify(limit)} is not a date in the form YYYY-MM-DD, so it is ignored. | الحد ${name} ليس تاريخًا بالصيغة YYYY-MM-DD، فلا يُطبَّق.`)
     return null
   }
   const view = calendarViewRange(calendar)
@@ -171,7 +172,7 @@ function readLimits(calendar: CalendarId, min: string | null | undefined, max: s
   const from = lower !== null && compareDates(lower, view.min) > 0 ? lower : view.min
   const to = upper !== null && compareDates(upper, view.max) < 0 ? upper : view.max
   if (compareDates(from, to) <= 0) return { min: lower, max: upper, closed: false }
-  if (lower !== null && upper !== null && compareDates(lower, upper) > 0) warnOnce(`Calendar: min (${lower}) is after max (${upper}), so no day can be selected. Swap them. | الحد الأدنى بعد الحد الأقصى، فلا يمكن اختيار أي يوم.`)
+  if (lower !== null && upper !== null && compareDates(lower, upper) > 0) warnOnce(`[hz] Calendar: min (${lower}) is after max (${upper}), so no day can be selected. Swap them. | الحد الأدنى بعد الحد الأقصى، فلا يمكن اختيار أي يوم.`)
   return { min: null, max: null, closed: true }
 }
 

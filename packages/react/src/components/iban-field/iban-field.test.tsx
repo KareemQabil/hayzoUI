@@ -4,7 +4,7 @@ import { createRef, useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { layer } from '@hayzo/styles/components/iban-field'
 import { EVERY_SELECTION_TIMEOUT, expectContractMatchesDom, expectIdenticalBehaviorDom, expectRecipeReadsOnlyOwnTokens, expectTokenNamesFollowOwnership, inScope, readStyles } from '../../testing'
-import { caretTo, described, edit, erase, expectContrast, expectRoomForArabic, fieldPairs, pasteText, type } from '../phone-field/field-kit.testing'
+import { caretTo, described, edit, erase, expectContrast, expectRoomForArabic, fieldPairs, pasteText, type } from '../../internal/field-kit.testing'
 import { IBAN_FIELD_CONTRACT, IbanField, useIbanField } from './index'
 
 afterEach(cleanup)

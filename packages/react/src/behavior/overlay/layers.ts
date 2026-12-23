@@ -50,6 +50,11 @@ export function layerCount(): number {
   return layers.length
 }
 
+/** Layers a person has to deal with. A tooltip, or a toast under the pointer, is on the page but asks for nothing. */
+export function blockingLayerCount(): number {
+  return layers.filter((layer) => !layer.options.transient).length
+}
+
 function topLayer(): Layer | undefined {
   return layers[layers.length - 1]
 }

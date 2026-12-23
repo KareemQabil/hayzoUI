@@ -11,7 +11,7 @@ import { useRef, type ChangeEvent, type KeyboardEvent, type ReactNode } from 're
 import { rovingMove, rovingTargetKey } from '@hayzo/headless/disclosure'
 import { fieldControlAria, hasMessage, useFieldIds, type FieldIds } from '../../behavior/field'
 import { useControllableState } from '../../platform/controllable'
-import { useNavigationEnvironment, type NavigationEnvironmentOptions } from '../pagination/nav-kit'
+import { useNavigationEnvironment, type NavigationEnvironmentOptions } from '../../internal/nav-kit'
 
 export interface SegmentedControlOption<V extends string = string> {
   value: V

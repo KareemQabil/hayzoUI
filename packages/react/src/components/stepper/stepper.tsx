@@ -13,7 +13,7 @@ import { useExperience } from '../../platform/experience'
 import { Button } from '../button'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/stepper/stepper.css'
-import { Chevron, content } from '../pagination/nav-kit'
+import { Chevron, content } from '../../internal/nav-kit'
 import { useStepper, type UseStepperOptions } from './use-stepper'
 
 export interface StepperStep extends StepDefinition {
@@ -94,10 +94,10 @@ export function Stepper(props: StepperProps) {
               <span data-slot="text">
                 <span data-slot="label" {...state.getStepLabelProps(step.key)}>
                   {content(item.label)}
-                  {step.optional ? <span data-slot="optional">({text.optional})</span> : null}
+                  {step.optional ? <>{' '}<span data-slot="optional">({text.optional})</span></> : null}
                 </span>
                 {item.description ? <span data-slot="description">{content(item.description)}</span> : null}
-                {status ? <VisuallyHidden>({status})</VisuallyHidden> : null}
+                {status ? <VisuallyHidden>{` (${status})`}</VisuallyHidden> : null}
               </span>
             </>
           )

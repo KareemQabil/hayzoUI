@@ -66,6 +66,8 @@ const date = useDateField({ onValueChange: save })
 
 - **لا شيء يُصحَّح.** 31 في شهر من 30 يبقى 31، والقيمة `null`، والرسالة تقول ما آخر يوم في الشهر (`DF-07`، `DF-15`).
 - **القرن لا يُخمَّن.** سنة برقمين تُسأل عن رقميها الباقيين (`DF-09`).
+- **التقويم لا يُخمَّن.** سنة مثل 1447 في حقل ميلادي تظهر معها كلمة سؤال وجوابان، كلٌّ منهما زر عليه تاريخه: هجري أم ميلادي. والقيمة `null` حتى
+  يُجاب، والجواب يصل بـ `source: 'answer'` (`WF-10`). وفي الخطاف: `question.text` و`question.answers` و`question.answer(calendar)`.
 - **لا تاريخ هجري تقريبي.** ما هو خارج 1300–1600 هـ يُرفض مع ذكر المدى؛ والقيمة المخزَّنة خارجه تبقى كما هي ويُقال
   إنها لا تُعرض هنا (`DF-11`).
 - التطبيق لا يسمع بالسنة 2 ولا 20 في الطريق إلى 2026 (`DF-05`).
@@ -73,7 +75,7 @@ const date = useDateField({ onValueChange: save })
 
 `issue.code` واحد من: `date-incomplete`، `date-short-year`، `date-invalid-month`، `date-invalid-day`،
 `date-day-out-of-month`، `date-out-of-range`، `date-not-in-calendar`، `invalid-date`، `date-before-min`،
-`date-after-max`، `date-unavailable`.
+`date-after-max`، `date-unavailable`، `date-year-looks-hijri`.
 
 ## حدود معروفة
 

@@ -10,12 +10,12 @@
 
 | الحزمة | نقاط الدخول | الأسماء العامة | اختبارات الوحدة في آخر تسجيل | نقطة الدخول الرئيسية كاملة (gzip) |
 |---|---|---:|---|---:|
-| <span dir="ltr">`@hayzo/arabic`</span> | <span dir="ltr">14 alpha · 4 experimental</span> | 610 | 546 ناجح، 2 متجاوَز | <span dir="ltr">9.0 KB</span> |
+| <span dir="ltr">`@hayzo/arabic`</span> | <span dir="ltr">14 alpha · 4 experimental</span> | 611 | 546 ناجح، 2 متجاوَز | <span dir="ltr">9.0 KB</span> |
 | <span dir="ltr">`@hayzo/headless`</span> | <span dir="ltr">20 alpha · 2 experimental</span> | 493 | 640 ناجح | <span dir="ltr">11.3 KB</span> |
 | <span dir="ltr">`@hayzo/tokens`</span> | <span dir="ltr">2 alpha · 2 experimental</span> | 167 | 263 ناجح | <span dir="ltr">8.5 KB</span> |
-| <span dir="ltr">`@hayzo/styles`</span> | <span dir="ltr">1 alpha · 1 experimental</span> | 203 | 57 ناجح | <span dir="ltr">37.1 KB</span> |
+| <span dir="ltr">`@hayzo/styles`</span> | <span dir="ltr">1 alpha · 1 experimental</span> | 203 | 57 ناجح | <span dir="ltr">39.9 KB</span> |
 | <span dir="ltr">`@hayzo/experience`</span> | <span dir="ltr">8 experimental</span> | 405 | غير مسجَّلة | <span dir="ltr">38.1 KB</span> |
-| <span dir="ltr">`@hayzo/react`</span> | <span dir="ltr">2 experimental</span> | 625 | 168 ناجح | <span dir="ltr">316.9 KB</span> |
+| <span dir="ltr">`@hayzo/react`</span> | <span dir="ltr">2 experimental</span> | 626 | 168 ناجح | <span dir="ltr">319.2 KB</span> |
 | <span dir="ltr">`@hayzo/audit`</span> | <span dir="ltr">1 alpha</span> | 45 | غير مسجَّلة | Node فقط |
 | <span dir="ltr">`@hayzo/probe`</span> | <span dir="ltr">1 alpha</span> | 28 | غير مسجَّلة | Node فقط |
 
@@ -35,11 +35,11 @@
 | <span dir="ltr">`import { matchText } from '@hayzo/arabic'`</span> | <span dir="ltr">1.8 KB</span> | — |
 | <span dir="ltr">`import { counted } from '@hayzo/arabic/plural'`</span> | <span dir="ltr">2.8 KB</span> | — |
 | <span dir="ltr">`import { createNumericInput } from '@hayzo/headless/numeric-input'`</span> | <span dir="ltr">8.4 KB</span> | — |
-| <span dir="ltr">`import { ExperienceScope } from '@hayzo/react'`</span> | <span dir="ltr">35.6 KB</span> | — |
-| <span dir="ltr">`import { Button } from '@hayzo/react'`</span> | <span dir="ltr">1.4 KB</span> | <span dir="ltr">1.0 KB</span> |
-| <span dir="ltr">`import { Button, ExperienceScope } from '@hayzo/react'`</span> | <span dir="ltr">36.7 KB</span> | <span dir="ltr">1.0 KB</span> |
-| <span dir="ltr">`import { TextField } from '@hayzo/react'`</span> | <span dir="ltr">1.4 KB</span> | <span dir="ltr">0.8 KB</span> |
-| <span dir="ltr">`import { Table } from '@hayzo/react'`</span> | <span dir="ltr">13.2 KB</span> | <span dir="ltr">2.0 KB</span> |
+| <span dir="ltr">`import { ExperienceScope } from '@hayzo/react'`</span> | <span dir="ltr">36.2 KB</span> | — |
+| <span dir="ltr">`import { Button } from '@hayzo/react'`</span> | <span dir="ltr">1.4 KB</span> | <span dir="ltr">1.1 KB</span> |
+| <span dir="ltr">`import { Button, ExperienceScope } from '@hayzo/react'`</span> | <span dir="ltr">37.4 KB</span> | <span dir="ltr">1.1 KB</span> |
+| <span dir="ltr">`import { TextField } from '@hayzo/react'`</span> | <span dir="ltr">1.5 KB</span> | <span dir="ltr">0.8 KB</span> |
+| <span dir="ltr">`import { Table } from '@hayzo/react'`</span> | <span dir="ltr">12.5 KB</span> | <span dir="ltr">2.1 KB</span> |
 
 المكوّن لا يعمل وحده: يحتاج <span dir="ltr">`ExperienceScope`</span> حوله، فالرقم الصادق لصفحة فيها زر واحد هو سطر الاثنين معًا.
 

@@ -23,6 +23,8 @@ export type DateFieldIssueCode =
   | 'date-before-min'
   | 'date-after-max'
   | 'date-unavailable'
+  /** Typed as Gregorian, but the year is far more likely Hijri. There is no value until the person says which. */
+  | 'date-year-looks-hijri'
   | 'date-end-before-start'
   /** A typed range runs over a day that cannot be booked. */
   | 'date-range-unavailable'
@@ -65,6 +67,10 @@ const DATE_MESSAGES = builtinMessages.extend({
   'date-unavailable': {
     ar: 'هذا اليوم غير متاح. يمكن اختيار يوم آخر.',
     en: 'This day is not available. Choose another one.',
+  },
+  'date-year-looks-hijri': {
+    ar: 'السنة {year} تبدو هجرية، وهذا الحقل ميلادي. أي التاريخين هو المقصود؟',
+    en: 'The year {year} looks like a Hijri year, and this field is Gregorian. Which date is meant?',
   },
   'date-end-before-start': {
     ar: 'تاريخ النهاية قبل تاريخ البداية. يلزم أن تكون النهاية في يوم البداية أو بعده.',

@@ -10,9 +10,10 @@
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type FocusEvent, type FormEvent, type ReactNode } from 'react'
 import { format } from '@hayzo/arabic/messages'
 import { fieldControlAria, hasMessage, type FieldIds } from '../../behavior/field'
+import { isFirstInvalid } from '../../internal/form-control'
 import { labelLanguage } from '../../internal/locale'
 import { visuallyHiddenStyle } from '../../internal/visually-hidden'
-import type { ListboxEnvironment } from './environment'
+import type { ListboxEnvironment } from '../../internal/environment'
 import type { ListboxCore } from './core'
 
 export interface ListboxFieldOptions {
@@ -59,8 +60,6 @@ export interface ListboxField {
   /** `multiple` with a `name` only: one entry per chosen option. Render each as `<input key={entry.value} {...entry} />`. */
   hiddenInputs: readonly { type: 'hidden'; name: string; value: string; form: string | undefined; disabled: boolean }[]
 }
-
-type Validatable = Element & { willValidate: boolean; validity: ValidityState }
 
 export function useListboxField<V extends string>(options: ListboxFieldOptions, core: ListboxCore<V>, ids: FieldIds, environment: ListboxEnvironment, focusControl: () => void): ListboxField {
   const { name, form, autoComplete, required = false, disabled = false, readOnly = false, description } = options
@@ -115,9 +114,7 @@ export function useListboxField<V extends string>(options: ListboxFieldOptions, 
       onInvalid: (event) => {
         event.preventDefault()
         setRefused(true)
-        const own = event.currentTarget
-        const controls = own.form ? (Array.from(own.form.elements) as Validatable[]) : [own]
-        if (controls.find((element) => element.willValidate && !element.validity.valid) === own) focusControl()
+        if (isFirstInvalid(event.currentTarget)) focusControl()
       },
       onFocus: focusControl,
     }),

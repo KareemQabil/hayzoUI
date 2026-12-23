@@ -3,12 +3,11 @@
  *
  * Inside an ExperienceScope it comes from the scope. A hook used on a bare `<input>` in a shadcn / MUI / Ant Design
  * app has no scope, so every fact can be passed as an option and otherwise falls back to the default experience
- * (Arabic, `ar-EG`). `useExperience` throws outside a scope; the hook inside it (`useContext`) has already run by
- * then, so catching the error keeps the hook order the same on every render.
+ * (Arabic, `ar-EG`).
  */
 import type { NumberNumerals } from '@hayzo/arabic/number'
 import { displayNumerals, isArabicLocale, labelLanguage, type LabelLanguage } from '../../internal/locale'
-import { useExperience, type ExperienceValue } from '../../platform/experience'
+import { useOptionalExperience } from '../../platform/experience'
 
 export interface NumericEnvironmentOptions {
   /** Default: the scope's locale, or `ar-EG` without a scope. Decides the language of messages and labels. */
@@ -29,14 +28,6 @@ export interface NumericEnvironment {
   align: 'left' | 'right' | 'center'
   currency: string | undefined
   inScope: boolean
-}
-
-export function useOptionalExperience(): ExperienceValue | null {
-  try {
-    return useExperience()
-  } catch {
-    return null
-  }
 }
 
 const SYSTEMS: readonly string[] = ['latn', 'arab', 'arabext'] satisfies NumberNumerals[]

@@ -17,7 +17,7 @@ import type { RootDomProps } from '../../internal/props'
 import { useExperience } from '../../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/progress/progress.css'
-import { messageText } from '../alert/message-text'
+import { messageText } from '../../internal/message-text'
 import { ToneIcon } from '../alert/tone-icon'
 import { readProgress, type ProgressReading } from './progress-value'
 

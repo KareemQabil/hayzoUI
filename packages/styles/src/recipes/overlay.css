@@ -10,7 +10,7 @@
  *       [data-slot=header] > [data-slot=title] [data-slot=close] > [data-slot=close-icon]
  *       [data-slot=description] [data-slot=body] [data-slot=footer]
  * Variants: dialog data-size (sm|md|lg); drawer data-side (inline-start|inline-end|block-end).
- * State: data-state="open" on mounted overlays; position (left/top) is set inline by the positioning adapter.
+ * State: data-state="open" on mounted overlays; position (left/top/max-height) is set inline by the positioning adapter.
  * Stacking: one recipe-private z-index for every overlay, so opening order (DOM order of portals) decides.
  * Logical properties only; the drawer's slide direction follows [dir].
  * Cascade: everything is inside `@layer hayzo` (order declared in layer.css), so host CSS and utilities can override.
@@ -26,6 +26,9 @@
     box-sizing: border-box;
     margin: 0;
     max-inline-size: min(360px, calc(100vw - 16px));
+    /* The room beside the trigger is set inline as max-height; what is taller scrolls, with the title, as in a dialog. */
+    overflow: auto;
+    overscroll-behavior: contain;
     display: flex;
     flex-direction: column;
     gap: var(--hz-component-popover-gap);
@@ -44,12 +47,12 @@
     outline: var(--hz-component-popover-focus-width) solid var(--hz-component-popover-focus-color);
     outline-offset: var(--hz-component-popover-focus-offset);
   }
-  [data-hz='popover'] [data-slot='title'] {
+  [data-hz='popover'] > [data-slot='title'] {
     margin: 0;
     font-size: var(--hz-component-popover-title-size);
     font-weight: var(--hz-component-popover-title-weight);
   }
-  [data-hz='popover'] [data-slot='body'] { min-inline-size: 0; }
+  [data-hz='popover'] > [data-slot='body'] { flex: none; min-inline-size: 0; }
 
   /* ---------- Tooltip ---------- */
   [data-hz='tooltip'] {
@@ -81,18 +84,18 @@
   }
   [data-hz='dialog'] { align-items: center; justify-content: center; padding: var(--hz-component-dialog-padding); }
 
-  [data-hz='dialog'] [data-slot='backdrop'],
-  [data-hz='drawer'] [data-slot='backdrop'] { position: absolute; inset: 0; }
-  [data-hz='dialog'] [data-slot='backdrop'] {
+  [data-hz='dialog'] > [data-slot='backdrop'],
+  [data-hz='drawer'] > [data-slot='backdrop'] { position: absolute; inset: 0; }
+  [data-hz='dialog'] > [data-slot='backdrop'] {
     background: var(--hz-component-dialog-backdrop);
     animation: hz-overlay-fade var(--hz-component-dialog-transition-duration) var(--hz-component-dialog-transition-easing);
   }
-  [data-hz='drawer'] [data-slot='backdrop'] {
+  [data-hz='drawer'] > [data-slot='backdrop'] {
     background: var(--hz-component-drawer-backdrop);
     animation: hz-overlay-fade var(--hz-component-drawer-transition-duration) var(--hz-component-drawer-transition-easing);
   }
 
-  [data-hz='dialog'] [data-slot='panel'] {
+  [data-hz='dialog'] > [data-slot='panel'] {
     --_w: 560px;
     position: relative;
     box-sizing: border-box;
@@ -112,10 +115,10 @@
     box-shadow: var(--hz-component-dialog-shadow);
     animation: hz-overlay-rise var(--hz-component-dialog-transition-duration) var(--hz-component-dialog-transition-easing);
   }
-  [data-hz='dialog'][data-size='sm'] [data-slot='panel'] { --_w: 400px; }
-  [data-hz='dialog'][data-size='lg'] [data-slot='panel'] { --_w: 720px; }
+  [data-hz='dialog'][data-size='sm'] > [data-slot='panel'] { --_w: 400px; }
+  [data-hz='dialog'][data-size='lg'] > [data-slot='panel'] { --_w: 720px; }
 
-  [data-hz='drawer'] [data-slot='panel'] {
+  [data-hz='drawer'] > [data-slot='panel'] {
     --_slide: translateX(100%);
     position: relative;
     box-sizing: border-box;
@@ -137,18 +140,18 @@
   [data-hz='drawer'][data-side='inline-end'] { justify-content: flex-end; }
   [data-hz='drawer'][data-side='inline-start'] { justify-content: flex-start; }
   [data-hz='drawer'][data-side='block-end'] { flex-direction: column; justify-content: flex-end; }
-  [data-hz='drawer'][data-side='inline-end'] [data-slot='panel'] {
+  [data-hz='drawer'][data-side='inline-end'] > [data-slot='panel'] {
     border-inline-start: var(--hz-component-drawer-border-width) solid var(--hz-component-drawer-border-color);
     border-start-start-radius: var(--hz-component-drawer-radius);
     border-end-start-radius: var(--hz-component-drawer-radius);
   }
-  [data-hz='drawer'][data-side='inline-start'] [data-slot='panel'] {
+  [data-hz='drawer'][data-side='inline-start'] > [data-slot='panel'] {
     --_slide: translateX(-100%);
     border-inline-end: var(--hz-component-drawer-border-width) solid var(--hz-component-drawer-border-color);
     border-start-end-radius: var(--hz-component-drawer-radius);
     border-end-end-radius: var(--hz-component-drawer-radius);
   }
-  [data-hz='drawer'][data-side='block-end'] [data-slot='panel'] {
+  [data-hz='drawer'][data-side='block-end'] > [data-slot='panel'] {
     --_slide: translateY(100%);
     inline-size: 100%;
     block-size: auto;
@@ -158,26 +161,26 @@
     border-start-end-radius: var(--hz-component-drawer-radius);
   }
   /* Transforms are physical: mirror the inline slides in RTL. */
-  [dir='rtl'] [data-hz='drawer'][data-side='inline-end'] [data-slot='panel'] { --_slide: translateX(-100%); }
-  [dir='rtl'] [data-hz='drawer'][data-side='inline-start'] [data-slot='panel'] { --_slide: translateX(100%); }
+  [dir='rtl'] [data-hz='drawer'][data-side='inline-end'] > [data-slot='panel'] { --_slide: translateX(-100%); }
+  [dir='rtl'] [data-hz='drawer'][data-side='inline-start'] > [data-slot='panel'] { --_slide: translateX(100%); }
 
   /* Header, title, description, body, footer */
-  [data-hz='dialog'] [data-slot='header'],
-  [data-hz='drawer'] [data-slot='header'] { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--hz-component-dialog-gap); }
-  [data-hz='drawer'] [data-slot='header'] { gap: var(--hz-component-drawer-gap); }
-  [data-hz='dialog'] [data-slot='title'] { margin: 0; font-size: var(--hz-component-dialog-title-size); font-weight: var(--hz-component-dialog-title-weight); }
-  [data-hz='drawer'] [data-slot='title'] { margin: 0; font-size: var(--hz-component-drawer-title-size); font-weight: var(--hz-component-drawer-title-weight); }
-  [data-hz='dialog'] [data-slot='description'] { margin: 0; color: var(--hz-component-dialog-description-color); font-size: var(--hz-component-dialog-description-size); }
-  [data-hz='drawer'] [data-slot='description'] { margin: 0; color: var(--hz-component-drawer-description-color); font-size: var(--hz-component-drawer-description-size); }
-  [data-hz='dialog'] [data-slot='body'],
-  [data-hz='drawer'] [data-slot='body'] { min-block-size: 0; }
-  [data-hz='drawer'] [data-slot='body'] { flex: 1 1 auto; }
-  [data-hz='dialog'] [data-slot='footer'],
-  [data-hz='drawer'] [data-slot='footer'] { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--hz-component-dialog-gap); }
-  [data-hz='drawer'] [data-slot='footer'] { gap: var(--hz-component-drawer-gap); }
+  [data-hz='dialog'] > [data-slot='panel'] > [data-slot='header'],
+  [data-hz='drawer'] > [data-slot='panel'] > [data-slot='header'] { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--hz-component-dialog-gap); }
+  [data-hz='drawer'] > [data-slot='panel'] > [data-slot='header'] { gap: var(--hz-component-drawer-gap); }
+  [data-hz='dialog'] > [data-slot='panel'] > [data-slot='header'] > [data-slot='title'] { margin: 0; font-size: var(--hz-component-dialog-title-size); font-weight: var(--hz-component-dialog-title-weight); }
+  [data-hz='drawer'] > [data-slot='panel'] > [data-slot='header'] > [data-slot='title'] { margin: 0; font-size: var(--hz-component-drawer-title-size); font-weight: var(--hz-component-drawer-title-weight); }
+  [data-hz='dialog'] > [data-slot='panel'] > [data-slot='description'] { margin: 0; color: var(--hz-component-dialog-description-color); font-size: var(--hz-component-dialog-description-size); }
+  [data-hz='drawer'] > [data-slot='panel'] > [data-slot='description'] { margin: 0; color: var(--hz-component-drawer-description-color); font-size: var(--hz-component-drawer-description-size); }
+  [data-hz='dialog'] > [data-slot='panel'] > [data-slot='body'],
+  [data-hz='drawer'] > [data-slot='panel'] > [data-slot='body'] { min-block-size: 0; }
+  [data-hz='drawer'] > [data-slot='panel'] > [data-slot='body'] { flex: 1 1 auto; }
+  [data-hz='dialog'] > [data-slot='panel'] > [data-slot='footer'],
+  [data-hz='drawer'] > [data-slot='panel'] > [data-slot='footer'] { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--hz-component-dialog-gap); }
+  [data-hz='drawer'] > [data-slot='panel'] > [data-slot='footer'] { gap: var(--hz-component-drawer-gap); }
 
   /* Close button */
-  [data-hz='dialog'] [data-slot='close'] {
+  [data-hz='dialog'] > [data-slot='panel'] > [data-slot='header'] > [data-slot='close'] {
     --_size: max(var(--hz-component-dialog-close-size), var(--hz-component-dialog-close-target-min));
     color: var(--hz-component-dialog-close-color);
     border-radius: var(--hz-component-dialog-close-radius);
@@ -185,7 +188,7 @@
     outline-width: var(--hz-component-dialog-focus-width);
     outline-offset: var(--hz-component-dialog-focus-offset);
   }
-  [data-hz='drawer'] [data-slot='close'] {
+  [data-hz='drawer'] > [data-slot='panel'] > [data-slot='header'] > [data-slot='close'] {
     --_size: max(var(--hz-component-drawer-close-size), var(--hz-component-drawer-close-target-min));
     color: var(--hz-component-drawer-close-color);
     border-radius: var(--hz-component-drawer-close-radius);
@@ -193,8 +196,8 @@
     outline-width: var(--hz-component-drawer-focus-width);
     outline-offset: var(--hz-component-drawer-focus-offset);
   }
-  [data-hz='dialog'] [data-slot='close'],
-  [data-hz='drawer'] [data-slot='close'] {
+  [data-hz='dialog'] > [data-slot='panel'] > [data-slot='header'] > [data-slot='close'],
+  [data-hz='drawer'] > [data-slot='panel'] > [data-slot='header'] > [data-slot='close'] {
     flex: none;
     display: inline-flex;
     align-items: center;
@@ -213,21 +216,21 @@
     -webkit-tap-highlight-color: transparent;
   }
   @media (hover: hover) {
-    [data-hz='dialog'] [data-slot='close']:hover:not(:disabled) { background: var(--hz-component-dialog-close-background-hover); }
-    [data-hz='drawer'] [data-slot='close']:hover:not(:disabled) { background: var(--hz-component-drawer-close-background-hover); }
+    [data-hz='dialog'] > [data-slot='panel'] > [data-slot='header'] > [data-slot='close']:hover:not(:disabled) { background: var(--hz-component-dialog-close-background-hover); }
+    [data-hz='drawer'] > [data-slot='panel'] > [data-slot='header'] > [data-slot='close']:hover:not(:disabled) { background: var(--hz-component-drawer-close-background-hover); }
   }
-  [data-hz='dialog'] [data-slot='close']:focus-visible,
-  [data-hz='drawer'] [data-slot='close']:focus-visible { outline-style: solid; }
-  [data-hz='dialog'] [data-slot='close']:disabled { opacity: var(--hz-component-dialog-close-disabled-opacity); cursor: not-allowed; }
-  [data-hz='drawer'] [data-slot='close']:disabled { opacity: var(--hz-component-drawer-close-disabled-opacity); cursor: not-allowed; }
-  [data-hz='dialog'] [data-slot='close-icon'],
-  [data-hz='drawer'] [data-slot='close-icon'] { inline-size: 1.1em; block-size: 1.1em; }
+  [data-hz='dialog'] > [data-slot='panel'] > [data-slot='header'] > [data-slot='close']:focus-visible,
+  [data-hz='drawer'] > [data-slot='panel'] > [data-slot='header'] > [data-slot='close']:focus-visible { outline-style: solid; }
+  [data-hz='dialog'] > [data-slot='panel'] > [data-slot='header'] > [data-slot='close']:disabled { opacity: var(--hz-component-dialog-close-disabled-opacity); cursor: not-allowed; }
+  [data-hz='drawer'] > [data-slot='panel'] > [data-slot='header'] > [data-slot='close']:disabled { opacity: var(--hz-component-drawer-close-disabled-opacity); cursor: not-allowed; }
+  [data-hz='dialog'] > [data-slot='panel'] > [data-slot='header'] > [data-slot='close'] > [data-slot='close-icon'],
+  [data-hz='drawer'] > [data-slot='panel'] > [data-slot='header'] > [data-slot='close'] > [data-slot='close-icon'] { inline-size: 1.1em; block-size: 1.1em; }
 
-  [data-hz='dialog'] [data-slot='panel']:focus-visible {
+  [data-hz='dialog'] > [data-slot='panel']:focus-visible {
     outline: var(--hz-component-dialog-focus-width) solid var(--hz-component-dialog-focus-color);
     outline-offset: var(--hz-component-dialog-focus-offset);
   }
-  [data-hz='drawer'] [data-slot='panel']:focus-visible {
+  [data-hz='drawer'] > [data-slot='panel']:focus-visible {
     outline: var(--hz-component-drawer-focus-width) solid var(--hz-component-drawer-focus-color);
     outline-offset: calc(var(--hz-component-drawer-focus-width) * -1);
   }
@@ -240,15 +243,15 @@
   @media (prefers-reduced-motion: reduce) {
     [data-hz='popover'],
     [data-hz='tooltip'],
-    [data-hz='dialog'] [data-slot='backdrop'],
-    [data-hz='dialog'] [data-slot='panel'],
-    [data-hz='drawer'] [data-slot='backdrop'],
-    [data-hz='drawer'] [data-slot='panel'] { animation: none; }
+    [data-hz='dialog'] > [data-slot='backdrop'],
+    [data-hz='dialog'] > [data-slot='panel'],
+    [data-hz='drawer'] > [data-slot='backdrop'],
+    [data-hz='drawer'] > [data-slot='panel'] { animation: none; }
   }
   [data-motion='reduced'] [data-hz='popover'],
   [data-motion='reduced'] [data-hz='tooltip'],
-  [data-motion='reduced'] [data-hz='dialog'] [data-slot='backdrop'],
-  [data-motion='reduced'] [data-hz='dialog'] [data-slot='panel'],
-  [data-motion='reduced'] [data-hz='drawer'] [data-slot='backdrop'],
-  [data-motion='reduced'] [data-hz='drawer'] [data-slot='panel'] { animation: none; }
+  [data-motion='reduced'] [data-hz='dialog'] > [data-slot='backdrop'],
+  [data-motion='reduced'] [data-hz='dialog'] > [data-slot='panel'],
+  [data-motion='reduced'] [data-hz='drawer'] > [data-slot='backdrop'],
+  [data-motion='reduced'] [data-hz='drawer'] > [data-slot='panel'] { animation: none; }
 }

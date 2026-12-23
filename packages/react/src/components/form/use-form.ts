@@ -1,7 +1,7 @@
 /** `useForm` and the hooks that read a form: its state, one value, its language. */
 import { createContext, useCallback, useContext, useState, useSyncExternalStore } from 'react'
 import { displayNumerals, labelLanguage, pickLabels } from '../../internal/locale'
-import { useExperience, type ExperienceValue } from '../../platform/experience'
+import { useOptionalExperience } from '../../platform/experience'
 import { createFormApi, type FormApi, type FormBehavior, type FormState } from './form-api'
 import type { FormLanguage } from './messages'
 
@@ -63,16 +63,6 @@ export function useFormValue<T = unknown>(name: string, form?: FormApi<any>): T 
   const found = useFormContext(form)
   const read = useCallback(() => found.getValue(name) as T | null, [found, name])
   return useSyncExternalStore(found.subscribe, read, read)
-}
-
-/** The experience scope, or null outside one: the hooks also serve apps that use no hayzo component. */
-function useOptionalExperience(): ExperienceValue | null {
-  try {
-    // The context is read before the throw, so the order of hooks is the same either way.
-    return useExperience()
-  } catch {
-    return null
-  }
 }
 
 /** Language, numerals and strings: what the form states, else the scope, else Arabic with Latin digits. */

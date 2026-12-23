@@ -8,6 +8,7 @@
  */
 import { useEffect, useMemo } from 'react'
 import { GRAMMARS, checkExperience, composeWith, defineTask, layersOf, type ExperienceLayers, type ExperienceTree, type GrammarId, type GrammarProfile, type Situation, type TaskInput, type TaskSpec, type Violation, compose } from '@hayzo/experience'
+import { warnOnce } from '../internal/warn-once'
 import { useExperience } from '../platform/experience'
 
 export interface UseExperienceTreeOptions {
@@ -27,14 +28,7 @@ export interface UseExperienceTreeResult {
   violations: readonly Violation[]
 }
 
-const DEVELOPMENT = process.env.NODE_ENV !== 'production'
-
-const warned = new Set<string>()
-export function warnOnce(message: string): void {
-  if (!DEVELOPMENT || warned.has(message)) return
-  warned.add(message)
-  console.warn(message)
-}
+export const DEVELOPMENT = process.env.NODE_ENV !== 'production'
 
 export function useExperienceTree({ task: input, grammar = 'balanced-responsive', situation = {} }: UseExperienceTreeOptions): UseExperienceTreeResult {
   const context = useExperience()

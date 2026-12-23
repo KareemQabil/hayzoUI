@@ -10,6 +10,9 @@
     --_tone: var(--hz-component-badge-neutral-color);
     --_soft: var(--hz-component-badge-neutral-background);
     --_on-solid: var(--hz-component-badge-neutral-on-solid);
+    --_fg: var(--_tone);
+    --_bg: var(--_soft);
+    --_edge: transparent;
 
     display: inline-flex;
     align-items: center;
@@ -91,4 +94,9 @@
     pointer-events: none;
   }
   [data-hz='badge-anchor'] > [data-slot='corner'] > [data-hz='badge'] { flex: none; max-inline-size: none; box-shadow: 0 0 0 calc(var(--hz-component-badge-border-width) * 2) var(--hz-component-badge-surface); }
+
+  /* Forced colours put a plate of the page's colour behind text, which hides light text on a solid fill. */
+  @media (forced-colors: active) {
+    [data-hz='badge'][data-variant='solid'] { forced-color-adjust: none; --_fg: Canvas; --_bg: CanvasText; }
+  }
 }

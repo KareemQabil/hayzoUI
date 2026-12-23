@@ -4,8 +4,7 @@
  * its answer into elements.
  */
 import { Fragment, isValidElement, type ReactNode } from 'react'
-import { scriptRuns } from '@hayzo/arabic'
-import { graphemes } from '@hayzo/arabic/text'
+import { isNumberRange, scriptRuns } from '@hayzo/arabic'
 
 export type TextRange = readonly [start: number, end: number]
 
@@ -13,36 +12,6 @@ export interface BidiContent {
   /** Direction of the line: the dominant script by words. `null` when the text has no letters; the line then inherits. */
   dir: 'rtl' | 'ltr' | null
   content: ReactNode
-}
-
-/** Sorted, merged, inside the text, and never through the middle of a character: a letter keeps its tashkeel. */
-export function normalizeRanges(text: string, ranges: readonly TextRange[]): TextRange[] {
-  if (ranges.length === 0) return []
-  const edges: number[] = [0]
-  for (const cluster of graphemes(text)) edges.push(edges[edges.length - 1]! + cluster.length)
-  /** Index of the first edge at or after `at`. A long text with many matches must not scan every edge for each one. */
-  const edgeFrom = (at: number): number => {
-    let low = 0
-    let high = edges.length - 1
-    while (low < high) {
-      const middle = (low + high) >> 1
-      if (edges[middle]! >= at) high = middle
-      else low = middle + 1
-    }
-    return low
-  }
-  const out: Array<[number, number]> = []
-  for (const [from, to] of [...ranges].sort((a, b) => a[0] - b[0])) {
-    if (!(from < to) || from >= text.length || to <= 0) continue
-    const at = Math.max(0, from)
-    const first = edgeFrom(at)
-    const start = edges[first]! > at ? edges[first - 1]! : edges[first]!
-    const end = edges[edgeFrom(Math.min(text.length, to))]!
-    const last = out[out.length - 1]
-    if (last && start <= last[1]) last[1] = Math.max(last[1], end)
-    else out.push([start, end])
-  }
-  return out
 }
 
 /** The part [from, to) of the text with the ranges that fall in it wrapped in <mark>. */
@@ -91,10 +60,13 @@ export function gapOf(text: string, short: string): TextRange | null {
   return null
 }
 
-/** With `gap`, the same runs as the whole text without the part it leaves out: cutting never moves what is left. */
-export function bidiContent(text: string, ranges: readonly TextRange[] = [], gap: TextRange | null = null): BidiContent {
+/**
+ * `marks` are ranges that went through `normalizeRanges` (mark-ranges.ts). It is a separate file because it needs the
+ * character tables of @hayzo/arabic, and only a caller that marks something should carry them.
+ * With `gap`, the same runs as the whole text without the part it leaves out: cutting never moves what is left.
+ */
+export function bidiContent(text: string, marks: readonly TextRange[] = [], gap: TextRange | null = null): BidiContent {
   const { dir, runs } = scriptRuns(text)
-  const marks = normalizeRanges(text, ranges)
   let ellipsis = '…'
   let offset = 0
   const content = runs.map((run, i) => {
@@ -113,7 +85,8 @@ export function bidiContent(text: string, ranges: readonly TextRange[] = [], gap
     return run.isolate ? <bdi key={i} dir={run.isolate}>{piece}</bdi> : <Fragment key={i}>{piece}</Fragment>
   })
   // «-5», «+3%», «12:30»: no letters, so the line keeps the interface's side, but the value itself reads left to right.
-  if (dir === null && DIGIT.test(text)) return { dir, content: <bdi dir="ltr">{content}</bdi> }
+  // A range follows the interface: «10-20» in a cell looks as it does in the sentence above it.
+  if (dir === null && DIGIT.test(text) && !isNumberRange(text)) return { dir, content: <bdi dir="ltr">{content}</bdi> }
   return { dir, content }
 }
 

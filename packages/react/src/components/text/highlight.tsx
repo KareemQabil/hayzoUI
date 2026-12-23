@@ -11,7 +11,7 @@ import { matchAll, matchTokens } from '@hayzo/arabic'
 import type { RootDomProps } from '../../internal/props'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/text/text.css'
-import { bidiContent, type TextRange } from './bidi-content'
+import { bidiContent, normalizeRanges, type TextRange } from './bidi-content'
 
 interface HighlightOwnProps {
   text: string
@@ -31,7 +31,7 @@ function find(text: string, query: string | readonly string[]): TextRange[] {
 }
 
 export function Highlight({ text, query, ranges, ref, ...rest }: HighlightProps) {
-  const { dir, content } = bidiContent(text, ranges ?? (query === undefined ? [] : find(text, query)))
+  const { dir, content } = bidiContent(text, normalizeRanges(text, ranges ?? (query === undefined ? [] : find(text, query))))
   return (
     <bdi {...rest} ref={ref} dir={dir ?? undefined} data-hz="highlight">
       {content}

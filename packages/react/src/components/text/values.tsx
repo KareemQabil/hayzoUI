@@ -17,6 +17,7 @@ import { NUMBER_NUMERALS, formatNumber, type DecimalInput, type FormatNumberOpti
 import { counted, selectPlural, type CountedNoun } from '@hayzo/arabic/plural'
 import { displayNumerals, isArabicLocale } from '../../internal/locale'
 import type { RootDomProps } from '../../internal/props'
+import { warnOnce } from '../../internal/warn-once'
 import { useExperience } from '../../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/text/text.css'
@@ -28,16 +29,11 @@ interface ValueOwnProps {
 
 type Written = { ok: true; content: ReactNode; dir: 'rtl' | 'ltr' } | { ok: false; content: string; dir: 'ltr' }
 
-const reported = new Set<string>()
 function attempt(component: string, value: unknown, write: () => { content: ReactNode; dir: 'rtl' | 'ltr' }): Written {
   try {
     return { ok: true, ...write() }
   } catch (error) {
-    const message = `[hz] ${component} cannot format this value and shows it as it is. ${error instanceof Error ? error.message : String(error)}`
-    if (!reported.has(message)) {
-      reported.add(message)
-      console.error(message)
-    }
+    warnOnce(`[hz] ${component} cannot format this value and shows it as it is. ${error instanceof Error ? error.message : String(error)}`, { level: 'error' })
     return { ok: false, content: typeof value === 'object' ? JSON.stringify(value, (_, v: unknown) => (typeof v === 'bigint' ? String(v) : v)) : String(value), dir: 'ltr' }
   }
 }

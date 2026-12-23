@@ -12,7 +12,7 @@ import { parseNumber, toNumber } from '@hayzo/arabic/number'
 import { DEFAULT_PAGE_SIZE, describePagination, pageChevron, paginate, paginationReducer, type PaginationAction, type PaginationInput, type PaginationModel } from '@hayzo/headless/pagination'
 import { useControllableState } from '../../platform/controllable'
 import { displayCount, PAGINATION_LABELS, type PaginationLabels } from './labels'
-import { joinIds, useNavigationEnvironment, type NavigationEnvironmentOptions } from './nav-kit'
+import { joinIds, useNavigationEnvironment, type NavigationEnvironmentOptions } from '../../internal/nav-kit'
 
 export type PaginationChangeReason = 'page' | 'previous' | 'next' | 'jump' | 'page-size'
 
