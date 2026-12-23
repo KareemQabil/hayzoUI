@@ -87,7 +87,7 @@ Validation is conservative and intentionally does not claim to parse the complet
 
 | Token type | Accepted representation |
 | --- | --- |
-| color | #RGB, #RGBA, #RRGGBB, #RRGGBBAA, transparent, currentColor, black, white |
+| color | #RGB, #RGBA, #RRGGBB, #RRGGBBAA, transparent, currentColor, black, white, or a CSS system colour (`CSS_SYSTEM_COLORS`: Canvas, CanvasText, Field, FieldText, GrayText, Highlight, HighlightText, ButtonFace, ButtonText, ButtonBorder, LinkText, …; ASCII case-insensitive). System colours exist for one job: a forced-colours theme layer. They have no computable value, so `@hayzo/tokens/color` reports them as uncomputable |
 | dimension | Finite numeric value plus px, rem, em, %, vh, vw, ch, ex, cm, mm, in, pt, or pc |
 | duration | Non-negative finite value plus ms or s |
 | font-family | Non-empty array of printable strings. An entry equal to a CSS generic family (serif, sans-serif, monospace, cursive, fantasy, system-ui, math, emoji, fangsong, ui-serif, ui-sans-serif, ui-monospace, ui-rounded; ASCII case-insensitive) is emitted unquoted and lowercase; every other entry is a family name, quoted and escaped |
@@ -95,7 +95,7 @@ Validation is conservative and intentionally does not claim to parse the complet
 | opacity | Finite number in the inclusive range 0 through 1 |
 | number | Any finite number |
 | integer | Any safe integer |
-| shadow | none, or a comma-separated list where each shadow is `[inset] <x> <y> [<blur> [<spread>]] <color>`. Lengths are px/rem/em or a unitless 0; offsets and spread may be negative, blur may not. Color uses the color subset above and comes last |
+| shadow | none, or a comma-separated list where each shadow is `[inset] <x> <y> [<blur> [<spread>]] <color>`. Lengths are px/rem/em or a unitless 0; offsets and spread may be negative, blur may not. Color uses the color subset above and comes last. **Or** a structured value: a non-empty array of `{ inset?, x, y, blur?, spread?, color }` where the lengths are `{ value, unit }` in px/rem/em (blur not negative, spread only with blur) and `color` is a colour of the subset above or a `{ $ref }` to a `color` token |
 | easing | linear, ease, ease-in, ease-out, ease-in-out, or cubic-bezier() with x control points in [0, 1] |
 
 Unknown token-definition and deprecation metadata keys, as well as duplicate override permissions, are rejected. Reference cycles are reported even when they also contain incompatible types.
@@ -103,6 +103,18 @@ Unknown token-definition and deprecation metadata keys, as well as duplicate ove
 Token paths use lowercase dot-separated segments. Segments may be lowercase words, kebab-case words, or numeric scale values. Empty segments, uppercase characters, whitespace, and other punctuation are rejected.
 
 Reference validation checks unknown targets, target type mismatches, and direct/indirect cycles. Cycle issues include the complete closed path. CSS variable generation converts dots to hyphens under a validated namespace (default hz) and rejects collisions instead of overwriting.
+
+### Structured shadows: geometry and colour are separate facts
+
+A string shadow bakes its colour in, so whoever may change the shadow owns both. A structured shadow keeps the geometry literal and lets each layer's colour be a reference:
+
+```ts
+{ path: 'color.shadow.key', type: 'color', value: '#161C2A29', overridableBy: ['theme'] },
+{ path: 'elevation.overlay', type: 'shadow', overridableBy: ['visual-system'],
+  value: [{ x: { value: 0, unit: 'px' }, y: { value: 16, unit: 'px' }, blur: { value: 40, unit: 'px' }, color: { $ref: 'color.shadow.key' } }] },
+```
+
+A theme (brand, dark appearance) overrides `color.shadow.key`; a visual system overrides `elevation.overlay`; neither can do the other's part. The reference is data resolved by the engine — validated (`UNKNOWN_REFERENCE`, `TOKEN_TYPE_MISMATCH` when the target is not a colour), never string interpolation. The resolved value carries the terminal colours and serialises to the same text a string shadow would (`0px 16px 40px #161C2A29`); `ResolvedToken.colorReferences` lists the colour tokens it read, also through aliases. Colours cannot reference shadows, so these edges cannot form a cycle.
 
 ## Provenance
 
@@ -133,6 +145,8 @@ resolveTokens copies the validated stack before composing it. The returned resul
 - Font-family generic keywords are emitted unquoted (`"Noto Sans Arabic", sans-serif`), where they were quoted before and lost their generic meaning. The representation stays `readonly string[]`. Limitation: a real family whose name equals a generic keyword cannot be expressed; CSS requires such a name to be quoted and no shipping font uses one.
 - Shadow validation is a small parser instead of a regular expression: it rejects negative blur and now accepts a unitless `0`.
 - `GENERIC_FONT_FAMILIES` and `isGenericFontFamily` are exported.
+- `shadow` accepts structured layers with colour references (`ShadowLayerValue`, `ShadowValue`); `TokenValueMap['shadow']` is now `string | readonly ShadowLayerValue[]`. String shadows are unchanged. `ResolvedToken.colorReferences` is new and optional.
+- Colour values accept CSS system colours; `CSS_SYSTEM_COLORS`, `isCssSystemColor` and `shadowColorReferences` are exported.
 
 ## Architecture alignment and coordination
 

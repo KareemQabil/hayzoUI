@@ -17,6 +17,18 @@ const DIMENSION_UNITS: readonly DimensionUnit[] = [
 ];
 const SAFE_COLOR = /^#(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i;
 const SAFE_COLOR_KEYWORDS = new Set(["transparent", "currentcolor", "black", "white"]);
+/**
+ * CSS system colours (CSS Color 4 §6.2). They have no computable value, so they are meant for one job: a
+ * forced-colours theme layer that hands recipes the user's own palette. Matched ignoring ASCII case.
+ */
+export const CSS_SYSTEM_COLORS = [
+  "AccentColor", "AccentColorText", "ActiveText", "ButtonBorder", "ButtonFace", "ButtonText", "Canvas", "CanvasText",
+  "Field", "FieldText", "GrayText", "Highlight", "HighlightText", "LinkText", "Mark", "MarkText", "SelectedItem",
+  "SelectedItemText", "VisitedText",
+] as const;
+const SYSTEM_COLOR_KEYWORDS = new Set(CSS_SYSTEM_COLORS.map((name) => name.toLowerCase()));
+const SHADOW_UNITS: readonly DimensionUnit[] = ["px", "rem", "em"];
+const SHADOW_LAYER_KEYS = new Set(["inset", "x", "y", "blur", "spread", "color"]);
 /** A box-shadow length: a number with px/rem/em, or a unitless zero. Group 1 or 2 is the number. */
 const CSS_SHADOW_LENGTH = /^(-?(?:\d+(?:\.\d+)?|\.\d+))(?:px|rem|em)$|^(-?0(?:\.0+)?)$/i;
 const NUMBER = "-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)";
@@ -43,7 +55,46 @@ function hasSafeText(value: string): boolean {
 
 function isSupportedColor(value: string): boolean {
   const normalized = value.trim().toLowerCase();
-  return SAFE_COLOR.test(normalized) || SAFE_COLOR_KEYWORDS.has(normalized);
+  return SAFE_COLOR.test(normalized) || SAFE_COLOR_KEYWORDS.has(normalized) || SYSTEM_COLOR_KEYWORDS.has(normalized);
+}
+
+/** True for a CSS system colour keyword (Canvas, CanvasText, Highlight, …), ignoring ASCII case. */
+export function isCssSystemColor(value: string): boolean {
+  return SYSTEM_COLOR_KEYWORDS.has(value.trim().toLowerCase());
+}
+
+function isShadowLength(value: unknown, allowNegative: boolean): boolean {
+  return isRecord(value) &&
+    Object.keys(value).every((key) => key === "value" || key === "unit") &&
+    isFiniteNumber(value.value) &&
+    SHADOW_UNITS.some((unit) => unit === value.unit) &&
+    (allowNegative || value.value >= 0);
+}
+
+/** Structured shadow: a non-empty list of `{ inset?, x, y, blur?, spread?, color }`; colour is a literal or a reference. */
+function isSupportedShadowLayers(value: unknown): boolean {
+  if (!Array.isArray(value) || value.length === 0) return false;
+  return value.every((layer: unknown) => {
+    if (!isRecord(layer) || !Object.keys(layer).every((key) => SHADOW_LAYER_KEYS.has(key))) return false;
+    if (layer.inset !== undefined && typeof layer.inset !== "boolean") return false;
+    if (!isShadowLength(layer.x, true) || !isShadowLength(layer.y, true)) return false;
+    if (layer.blur !== undefined && !isShadowLength(layer.blur, false)) return false;
+    if (layer.spread !== undefined && (layer.blur === undefined || !isShadowLength(layer.spread, true))) return false;
+    if (isTokenReference(layer.color)) {
+      return isValidTokenPath(layer.color.$ref) && (layer.color.expectedType === undefined || layer.color.expectedType === "color");
+    }
+    return typeof layer.color === "string" && isSupportedColor(layer.color);
+  });
+}
+
+/** Colour-token paths a structured shadow reads, in layer order. Empty for string shadows and literal colours. */
+export function shadowColorReferences(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const paths: string[] = [];
+  for (const layer of value) {
+    if (isRecord(layer) && isTokenReference(layer.color)) paths.push(layer.color.$ref);
+  }
+  return paths;
 }
 
 function shadowLength(part: string): number | undefined {
@@ -90,9 +141,10 @@ function hasValueShape(type: TokenType, value: unknown): boolean {
 
   switch (type) {
     case "color":
-    case "shadow":
     case "easing":
       return typeof value === "string";
+    case "shadow":
+      return typeof value === "string" || Array.isArray(value);
     case "dimension":
     case "duration":
       return isRecord(value) &&
@@ -164,7 +216,7 @@ function validateDefinitionValue(definition: TokenDefinition, sourceLayer: strin
     case "color":
       return typeof value === "string" && isSupportedColor(value)
         ? []
-        : [issue("INVALID_TOKEN_VALUE", `Color token "${definition.path}" must use a supported hex color or one of: transparent, currentColor, black, white.`, details)];
+        : [issue("INVALID_TOKEN_VALUE", `Color token "${definition.path}" must use a supported hex color, one of: transparent, currentColor, black, white, or a CSS system color.`, details)];
 
     case "dimension":
       if (
@@ -210,9 +262,10 @@ function validateDefinitionValue(definition: TokenDefinition, sourceLayer: strin
         : [issue("INVALID_INTEGER", `Integer token "${definition.path}" must be a safe integer.`, details)];
 
     case "shadow":
-      return typeof value === "string" && isSupportedShadow(value)
-        ? []
-        : [issue("INVALID_TOKEN_VALUE", `Shadow token "${definition.path}" is outside the supported box-shadow subset.`, details)];
+      if (typeof value === "string" ? isSupportedShadow(value) : isSupportedShadowLayers(value)) return [];
+      return [issue("INVALID_TOKEN_VALUE", typeof value === "string"
+        ? `Shadow token "${definition.path}" is outside the supported box-shadow subset.`
+        : `Shadow token "${definition.path}" must be a non-empty list of { inset?, x, y, blur?, spread?, color } layers: lengths in px/rem/em, blur not negative, spread only with blur, color a supported color or a { $ref } to a color token.`, details)];
 
     case "easing":
       return typeof value === "string" && isSupportedEasing(value)
@@ -246,6 +299,30 @@ function validateReferenceGraph(tokens: ReadonlyMap<string, ComposedToken>): Tok
         sourceLayerType: token.sourceLayer.type,
         referenceChain: [path, reference.$ref],
       }));
+    }
+  }
+
+  // Structured shadows read colour tokens. Colours cannot reference shadows, so these edges never form a cycle.
+  for (const path of paths) {
+    const token = tokens.get(path);
+    if (!token || token.definition.type !== "shadow") continue;
+    for (const colorPath of shadowColorReferences(token.definition.value)) {
+      const target = tokens.get(colorPath);
+      if (!target) {
+        issues.push(issue("UNKNOWN_REFERENCE", `Shadow token "${path}" references unknown color token "${colorPath}".`, {
+          affectedToken: path,
+          sourceLayer: token.sourceLayer.id,
+          sourceLayerType: token.sourceLayer.type,
+          referenceChain: [path, colorPath],
+        }));
+      } else if (target.definition.type !== "color") {
+        issues.push(issue("TOKEN_TYPE_MISMATCH", `Shadow token "${path}" needs a color for its layer, but "${colorPath}" has type "${target.definition.type}".`, {
+          affectedToken: path,
+          sourceLayer: token.sourceLayer.id,
+          sourceLayerType: token.sourceLayer.type,
+          referenceChain: [path, colorPath],
+        }));
+      }
     }
   }
 

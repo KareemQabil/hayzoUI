@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { rovingKeyDown, rovingMove, rovingTargetIndex } from '../behavior/roving'
-import { ExperienceScope } from '../platform/experience'
+import { EVERY_SELECTION_TIMEOUT, expectIdenticalBehaviorDom, inScope } from '../testing'
 import { ALL_SELECTIONS, BASE_LAYERS, BRAND, CONTEXTS, VISUAL_SYSTEMS, type ContextId, type ExperienceSelection, type VisualSystemId } from '@hayzo/styles'
 import { componentChoiceLayer } from '@hayzo/styles'
 import { generateCssVariables, resolveTokens } from '@hayzo/tokens'
@@ -18,7 +18,6 @@ import { Tabs, type TabItem } from './tabs'
 afterEach(cleanup)
 const AR: ExperienceSelection = { visual: 'quiet', context: 'saas', language: 'ar' }
 const EN: ExperienceSelection = { ...AR, language: 'en' }
-const inScope = (ui: React.ReactNode, selection: ExperienceSelection = AR) => render(<ExperienceScope selection={selection}>{ui}</ExperienceScope>)
 const key = (el: Element, k: string) => fireEvent.keyDown(el, { key: k })
 
 describe('roving (behavior/roving.ts)', () => {
@@ -111,7 +110,7 @@ describe('Checkbox', () => {
   })
 
   test('CK-03 field ARIA: label for, describedby = error then description, invalid only with a reason, native required', () => {
-    inScope(<Checkbox label="الشروط" description="اقرأها أولًا" error="يجب الموافقة" isRequired />)
+    inScope(<Checkbox label="الشروط" description="اقرأها أولًا" error="يجب الموافقة" required />)
     const box = screen.getByLabelText(/الشروط/) as HTMLInputElement
     const [first, second] = (box.getAttribute('aria-describedby') ?? '').split(' ')
     expect(document.getElementById(first!)?.textContent).toBe('يجب الموافقة')
@@ -120,7 +119,7 @@ describe('Checkbox', () => {
     expect(box.required).toBe(true)
     expect(screen.getByText(/مطلوب/)).toBeTruthy()
     cleanup()
-    inScope(<Checkbox label="Terms" description="Read first" isRequired />, EN)
+    inScope(<Checkbox label="Terms" description="Read first" required />, EN)
     const en = screen.getByLabelText(/Terms/)
     expect(en.hasAttribute('aria-invalid')).toBe(false)
     expect(screen.getByText(/required/)).toBeTruthy()
@@ -128,7 +127,7 @@ describe('Checkbox', () => {
 
   test('CK-04 disabled uses the native attribute and never reports a change', () => {
     const onCheckedChange = vi.fn()
-    inScope(<Checkbox label="معطل" isDisabled onCheckedChange={onCheckedChange} />)
+    inScope(<Checkbox label="معطل" disabled onCheckedChange={onCheckedChange} />)
     const box = screen.getByLabelText('معطل') as HTMLInputElement
     expect(box.disabled).toBe(true)
     fireEvent.click(box)
@@ -163,7 +162,7 @@ describe('RadioGroup', () => {
   })
 
   test('RG-02 fieldset role=radiogroup named by the legend; group and option descriptions; invalid and required', () => {
-    inScope(<RadioGroup label="الدفع" options={PAY} description="اختر طريقة" error="مطلوب الاختيار" isRequired />)
+    inScope(<RadioGroup label="الدفع" options={PAY} description="اختر طريقة" error="مطلوب الاختيار" required />)
     const group = screen.getByRole('radiogroup', { name: /الدفع/ })
     expect(group.tagName).toBe('FIELDSET')
     expect(document.getElementById(group.getAttribute('aria-labelledby')!)?.tagName).toBe('LEGEND')
@@ -185,7 +184,7 @@ describe('RadioGroup', () => {
     fireEvent.click(credit)
     expect(onValueChange).not.toHaveBeenCalled()
     cleanup()
-    inScope(<RadioGroup label="الدفع" options={PAY} isDisabled />)
+    inScope(<RadioGroup label="الدفع" options={PAY} disabled />)
     expect((screen.getByRole('radiogroup') as HTMLFieldSetElement).disabled).toBe(true)
     expect((screen.getAllByRole('radio') as HTMLInputElement[]).every((r) => r.matches(':disabled'))).toBe(true)
   })
@@ -230,7 +229,7 @@ describe('Switch', () => {
 
   test('SWT-03 disabled uses the native attribute and never reports a change', () => {
     const onCheckedChange = vi.fn()
-    inScope(<Switch label="معطل" isDisabled onCheckedChange={onCheckedChange} />)
+    inScope(<Switch label="معطل" disabled onCheckedChange={onCheckedChange} />)
     const sw = screen.getByRole('switch') as HTMLButtonElement
     expect(sw.disabled).toBe(true)
     fireEvent.click(sw)
@@ -348,44 +347,26 @@ describe('Tabs', () => {
   })
 })
 
-/** Behavior-relevant DOM: elements, roles, ARIA, data-hz/slot/state hooks. Not style, dir, lang or copy (as AT-INV-01). */
-function behaviorShape(root: Element): string {
-  const walk = (el: Element): string => {
-    const attrs = [...el.attributes]
-      .filter((a) => /^(aria-|data-(hz|slot|mark|orientation|activation|selected|invalid|disabled|index)$|role$|type$|disabled$|required$|tabindex$|hidden$|checked$)/.test(a.name))
-      .filter((a) => a.name !== 'data-hz-experience' && a.name !== 'data-hz-layers')
-      .map((a) => `${a.name}=${/^(aria-describedby|aria-labelledby|aria-controls)$/.test(a.name) ? '#' : a.value}`)
-      .sort()
-    const state = el instanceof HTMLInputElement ? ` checked=${el.checked} indeterminate=${el.indeterminate}` : ''
-    return `<${el.tagName.toLowerCase()} ${attrs.join(' ')}${state}>${[...el.children].map(walk).join('')}</>`
-  }
-  return walk(root)
-}
-
 const Sample = () => (
   <form>
-    <Checkbox label="L" description="d" isRequired defaultChecked />
+    <Checkbox label="L" description="d" required defaultChecked />
     <Checkbox label="L" error="e" indeterminate />
-    <Checkbox label="L" isDisabled />
-    <RadioGroup label="G" options={PAY} defaultValue="card" description="d" error="e" isRequired />
-    <RadioGroup label="G" options={PAY} orientation="horizontal" isDisabled />
+    <Checkbox label="L" disabled />
+    <RadioGroup label="G" options={PAY} defaultValue="card" description="d" error="e" required />
+    <RadioGroup label="G" options={PAY} orientation="horizontal" disabled />
     <Switch label="S" description="d" defaultChecked />
-    <Switch label="S" isDisabled />
+    <Switch label="S" disabled />
     <Tabs label="T" items={TABS} defaultValue="customers" />
     <Tabs label="T" items={TABS} activation="manual" />
   </form>
 )
 
 describe('invariants across experiences', () => {
-  test('CHT-INV-01 the same choice atoms and Tabs produce identical behavior DOM in all 18 compositions', () => {
-    const shapes = new Set<string>()
-    for (const selection of ALL_SELECTIONS) {
-      const { container } = inScope(<Sample />, selection)
-      shapes.add(behaviorShape(container.querySelector('form')!))
-      cleanup()
-    }
+  test('CHT-INV-01 the same choice atoms and Tabs produce identical behavior DOM in all 18 compositions, light and dark', { timeout: EVERY_SELECTION_TIMEOUT }, () => {
     expect(ALL_SELECTIONS).toHaveLength(18)
-    expect(shapes.size).toBe(1)
+    // Shared gate (../testing): roles, ARIA, every data-* hook, native state and checked / indeterminate of inputs.
+    const shape = expectIdenticalBehaviorDom(<Sample />, { roots: (container) => [container.querySelector('form')!] })
+    for (const hook of ['data-hz=checkbox', 'data-hz=radio-group', 'data-hz=switch', 'data-hz=tabs', 'indeterminate=true', 'checked=true', 'data-selected=', 'data-activation=manual', 'aria-checked=true', 'hidden=']) expect(shape, hook).toContain(hook)
   })
 })
 

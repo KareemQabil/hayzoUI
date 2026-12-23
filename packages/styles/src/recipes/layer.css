@@ -1,0 +1,14 @@
+/*
+ * Cascade layer of every hayzoUI recipe. Import this file before any recipe (each component does).
+ *
+ * All recipe rules live in `@layer hayzo`, so they lose to any unlayered host rule and to any host layer declared
+ * after it — a utility class or a one-off override needs no `!important` and no specificity fight.
+ *
+ * Layer order is decided by the FIRST time a layer name appears. A host with its own layers must place `hayzo`
+ * after its reset and before its utilities, in its own first stylesheet, for example with Tailwind v4:
+ *
+ *   @layer theme, base, hayzo, components, utilities;
+ *
+ * Without such a line, `hayzo` takes the position of this statement in the order the CSS is loaded.
+ */
+@layer hayzo;

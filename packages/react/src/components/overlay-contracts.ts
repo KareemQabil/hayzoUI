@@ -2,6 +2,7 @@
  * Machine-readable contracts for the overlay atoms (architecture §5), plus their internal strings.
  * overlays.test.tsx checks the rendered DOM and overlay.css against these.
  */
+import { pickLabels } from '../internal/locale'
 import type { AtomContract } from './contracts'
 
 /** Internal strings of the overlay atoms, chosen by the experience locale's language; overridable via `labels`. */
@@ -13,15 +14,15 @@ export const OVERLAY_LABELS = {
 export type OverlayLabels = { [K in keyof (typeof OVERLAY_LABELS)['ar']]: string }
 
 export function overlayLabelsFor(locale: string): OverlayLabels {
-  return locale.toLowerCase().startsWith('ar') ? OVERLAY_LABELS.ar : OVERLAY_LABELS.en
+  return pickLabels<OverlayLabels>(locale, OVERLAY_LABELS)
 }
 
 const CONTEXTS = ['erp-compact', 'pos-touch', 'saas-responsive']
-const COMMON_LIMITS = ['Light appearance only in this proof', 'No exit animation (unmounts on close)', 'Unit-verified in jsdom; not yet browser-verified, nor checked with screen readers or on real touch devices']
+const COMMON_LIMITS = ['Dark appearance: its tokens resolve in unit tests; it was never checked visually', 'No exit animation (unmounts on close)', 'Unit-verified in jsdom at this commit; the browser checks BR-AT-08, BR-AT-09 and BR-AT-10 exist but have not been re-run since the prop rename', 'Not checked with screen readers or on real touch devices', 'The experience scope is captured once per open: a selection change while open is not followed']
 
 export const POPOVER_CONTRACT: AtomContract = {
   id: 'atomic.popover',
-  version: '0.1.0',
+  version: '0.2.0',
   purpose: 'Show non-modal supplementary content anchored to a trigger.',
   nonGoals: ['Menus (roving focus, menuitem roles)', 'Selection lists (combobox / select)', 'Blocking decisions (use a dialog)'],
   element: 'div[role=dialog] (non-modal), portaled',
@@ -45,7 +46,7 @@ export const POPOVER_CONTRACT: AtomContract = {
 
 export const TOOLTIP_CONTRACT: AtomContract = {
   id: 'atomic.tooltip',
-  version: '0.1.0',
+  version: '0.2.0',
   purpose: 'Describe a control with a short, non-interactive text.',
   nonGoals: ['Interactive content (use a popover)', 'Essential information that must be visible on touch', 'Labels (use a visible label or aria-label)'],
   element: 'div[role=tooltip], portaled',
@@ -74,7 +75,7 @@ const MODAL_ARIA = ['role="dialog" + aria-modal="true"', 'aria-labelledby → ti
 
 export const DIALOG_CONTRACT: AtomContract = {
   id: 'atomic.dialog',
-  version: '0.1.0',
+  version: '0.2.0',
   purpose: 'Ask for a focused decision or task that blocks the page until it is done or dismissed.',
   nonGoals: ['Non-blocking hints (popover)', 'Notifications (toast)', 'Full pages'],
   element: 'div[role=dialog][aria-modal=true], portaled with the experience scope',

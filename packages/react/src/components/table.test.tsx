@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { ALL_SELECTIONS, resolveExperienceStyle, type ExperienceSelection } from '@hayzo/styles'
+import { EVERY_SELECTION_TIMEOUT } from '../testing'
 import { ExperienceScope, Table, TABLE_CONTRACT, groupKey, type TableColumnDef } from './index'
 
 afterEach(cleanup)
@@ -122,7 +123,7 @@ describe('Table', () => {
     expect(container.querySelector("[data-hz='table']")?.getAttribute('aria-busy')).toBe('true')
   })
 
-  test('TB-INV-01 identical behavior DOM in all 18 compositions', () => {
+  test('TB-INV-01 identical behavior DOM in all 18 compositions', { timeout: EVERY_SELECTION_TIMEOUT }, () => {
     const shape = (el: Element): string => {
       const attrs = [...el.attributes].filter((a) => /^(aria-(?!label|describedby|labelledby)|data-(hz|slot|pin|numeric|selected|group)$|role$|type$|scope$|colspan$)/.test(a.name)).map((a) => `${a.name}=${a.value}`).sort()
       return `<${el.tagName.toLowerCase()} ${attrs.join(' ')}>${[...el.children].map(shape).join('')}</>`

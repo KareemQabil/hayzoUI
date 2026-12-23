@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, test } from 'vitest'
 import { resolveTokens } from '@hayzo/tokens'
-import { ALL_SELECTIONS, BASE_LAYERS, CONTEXTS, resolveExperienceStyle, type ExperienceSelection } from './experience'
+import { ALL_SELECTIONS, BASE_LAYERS, COMPONENT_LAYERS, CONTEXTS, resolveExperienceStyle, type ExperienceSelection } from './index'
 
 const style = (s: ExperienceSelection) => {
   const r = resolveExperienceStyle(s)
@@ -78,7 +78,9 @@ describe('experience styles (first proof)', () => {
     const a = style({ visual: 'editorial', context: 'erp', language: 'en' })
     const b = style({ visual: 'editorial', context: 'erp', language: 'en' })
     expect(a.variables).toEqual(b.variables)
-    expect(a.layers).toEqual(['hz-primitives', 'hz-semantics', 'hz-components', 'hz-components-choice', 'hz-components-overlay', 'hz-components-table', 'brand.neutral-blue@0.1.0', 'visual.editorial@0.1.0', 'context.erp-compact@0.1.0'])
+    // The component layers are whatever the registry holds — adding a family must not need an edit here.
+    expect(BASE_LAYERS.map((layer) => layer.id)).toEqual(['hz-primitives', 'hz-semantics', ...COMPONENT_LAYERS.map((layer) => layer.id)])
+    expect(a.layers).toEqual([...BASE_LAYERS.map((layer) => layer.id), 'brand.neutral-blue@0.1.0', 'visual.editorial@0.1.0', 'context.erp-compact@0.1.0'])
     expect(a.recipes).toEqual(['recipes.atomic-core@0.1.0'])
     expect(a.context.direction).toBe('ltr')
   })

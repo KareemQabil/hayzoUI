@@ -2,7 +2,7 @@ import type { AtomContract } from './contracts'
 
 export const TABLE_CONTRACT: AtomContract = {
   id: 'atomic.table',
-  version: '0.1.0',
+  version: '0.2.0',
   purpose: 'Show records in rows and columns, with sorting, filtering, selection, tree rows, groups, totals and pages.',
   nonGoals: ['Spreadsheet editing (DataGrid)', 'Server fetching (the caller owns data)', 'Virtual scrolling of 100k rendered rows (next: DataGrid on the virtual engine)'],
   element: 'table',
@@ -31,7 +31,9 @@ export const TABLE_CONTRACT: AtomContract = {
     'No grid keyboard navigation between cells yet (Tab order only)',
     'No virtualization: render a page, not 100k rows',
     'No column resize handle or filter dropdowns yet (the engine supports widths and filters)',
-    'Not yet checked with screen readers or on real touch devices',
+    'Dark appearance: its tokens resolve in unit tests; it was never checked visually',
+    'Unit-verified in jsdom at this commit; the browser checks BR-TB-01…05 exist but have not been re-run since the prop rename',
+    'Not checked with screen readers or on real touch devices',
   ],
   tests: ['TB-01', 'TB-02', 'TB-03', 'TB-04', 'TB-05', 'TB-06', 'TB-07', 'TB-INV-01', 'TB-ST-01'],
 }

@@ -5,12 +5,12 @@
 import type { AtomContract } from './contracts'
 
 const CONTEXTS = ['erp-compact', 'pos-touch', 'saas-responsive']
-const COMMON_LIMITS = ['Light appearance only in this proof', 'Not yet checked with screen readers or on real touch devices', 'Unit-verified only; browser checks pending']
+const COMMON_LIMITS = ['Dark appearance: its tokens resolve in unit tests; it was never checked visually', 'Unit-verified in jsdom at this commit; the browser checks BR-AT-05, BR-AT-06 and BR-AT-07 exist but have not been re-run since the prop rename', 'Not checked with screen readers or on real touch devices']
 const RECIPE = 'recipes.atomic-core@0.1.0 · choice.css'
 
 export const CHECKBOX_CONTRACT: AtomContract = {
   id: 'atomic.checkbox',
-  version: '0.1.0',
+  version: '0.2.0',
   purpose: 'Turn one option on or off, submitted with a form; or show a mixed state for a partially selected set.',
   nonGoals: ['Settings that apply immediately (use a switch)', 'One of many (use a radio group)'],
   element: 'input[type=checkbox]',
@@ -19,17 +19,17 @@ export const CHECKBOX_CONTRACT: AtomContract = {
   variants: {},
   states: ['unchecked', 'checked', 'indeterminate', 'hover', 'focus-visible', 'invalid', 'disabled'],
   keyboard: [{ key: 'Space', action: 'Toggle (native)' }],
-  aria: ['native checkbox role and checked state', 'indeterminate → DOM property, exposed as aria-checked="mixed" by the platform', 'aria-describedby = error then description', 'aria-invalid only with an error message', 'native required'],
+  aria: ['native checkbox role and checked state', 'indeterminate → DOM property, exposed as aria-checked="mixed" by the platform', 'aria-describedby = error then description', 'aria-invalid with an error message or the `invalid` prop', 'native required'],
   direction: 'Box on the inline start, text after it; follows the experience direction, no dir prop.',
   recipe: RECIPE,
   supportedContexts: CONTEXTS,
-  limitations: [...COMMON_LIMITS, 'Indicator size aliases control.font-size until a control.indicator-size semantic token exists'],
+  limitations: COMMON_LIMITS,
   tests: ['CK-01', 'CK-02', 'CK-03', 'CK-04', 'CHT-INV-01', 'CHT-02'],
 }
 
 export const RADIO_GROUP_CONTRACT: AtomContract = {
   id: 'atomic.radio-group',
-  version: '0.1.0',
+  version: '0.2.0',
   purpose: 'Choose exactly one of a few visible options.',
   nonGoals: ['Many options (use a select or combobox)', 'Several at once (use checkboxes)', 'Switching views (use tabs)'],
   element: 'fieldset[role=radiogroup] > input[type=radio]',
@@ -42,17 +42,17 @@ export const RADIO_GROUP_CONTRACT: AtomContract = {
     { key: 'Arrow keys', action: 'Move and select, skipping disabled radios; ArrowLeft = next in RTL (native, follows the inherited direction)' },
     { key: 'Space', action: 'Select the focused radio (native)' },
   ],
-  aria: ['role=radiogroup on the fieldset, named by the legend', 'aria-describedby = error then description on the group; per-option description on its radio', 'aria-invalid only with an error message', 'aria-required on the group, native required on radios'],
+  aria: ['role=radiogroup on the fieldset, named by the legend', 'aria-describedby = error then description on the group; per-option description on its radio', 'aria-invalid with an error message or the `invalid` prop', 'aria-required on the group, native required on radios'],
   direction: 'Options and arrows follow the experience direction; no dir prop.',
   recipe: RECIPE,
   supportedContexts: CONTEXTS,
-  limitations: [...COMMON_LIMITS, 'Native arrow-key direction in RTL is browser behavior, not reproducible in jsdom'],
+  limitations: [...COMMON_LIMITS, 'Native arrow-key direction in RTL is browser behavior, not reproducible in jsdom (browser check BR-AT-06)'],
   tests: ['RG-01', 'RG-02', 'RG-03', 'RG-04', 'CHT-INV-01', 'CHT-02'],
 }
 
 export const SWITCH_CONTRACT: AtomContract = {
   id: 'atomic.switch',
-  version: '0.1.0',
+  version: '0.2.0',
   purpose: 'Turn a setting on or off with immediate effect.',
   nonGoals: ['Choices submitted later with a form (use a checkbox)', 'Actions (use a button)'],
   element: 'button[role=switch]',
@@ -68,13 +68,13 @@ export const SWITCH_CONTRACT: AtomContract = {
   direction: 'Thumb moves toward the inline end when on (right in LTR, left in RTL) via inset-inline-start.',
   recipe: RECIPE,
   supportedContexts: CONTEXTS,
-  limitations: [...COMMON_LIMITS, 'Thumb size aliases control.font-size until a control.indicator-size semantic token exists'],
+  limitations: COMMON_LIMITS,
   tests: ['SWT-01', 'SWT-02', 'SWT-03', 'CHT-INV-01', 'CHT-02'],
 }
 
 export const TABS_CONTRACT: AtomContract = {
   id: 'atomic.tabs',
-  version: '0.1.0',
+  version: '0.2.0',
   purpose: 'Switch between peer panels of content in the same place.',
   nonGoals: ['Navigation between pages (use links)', 'Choosing a form value (use a radio group or segmented control)', 'Vertical tabs (not yet)'],
   element: 'div[role=tablist] > button[role=tab]; div[role=tabpanel]',

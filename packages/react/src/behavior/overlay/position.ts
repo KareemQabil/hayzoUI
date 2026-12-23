@@ -12,8 +12,16 @@
  *     larger than the available cross space it is pinned to the reading-start edge (mirror-symmetric in RTL).
  *   - Output is physical (x, y from the viewport's top-left) because it is applied as `left/top` of a fixed element;
  *     RTL results are the exact mirror image of LTR ones for mirrored inputs.
+ *   - Available space (listboxes, menus): `availableHeight` / `availableWidth` are the room on the FINAL side, from
+ *     the anchor edge (after the offset) to the viewport edge (minus the padding) on the main axis, and the viewport
+ *     minus both paddings on the cross axis. Never negative.
+ *   - `maxHeight`: a cap for the floating element's height. The flip decision uses min(height, maxHeight), and the
+ *     result carries `maxHeight` = min(cap, availableHeight) — apply it as CSS max-height and let the content scroll.
+ *     Pass `Infinity` for "as tall as the room allows".
+ *   - `matchAnchorWidth`: `true` makes the floating element exactly as wide as the anchor (result `width`);
+ *     `'min'` makes it at least as wide (result `minWidth`). The cross-axis math uses that width.
  */
-import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 
 export interface Rect {
   x: number
@@ -42,6 +50,10 @@ export interface PositionInput {
   padding?: number
   /** Minimum distance between an arrow center and the floating element's corners. */
   arrowPadding?: number
+  /** Width of the floating element relative to the anchor: `true` = exactly the anchor's width, `'min'` = at least. */
+  matchAnchorWidth?: boolean | 'min'
+  /** Cap for the floating element's height; `Infinity` = limited only by the available room. */
+  maxHeight?: number
 }
 
 export interface PositionResult {
@@ -51,6 +63,16 @@ export interface PositionResult {
   placement: Placement
   /** Arrow center relative to the floating element: `x` for block sides, `y` for inline sides. */
   arrow?: { x?: number; y?: number }
+  /** Room for the floating element's height on the final side (see the contract above). Never negative. */
+  availableHeight: number
+  /** Room for the floating element's width on the final side. Never negative. */
+  availableWidth: number
+  /** Only with `maxHeight`: the max-height to apply = min(maxHeight, availableHeight). */
+  maxHeight?: number
+  /** Only with `matchAnchorWidth: true`: the width to apply (the anchor's width). */
+  width?: number
+  /** Only with `matchAnchorWidth: 'min'`: the min-width to apply (the anchor's width). */
+  minWidth?: number
 }
 
 type Physical = 'top' | 'bottom' | 'left' | 'right'
@@ -94,16 +116,24 @@ function needed(p: Physical, floating: Size): number {
   return p === 'top' || p === 'bottom' ? floating.height : floating.width
 }
 
+/** The size the floating element will have once `matchAnchorWidth` and `maxHeight` are applied (before the room is known). */
+function effectiveSize(input: PositionInput): Size {
+  const { anchor, floating, matchAnchorWidth, maxHeight } = input
+  const width = matchAnchorWidth === true ? anchor.width : matchAnchorWidth === 'min' ? Math.max(floating.width, anchor.width) : floating.width
+  const height = maxHeight === undefined ? floating.height : Math.min(floating.height, Math.max(0, maxHeight))
+  return { width, height }
+}
+
 /** Whether the floating element fits on the main axis of a logical side. Exported for tests and callers. */
 export function fitsOnSide(input: PositionInput, side: Side): boolean {
   const p = physicalSide(side, input.dir)
-  return room(p, input.anchor, input.viewport, input.offset ?? 0, input.padding ?? 0) >= needed(p, input.floating)
+  return room(p, input.anchor, input.viewport, input.offset ?? 0, input.padding ?? 0) >= needed(p, effectiveSize(input))
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max)
 
 export function computePosition(input: PositionInput): PositionResult {
-  const { anchor, floating, viewport, dir } = input
+  const { anchor, viewport, dir } = input
   const offset = input.offset ?? 0
   const padding = input.padding ?? 0
   const { side: preferred, align } = parsePlacement(input.placement)
@@ -118,6 +148,14 @@ export function computePosition(input: PositionInput): PositionResult {
   }
 
   const p = physicalSide(side, dir)
+  const vertical = p === 'top' || p === 'bottom'
+  const mainRoom = Math.max(0, room(p, anchor, viewport, offset, padding))
+  const availableHeight = vertical ? mainRoom : Math.max(0, viewport.height - 2 * padding)
+  const availableWidth = vertical ? Math.max(0, viewport.width - 2 * padding) : mainRoom
+  const maxHeight = input.maxHeight === undefined ? undefined : Math.max(0, Math.min(input.maxHeight, availableHeight))
+  // The size the element will be rendered at: the cap is applied before the main-axis position is derived from it.
+  const sized = effectiveSize(input)
+  const floating: Size = { width: sized.width, height: maxHeight === undefined ? sized.height : Math.min(sized.height, maxHeight) }
   let x: number
   let y: number
 
@@ -127,7 +165,6 @@ export function computePosition(input: PositionInput): PositionResult {
   else if (p === 'left') x = anchor.x - offset - floating.width
   else x = anchor.x + anchor.width + offset
 
-  const vertical = p === 'top' || p === 'bottom'
   if (vertical) {
     // Cross axis is inline (physical x): alignment follows direction.
     const startEdgeLeft = dir === 'ltr'
@@ -152,7 +189,20 @@ export function computePosition(input: PositionInput): PositionResult {
     ? { x: clamp(anchor.x + anchor.width / 2 - x!, Math.min(arrowPadding, floating.width / 2), Math.max(floating.width - arrowPadding, floating.width / 2)) }
     : { y: clamp(anchor.y + anchor.height / 2 - y!, Math.min(arrowPadding, floating.height / 2), Math.max(floating.height - arrowPadding, floating.height / 2)) }
 
-  return { x: x!, y: y!, placement: (align ? `${side}-${align}` : side) as Placement, arrow }
+  const result: PositionResult = { x: x!, y: y!, placement: (align ? `${side}-${align}` : side) as Placement, arrow, availableHeight, availableWidth }
+  if (maxHeight !== undefined) result.maxHeight = maxHeight
+  if (input.matchAnchorWidth === true) result.width = anchor.width
+  else if (input.matchAnchorWidth === 'min') result.minWidth = anchor.width
+  return result
+}
+
+/** The inline style that applies a result to a `position: fixed` element. */
+export function positionStyle(position: PositionResult): { left: number; top: number; width?: number; minWidth?: number; maxHeight?: number } {
+  const style: { left: number; top: number; width?: number; minWidth?: number; maxHeight?: number } = { left: position.x, top: position.y }
+  if (position.width !== undefined) style.width = position.width
+  if (position.minWidth !== undefined) style.minWidth = position.minWidth
+  if (position.maxHeight !== undefined) style.maxHeight = position.maxHeight
+  return style
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -165,6 +215,10 @@ export interface AnchoredPositionOptions {
   offset?: number
   padding?: number
   arrowPadding?: number
+  /** `true`: the floating element takes the anchor's width; `'min'`: at least the anchor's width. Apply `style`. */
+  matchAnchorWidth?: boolean | 'min'
+  /** Cap for the floating element's height, in px; `Infinity` = only the available room limits it. Apply `style`. */
+  maxHeight?: number
   /** Measure only while enabled (e.g. while the overlay is open). Default true. */
   enabled?: boolean
 }
@@ -172,9 +226,23 @@ export interface AnchoredPositionOptions {
 export interface AnchoredPosition {
   /** null until the first measurement. */
   position: PositionResult | null
+  /** `{ left, top }` plus `width` / `minWidth` / `maxHeight` when those options are on; undefined until measured. */
+  style: ReturnType<typeof positionStyle> | undefined
   /** Re-measure now (e.g. after content changes). */
   update: () => void
 }
+
+const samePosition = (a: PositionResult, b: PositionResult) =>
+  a.x === b.x &&
+  a.y === b.y &&
+  a.placement === b.placement &&
+  a.arrow?.x === b.arrow?.x &&
+  a.arrow?.y === b.arrow?.y &&
+  a.availableHeight === b.availableHeight &&
+  a.availableWidth === b.availableWidth &&
+  a.maxHeight === b.maxHeight &&
+  a.width === b.width &&
+  a.minWidth === b.minWidth
 
 function toRect(r: DOMRect): Rect {
   return { x: r.left, y: r.top, width: r.width, height: r.height }
@@ -188,10 +256,13 @@ export function measureViewport(): Rect {
 
 /**
  * Measures with getBoundingClientRect and re-runs computePosition on scroll (any scroller, capture) and resize.
- * Listeners are passive and updates are rAF-throttled. Apply the result as `position: fixed; left: x; top: y`.
+ * Listeners are passive and updates are rAF-throttled. Apply the result as `position: fixed; left: x; top: y` —
+ * or spread the returned `style`, which also carries width / min-width / max-height when `matchAnchorWidth` or
+ * `maxHeight` is set. With `maxHeight`, the element is measured at its capped height; when more room appears the cap
+ * grows, the element resizes, and the ResizeObserver re-measures until it settles.
  */
 export function useAnchoredPosition(anchorRef: RefObject<Element | null>, floatingRef: RefObject<HTMLElement | null>, options: AnchoredPositionOptions): AnchoredPosition {
-  const { placement, dir, offset = 8, padding = 8, arrowPadding = 0, enabled = true } = options
+  const { placement, dir, offset = 8, padding = 8, arrowPadding = 0, matchAnchorWidth, maxHeight, enabled = true } = options
   const [position, setPosition] = useState<PositionResult | null>(null)
   const frame = useRef(0)
 
@@ -200,9 +271,9 @@ export function useAnchoredPosition(anchorRef: RefObject<Element | null>, floati
     const floating = floatingRef.current
     if (!anchor || !floating) return
     const f = floating.getBoundingClientRect()
-    const next = computePosition({ anchor: toRect(anchor.getBoundingClientRect()), floating: { width: f.width, height: f.height }, viewport: measureViewport(), placement, dir, offset, padding, arrowPadding })
-    setPosition((prev) => (prev && prev.x === next.x && prev.y === next.y && prev.placement === next.placement && prev.arrow?.x === next.arrow?.x && prev.arrow?.y === next.arrow?.y ? prev : next))
-  }, [anchorRef, floatingRef, placement, dir, offset, padding, arrowPadding])
+    const next = computePosition({ anchor: toRect(anchor.getBoundingClientRect()), floating: { width: f.width, height: f.height }, viewport: measureViewport(), placement, dir, offset, padding, arrowPadding, matchAnchorWidth, maxHeight })
+    setPosition((prev) => (prev && samePosition(prev, next) ? prev : next))
+  }, [anchorRef, floatingRef, placement, dir, offset, padding, arrowPadding, matchAnchorWidth, maxHeight])
 
   useLayoutEffect(() => {
     if (!enabled) {
@@ -235,5 +306,6 @@ export function useAnchoredPosition(anchorRef: RefObject<Element | null>, floati
     }
   }, [enabled, measure, anchorRef, floatingRef])
 
-  return { position, update: measure }
+  const style = useMemo(() => (position ? positionStyle(position) : undefined), [position])
+  return { position, style, update: measure }
 }

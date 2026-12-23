@@ -4,28 +4,33 @@
  * Contract
  *   - Activation: native <button> semantics (click, Enter, Space) — the platform owns keyboard activation.
  *   - Disabled: the native `disabled` attribute (not focusable, not announced as actionable).
- *   - Pending: stays focusable and in the accessibility tree, announced busy (aria-busy) and unavailable
- *     (aria-disabled), and swallows activation — a second press while pending never reaches onPress.
- *   - Automatic pending: when onPress returns a promise, the control is pending until it settles, so a
+ *   - Loading: stays focusable and in the accessibility tree, announced busy (aria-busy) and unavailable
+ *     (aria-disabled), and swallows activation — a second press while loading never reaches onPress or onClick.
+ *   - Automatic loading: when onPress returns a promise, the control is loading until it settles, so a
  *     double click or a repeated Enter submits once (R-FLOW-001), whoever renders the button.
- *   - State attributes for recipes: data-pressed (pointer down), data-pending.
+ *   - Native handlers: a caller's `onClick` runs before onPress and only when the press is not blocked; calling
+ *     `event.preventDefault()` in it skips onPress. Other native handlers are composed by the component (mergeProps).
+ *   - State attributes for recipes: data-pressed (pointer down), data-loading.
  */
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 
 export interface PressOptions {
   onPress?: (event: MouseEvent<HTMLButtonElement>) => void | Promise<unknown>
-  isDisabled?: boolean
-  /** Externally controlled pending state (e.g. a form submission owned by the caller). */
-  isPending?: boolean
+  /** Native click handler; runs before onPress, never while disabled or loading. */
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void
+  disabled?: boolean
+  /** Externally controlled loading state (e.g. a form submission owned by the caller). */
+  loading?: boolean
 }
 
 export interface PressResult {
-  pending: boolean
+  /** True while `loading` is set or a promise returned by onPress has not settled. */
+  loading: boolean
   props: {
     disabled: boolean
     'aria-disabled'?: true
     'aria-busy'?: true
-    'data-pending'?: ''
+    'data-loading'?: ''
     'data-pressed'?: ''
     onClick: (event: MouseEvent<HTMLButtonElement>) => void
     onPointerDown: (event: PointerEvent<HTMLButtonElement>) => void
@@ -36,28 +41,30 @@ export interface PressResult {
   }
 }
 
-export function usePress({ onPress, isDisabled = false, isPending = false }: PressOptions): PressResult {
+export function usePress({ onPress, onClick: onNativeClick, disabled = false, loading: loadingProp = false }: PressOptions): PressResult {
   const [auto, setAuto] = useState(false)
   const [pressed, setPressed] = useState(false)
-  // A ref, not state: two clicks in the same frame must see the first one's pending flag.
+  // A ref, not state: two clicks in the same frame must see the first one's loading flag.
   const inFlight = useRef(false)
   const mounted = useRef(true)
   // Set on every mount: StrictMode runs effect → cleanup → effect, and a cleanup-only flag would stay false,
-  // leaving the button pending forever after its first async press (caught by BR-AT-02).
+  // leaving the button loading forever after its first async press (caught by BR-AT-02).
   useEffect(() => {
     mounted.current = true
     return () => void (mounted.current = false)
   }, [])
 
-  const pending = isPending || auto
-  const blocked = isDisabled || pending
+  const loading = loadingProp || auto
+  const blocked = disabled || loading
 
   const onClick = useCallback(
     (event: MouseEvent<HTMLButtonElement>) => {
-      if (isDisabled || isPending || inFlight.current) {
+      if (disabled || loadingProp || inFlight.current) {
         event.preventDefault()
         return
       }
+      onNativeClick?.(event)
+      if (event.defaultPrevented) return
       const result = onPress?.(event)
       if (result && typeof (result as Promise<unknown>).then === 'function') {
         inFlight.current = true
@@ -69,17 +76,17 @@ export function usePress({ onPress, isDisabled = false, isPending = false }: Pre
         ;(result as Promise<unknown>).then(settle, settle)
       }
     },
-    [isDisabled, isPending, onPress],
+    [disabled, loadingProp, onPress, onNativeClick],
   )
 
   const release = useCallback(() => setPressed(false), [])
   return {
-    pending,
+    loading,
     props: {
-      disabled: isDisabled,
-      'aria-disabled': pending && !isDisabled ? true : undefined,
-      'aria-busy': pending ? true : undefined,
-      'data-pending': pending ? '' : undefined,
+      disabled,
+      'aria-disabled': loading && !disabled ? true : undefined,
+      'aria-busy': loading ? true : undefined,
+      'data-loading': loading ? '' : undefined,
       'data-pressed': pressed && !blocked ? '' : undefined,
       onClick,
       onPointerDown: (event) => {
@@ -88,9 +95,9 @@ export function usePress({ onPress, isDisabled = false, isPending = false }: Pre
       onPointerUp: release,
       onPointerLeave: release,
       onPointerCancel: release,
-      // Enter on a pending button would submit an enclosing form natively; stop it here.
+      // Enter on a loading button would submit an enclosing form natively; stop it here.
       onKeyDown: (event) => {
-        if (pending && (event.key === 'Enter' || event.key === ' ')) event.preventDefault()
+        if (loading && (event.key === 'Enter' || event.key === ' ')) event.preventDefault()
       },
     },
   }

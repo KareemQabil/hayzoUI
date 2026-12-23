@@ -10,6 +10,7 @@ import { ALL_SELECTIONS, BASE_LAYERS, BRAND, CONTEXTS, VISUAL_SYSTEMS, type Expe
 import { semanticLayer, primitiveLayer } from '@hayzo/styles'
 import { componentOverlayLayer } from '@hayzo/styles'
 import { layerCount, scrollLockCount } from '../behavior/overlay'
+import { EVERY_SELECTION_TIMEOUT } from '../testing'
 import { Button } from './button'
 import { Dialog, type DialogProps } from './dialog'
 import { Drawer, type DrawerProps } from './drawer'
@@ -403,7 +404,7 @@ function behaviorShape(root: Element): string {
 }
 
 describe('invariants across experiences', () => {
-  test('OV-INV-01 an open Dialog and Popover produce identical behavior DOM in all 18 compositions', () => {
+  test('OV-INV-01 an open Dialog and Popover produce identical behavior DOM in all 18 compositions', { timeout: EVERY_SELECTION_TIMEOUT }, () => {
     const shapes = new Set<string>()
     for (const selection of ALL_SELECTIONS) {
       const { container } = inScope(

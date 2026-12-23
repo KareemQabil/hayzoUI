@@ -15,6 +15,12 @@ export interface ExperienceTokenInput {
   tokenAssets: readonly VersionedTokenAsset[]
   /** Explicit shared primitives/semantics/component token contracts, never inferred. */
   baseLayers?: readonly unknown[]
+  /**
+   * Token layers selected by an environment preference rather than requested by a style asset — for example a
+   * "more contrast" layer. They are bound after every requested asset layer, so among layers of the same engine
+   * type they are applied last. They are explicit like base layers: never inferred, never looked up by name.
+   */
+  preferenceTokenLayers?: readonly unknown[]
 }
 
 export interface TokenEngineResolution<I> {
@@ -48,7 +54,7 @@ export type ExperienceTokenResult<L, I, R extends TokenEngineResolution<I>> =
   | { ok: false; stage: 'binding' | 'adapter'; issues: TokenBindingIssue[] }
   | { ok: false; stage: 'engine-validation' | 'engine-resolution'; issues: readonly I[] }
 
-const INPUT_FIELDS = new Set(['experience', 'tokenAssets', 'baseLayers'])
+const INPUT_FIELDS = new Set(['experience', 'tokenAssets', 'baseLayers', 'preferenceTokenLayers'])
 const ASSET_FIELDS = new Set(['schemaVersion', 'kind', 'id', 'version', 'layerId', 'payload'])
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -121,6 +127,8 @@ export function resolveExperienceTokens<L extends { readonly id: string }, I, R 
 
   const base = input.baseLayers === undefined ? [] : input.baseLayers
   if (!dense(base)) fail('invalid-input', 'baseLayers', 'Expected a dense array of shared base token layers.')
+  const preference = input.preferenceTokenLayers === undefined ? [] : input.preferenceTokenLayers
+  if (!dense(preference)) fail('invalid-input', 'preferenceTokenLayers', 'Expected a dense array of preference token layers.')
   if (issues.length) return { ok: false, stage: 'binding', issues }
 
   const layers: unknown[] = []
@@ -160,6 +168,7 @@ export function resolveExperienceTokens<L extends { readonly id: string }, I, R 
     const payload = addLayer(asset.payload, `tokenAssets.${key}.payload`, asset.layerId)
     if (payload !== undefined) bindings.push({ id: request.id, version: request.version, layerId: asset.layerId, requestedBy: request.requestedBy, payload })
   }
+  preference.forEach((layer, index) => addLayer(layer, `preferenceTokenLayers[${index}]`))
   if (issues.length) return { ok: false, stage: 'binding', issues }
   Object.freeze(layers)
 

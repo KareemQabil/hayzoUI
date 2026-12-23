@@ -1,17 +1,15 @@
 // @vitest-environment jsdom
-import fs from 'node:fs'
-import { createRequire } from 'node:module'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { createRef } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { ALL_SELECTIONS, type ExperienceSelection } from '@hayzo/styles'
+import { componentLayer } from '@hayzo/styles'
+import { ALL_SELECTIONS, DEFAULT_SELECTION as AR, EVERY_SELECTION_TIMEOUT, expectContractMatchesDom, expectIdenticalBehaviorDom, expectRecipeReadsOnlyOwnTokens, inScope, readStyles } from '../testing'
 import { BUTTON_CONTRACT, Button, ExperienceScope, TEXT_FIELD_CONTRACT, TextField } from './index'
 
 afterEach(cleanup)
-const AR: ExperienceSelection = { visual: 'quiet', context: 'saas', language: 'ar' }
-const inScope = (ui: React.ReactNode, selection: ExperienceSelection = AR) => render(<ExperienceScope selection={selection}>{ui}</ExperienceScope>)
 
 describe('Button', () => {
-  test('AT-BT-01 an async press is pending until it settles: a double click calls onPress once', async () => {
+  test('AT-BT-01 an async press is loading until it settles: a double click calls onPress once', async () => {
     let resolve!: () => void
     const onPress = vi.fn(() => new Promise<void>((r) => (resolve = r)))
     inScope(<Button onPress={onPress}>حفظ</Button>)
@@ -21,10 +19,10 @@ describe('Button', () => {
     expect(onPress).toHaveBeenCalledTimes(1)
     expect(button.getAttribute('aria-busy')).toBe('true')
     expect(button.getAttribute('aria-disabled')).toBe('true')
-    expect((button as HTMLButtonElement).disabled).toBe(false) // stays focusable while pending
+    expect((button as HTMLButtonElement).disabled).toBe(false) // stays focusable while loading
     expect(button.textContent).toContain('جارٍ التنفيذ')
     await act(async () => resolve())
-    expect(button.hasAttribute('data-pending')).toBe(false)
+    expect(button.hasAttribute('data-loading')).toBe(false)
     fireEvent.click(button)
     expect(onPress).toHaveBeenCalledTimes(2)
   })
@@ -36,24 +34,24 @@ describe('Button', () => {
     render(<StrictMode><ExperienceScope selection={AR}><Button onPress={onPress}>حفظ</Button></ExperienceScope></StrictMode>)
     const button = screen.getByRole('button')
     fireEvent.click(button)
-    expect(button.hasAttribute('data-pending')).toBe(true)
+    expect(button.hasAttribute('data-loading')).toBe(true)
     await act(async () => resolve())
-    expect(button.hasAttribute('data-pending')).toBe(false)
+    expect(button.hasAttribute('data-loading')).toBe(false)
     fireEvent.click(button)
     expect(onPress).toHaveBeenCalledTimes(2)
   })
 
   test('AT-BT-02 disabled uses the native attribute and never calls onPress', () => {
     const onPress = vi.fn()
-    inScope(<Button isDisabled onPress={onPress}>حذف</Button>)
+    inScope(<Button disabled onPress={onPress}>حذف</Button>)
     const button = screen.getByRole('button') as HTMLButtonElement
     expect(button.disabled).toBe(true)
     fireEvent.click(button)
     expect(onPress).not.toHaveBeenCalled()
   })
 
-  test('AT-BT-03 Enter or Space on a pending button is swallowed (no second form submission)', () => {
-    inScope(<Button isPending>تأكيد</Button>)
+  test('AT-BT-03 Enter or Space on a loading button is swallowed (no second form submission)', () => {
+    inScope(<Button loading>تأكيد</Button>)
     const button = screen.getByRole('button')
     for (const key of ['Enter', ' ']) {
       const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
@@ -63,8 +61,54 @@ describe('Button', () => {
   })
 
   test('AT-BT-04 internal strings follow the experience language, not a prop', () => {
-    inScope(<Button isPending>Save</Button>, { ...AR, language: 'en' })
+    inScope(<Button loading>Save</Button>, { ...AR, language: 'en' })
     expect(screen.getByRole('button').textContent).toContain('Working')
+  })
+
+  test('AT-BT-06 root passthrough: ref, className, style, id, data-* and aria-* reach the <button>; own hooks cannot be clobbered', () => {
+    const ref = createRef<HTMLButtonElement>()
+    const hostile = { 'data-hz': 'mine', 'data-tone': 'mine', 'data-loading': '' }
+    inScope(<Button ref={ref} className="host" style={{ marginInlineStart: 4 }} id="save" data-testid="save-button" aria-label="حفظ العميل" name="action" value="save" tone="danger" {...hostile}>حفظ</Button>)
+    const button = screen.getByRole('button')
+    expect(ref.current).toBe(button)
+    expect(button.className).toBe('host')
+    expect(button.style.marginInlineStart).toBe('4px')
+    expect([button.id, button.getAttribute('data-testid'), button.getAttribute('aria-label'), button.getAttribute('name'), button.getAttribute('value')]).toEqual(['save', 'save-button', 'حفظ العميل', 'action', 'save'])
+    expect([button.getAttribute('data-hz'), button.getAttribute('data-tone'), button.getAttribute('data-variant'), button.getAttribute('data-size')]).toEqual(['button', 'danger', 'solid', 'md'])
+    expect(button.hasAttribute('data-loading')).toBe(false) // a state attribute is the component's, present or absent
+    expect(button.getAttribute('type')).toBe('button')
+  })
+
+  test('AT-BT-07 native handlers pass through: onClick runs before onPress, never while loading or disabled, and preventDefault in it skips onPress', () => {
+    const calls: string[] = []
+    const onKeyDown = vi.fn()
+    const onPointerDown = vi.fn()
+    inScope(<Button onClick={() => calls.push('click')} onPress={() => void calls.push('press')} onKeyDown={onKeyDown} onPointerDown={onPointerDown}>حفظ</Button>)
+    const button = screen.getByRole('button')
+    fireEvent.click(button)
+    expect(calls).toEqual(['click', 'press'])
+    fireEvent.keyDown(button, { key: 'a' })
+    fireEvent.pointerDown(button, { button: 0 })
+    expect(onKeyDown).toHaveBeenCalledTimes(1)
+    expect(onPointerDown).toHaveBeenCalledTimes(1)
+    expect(button.hasAttribute('data-pressed')).toBe(true) // the component's own pointer handler still ran
+    cleanup()
+
+    const onPress = vi.fn()
+    inScope(<Button onClick={(event) => event.preventDefault()} onPress={onPress}>حفظ</Button>)
+    fireEvent.click(screen.getByRole('button'))
+    expect(onPress).not.toHaveBeenCalled()
+    cleanup()
+
+    const onClick = vi.fn()
+    inScope(
+      <>
+        <Button loading onClick={onClick}>أ</Button>
+        <Button disabled onClick={onClick}>ب</Button>
+      </>,
+    )
+    for (const blocked of screen.getAllByRole('button')) fireEvent.click(blocked)
+    expect(onClick).not.toHaveBeenCalled()
   })
 })
 
@@ -80,8 +124,8 @@ describe('TextField', () => {
     expect(input.value).toBe('سارة')
   })
 
-  test('AT-TF-02 label, error and description are wired; invalid only with a reason', () => {
-    inScope(<TextField label="البريد" description="نرسل عليه الفاتورة" error="أدخل بريدًا صحيحًا" isRequired />)
+  test('AT-TF-02 label, error and description are wired; not invalid without an error or the invalid prop', () => {
+    inScope(<TextField label="البريد" description="نرسل عليه الفاتورة" error="أدخل بريدًا صحيحًا" required />)
     const input = screen.getByLabelText(/البريد/) as HTMLInputElement
     const [first, second] = (input.getAttribute('aria-describedby') ?? '').split(' ')
     expect(document.getElementById(first!)?.textContent).toContain('أدخل بريدًا صحيحًا')
@@ -103,42 +147,56 @@ describe('TextField', () => {
     expect(screen.getByLabelText('الاسم').hasAttribute('dir')).toBe(false)
     expect(screen.getByLabelText('البريد').getAttribute('dir')).toBe('ltr')
   })
-})
 
-/** Behavior-relevant DOM: elements, roles, ARIA, data-hz/slot/variant/state hooks. Not style, dir, lang or copy. */
-function behaviorShape(root: Element): string {
-  const walk = (el: Element): string => {
-    const attrs = [...el.attributes]
-      .filter((a) => /^(aria-|data-(hz|slot|intent|emphasis|size|pending|invalid|disabled|readonly)$|role$|type$|disabled$|required$|readonly$|tabindex$)/.test(a.name))
-      .filter((a) => a.name !== 'data-hz-experience' && a.name !== 'data-hz-layers')
-      .map((a) => `${a.name}=${/^(aria-describedby|aria-labelledby)$/.test(a.name) ? '#' : a.value}`)
-      .sort()
-    return `<${el.tagName.toLowerCase()} ${attrs.join(' ')}>${[...el.children].map(walk).join('')}</>`
-  }
-  return walk(root)
-}
+  test('AT-TF-04 invalid is explicit and needs no message; an error message implies it; an empty error is no error', () => {
+    const { container } = inScope(<TextField label="الكود" invalid />)
+    const root = container.querySelector("[data-hz='field']")!
+    const input = screen.getByLabelText('الكود')
+    expect(root.hasAttribute('data-invalid')).toBe(true)
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(root.querySelector("[data-slot='error']")).toBeNull()
+    expect(input.hasAttribute('aria-describedby')).toBe(false)
+    cleanup()
+    inScope(<TextField label="الكود" error="الكود غير صحيح" invalid={false} />)
+    expect(screen.getByLabelText('الكود').getAttribute('aria-invalid')).toBe('true')
+    cleanup()
+    const empty = inScope(<TextField label="الكود" error="" />)
+    expect(screen.getByLabelText('الكود').hasAttribute('aria-invalid')).toBe(false)
+    expect(empty.container.querySelector("[data-slot='error']")).toBeNull()
+  })
+
+  test('AT-TF-05 root passthrough: ref reaches the <input>; className, style, id and data-* reach the root; own hooks cannot be clobbered', () => {
+    const ref = createRef<HTMLInputElement>()
+    const hostile = { 'data-hz': 'mine', 'data-invalid': '' }
+    const { container } = inScope(<TextField ref={ref} label="الاسم" description="كما في البطاقة" className="host" style={{ maxInlineSize: 320 }} id="customer-name" data-testid="name-field" {...hostile} />)
+    const root = container.querySelector('#customer-name') as HTMLElement
+    const input = screen.getByLabelText('الاسم')
+    expect(ref.current).toBe(input)
+    expect([root.getAttribute('data-hz'), root.className, root.style.maxInlineSize, root.getAttribute('data-testid')]).toEqual(['field', 'host', '320px', 'name-field'])
+    expect(root.hasAttribute('data-invalid')).toBe(false)
+    expect([input.id, input.getAttribute('aria-describedby')]).toEqual(['customer-name-control', 'customer-name-description'])
+    expect(input.className).toBe('')
+    expect(container.querySelectorAll('[dir]').length).toBe(1) // still only the scope
+  })
+})
 
 const Sample = () => (
   <form>
-    <TextField label="L" defaultValue="v" description="d" isRequired />
+    <TextField label="L" defaultValue="v" description="d" required />
     <TextField label="L" error="e" />
-    <TextField label="L" isDisabled />
+    <TextField label="L" disabled />
     <Button>A</Button>
-    <Button intent="neutral" emphasis="outline" size="sm">B</Button>
-    <Button intent="danger" emphasis="ghost" size="lg" isPending>C</Button>
-    <Button isDisabled>D</Button>
+    <Button tone="neutral" variant="outline" size="sm">B</Button>
+    <Button tone="danger" variant="ghost" size="lg" loading>C</Button>
+    <Button disabled>D</Button>
   </form>
 )
 
 describe('invariants across experiences', () => {
-  test('AT-INV-01 the same Button and TextField produce identical behavior DOM in all 18 compositions', () => {
-    const shapes = new Set<string>()
-    for (const selection of ALL_SELECTIONS) {
-      const { container } = inScope(<Sample />, selection)
-      shapes.add(behaviorShape(container.querySelector('form')!))
-      cleanup()
-    }
-    expect(shapes.size).toBe(1)
+  test('AT-INV-01 the same Button and TextField produce identical behavior DOM in all 18 compositions, light and dark', { timeout: EVERY_SELECTION_TIMEOUT }, () => {
+    expect(ALL_SELECTIONS).toHaveLength(18)
+    const shape = expectIdenticalBehaviorDom(<Sample />, { roots: (container) => [container.querySelector('form')!] })
+    for (const hook of ['data-hz=button', 'data-hz=field', 'data-tone=danger', 'data-variant=ghost', 'data-size=lg', 'data-loading=', 'data-invalid=', 'data-disabled=', 'aria-busy=true', 'aria-describedby=#', 'required=']) expect(shape, hook).toContain(hook)
   })
 
   test('AT-INV-02 the scope, not the component, carries direction, language, numerals and density', () => {
@@ -151,29 +209,33 @@ describe('invariants across experiences', () => {
 })
 
 describe('contracts', () => {
-  // Resolved through the package, so it works from any cwd (under jsdom `new URL(…, import.meta.url)` is not a file URL).
-  const css = (file: string) => fs.readFileSync(createRequire(import.meta.url).resolve(`@hayzo/styles/recipes/${file}`), 'utf8')
-
   test('AT-CT-01 every slot in a contract is styled by its recipe, and every variant value has a selector', () => {
-    const button = css('button.css')
+    const button = readStyles('@hayzo/styles/recipes/button.css')
     for (const slot of BUTTON_CONTRACT.anatomy.filter((s) => s !== 'root')) expect(button, slot).toContain(`[data-slot='${slot}']`)
     for (const [name, values] of Object.entries(BUTTON_CONTRACT.variants)) {
-      for (const value of values) if (!(name === 'intent' && value === 'primary') && !(name === 'size' && value === 'md') && !(name === 'emphasis' && value === 'ghost')) expect(button, `${name}=${value}`).toContain(`[data-${name}='${value}']`)
+      // The defaults need no selector of their own: accent tone, md size; ghost is the unstyled base.
+      for (const value of values) if (!(name === 'tone' && value === 'accent') && !(name === 'size' && value === 'md') && !(name === 'variant' && value === 'ghost')) expect(button, `${name}=${value}`).toContain(`[data-${name}='${value}']`)
     }
-    const field = css('field.css')
+    const field = readStyles('@hayzo/styles/recipes/field.css')
     for (const slot of TEXT_FIELD_CONTRACT.anatomy.filter((s) => s !== 'root')) expect(field, slot).toContain(`[data-slot='${slot}']`)
+    expect(Object.keys(BUTTON_CONTRACT.variants)).toEqual(['tone', 'variant', 'size'])
+    expect(button).not.toMatch(/data-(intent|emphasis|pending)/)
   })
 
   test('AT-CT-02 rendered slots are exactly the contract anatomy', () => {
     const { container } = inScope(
       <>
         <Button iconStart={<i />} iconEnd={<i />}>A</Button>
-        <Button isPending>B</Button>
-        <TextField label="L" isRequired description="d" error="e" />
+        <Button loading>B</Button>
+        <TextField label="L" required description="d" error="e" />
       </>,
     )
-    const slots = (sel: string) => new Set([...container.querySelectorAll(`${sel} [data-slot]`)].map((e) => e.getAttribute('data-slot')))
-    expect([...slots("[data-hz='button']")].every((s) => BUTTON_CONTRACT.anatomy.includes(s!))).toBe(true)
-    expect([...slots("[data-hz='field']")].sort()).toEqual(TEXT_FIELD_CONTRACT.anatomy.filter((s) => s !== 'root').sort())
+    expect(expectContractMatchesDom(BUTTON_CONTRACT, container.querySelectorAll("[data-hz='button']"))).toEqual(['icon-end', 'icon-start', 'label', 'spinner'])
+    expectContractMatchesDom(TEXT_FIELD_CONTRACT, container.querySelector("[data-hz='field']"))
+  })
+
+  test('AT-CT-03 the button and field recipes are layered, colour-free, and read only their own tokens, which resolve in every composition, light and dark', () => {
+    expect(expectRecipeReadsOnlyOwnTokens(readStyles('@hayzo/styles/recipes/button.css'), 'button', componentLayer).length).toBeGreaterThan(20)
+    expect(expectRecipeReadsOnlyOwnTokens(readStyles('@hayzo/styles/recipes/field.css'), 'field', componentLayer).length).toBeGreaterThan(20)
   })
 })
