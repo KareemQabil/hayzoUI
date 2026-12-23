@@ -1,20 +1,24 @@
-# ADR 0001: Sources of truth and how decisions are recorded
+<div dir="rtl" lang="ar">
 
-- Status: accepted
-- Date: 2026-12-23
-- Decided by: Kareem Qabil (owner)
+# ADR 0001: مصادر الحقيقة وطريقة تسجيل القرارات
 
-## Context
+- الحالة: معتمد
+- التاريخ: <span dir="ltr">2026-12-23</span>
+- صاحب القرار: Kareem Qabil (المالك)
 
-The repository accumulated planning documents from several stages (a design-tool prototype, a contract draft, an architecture proposal, a research branch). They disagree in places, and nothing said which one wins.
+## السياق
 
-## Decision
+تراكمت في المستودع وثائق تخطيط من مراحل عدة: نموذج أولي في أداة تصميم، ومسودة عقد، ومقترح معماري، وفرع بحثي. وهي تتعارض في مواضع، ولم يكن هناك ما يحدد أيها المرجع.
 
-- `AGENTS.md` is the working guide for people and coding agents. `docs/adr/` records decisions. Where an older document disagrees with either, the older document is history.
-- Older documents stay in the repository (`docs/MASTER_PLAN.md`, `docs/architecture/`, `docs/reviews/`, `docs/history/`, `CONTRACTS.md`) because they explain why things are the way they are. They are not edited to look current.
-- A change to a public contract, a package boundary or a rule in `AGENTS.md` needs an ADR in the same pull request.
-- Every claim about what works is tied to a test run at a commit. `docs/STATUS.md` is generated, not typed.
+## القرار
 
-## Consequences
+- `AGENTS.md` دليل العمل للناس ولوكلاء البرمجة، و<span dir="ltr">`docs/adr/`</span> يسجّل القرارات. وحيث تخالف وثيقة أقدم أيًا منهما، فالوثيقة الأقدم تاريخ.
+- تبقى الوثائق الأقدم في المستودع (`docs/MASTER_PLAN.md` و<span dir="ltr">`docs/architecture/`</span> و<span dir="ltr">`docs/reviews/`</span> و<span dir="ltr">`docs/history/`</span> و`CONTRACTS.md`) لأنها تشرح كيف وصلنا إلى ما نحن عليه. ولا تُعدَّل لتبدو حديثة.
+- يحتاج تغيير عقد عام أو حدود حزمة أو قاعدة في `AGENTS.md` إلى سجل قرار في طلب الدمج (pull request) نفسه.
+- يرتبط كل ادعاء بأن شيئًا يعمل بتشغيل للاختبارات عند إيداع محدد. ويُولَّد `docs/STATUS.md` آليًا ولا يُكتب باليد.
 
-New contributors read two places instead of ten. Historical documents can be wrong about today without misleading anyone.
+## التبعات
+
+يقرأ المساهم الجديد موضعين بدل عشرة. ويجوز أن تخالف الوثائق التاريخية واقع اليوم من دون أن تضلل أحدًا.
+
+</div>

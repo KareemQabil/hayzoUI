@@ -1,66 +1,70 @@
-# Governance
+<div dir="rtl" lang="ar">
 
-How decisions are made, who makes them, and how that changes as people join.
+# الحوكمة
 
-## Roles
+كيف تُتخذ القرارات، ومن يتخذها، وكيف يتغير ذلك مع انضمام آخرين.
 
-| Role | May do | May not do |
+## الأدوار
+
+| الدور | ما يجوز له | ما لا يجوز له |
 |---|---|---|
-| **Founder & Lead Maintainer** — Kareem Qabil ([@KareemQabil](https://github.com/KareemQabil)) | Sets direction, has the final word on architecture and scope, merges, releases, appoints maintainers | Bypass the pull-request and CI rules below |
-| **Core Maintainer** (of an area) | Review and merge within that area, triage its issues, propose decisions | Release, change repository settings, or merge outside the area without that area's agreement |
-| **Reviewer** | Review pull requests; their review counts as advice the author must answer | Merge |
-| **Contributor** | Anyone with a merged contribution of any kind: code, knowledge, design, docs, testing | — |
-| **Community Member** | Discuss, report, propose, open pull requests from a fork | — |
+| **المؤسس والمشرف الرئيسي** — Kareem Qabil <span dir="ltr">([@KareemQabil](https://github.com/KareemQabil))</span> | يحدد الاتجاه، وله الكلمة الأخيرة في المعمارية والنطاق، ويدمج ويُصدر ويعيّن المشرفين | تجاوز قواعد طلبات الدمج وCI المذكورة أدناه |
+| **مشرف أساسي** (لمجال) | يراجع ويدمج داخل مجاله، ويفرز مسائله، ويقترح القرارات | الإصدار، أو تغيير إعدادات المستودع، أو الدمج خارج مجاله من دون موافقة المجال المعني |
+| **مراجع** | يراجع طلبات الدمج، ومراجعته مشورة على صاحب الطلب أن يجيب عنها | الدمج |
+| **مساهم** | كل من له مساهمة مدمجة من أي نوع: كود أو معرفة أو تصميم أو توثيق أو اختبار | — |
+| **عضو في المجتمع** | يناقش ويبلّغ ويقترح ويفتح طلبات دمج من نسخة متفرعة | — |
 
-Today the Founder is the only maintainer. Every other named role is open.
+المؤسس اليوم هو المشرف الوحيد. وكل الأدوار الأخرى المذكورة شاغرة.
 
-## Areas
+## المجالات
 
-| Area | Covers |
+| المجال | ما يشمله |
 |---|---|
-| Core | `@hayzo/arabic`, `@hayzo/headless`, `@hayzo/experience`; language and data rules |
-| UI | `@hayzo/react`; behaviour and interaction |
-| Design | `@hayzo/tokens`, `@hayzo/styles`; visual systems and typography |
-| Quality | Tests, CI, accessibility, security, `@hayzo/audit` |
-| Documentation | Docs in both languages, the knowledge corpus |
-| Community | Triage, discussions, onboarding, conduct |
+| النواة | <span dir="ltr">`@hayzo/arabic`</span> و<span dir="ltr">`@hayzo/headless`</span> و<span dir="ltr">`@hayzo/experience`</span>، وقواعد اللغة والبيانات |
+| الواجهة | <span dir="ltr">`@hayzo/react`</span>، والسلوك والتفاعل |
+| التصميم | <span dir="ltr">`@hayzo/tokens`</span> و<span dir="ltr">`@hayzo/styles`</span>، والأنماط البصرية والخطوط |
+| الجودة | الاختبارات وCI وإمكانية الوصول والأمان و<span dir="ltr">`@hayzo/audit`</span> |
+| التوثيق | الوثائق العربية وقاعدة المعرفة |
+| المجتمع | الفرز والنقاشات واستقبال المساهمين ومدونة السلوك |
 
-[CODEOWNERS](.github/CODEOWNERS) records who reviews what.
+يسجّل [CODEOWNERS](.github/CODEOWNERS) من يراجع ماذا.
 
-## Earning responsibility
+## اكتساب المسؤولية
 
-Review and merge rights follow from work people can see. They are never given on request alone, nor for a job title, a following or a donation.
+تأتي صلاحيات المراجعة والدمج من عمل يراه الناس. لا تُمنح بمجرد الطلب، ولا لمسمى وظيفي أو عدد متابعين أو تبرع.
 
-- **Reviewer:** several merged contributions in one area, and helpful comments on other people's.
-- **Core Maintainer:** a sustained period as a reviewer, sound judgement about what *not* to merge, and respect for the architecture even when arguing to change it.
+- **المراجع:** عدة مساهمات مدمجة في مجال واحد، وتعليقات مفيدة على مساهمات الآخرين.
+- **المشرف الأساسي:** مدة متصلة من المراجعة، وحكم سليم على ما *لا* ينبغي دمجه، واحترام للمعمارية حتى عند الدعوة إلى تغييرها.
 
-A maintainer nominates, the Lead Maintainer decides, and the reason is recorded publicly. Access is the least the role needs, requires two-factor authentication, and is removed when someone steps back or after a long absence. That is housekeeping, and it can be reversed.
+يرشّح أحد المشرفين، ويقرر المشرف الرئيسي، ويُسجَّل السبب علنًا. تُمنح أقل صلاحية يحتاج إليها الدور، وتُشترط لها المصادقة الثنائية، وتُسحب عند التنحي أو بعد غياب طويل. وهذا إجراء تنظيمي يمكن الرجوع عنه.
 
-## Merging
+## الدمج
 
-1. Every change reaches `main` through a pull request, including the Founder's.
-2. CI must be green, and review threads must be resolved.
-3. **While there is one maintainer**, required approvals are set to zero, because GitHub does not let anyone approve their own pull request. The Founder's changes still go through a pull request with green CI, open for others to read and comment on.
-4. **As soon as there is a second maintainer**, required approvals rise to one, for everyone.
-5. AI reviewers advise. They never count as an approval.
+1. يصل كل تغيير إلى `main` عبر طلب دمج (pull request)، وتغييرات المؤسس مثل غيرها.
+2. يجب أن ينجح CI وأن تُحسم نقاشات المراجعة.
+3. **ما دام المشرف واحدًا**، فعدد الموافقات المطلوبة صفر، لأن GitHub لا يسمح لأحد بالموافقة على طلبه. ومع ذلك تمر تغييرات المؤسس بطلب دمج ينجح فيه CI، متاح للآخرين قراءةً وتعليقًا.
+4. **حين ينضم مشرف ثانٍ**، يصبح العدد المطلوب موافقة واحدة، على الجميع.
+5. مراجعات الذكاء الاصطناعي مشورة، ولا تُحسب موافقة أبدًا.
 
-## Decisions
+## القرارات
 
-Most decisions happen in the issue or pull request, by discussion. If agreement does not come, the area's maintainer decides, and the Lead Maintainer decides across areas.
+تُحسم أغلب القرارات بالنقاش في المسألة أو طلب الدمج. فإن لم يحصل اتفاق، قرر مشرف المجال، ويقرر المشرف الرئيسي فيما يتجاوز مجالًا واحدًا.
 
-A change to a public contract, a package boundary, a layer's authority, a runtime dependency or a stated principle needs an **Architecture Decision Record** in `docs/adr/`:
+يحتاج تغيير عقد عام، أو حدود حزمة، أو صلاحية طبقة، أو تبعية وقت التشغيل، أو مبدأ معلن إلى **سجل قرار معماري** في <span dir="ltr">`docs/adr/`</span>:
 
-1. Open an issue labelled `architecture` that states the problem.
-2. Propose the record in a pull request: context, options, decision, consequences, migration cost, evidence.
-3. Leave time for comment, in proportion to how hard the decision is to reverse.
-4. The Lead Maintainer accepts or declines it, with reasons.
+1. افتح مسألة بوسم `architecture` تصف المشكلة.
+2. اقترح السجل في طلب دمج: السياق، والخيارات، والقرار، والتبعات، وتكلفة الانتقال، والأدلة.
+3. اترك وقتًا للتعليق يناسب صعوبة الرجوع عن القرار.
+4. يقبل المشرف الرئيسي السجل أو يرفضه، مع ذكر الأسباب.
 
-Accepted records are not rewritten. A later record supersedes an earlier one and links to it.
+لا تُعاد كتابة السجلات المعتمدة. يحل سجل لاحق محل السابق ويشير إليه.
 
-## Releases
+## الإصدارات
 
-Only the Lead Maintainer publishes releases. None has been published.
+لا ينشر الإصدارات إلا المشرف الرئيسي. ولم يُنشر أي إصدار حتى الآن.
 
-## Changing this document
+## تغيير هذه الوثيقة
 
-By pull request, with time for comment. As the group grows, the final word should rest with more than one person, and this page should change to say how.
+بطلب دمج، مع وقت للتعليق. وكلما كبرت المجموعة، ينبغي أن تصبح الكلمة الأخيرة لأكثر من شخص، وأن تتغير هذه الصفحة لتوضح كيف.
+
+</div>

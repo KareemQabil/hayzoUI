@@ -1,106 +1,115 @@
-# Architecture
+<div dir="rtl" lang="ar">
 
-This is the map. Working rules and API conventions are in [AGENTS.md](AGENTS.md); history is under `docs/`. Parts marked *planned* do not exist yet.
+# المعمارية
 
-## Two independent planes
+هذه هي الخريطة. قواعد العمل وأعراف الواجهة البرمجية في [AGENTS.md](AGENTS.md)، والتاريخ في مجلد <span dir="ltr">`docs/`</span>. ما وُسم بأنه *مخطط له* لا وجود له بعد.
 
-Every piece of hayzoUI answers one of two questions: *what does it do?* or *how does it look here?* The answers live on separate planes and meet only through a contract: named slots, state attributes and component tokens.
+## مستويان مستقلان
 
-### Functional plane
+يجيب كل جزء من hayzoUI عن أحد سؤالين: *ماذا يفعل؟* أو *كيف يبدو هنا؟* لكل سؤال مستوى منفصل، ولا يلتقي المستويان إلا عبر عقد: مواضع مسمّاة (slots)، وسمات للحالة، ورموز تصميم للمكوّن.
 
-| Layer | Owns | Never owns |
+### مستوى الوظيفة
+
+| الطبقة | ما تملكه | ما لا تملكه أبدًا |
 |---|---|---|
-| F0 Core | Pure functions, typed values, parsing, formatting, state machines | React, DOM, CSS, browser APIs |
-| F1 Platform adapters | React and DOM bindings, lifecycle, refs, event normalisation | Domain rules, visual decisions |
-| F2 Behaviour primitives | Focus, keyboard, selection, dismissal, validation, overlays, ARIA | Colour, spacing, type |
-| F3 Atoms | Small semantic controls with a stable anatomy | Product workflows |
-| F4 Composites | Several atoms and engines working together, such as a combobox | App-specific logic |
-| F5 Patterns | A complete reusable task, such as collecting a payment | Brand styling |
-| F6 Experiences | Whole reference applications | Hidden overrides of lower layers |
+| F0 النواة | الدوال الخالصة والقيم ذات الأنواع والتحليل والتنسيق وآلات الحالة | React وDOM وCSS وواجهات المتصفح |
+| F1 محوّلات المنصة | الربط مع React وDOM ودورة الحياة والمراجع (refs) وتوحيد الأحداث | قواعد المجال والقرارات البصرية |
+| F2 أوّليات السلوك | التركيز ولوحة المفاتيح والتحديد والإغلاق والتحقق والطبقات العائمة وARIA | الألوان والمسافات والخطوط |
+| F3 الذرات | عناصر تحكم دلالية صغيرة ثابتة البنية | مسارات العمل في المنتج |
+| F4 المركّبات | عدة ذرات ومحرّكات تعمل معًا، مثل القائمة المنسدلة القابلة للبحث (combobox) | منطق تطبيق بعينه |
+| F5 الأنماط الوظيفية | مهمة كاملة قابلة لإعادة الاستخدام، مثل تحصيل دفعة | أسلوب العلامة التجارية |
+| F6 التجارب | تطبيقات مرجعية كاملة | تجاوزات خفية للطبقات الأدنى |
 
-### Style plane
+### مستوى الشكل
 
-| Layer | Owns | Example |
+| الطبقة | ما تملكه | مثال |
 |---|---|---|
-| S0 Primitives | Raw values and scales | a blue, a 4px step |
-| S1 Semantics | Meaning, independent of component | primary text, raised surface |
-| S2 Component tokens | One component's decisions, as aliases of semantics | button height |
-| S3 Recipes | Tokens mapped to slots, variants and states, in plain CSS | the button recipe |
-| S4 Visual systems | A coherent visual grammar | quiet, editorial, soft |
-| S5 Brand and appearance | Identity; light and dark | a brand palette |
-| S6 Contexts | What a product environment demands | touch POS, compact ERP |
-| S7 Experience profiles | A tested, versioned combination of the above with a locale | Arabic touch POS |
+| S0 القيم الأولية | القيم الخام والمقاييس المتدرجة | لون أزرق، خطوة قدرها 4px |
+| S1 الدلالات | المعنى، بمعزل عن المكوّن | النص الأساسي، السطح المرتفع |
+| S2 رموز المكوّن | قرارات مكوّن واحد، بوصفها أسماء بديلة للدلالات | ارتفاع الزر |
+| S3 الوصفات | ربط الرموز بالمواضع والصيغ والحالات في CSS عادي | وصفة الزر |
+| S4 الأنماط البصرية | لغة بصرية متماسكة | quiet وeditorial وsoft |
+| S5 العلامة والمظهر | الهوية، والفاتح والداكن | لوحة ألوان علامة تجارية |
+| S6 السياقات | ما تفرضه بيئة المنتج | نقطة بيع باللمس، ERP مضغوط |
+| S7 ملفات التجربة | تركيبة مختبَرة لها إصدار، تجمع ما سبق مع لغة وبلد | نقطة بيع عربية باللمس |
 
-Each style layer has limited authority, and the token engine rejects a layer that oversteps:
+صلاحية كل طبقة من طبقات الشكل محدودة، ويرفض محرّك الرموز أي طبقة تتجاوزها:
 
-- a brand or theme changes colour;
-- a visual system changes shape, treatment, typography and elevation;
-- a context changes sizes;
-- language changes content, direction and numerals.
+- العلامة أو السمة تغيّر اللون؛
+- النمط البصري يغيّر الشكل والمعالجة والخطوط والارتفاع عن السطح؛
+- السياق يغيّر المقاسات؛
+- اللغة تغيّر المحتوى والاتجاه والأرقام.
 
-So there is one button. "The POS button" is the same behaviour and the same DOM under a different profile. If two experiences need different DOM, that is a composition, not a fork.
+فالزر واحد إذن. «زر نقطة البيع» هو السلوك نفسه وDOM نفسه تحت ملف تجربة آخر. وإذا احتاجت تجربتان إلى DOM مختلف، فذلك تركيب مختلف لا نسخة متفرعة.
 
-## Packages
+## الحزم
 
-| Package | Planes | May import |
+| الحزمة | المستويات | ما يجوز لها استيراده |
 |---|---|---|
-| `@hayzo/arabic` | F0 | nothing |
-| `@hayzo/headless` | F0 | `arabic` |
-| `@hayzo/tokens` | the engine behind S0–S7 | nothing |
-| `@hayzo/styles` | S0–S7 | `tokens` |
-| `@hayzo/experience` *(planned)* | F0 grammar for F5–F6 | `arabic` |
-| `@hayzo/react` | F1–F4 | all of the above |
-| `@hayzo/audit` *(planned)* | Node tool | `arabic` |
+| <span dir="ltr">`@hayzo/arabic`</span> | F0 | لا شيء |
+| <span dir="ltr">`@hayzo/headless`</span> | F0 | `arabic` |
+| <span dir="ltr">`@hayzo/tokens`</span> | المحرّك الذي تقوم عليه S0–S7 | لا شيء |
+| <span dir="ltr">`@hayzo/styles`</span> | S0–S7 | `tokens` |
+| <span dir="ltr">`@hayzo/experience`</span> *(مخطط لها)* | قواعد F0 التي تخدم F5–F6 | `arabic` |
+| <span dir="ltr">`@hayzo/react`</span> | F1–F4 | كل ما سبق |
+| <span dir="ltr">`@hayzo/audit`</span> *(مخطط لها)* | أداة Node | `arabic` |
 
-Dependencies point only the way the table shows, with no cycles, and imports across packages use the package name.
+تسير التبعيات في الاتجاه المبيّن في الجدول وحده، بلا حلقات، ويستخدم الاستيراد بين الحزم اسم الحزمة.
 
-`arabic`, `headless`, `tokens` and `experience` are **pure**: no React, DOM, timers, network or clock of their own. A clock or scheduler is passed in. This is what lets someone on another library, or on a server, use them, and it is why they can be tested without a browser.
+الحزم `arabic` و`headless` و`tokens` و`experience` **خالصة**: لا React فيها ولا DOM ولا مؤقتات ولا شبكة ولا ساعة خاصة بها، بل تُمرَّر إليها الساعة أو المجدوِل. هذا ما يتيح استخدامها مع مكتبة أخرى أو على خادم، وهو سبب إمكان اختبارها بلا متصفح.
 
-The repository root is a private workbench app. `src/system` holds the legacy reference components, kept until each has a proven replacement.
+جذر المستودع تطبيق خاص لبيئة العمل. ويضم `src/system` المكوّنات المرجعية القديمة، وتبقى إلى أن يثبت لكل منها بديل.
 
-## Language and region
+## اللغة والبلد
 
-Direction is not language, and language is not region. Each of these is set separately: interface direction, content direction, language, region, numbering system, calendar, week start, time zone, currency.
+الاتجاه ليس اللغة، واللغة ليست البلد. يُضبط كل مما يلي على حدة: اتجاه الواجهة، واتجاه المحتوى، واللغة، والبلد، ونظام الأرقام، والتقويم، وبداية الأسبوع، والمنطقة الزمنية، والعملة.
 
-Stored values never change when a display preference changes:
+ولا تتغير القيم المخزّنة أبدًا حين تتغير تفضيلات العرض:
 
-| Value | Stored as |
+| القيمة | كيف تُخزَّن |
 |---|---|
-| Empty | `null`, never `''` or `0` |
-| Money | integer minor units and an ISO 4217 code; no floats, no implicit rounding |
-| Date | Gregorian ISO `YYYY-MM-DD`; the calendar shown is a view |
-| Phone | E.164 |
-| Text | exactly as written; search normalisation is a separate, lossy view used only to match |
+| الفارغ | `null`، لا <span dir="ltr">`''`</span> ولا `0` أبدًا |
+| المال | وحدات صغرى صحيحة مع رمز عملة وفق ISO 4217، بلا أعداد عشرية عائمة ولا تقريب ضمني |
+| التاريخ | ميلادي بصيغة ISO `YYYY-MM-DD`، والتقويم المعروض طريقة عرض |
+| الهاتف | E.164 |
+| النص | كما كُتب تمامًا، وتوحيد الحروف للبحث صورة منفصلة فاقدة للتفاصيل تُستخدم للمطابقة وحدها |
 
-All three digit systems (Latin, Arabic-Indic, Extended Arabic-Indic) are accepted on input. Which one is displayed is a preference. Identifiers, codes and phone numbers are isolated left-to-right; mixed free text is split into isolated runs, never handled by flipping `dir`.
+يقبل الإدخال أنظمة الأرقام الثلاثة: اللاتينية والعربية المشرقية والفارسية. أما النظام المعروض فتفضيل. تُعزل المعرّفات والرموز وأرقام الهواتف من اليسار إلى اليمين، ويُقسَّم النص الحر المختلط إلى مقاطع معزولة، ولا يُعالَج أبدًا بقلب `dir`.
 
-Egypt and Saudi Arabia come first. A region we have not verified reports *unsupported*.
+مصر والسعودية أولًا. والبلد الذي لم نتحقق منه يُعلَن أنه *غير مدعوم*.
 
-## The knowledge chain
+## سلسلة المعرفة
 
-A rule does not enter the code because someone remembers it. It travels:
+لا تدخل قاعدة إلى الكود لأن أحدًا يتذكرها، بل تقطع هذا الطريق:
 
-```text
-problem → evidence → UX rule → technical contract → test cases → implementation
-```
+**مشكلة ← دليل ← قاعدة استخدام ← عقد تقني ← حالات اختبار ← تنفيذ**
 
-One real example, from start to finish:
+وهذا مثال حقيقي من أوله إلى آخره:
 
-1. **Problem.** A phone number typed in Arabic-Indic digits appears with its groups in reverse order, though the stored value is correct.
-2. **Evidence.** Under the Unicode Bidirectional Algorithm (UAX #9), Arabic-Indic digits have class AN, and an ordinary space between two such runs resolves right-to-left. U+00A0 and U+202F have class CS and join them.
-3. **UX rule.** `R-BIDI-003`: do not separate Arabic-Indic digit groups with an ordinary space.
-4. **Technical contract.** Display helpers in `@hayzo/arabic` group with U+00A0 or U+202F; input accepts the ordinary space as well.
-5. **Test cases.** Grouped amounts and phones in both digit systems, plus a scan of the rendered screen.
-6. **Implementation.** The grouping functions, and everything that calls them.
+1. **المشكلة.** يظهر رقم هاتف مكتوب بالأرقام العربية المشرقية ومجموعاته معكوسة الترتيب، مع أن القيمة المخزّنة صحيحة.
+2. **الدليل.** بحسب خوارزمية يونيكود للنص ثنائي الاتجاه (UAX #9)، تصنيف الأرقام العربية المشرقية هو AN، والمسافة العادية بين مقطعين منها تُحسب من اليمين إلى اليسار. أما U+00A0 وU+202F فتصنيفهما CS، فتصلان المقطعين.
+3. **قاعدة الاستخدام.** `R-BIDI-003`: لا تفصل بين مجموعات الأرقام العربية المشرقية بمسافة عادية.
+4. **العقد التقني.** تفصل دوال العرض في <span dir="ltr">`@hayzo/arabic`</span> بين المجموعات بـU+00A0 أو U+202F، ويقبل الإدخال المسافة العادية أيضًا.
+5. **حالات الاختبار.** مبالغ وأرقام هواتف مقسّمة إلى مجموعات بنظامي الأرقام، مع فحص للشاشة المعروضة.
+6. **التنفيذ.** دوال التقسيم وكل ما يستدعيها.
 
-You can contribute at any link. A sourced fact or a failing case is as real a contribution as code.
+يمكنك المساهمة في أي حلقة. المعلومة الموثّقة بمصدر، أو الحالة التي تُظهر فشلًا، مساهمة حقيقية مثل الكود.
 
-The corpus is on the [`knowledge-base`](https://github.com/KareemQabil/hayzoUI/tree/knowledge-base) branch and is not merged yet. Each entry carries its source, licence and confidence. It is used at build time only: runtime tables are small generated files, never the corpus itself.
+قاعدة المعرفة موجودة في فرع [`knowledge-base`](https://github.com/KareemQabil/hayzoUI/tree/knowledge-base) ولم تُدمج بعد. يحمل كل مدخل مصدره ورخصته ودرجة الثقة فيه. وهي تُستخدم وقت البناء وحده: جداول وقت التشغيل ملفات صغيرة مولّدة، لا قاعدة المعرفة نفسها.
 
-## Evidence and maturity
+## الدليل والنضج
 
-Every component exports a contract (anatomy, states, keyboard, tests, limitations). Maturity is earned: **draft → alpha** (unit-verified, limits documented) **→ beta** (browser matrix, keyboard, automated accessibility checks, a manual pass with assistive technology) **→ stable**. Nothing is beyond alpha today.
+يصدّر كل مكوّن عقدًا يذكر بنيته وحالاته وسلوك لوحة المفاتيح واختباراته وحدوده. والنضج يُكتسب على مراحل:
 
-## Changing the architecture
+1. **draft**: مسودة.
+2. **alpha**: عليها اختبارات وحدة، وحدودها موثّقة.
+3. **beta**: جُرّبت على مجموعة المتصفحات وبلوحة المفاتيح، واجتازت فحوص إمكانية الوصول الآلية ومراجعة يدوية بتقنية مساعدة.
+4. **stable**: مستقرة.
 
-Open an issue first. A change to a layer, a package boundary or a public contract needs a decision record; see [GOVERNANCE.md](GOVERNANCE.md#decisions).
+لا شيء اليوم تجاوز alpha.
+
+## تغيير المعمارية
+
+ابدأ بفتح مسألة (issue). تغيير طبقة أو حدود حزمة أو عقد عام يحتاج إلى سجل قرار، انظر [الحوكمة](GOVERNANCE.md#القرارات).
+
+</div>

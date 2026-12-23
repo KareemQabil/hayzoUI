@@ -1,20 +1,24 @@
-# ADR 0005: The research corpus becomes executable knowledge
+<div dir="rtl" lang="ar">
 
-- Status: accepted
-- Date: 2026-12-23
-- Decided by: Kareem Qabil (owner)
+# ADR 0005: المادة البحثية تصبح معرفة قابلة للتنفيذ
 
-## Context
+- الحالة: معتمد
+- التاريخ: <span dir="ltr">2026-12-23</span>
+- صاحب القرار: Kareem Qabil (المالك)
 
-An independent branch holds a research corpus: defect reports from other libraries, regional facts, rules, fixture cases, font measurements, extracted APIs. It shares no history with the code, and its rules and fixtures had never been run against anything.
+## السياق
 
-## Decision
+يضم فرع مستقل مادة بحثية: بلاغات خلل من مكتبات أخرى، ومعلومات عن البلدان، وقواعد، وحالات اختبار، وقياسات خطوط، وواجهات برمجية مستخرجة. لا يشترك الفرع مع الكود في أي تاريخ، ولم تُشغَّل قواعده وحالاته على شيء من قبل.
 
-- A curated subset is imported into `knowledge/` at a pinned corpus commit, with its schema, validator, sources and licences. The two large catalogues (other libraries' APIs, icon sources) stay on the `knowledge-base` branch.
-- Runtime code never imports the corpus. Small typed tables are generated from it into the packages, each carrying its source and confidence.
-- The chain is explicit and checked: a reported problem, its evidence, the rule it yields, the technical contract, the fixture cases, and the module that claims to implement it. A conformance run executes every fixture that has a machine-checkable expectation and reports the rest as skipped with a reason.
-- A fact marked "needs review" in the corpus stays marked in the generated table and in the documentation. Regulatory and identity data is reference material, not a compliance claim.
+## القرار
 
-## Consequences
+- يُستورد جزء منتقى إلى <span dir="ltr">`knowledge/`</span> عند إيداع محدد من قاعدة المعرفة، ومعه المخطط (schema) وأداة التحقق والمصادر والرخص. ويبقى الفهرسان الكبيران (الواجهات البرمجية للمكتبات الأخرى، ومصادر الأيقونات) في الفرع `knowledge-base`.
+- لا يستورد كود وقت التشغيل قاعدة المعرفة أبدًا. تُولَّد منها جداول صغيرة ذات أنواع داخل الحزم، يحمل كل منها مصدره ودرجة الثقة فيه.
+- السلسلة صريحة ومفحوصة: مشكلة مبلّغ عنها، ودليلها، والقاعدة الناتجة، والعقد التقني، وحالات الاختبار، والوحدة التي تدّعي تنفيذها. وينفّذ فحص المطابقة كل حالة لها نتيجة متوقعة يمكن للآلة فحصها، ويذكر ما تخطّاه مع السبب.
+- المعلومة الموسومة في قاعدة المعرفة بأنها تحتاج إلى مراجعة تبقى موسومة في الجدول المولّد وفي التوثيق. وبيانات التنظيم والهوية مادة مرجعية، لا ادعاء امتثال.
 
-Arabic behaviour is specified by cases anyone can run, including maintainers of other libraries. The corpus needs a refresh routine and a licence review per source before values derived from it are distributed.
+## التبعات
+
+يتحدد السلوك العربي بحالات يستطيع أي أحد تشغيلها، ومنهم مشرفو المكتبات الأخرى. وتحتاج قاعدة المعرفة إلى إجراء للتحديث، وإلى مراجعة رخصة كل مصدر قبل توزيع القيم المشتقة منه.
+
+</div>

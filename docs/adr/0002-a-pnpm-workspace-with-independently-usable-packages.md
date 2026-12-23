@@ -1,20 +1,24 @@
-# ADR 0002: A pnpm workspace with independently usable packages
+<div dir="rtl" lang="ar">
 
-- Status: accepted
-- Date: 2026-12-23
-- Decided by: Kareem Qabil (owner)
+# ADR 0002: مساحة عمل pnpm بحزم يمكن استخدام كل منها على حدة
 
-## Context
+- الحالة: معتمد
+- التاريخ: <span dir="ltr">2026-12-23</span>
+- صاحب القرار: Kareem Qabil (المالك)
 
-The code was one private Vite application. The goal is twofold: a full component system, and infrastructure that a project on another component library can adopt one piece at a time.
+## السياق
 
-## Decision
+كان الكود تطبيق Vite خاصًا واحدًا. والهدف مزدوج: نظام مكوّنات كامل، وبنية تحتية يستطيع مشروع قائم على مكتبة أخرى أن يعتمدها جزءًا جزءًا.
 
-- The product lives in `packages/`: `@hayzo/arabic`, `@hayzo/headless`, `@hayzo/tokens`, `@hayzo/styles`, `@hayzo/experience`, `@hayzo/react`, `@hayzo/audit`. The repository root remains the private workbench (labs, docs, legacy reference).
-- Dependencies point one way only (see the table in `AGENTS.md`). The language, behaviour, token and experience packages are pure TypeScript with no DOM and no React.
-- Package exports point at source during development. A build to ESM and type declarations, and an install test from packed tarballs in a clean Vite and a clean Next.js project, come before anything is published.
-- The package names are a working choice. Nothing is published to npm until the owner decides to.
+## القرار
 
-## Consequences
+- يعيش المنتج في <span dir="ltr">`packages/`</span>: <span dir="ltr">`@hayzo/arabic`</span> و<span dir="ltr">`@hayzo/headless`</span> و<span dir="ltr">`@hayzo/tokens`</span> و<span dir="ltr">`@hayzo/styles`</span> و<span dir="ltr">`@hayzo/experience`</span> و<span dir="ltr">`@hayzo/react`</span> و<span dir="ltr">`@hayzo/audit`</span>. ويبقى جذر المستودع بيئة العمل الخاصة: المعامل والتوثيق والمرجع القديم.
+- تسير التبعيات في اتجاه واحد (انظر الجدول في `AGENTS.md`). وحزم اللغة والسلوك والرموز والتجربة TypeScript خالص بلا DOM ولا React.
+- تشير صادرات الحزم إلى المصدر أثناء التطوير. وقبل نشر أي شيء، لا بد من بناء ينتج ESM وتعريفات الأنواع، واختبار تثبيت من حزم مضغوطة في مشروعين نظيفين: Vite وNext.js.
+- أسماء الحزم اختيار مؤقت. ولا يُنشر شيء على npm حتى يقرر المالك ذلك.
 
-A developer can take number parsing or the audit tool without taking the components. Boundaries are enforced by the compiler instead of by convention. The cost is workspace tooling and a build step that the single app did not need.
+## التبعات
+
+يستطيع المطوّر أن يأخذ قراءة الأرقام أو أداة الفحص من دون المكوّنات. ويفرض المصرِّف (compiler) الحدود بدل أن تكون مجرد عُرف. والثمن أدوات لمساحة العمل وخطوة بناء لم يكن التطبيق الواحد يحتاج إليهما.
+
+</div>

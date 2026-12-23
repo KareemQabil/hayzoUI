@@ -1,19 +1,23 @@
-# ADR 0007: Two ways to consume, one source
+<div dir="rtl" lang="ar">
 
-- Status: accepted
-- Date: 2026-12-23
-- Decided by: Kareem Qabil (owner)
+# ADR 0007: طريقتان للاستخدام ومصدر واحد
 
-## Context
+- الحالة: معتمد
+- التاريخ: <span dir="ltr">2026-12-23</span>
+- صاحب القرار: Kareem Qabil (المالك)
 
-Some developers want versioned packages; others want to own the component source in their project. Maintaining two libraries is not acceptable.
+## السياق
 
-## Decision
+يريد بعض المطوّرين حزمًا لها إصدارات، ويريد آخرون امتلاك مصدر المكوّن داخل مشروعهم. وصيانة مكتبتين غير مقبولة.
 
-- npm packages and an own-the-code registry are both produced from the same source files and contracts.
-- Registry items are emitted in the shadcn registry item format so an existing shadcn CLI can add them, and in a "universal" shape (plain files with explicit targets) for projects without Tailwind. A hayzo CLI consumes the same JSON.
-- Hooks that return prop-getters for a plain `<input>` are first-class exports, so the same logic serves our components and somebody else's.
+## القرار
 
-## Consequences
+- تُنتَج حزم npm وسجل المكوّنات الذي يمنحك الكود لتملكه من ملفات المصدر والعقود نفسها.
+- تصدر عناصر السجل بصيغة عناصر سجل shadcn ليستطيع shadcn CLI الحالي إضافتها، وبصيغة «عامة» (ملفات عادية بمسارات صريحة) للمشاريع التي لا تستخدم Tailwind. وتقرأ أداة سطر الأوامر الخاصة بـhayzo ملف JSON نفسه.
+- الخطّافات التي تعيد دوال الخصائص (prop-getters) لعنصر <span dir="ltr">`<input>`</span> عادي صادرات أساسية، فيخدم المنطق نفسه مكوّناتنا ومكوّنات غيرنا.
 
-Adoption does not require a migration. The registry output must be generated and tested in CI, or the two routes drift apart.
+## التبعات
+
+لا يتطلب الاعتماد ترحيل المشروع. ويجب توليد مخرجات السجل واختبارها في CI، وإلا تباعد المساران.
+
+</div>

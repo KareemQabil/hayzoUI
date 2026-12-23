@@ -1,17 +1,21 @@
-# Changelog
+<div dir="rtl" lang="ar">
 
-Notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions will follow [Semantic Versioning](https://semver.org/) once there is a first release.
+# سجل التغييرات
 
-## [Unreleased]
+التغييرات المهمة في هذا المشروع. تتبع الصيغة [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)، وستتبع الإصدارات [Semantic Versioning](https://semver.org/) حين يصدر الإصدار الأول.
 
-Nothing has been released or published to npm.
+## [غير منشور]
 
-### Added
+لم يصدر شيء ولم يُنشر شيء على npm.
 
-- Community and governance documents, issue forms, a pull request template and code owners.
-- A continuous integration workflow that typechecks, tests and builds.
-- Seven framework-free engines in `@hayzo/headless`: collection, selection, keyboard, typeahead, virtual, table and form. Unit-verified only.
+### أُضيف
 
-### Changed
+- وثائق المجتمع والحوكمة، ونماذج المسائل، وقالب طلب الدمج (pull request)، وملف مسؤولي المراجعة (`CODEOWNERS`).
+- مسار تكامل مستمر (CI) يفحص الأنواع ويشغّل الاختبارات ويبني المشروع.
+- سبعة محرّكات لا تعتمد على إطار عمل في <span dir="ltr">`@hayzo/headless`</span>: المجموعات والتحديد ولوحة المفاتيح والبحث بالكتابة والعرض الافتراضي والجدول والنموذج. عليها اختبارات وحدة فقط.
 
-- The source is being reorganised into a pnpm workspace: `@hayzo/arabic`, `@hayzo/headless`, `@hayzo/tokens`, `@hayzo/styles` and `@hayzo/react`.
+### تغيّر
+
+- يُعاد تنظيم المصدر في مساحة عمل pnpm تضم <span dir="ltr">`@hayzo/arabic`</span> و<span dir="ltr">`@hayzo/headless`</span> و<span dir="ltr">`@hayzo/tokens`</span> و<span dir="ltr">`@hayzo/styles`</span> و<span dir="ltr">`@hayzo/react`</span>.
+
+</div>

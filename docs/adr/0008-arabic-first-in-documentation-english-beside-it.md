@@ -1,19 +1,23 @@
-# ADR 0008: Arabic first in documentation, English beside it
+<div dir="rtl" lang="ar">
 
-- Status: accepted
-- Date: 2026-12-23
-- Decided by: Kareem Qabil (owner)
+# ADR 0008: العربية أولًا في التوثيق، والإنجليزية بجانبها
 
-## Context
+- الحالة: حلّ محله [ADR 0010](0010-arabic-is-the-language-of-the-repository.md)
+- التاريخ: <span dir="ltr">2026-12-23</span>
+- صاحب القرار: Kareem Qabil (المالك)
 
-The audience is Arabic-speaking developers and designers first, and the international RTL and accessibility community second.
+## السياق
 
-## Decision
+الجمهور أولًا هو المطوّرون والمصممون الناطقون بالعربية، وثانيًا المجتمع الدولي المعني بـRTL وإمكانية الوصول.
 
-- User-facing documentation leads with Arabic and carries an English version. API references, contracts, ADRs and code comments are in English.
-- Component strings ship with Arabic and English defaults. Arabic wording is neutral and explains what went wrong and how to fix it.
-- Issues and pull requests are welcome in either language.
+## القرار
 
-## Consequences
+- يبدأ التوثيق الموجّه إلى المستخدمين بالعربية ومعه نسخة إنجليزية. أما مرجع الواجهة البرمجية والعقود وسجلات القرارات وتعليقات الكود فبالإنجليزية.
+- تصدر نصوص المكوّنات بقيم افتراضية عربية وإنجليزية. والصياغة العربية محايدة، وتشرح الخطأ وطريقة إصلاحه.
+- نرحب بالمسائل وطلبات الدمج بأي من اللغتين.
 
-Two languages to keep in step for prose. Reference material stays single-language to limit that cost.
+## التبعات
+
+لغتان ينبغي أن تبقيا متوافقتين في النصوص. وتظل المادة المرجعية بلغة واحدة للحد من هذه التكلفة.
+
+</div>

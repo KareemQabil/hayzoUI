@@ -1,79 +1,91 @@
-# Contributing to hayzoUI
+<div dir="rtl" lang="ar">
 
-Thank you for considering it. اكتب بالعربية أو الإنجليزية كما يناسبك: issues, pull requests and discussions are welcome in either. Code, commit messages and test titles are in English so that everyone can search them.
+# المساهمة في hayzoUI
 
-The project is in its founding stage. Things move, some areas are unfinished, and honest reports about what confused you are useful.
+شكرًا لاهتمامك. اكتب المسائل (issues) وطلبات الدمج (pull requests) والنقاشات بالعربية أو الإنجليزية كما يناسبك. أما الكود ورسائل الإيداع وعناوين الاختبارات فبالإنجليزية، ليستطيع الجميع البحث فيها.
 
-## Your first contribution
+المشروع في مرحلة التأسيس. الأشياء تتغير، وبعض الأجزاء ناقص، والوصف الصادق لما أربكك مفيد.
 
-| You are a… | A good place to start |
+## مساهمتك الأولى
+
+| مجالك | بداية مناسبة |
 |---|---|
-| Developer | A missing edge case for an existing function in `@hayzo/arabic`: one input, the expected result, a test. |
-| Designer | A review of one component's tokens in one visual system: what is off, where, and the value you would use. |
-| Localisation specialist or UX writer | One plural, error message or label that reads as translated, with better wording and the reason. |
-| Accessibility specialist | One component with a real screen reader in Arabic: what it announced, what it should have, and the exact setup. |
-| POS or ERP developer | One workflow as it really happens, including what goes wrong and what the operator does then. No customer data. |
-| Technical writer | One page followed from start to finish, with every place you got stuck fixed. |
+| التطوير | حالة حدّية ناقصة لدالة موجودة في <span dir="ltr">`@hayzo/arabic`</span>: مدخل واحد، والنتيجة المتوقعة، واختبار. |
+| التصميم | مراجعة رموز مكوّن واحد في نمط بصري واحد: ما الخلل، وأين، وما القيمة التي تقترحها. |
+| التعريب أو كتابة واجهات المستخدم | صيغة جمع أو رسالة خطأ أو تسمية واحدة تبدو مترجمة، مع صياغة أفضل وسببها. |
+| إمكانية الوصول | مكوّن واحد مع قارئ شاشة حقيقي بالعربية: ما نطقه، وما كان ينبغي أن ينطقه، والبيئة بدقة. |
+| أنظمة POS أو ERP | مسار عمل واحد كما يحدث فعلًا، بما فيه ما يتعطل وما يفعله الموظف حينها. بلا بيانات عملاء. |
+| الكتابة التقنية | صفحة واحدة تتبعها من البداية إلى النهاية، وتصلح كل موضع توقفت عنده. |
 
-Look for [`good first issue`](https://github.com/KareemQabil/hayzoUI/labels/good%20first%20issue) and [`ready-to-work`](https://github.com/KareemQabil/hayzoUI/labels/ready-to-work). Comment on the issue before you begin, so two people do not do the same work.
+ابحث عن الوسمين [`good first issue`](https://github.com/KareemQabil/hayzoUI/labels/good%20first%20issue) و[`ready-to-work`](https://github.com/KareemQabil/hayzoUI/labels/ready-to-work). اترك تعليقًا على المسألة قبل أن تبدأ، حتى لا يعمل اثنان على الشيء نفسه.
 
-## Step by step
+## خطوة بخطوة
 
-1. **Open or find an issue.** For a typo or a missing test, go straight to a pull request. For anything architectural (a new component, dependency or package, a public API, a token, a layer boundary), agree on an issue first. It protects your time.
-2. **Fork** the repository and clone your fork. You do not need write access.
-3. **Set up.** Node 22 and pnpm 10:
+1. **افتح مسألة أو اختر واحدة.** إن كان التغيير خطأً إملائيًا أو اختبارًا ناقصًا، فافتح طلب الدمج مباشرة. أما ما يمس المعمارية (مكوّن أو تبعية أو حزمة جديدة، أو واجهة برمجية عامة، أو رمز تصميم، أو حدود طبقة) فاتفق عليه في مسألة أولًا. هذا يحمي وقتك.
+2. **أنشئ نسخة متفرعة (fork)** من المستودع واستنسخها إلى جهازك. لا تحتاج إلى صلاحية الكتابة.
+3. **جهّز بيئتك** بـNode 22 وpnpm 10:
 
-   ```bash
-   pnpm install
-   pnpm test
-   pnpm dev
-   ```
+</div>
 
-4. **Branch** from `main`: `fix/…`, `feat/…`, `docs/…` or `test/…`.
-5. **Read** [ARCHITECTURE.md](ARCHITECTURE.md) for where your change belongs, and [AGENTS.md](AGENTS.md) for API and styling conventions.
-6. **Write the test first** when you can, then the change.
-7. **Check it:**
+```bash
+pnpm install
+pnpm test
+pnpm dev
+```
 
-   ```bash
-   pnpm typecheck
-   pnpm test
-   pnpm build
-   ```
+<div dir="rtl" lang="ar">
 
-8. **Commit with a sign-off** (`git commit -s`) and open a pull request. Fill in the template; it is the same list the reviewer uses.
+4. **أنشئ فرعًا** من `main` باسم يبدأ بـ<span dir="ltr">`fix/…`</span> أو <span dir="ltr">`feat/…`</span> أو <span dir="ltr">`docs/…`</span> أو <span dir="ltr">`test/…`</span>.
+5. **اقرأ** [المعمارية](ARCHITECTURE.md) لتعرف موضع تغييرك، و[AGENTS.md](AGENTS.md) لأعراف الواجهة البرمجية والتنسيق.
+6. **اكتب الاختبار أولًا** متى أمكن، ثم التغيير.
+7. **افحص عملك:**
 
-A first-time contributor's CI run may wait for a maintainer's approval. That is a GitHub safeguard, not a judgement of your work.
+</div>
 
-## Tests
+```bash
+pnpm typecheck
+pnpm test
+pnpm build
+```
 
-- Every test title begins with a unique ID and states a claim: `NF-01 accepts Extended Arabic-Indic digits`. Search for the prefix first; do not reuse someone else's.
-- Use `test`, not `it`.
-- Cover the normal case, the edges and at least one input that must be rejected. For text, include Arabic-Indic and Extended digits, vowel marks, tatweel and mixed script where they apply.
-- Pure modules also need a seeded property test; [AGENTS.md](AGENTS.md) describes the format.
-- **Never weaken, skip or delete a test to get a green run.** If a test is wrong, say so in the pull request and explain why.
-- **Never update a visual baseline yourself.** Attach the before and after; a person decides.
-- Use invented data. Never a real person's name with their phone, ID, IBAN or address.
+<div dir="rtl" lang="ar">
 
-## Commits and pull requests
+8. **وقّع الإيداع** (`git commit -s`) وافتح طلب دمج. املأ القالب، فهو القائمة نفسها التي يستخدمها المراجع.
 
-- Commit messages follow `type(scope): what changed`, for example `fix(arabic): reject a second decimal separator`. Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`. Scope is usually the package.
-- One pull request, one purpose. Small ones are reviewed sooner.
-- Describe the problem before the solution, and say exactly what you verified. "Unit tests pass" and "tried with NVDA" are different claims.
-- New runtime dependencies in packages are declined by default. Dev dependencies need a reason.
-- AI tools are allowed under the [AI policy](AI_POLICY.md).
+قد ينتظر تشغيل CI في مساهمتك الأولى موافقة أحد المشرفين. هذا إجراء حماية من GitHub، لا حكم على عملك.
 
-## Contributing knowledge
+## الاختبارات
 
-A rule or regional fact needs a source, the date you read it and the source's licence. Prefer primary sources: the standard, the regulator, the central bank. State the fact in your own words. If two sources disagree, report both. Use the *Knowledge contribution* form; no code is needed.
+- يبدأ عنوان كل اختبار بمعرّف فريد ثم يقرر ادعاءً، مثل `NF-01 accepts Extended Arabic-Indic digits`. ابحث عن البادئة أولًا، ولا تستخدم بادئة غيرك.
+- استخدم `test` لا `it`.
+- غطِّ الحالة المعتادة والحالات الحدّية ومدخلًا واحدًا على الأقل يجب رفضه. وفي النصوص أضف، حيث ينطبق ذلك، الأرقام العربية المشرقية والفارسية والتشكيل والتطويل والنص المختلط.
+- تحتاج الوحدات الخالصة أيضًا إلى اختبار خصائص (property test) ببذرة عشوائية ثابتة، وصيغته في [AGENTS.md](AGENTS.md).
+- **لا تُضعف اختبارًا ولا تتخطَّه ولا تحذفه لتحصل على نتيجة خضراء.** إن كان الاختبار خاطئًا، فقل ذلك في طلب الدمج واشرح السبب.
+- **لا تحدّث لقطة بصرية مرجعية بنفسك.** أرفق الصورتين قبل التغيير وبعده، والقرار لإنسان.
+- استخدم بيانات مختلقة. لا تكتب أبدًا اسم شخص حقيقي مع هاتفه أو هويته أو رقم IBAN أو عنوانه.
 
-## Licensing and the sign-off
+## الإيداعات وطلبات الدمج
 
-Contributions are accepted under the project's [MIT licence](LICENSE), using the [Developer Certificate of Origin](https://developercertificate.org/). By adding `Signed-off-by: Your Name <address>` to a commit you state that you wrote the change or otherwise have the right to submit it, and that it may be distributed under MIT. You keep the copyright in your work; there is no contributor licence agreement.
+- تتبع رسائل الإيداع الصيغة `type(scope): what changed`، مثل `fix(arabic): reject a second decimal separator`. الأنواع: `feat` و`fix` و`docs` و`test` و`refactor` و`chore`. والنطاق غالبًا اسم الحزمة.
+- طلب دمج واحد لغرض واحد. الطلبات الصغيرة تُراجَع أسرع.
+- اذكر المشكلة قبل الحل، وحدّد ما تحققت منه بالضبط. «نجحت اختبارات الوحدة» و«جرّبته مع NVDA» ادعاءان مختلفان.
+- الأصل رفض تبعيات وقت التشغيل الجديدة في الحزم. وتبعيات التطوير تحتاج إلى مبرر.
+- أدوات الذكاء الاصطناعي مسموح بها وفق [سياستها](AI_POLICY.md).
 
-`git commit -s` adds the line from your Git settings. It becomes public, so if you prefer, set Git to the no-reply address GitHub gives you under *Settings → Emails*.
+## المساهمة بالمعرفة
 
-## Review
+تحتاج القاعدة أو المعلومة عن بلد إلى مصدر، وتاريخ اطلاعك عليه، ورخصته. فضّل المصادر الأولية: المعيار، والجهة المنظِّمة، والبنك المركزي. اكتب المعلومة بكلماتك، وإذا اختلف مصدران فاذكرهما معًا. استخدم نموذج «مساهمة معرفية»، ولا يلزم أي كود.
 
-A maintainer reads every contribution, and there is only one today, so replies can take a while. A polite nudge after a week is fine. Expect questions about edge cases; they are about the change, not about you. If a proposal is declined, you will be told why.
+## الترخيص والتوقيع
 
-Be kind: the [Code of Conduct](CODE_OF_CONDUCT.md) applies everywhere in the project. Report vulnerabilities [privately](SECURITY.md).
+تُقبل المساهمات بموجب [رخصة MIT](LICENSE) الخاصة بالمشروع، وبالاستناد إلى [Developer Certificate of Origin](https://developercertificate.org/). حين تضيف <span dir="ltr">`Signed-off-by: Your Name <address>`</span> إلى الإيداع فأنت تقرّ بأنك كتبت التغيير أو أن لك حق تقديمه، وبأنه يجوز توزيعه برخصة MIT. تبقى حقوق عملك لك، ولا توجد اتفاقية ترخيص للمساهمين.
+
+يضيف الأمر `git commit -s` هذا السطر من إعدادات Git لديك، ويصبح السطر علنيًا. إن لم ترد إظهار بريدك، فاضبط Git على العنوان الذي يوفره GitHub لإخفائه في *Settings → Emails*.
+
+## المراجعة
+
+يقرأ مشرف كل مساهمة، ولدينا اليوم مشرف واحد، فقد يتأخر الرد. لا بأس بتذكير لطيف بعد أسبوع. توقّع أسئلة عن الحالات الحدّية، وهي عن التغيير لا عنك. وإذا رُفض اقتراح، فستعرف السبب.
+
+كن لطيفًا: تسري [مدونة السلوك](CODE_OF_CONDUCT.md) على المشروع كله. وأبلغ عن الثغرات [على نحو خاص](SECURITY.md).
+
+</div>

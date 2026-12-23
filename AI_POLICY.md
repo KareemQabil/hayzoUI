@@ -1,24 +1,28 @@
-# AI policy
+<div dir="rtl" lang="ar">
 
-AI-assisted contributions are welcome. This project uses AI tools itself. What matters is that a person stands behind the work.
+# سياسة الذكاء الاصطناعي
 
-## If you contribute with AI
+نرحب بالمساهمات التي استعانت بالذكاء الاصطناعي، والمشروع نفسه يستخدم أدواته. المهم أن يقف إنسان وراء العمل.
 
-1. **You are responsible for it.** You have read it, you understand it, you ran the tests, and you can answer a reviewer's questions yourself.
-2. **You vouch for where it came from.** Your DCO sign-off covers generated code too. Do not submit output that reproduces code you have no right to contribute.
-3. **Say so when it is substantial.** If a tool wrote a meaningful part of the change, name the tool and the part in the pull request. Completing a line or fixing grammar needs no note. Disclosure is never held against you.
-4. **No bulk output.** Large generated changes that nobody has reviewed line by line, or a batch of similar pull requests, will be closed.
-5. **Facts need sources, not models.** A model's answer about a currency, a calendar, a phone plan or a grammar rule is a lead to check. Cite the source you read, never the model.
-6. **Arabic needs a reader.** Generated Arabic text must be read by someone fluent before it is submitted.
+## إن ساهمت بمساعدة الذكاء الاصطناعي
 
-Issues, comments and security reports follow the same rule: do not paste output you have not checked.
+1. **أنت المسؤول عن العمل.** قرأته وفهمته وشغّلت الاختبارات، وتستطيع أن تجيب بنفسك عن أسئلة المراجع.
+2. **أنت الضامن لمصدره.** توقيعك وفق DCO يشمل الكود المولّد أيضًا. لا تقدّم ناتجًا يعيد إنتاج كود لا تملك حق المساهمة به.
+3. **أفصح إن كان الجزء المولّد كبيرًا.** إذا كتبت أداة جزءًا معتبرًا من التغيير، فاذكر الأداة والجزء في طلب الدمج (pull request). إكمال سطر أو تصحيح لغوي لا يحتاج إلى ذكر. ولن يُحسب الإفصاح عليك أبدًا.
+4. **لا للإنتاج بالجملة.** ستُغلق التغييرات المولّدة الكبيرة التي لم يراجعها أحد سطرًا سطرًا، وكذلك دفعات طلبات الدمج المتشابهة.
+5. **المعلومات تحتاج إلى مصادر، لا إلى نماذج.** إجابة النموذج عن عملة أو تقويم أو خطة ترقيم هاتفي أو قاعدة نحوية خيط يُتحقق منه. اذكر المصدر الذي قرأته، ولا تذكر النموذج مصدرًا أبدًا.
+6. **العربية تحتاج إلى قارئ.** يجب أن يقرأ النص العربي المولّد شخص متمكن من العربية قبل تقديمه.
 
-## If AI reviews your contribution
+وتسري القاعدة نفسها على المسائل والتعليقات والبلاغات الأمنية: لا تلصق ناتجًا لم تتحقق منه.
 
-- AI reviewers advise. They never approve or merge; a person does.
-- Every finding must point to a line, a test or a written rule. One that points to nothing can be ignored.
-- If you disagree, say why. A maintainer decides.
+## إن راجع الذكاء الاصطناعي مساهمتك
 
-## Coding agents in this repository
+- مراجعات الذكاء الاصطناعي مشورة. لا توافق ولا تدمج، فذلك لإنسان.
+- يجب أن تشير كل ملاحظة إلى سطر أو اختبار أو قاعدة مكتوبة. وما لا يشير إلى شيء يجوز تجاهله.
+- إن اختلفت معها فاذكر السبب، والقرار للمشرف.
 
-Agents follow [AGENTS.md](AGENTS.md). They do not weaken tests, update visual baselines or change CI to get a green run, and they do not claim checks they did not run.
+## وكلاء البرمجة في هذا المستودع
+
+يتبع الوكلاء [AGENTS.md](AGENTS.md). لا يُضعفون الاختبارات، ولا يحدّثون اللقطات البصرية المرجعية، ولا يغيّرون CI للحصول على نتيجة خضراء، ولا يدّعون فحوصًا لم يُجروها.
+
+</div>

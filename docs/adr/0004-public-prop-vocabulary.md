@@ -1,19 +1,23 @@
-# ADR 0004: Public prop vocabulary
+<div dir="rtl" lang="ar">
 
-- Status: accepted
-- Date: 2026-12-23
-- Decided by: Kareem Qabil (owner)
+# ADR 0004: مفردات الخصائص العامة
 
-## Context
+- الحالة: معتمد
+- التاريخ: <span dir="ltr">2026-12-23</span>
+- صاحب القرار: Kareem Qabil (المالك)
 
-Two vocabularies existed. The contract draft and the spec gate used `disabled`, `readOnly`, `loading`, `variant`, `tone` and forbade `is*`. The newer atomic components used `isDisabled`, `isPending`, `intent`, `emphasis`. One had to give way before more components were written.
+## السياق
 
-## Decision
+اجتمع معجمان. استخدمت مسودة العقد وبوابة المواصفات `disabled` و`readOnly` و`loading` و`variant` و`tone`، ومنعتا <span dir="ltr">`is*`</span>. واستخدمت المكوّنات الذرية الأحدث `isDisabled` و`isPending` و`intent` و`emphasis`. وكان لا بد أن يتنازل أحدهما قبل كتابة مكوّنات أخرى.
 
-- The contract vocabulary wins: `disabled`, `readOnly`, `required`, `loading`, `invalid`; `variant` and `tone`; `size`; `value`/`onValueChange`; `checked`/`onCheckedChange`; `open`/`onOpenChange`. No `is*` props.
-- Two deliberate departures from the old contract, both for familiarity: fields are optional unless `required` is set (the draft had it the other way round), and every component passes `ref`, `className`, `style` and unknown DOM attributes to its root (the draft forbade `style`). Recipes sit in a CSS cascade layer so host styles can override them.
-- `onPress` stays where it carries behaviour a click handler does not (a returned promise puts the control in the loading state); native handlers pass through as well.
+## القرار
 
-## Consequences
+- يفوز معجم العقد: `disabled` و`readOnly` و`required` و`loading` و`invalid`؛ و`variant` و`tone`؛ و`size`؛ و`value`/`onValueChange`؛ و`checked`/`onCheckedChange`؛ و`open`/`onOpenChange`. ولا خصائص <span dir="ltr">`is*`</span>.
+- خروجان مقصودان عن العقد القديم، وكلاهما طلبًا للمألوف: الحقول اختيارية ما لم تُضبط `required` (وكانت المسودة على العكس)، ويمرّر كل مكوّن `ref` و`className` و`style` وسمات DOM غير المعروفة إلى جذره (وكانت المسودة تمنع `style`). وتقع الوصفات في طبقة CSS (cascade layer) لتستطيع أنماط التطبيق المضيف تجاوزها.
+- تبقى `onPress` حيث تحمل سلوكًا لا يؤديه معالج النقر: إذا أعادت promise دخل عنصر التحكم حالة الانتظار. وتُمرَّر المعالجات الأصلية أيضًا.
 
-Names match what a React developer already knows, which lowers the cost of adopting one component. Existing atomic components are renamed once, now, while the project has no users.
+## التبعات
+
+تطابق الأسماء ما يعرفه مطوّر React، فتقل تكلفة اعتماد مكوّن واحد. وتُعاد تسمية المكوّنات الذرية الموجودة مرة واحدة، الآن، والمشروع بلا مستخدمين.
+
+</div>

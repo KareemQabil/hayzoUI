@@ -1,58 +1,58 @@
-name: مساهمة معرفية · Knowledge contribution
-description: A rule or regional fact, with its source. No code needed.
+name: مساهمة معرفية
+description: قاعدة أو معلومة عن بلد، مع مصدرها. لا يلزم أي كود.
 labels: [knowledge]
 body:
   - type: markdown
     attributes:
-      value: Facts without a source cannot be merged. Quote only what you need to identify the source; do not paste copyrighted text.
+      value: لا يمكن دمج معلومة بلا مصدر. اقتبس ما يكفي للدلالة على المصدر فقط، ولا تلصق نصًا محميًا بحقوق النشر.
   - type: dropdown
     id: kind
     attributes:
-      label: النوع · Kind
+      label: النوع
       options:
-        - Regional fact (currency, calendar, phone, week, identifiers)
-        - Language rule (plurals, wording, punctuation, spelling)
-        - Interface rule (behaviour, layout, typography)
-        - Correction to something already in the corpus
+        - معلومة عن بلد (عملة، تقويم، هاتف، أسبوع، معرّفات)
+        - قاعدة لغوية (جمع، صياغة، ترقيم، إملاء)
+        - قاعدة واجهة (سلوك، تخطيط، خطوط)
+        - تصحيح لشيء موجود في قاعدة المعرفة
     validations:
       required: true
   - type: textarea
     id: claim
     attributes:
-      label: المعلومة أو القاعدة · The claim
-      description: One claim, stated so that someone could check it.
+      label: المعلومة أو القاعدة
+      description: معلومة واحدة، مصوغة بحيث يستطيع غيرك التحقق منها.
     validations:
       required: true
   - type: input
     id: region
     attributes:
-      label: البلد أو النطاق · Region or scope
-      placeholder: "EG, SA, all Arabic text…"
+      label: البلد أو النطاق
+      placeholder: "مصر، السعودية، كل النصوص العربية…"
     validations:
       required: true
   - type: input
     id: source
     attributes:
-      label: المصدر · Source
-      description: A link or full reference. Prefer the primary source (standard, regulator, central bank).
+      label: المصدر
+      description: رابط أو مرجع كامل. فضّل المصدر الأولي (المعيار، أو الجهة المنظِّمة، أو البنك المركزي).
     validations:
       required: true
   - type: input
     id: retrieved
     attributes:
-      label: تاريخ الاطلاع · Date retrieved
+      label: تاريخ الاطلاع
       placeholder: YYYY-MM-DD
     validations:
       required: true
   - type: input
     id: licence
     attributes:
-      label: رخصة المصدر · Source licence
-      description: As the source states it. Write "unknown" if it says nothing.
+      label: رخصة المصدر
+      description: كما يذكرها المصدر. اكتب «غير معروفة» إن لم يذكر شيئًا.
     validations:
       required: true
   - type: textarea
     id: cases
     attributes:
-      label: أمثلة صحيحة وخاطئة · Correct and incorrect examples
-      description: These become test fixtures. Synthetic data only, never a real person's number or ID.
+      label: أمثلة صحيحة وخاطئة
+      description: ستصبح حالات اختبار. استخدم بيانات مختلقة فقط، لا رقم شخص حقيقي أو هويته.
