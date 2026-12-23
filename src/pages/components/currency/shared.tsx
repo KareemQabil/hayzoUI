@@ -1,5 +1,5 @@
-import type { AmountParseResult, CurrencyCode, DisplayNumerals, ParseStep } from '../../../arabic'
-import { CURRENCIES, formatAmount, toDisplayDigits } from '../../../arabic'
+import type { AmountParseResult, CurrencyCode, DisplayNumerals, ParseStep } from '@hayzo/arabic'
+import { CURRENCIES, formatAmount, toDisplayDigits } from '@hayzo/arabic'
 import { amountErrorMessage } from '../../../content/messages'
 import { Badge } from '../../../system'
 

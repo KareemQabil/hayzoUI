@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { normalizeDigits, parsePhoneEG, similarNames, toDisplayDigits, formatPhoneEG } from '../../arabic'
+import { normalizeDigits, parsePhoneEG, similarNames, toDisplayDigits, formatPhoneEG } from '@hayzo/arabic'
 import { nameMessages } from '../../content/messages'
 import { AutoText, Button, Drawer, InlineMessage, LtrIsland, PhoneInput, TextField, useLocale } from '../../system'
 import type { Customer } from './data'

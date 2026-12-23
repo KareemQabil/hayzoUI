@@ -1,0 +1,33 @@
+{
+  "name": "@hayzo/tokens",
+  "version": "0.0.0",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./foundations": {
+      "types": "./src/foundations/index.ts",
+      "default": "./src/foundations/index.ts"
+    },
+    "./foundations/context/examples/profiles": {
+      "types": "./src/foundations/context/examples/profiles.ts",
+      "default": "./src/foundations/context/examples/profiles.ts"
+    },
+    "./foundations/styles/examples/assets": {
+      "types": "./src/foundations/styles/examples/assets.ts",
+      "default": "./src/foundations/styles/examples/assets.ts"
+    },
+    "./integration": {
+      "types": "./src/integration/index.ts",
+      "default": "./src/integration/index.ts"
+    },
+    "./*": {
+      "types": "./src/*/index.ts",
+      "default": "./src/*/index.ts"
+    }
+  }
+}

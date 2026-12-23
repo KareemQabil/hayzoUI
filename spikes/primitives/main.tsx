@@ -7,7 +7,7 @@
  */
 import { useState } from 'react'
 import ReactDOM from 'react-dom/client'
-import { DEFAULT_SEARCH, matchText } from '../../src/arabic'
+import { DEFAULT_SEARCH, matchText } from '@hayzo/arabic'
 import { Button, CurrencyInput, Dialog, LocaleProvider, SettingsProvider } from '../../src/system'
 import { Combobox } from '../../src/system/aria'
 import '../../src/index.css'

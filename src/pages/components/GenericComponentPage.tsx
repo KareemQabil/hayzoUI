@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react'
-import { DEFAULT_SEARCH, matchText, STRICT_SEARCH } from '../../arabic'
+import { DEFAULT_SEARCH, matchText, STRICT_SEARCH } from '@hayzo/arabic'
 import { getRule, type ComponentRecord } from '../../knowledge'
 import { automatedFor } from '../../knowledge/evidence'
 import {

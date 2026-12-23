@@ -84,7 +84,7 @@ async function measure(page) {
 //   alignment per the mixedAlign preference: 'ui' = the container's start edge, 'content' = the text's own start.
 async function measureMixed(page, mixedAlign) {
   return page.evaluate((mixedAlign) => {
-    // Inline copy of countStrong/wordDir/dominantDir from src/arabic/bidi-runs.ts (page.evaluate cannot import
+    // Inline copy of countStrong/wordDir/dominantDir from packages/arabic/src/bidi-runs.ts (page.evaluate cannot import
     // TypeScript). KEEP IN SYNC with that file.
     const RTL_LETTER = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u
     const LETTER = /\p{L}/u

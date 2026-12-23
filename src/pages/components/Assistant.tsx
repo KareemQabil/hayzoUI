@@ -32,7 +32,7 @@ export function recommend(a: Answers): { recs: Rec[]; rules: string[]; patterns:
   const rules = new Set<string>()
   const patterns = new Set<string>()
   const common: string[] = []
-  if (a.framework === 'other') common.push('المكونات مكتوبة لـ React فقط. دوال الطبقة العربية (src/arabic) مستقلة عن React ويمكن نقلها.')
+  if (a.framework === 'other') common.push('المكونات مكتوبة لـ React فقط. دوال الطبقة العربية (packages/arabic) مستقلة عن React ويمكن نقلها.')
   if (a.screenReader) common.push('لم يُفحص أي مكوّن بقارئ شاشة حقيقي بعد؛ السلوك موثّق ومختبر آليًا جزئيًا فقط.')
   if (a.density === 'touch') common.push('اضبط الكثافة اللمسية (ارتفاع ٤٨px) من السمة، واستخدم size="lg" للحقل الرئيسي.')
   if (a.density === 'compact') common.push('الكثافة المضغوطة (٣٢px) مناسبة للماوس ولوحة المفاتيح؛ لا تستخدمها على شاشات لمس.')

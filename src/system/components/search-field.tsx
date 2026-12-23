@@ -1,5 +1,5 @@
 import { forwardRef, type ReactNode } from 'react'
-import { localizeNumbers } from '../../arabic'
+import { localizeNumbers } from '@hayzo/arabic'
 import { Icon } from '../icons'
 import { useLocale } from '../locale'
 import { textOrNull, useControllable } from '../use-controllable'

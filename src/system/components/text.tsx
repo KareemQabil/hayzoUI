@@ -1,5 +1,5 @@
 import { Fragment, isValidElement, type ReactNode } from 'react'
-import { formatAmount, scriptRuns, toDisplayDigits, type CurrencyCode } from '../../arabic'
+import { formatAmount, scriptRuns, toDisplayDigits, type CurrencyCode } from '@hayzo/arabic'
 import { useLocale } from '../locale'
 
 export function VisuallyHidden({ children, id }: { children: ReactNode; id?: string }) {
