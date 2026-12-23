@@ -1,0 +1,29 @@
+name: توثيق
+description: شيء ناقص أو خاطئ أو يصعب تتبعه.
+labels: [documentation]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: المكان
+      description: الملف أو الصفحة أو الحزمة.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: ما الخاطئ أو الناقص
+      description: ما كنت تحاول فعله، وأين خذلك النص.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: الصياغة التي تقترحها
+  - type: checkboxes
+    id: language
+    attributes:
+      label: لغة النص
+      options:
+        - label: العربية
+        - label: الإنجليزية

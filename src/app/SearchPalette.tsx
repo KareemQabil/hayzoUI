@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { DEFAULT_SEARCH, matchText } from '../arabic'
+import { DEFAULT_SEARCH, matchText } from '@hayzo/arabic'
 import { SEARCH_INDEX, type SearchEntry } from '../knowledge'
 import { Dialog, Highlight, Icon, Kbd, type IconName } from '../system'
 import { navigate } from './router'

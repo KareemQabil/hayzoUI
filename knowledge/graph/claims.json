@@ -1,0 +1,221 @@
+{
+  "_about": "Hand-maintained. Which implementation module claims which rule, and under what technical contract. `status` is `exists` (the path and every export named below are checked by knowledge/graph/build.mjs) or `placeholder` (a module being written; its `planned` rules do not change a rule's status until the entry is promoted to `exists` with real claims). A claim is a statement by the module's author: it moves a rule from unclaimed to claimed and nothing more. Whether the claim holds is decided by the conformance runner alone.",
+  "modules": [
+    {
+      "id": "digits",
+      "package": "@hayzo/arabic",
+      "import": "@hayzo/arabic",
+      "path": "packages/arabic/src/digits.ts",
+      "status": "exists",
+      "claims": [
+        {
+          "rule": "R-NUM-001",
+          "exports": ["normalizeDigits"],
+          "contract": {
+            "ar": "تحوّل normalizeDigits الأرقام العربية المشرقية (U+0660–0669) والفارسية (U+06F0–06F9) إلى لاتينية، وتُرجع النص ومعه عدد ما حوّلته ونوعه. لا تحذف حرفًا لا تعرفه.",
+            "en": "normalizeDigits maps Arabic-Indic (U+0660–0669) and Extended Arabic-Indic (U+06F0–06F9) digits to Latin and returns the text with a count and kind of what it converted. It drops nothing it does not recognise."
+          }
+        },
+        {
+          "rule": "R-NUM-004",
+          "exports": ["toDisplayDigits", "localizeNumbers"],
+          "contract": {
+            "ar": "أرقام العرض تفضيل يُطبَّق عند الإخراج فقط: toDisplayDigits وlocalizeNumbers تبدّلان الأرقام ولا تمسّان القيمة المخزّنة ولا ما يُقبل عند الإدخال.",
+            "en": "Display numerals are a preference applied at output only: toDisplayDigits and localizeNumbers swap digits and touch neither the stored value nor what input accepts."
+          }
+        },
+        {
+          "rule": "R-NUM-007",
+          "exports": ["localizeNumbers"],
+          "contract": {
+            "ar": "localizeNumbers تحوّل الكميات في النص وتترك المعرّفات (أرقام الطلبات والأكواد والروابط) بأرقامها كما كُتبت، كما تحدده حالات numerals-in-copy.",
+            "en": "localizeNumbers converts quantities in copy and leaves identifiers (order numbers, codes, links) in the digits they were written with, as the numerals-in-copy cases define."
+          }
+        },
+        {
+          "rule": "R-BIDI-003",
+          "exports": ["numericSpaces", "formatCount", "NBSP", "NNBSP"],
+          "contract": {
+            "ar": "مجموعات الأرقام لا تُفصل بمسافة ASCII: numericSpaces تبدّلها بـU+00A0، وformatCount تجمّع الأرقام العربية المشرقية بـU+202F.",
+            "en": "Digit groups are never separated by an ASCII space: numericSpaces replaces it with U+00A0, and formatCount groups Arabic-Indic digits with U+202F."
+          }
+        },
+        {
+          "rule": "R-BIDI-006",
+          "exports": ["stripBidiControls", "BIDI_CONTROLS"],
+          "contract": {
+            "ar": "stripBidiControls تحذف محارف التحكم الاثني عشر في الاتجاه من المدخل المنظَّم وتُرجع عدد ما حذفته، فلا يكون الحذف صامتًا.",
+            "en": "stripBidiControls removes the twelve bidi control characters from structured input and returns how many it removed, so the removal is never silent."
+          }
+        }
+      ]
+    },
+    {
+      "id": "amount",
+      "package": "@hayzo/arabic",
+      "import": "@hayzo/arabic",
+      "path": "packages/arabic/src/amount.ts",
+      "status": "exists",
+      "claims": [
+        {
+          "rule": "R-NUM-001",
+          "exports": ["parseAmount"],
+          "contract": {
+            "ar": "parseAmount تقبل الأرقام اللاتينية والعربية المشرقية والفارسية والفاصلة العشرية العربية U+066B، وتُرجع القيمة نفسها بالوحدات الصغرى أيًّا كان نظام الأرقام.",
+            "en": "parseAmount accepts Latin, Arabic-Indic and Extended Arabic-Indic digits and the Arabic decimal separator U+066B, and returns the same minor units whatever the numeral system."
+          }
+        },
+        {
+          "rule": "R-NUM-002",
+          "exports": ["parseAmount"],
+          "contract": {
+            "ar": "فاصلة لا يُعرف أهي عشرية أم للآلاف تُرجع status: 'invalid' والخطأ ambiguous-comma مع اقتراحات صريحة إن وُجدت؛ لا تُفسَّر صامتةً ولا تُرمى استثناءات.",
+            "en": "A comma that could be decimal or grouping returns status 'invalid' with error ambiguous-comma and explicit suggestions when there are any; it is never interpreted silently and never throws."
+          }
+        },
+        {
+          "rule": "R-NUM-003",
+          "exports": ["parseAmount", "MAX_INTEGER_DIGITS"],
+          "contract": {
+            "ar": "الإشارة والمدى والدقة صريحة: السالب مرفوض ما لم يُسمح به، والخانات الكسرية الزائدة عن خانات العملة خطأ لا تقريب، وعدد الخانات الصحيحة محدود.",
+            "en": "Sign, range and precision are explicit: a negative is rejected unless allowed, fraction digits beyond the currency's are an error and never rounded, and integer digits are bounded."
+          }
+        },
+        {
+          "rule": "R-NUM-005",
+          "exports": ["parseAmount"],
+          "contract": {
+            "ar": "المدخل الفارغ أو المسافات وحدها يُرجع status: 'empty' وminor: null، لا صفرًا.",
+            "en": "Empty or whitespace-only input returns status 'empty' and minor null, never zero."
+          }
+        },
+        {
+          "rule": "R-MONEY-001",
+          "exports": ["parseAmount", "formatAmount", "CURRENCIES"],
+          "contract": {
+            "ar": "عدد الخانات الكسرية يُؤخذ من جدول العملة (EGP 2، SAR 2، KWD 3) عند التحليل والتنسيق. الجدول مكتوب باليد لثلاث عملات، وليس مولَّدًا من قاعدة المعرفة.",
+            "en": "Fraction digits come from the currency table (EGP 2, SAR 2, KWD 3) in parsing and formatting. The table is hand-written for three currencies, not generated from the corpus."
+          }
+        },
+        {
+          "rule": "R-NUM-009",
+          "exports": ["formatAmount"],
+          "contract": {
+            "ar": "فواصل التنسيق تتبع نظام الأرقام: نقطة وفاصلة مع اللاتينية، وU+066B عشرية مع العربية المشرقية. فاصل الآلاف مع المشرقية U+202F باختيار المالك، لا U+066C كما في CLDR.",
+            "en": "Formatting separators follow the numeral system: dot and comma with Latin, U+066B as decimal with Arabic-Indic. The Arabic-Indic group separator is U+202F by the owner's choice, not CLDR's U+066C."
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone-eg",
+      "package": "@hayzo/arabic",
+      "import": "@hayzo/arabic",
+      "path": "packages/arabic/src/phone.ts",
+      "status": "exists",
+      "claims": [
+        {
+          "rule": "R-NUM-001",
+          "exports": ["parsePhoneEG"],
+          "contract": {
+            "ar": "parsePhoneEG تقبل رقم المحمول المصري بالأرقام اللاتينية والعربية المشرقية والفارسية وتُرجع القيمة نفسها.",
+            "en": "parsePhoneEG accepts an Egyptian mobile number in Latin, Arabic-Indic and Extended Arabic-Indic digits and returns the same value."
+          }
+        },
+        {
+          "rule": "R-PHONE-001",
+          "exports": ["parsePhoneEG", "formatPhoneEG", "nationalPhoneEG"],
+          "contract": {
+            "ar": "القيمة المخزّنة E.164 فقط (+20 ثم عشرة أرقام لاتينية). العرض المحلي والدولي مجموعات يضمّها U+00A0 بلا مسافة ASCII. المحمول المصري وحده.",
+            "en": "The stored value is E.164 only (+20 and ten Latin digits). National and international display use groups joined by U+00A0 with no ASCII space. Egyptian mobiles only."
+          }
+        },
+        {
+          "rule": "R-PHONE-002",
+          "exports": ["parsePhoneEG"],
+          "contract": {
+            "ar": "يُقبل الرقم بالصيغ التي يكتبها الناس (محلي بصفر، +20، 0020، مسافات وشرطات وأقواس). ما عداها خطأ له رمز (invalid-character، too-short، too-long، invalid-prefix) ولا يُصلَح بالتخمين.",
+            "en": "A number is accepted in the forms people write (national with 0, +20, 0020, spaces, hyphens, parentheses). Anything else is a coded error (invalid-character, too-short, too-long, invalid-prefix) and is never repaired by guessing."
+          }
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "package": "@hayzo/arabic",
+      "import": "@hayzo/arabic",
+      "path": "packages/arabic/src/search.ts",
+      "status": "exists",
+      "claims": [
+        {
+          "rule": "R-SRCH-001",
+          "exports": ["matchText", "normalizeForSearch", "DEFAULT_SEARCH"],
+          "contract": {
+            "ar": "matchText تطابق مع تسامح في الهمزات والتشكيل والتطويل، وتُرجع مواضع المطابقة في النص الأصلي. النص الأصلي لا يتغير؛ التطبيع نسخة للمطابقة فقط.",
+            "en": "matchText matches with tolerance for hamza forms, tashkeel and tatweel and returns ranges in the original string. The original is never changed; normalisation is a view used only for matching."
+          }
+        },
+        {
+          "rule": "R-SRCH-002",
+          "exports": ["similarNames", "DUPLICATE_CHECK"],
+          "contract": {
+            "ar": "similarNames تُرجع السجلات المتشابهة ليُنبَّه المستخدم، ولا تدمج ولا تعدّل أي سجل.",
+            "en": "similarNames returns the similar records so the user can be warned; it merges and edits nothing."
+          }
+        },
+        {
+          "rule": "R-SRCH-003",
+          "exports": ["STRICT_SEARCH", "DEFAULT_SEARCH", "DUPLICATE_CHECK"],
+          "contract": {
+            "ar": "مستويات التسامح مسمّاة وتُختار لكل حقل: STRICT_SEARCH وDEFAULT_SEARCH وDUPLICATE_CHECK، ونتيجة كل زوج عند المستويات الثلاثة محددة بحالات search-pairs.",
+            "en": "Tolerance levels are named and chosen per field: STRICT_SEARCH, DEFAULT_SEARCH and DUPLICATE_CHECK, and the outcome of each pair at the three levels is fixed by the search-pairs cases."
+          }
+        },
+        {
+          "rule": "R-SRCH-004",
+          "exports": ["matchText"],
+          "contract": {
+            "ar": "مواضع التظليل التي تُرجعها matchText فهارس UTF-16 في النص الأصلي غير المطبَّع.",
+            "en": "The highlight ranges matchText returns are UTF-16 indices into the original, un-normalised string."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bidi-runs",
+      "package": "@hayzo/arabic",
+      "import": "@hayzo/arabic",
+      "path": "packages/arabic/src/bidi-runs.ts",
+      "status": "exists",
+      "claims": [
+        {
+          "rule": "R-BIDI-001",
+          "exports": ["scriptRuns"],
+          "contract": {
+            "ar": "scriptRuns تقسم النص المختلط إلى مقاطع وتعلّم المقطع اللاتيني داخل نص عربي بالعزل ltr، ليُعرض كل مقطع في عنصر معزول.",
+            "en": "scriptRuns splits mixed text into runs and marks a Latin run inside Arabic text for LTR isolation, so each run is rendered in an isolated element."
+          }
+        },
+        {
+          "rule": "R-BIDI-005",
+          "exports": ["dominantDir", "scriptRuns"],
+          "contract": {
+            "ar": "اتجاه نص غير معروف الاتجاه يُؤخذ من محتواه: dominantDir تُرجع rtl أو ltr أو null حين لا حرف قويًّا فيه، وscriptRuns تُرجع الاتجاه مع المقاطع.",
+            "en": "The direction of text of unknown direction comes from its content: dominantDir returns rtl, ltr or null when there is no strong character, and scriptRuns returns the direction with the runs."
+          }
+        }
+      ]
+    },
+    { "id": "number", "package": "@hayzo/arabic", "import": "@hayzo/arabic/number", "path": "packages/arabic/src/number", "status": "placeholder", "planned": ["R-NUM-001", "R-NUM-002", "R-NUM-003", "R-NUM-006", "R-NUM-008", "R-NUM-009", "R-MONEY-004"] },
+    { "id": "money", "package": "@hayzo/arabic", "import": "@hayzo/arabic/money", "path": "packages/arabic/src/money", "status": "placeholder", "planned": ["R-NUM-005", "R-MONEY-001", "R-MONEY-002", "R-MONEY-003", "R-MONEY-005", "R-MONEY-006"] },
+    { "id": "phone", "package": "@hayzo/arabic", "import": "@hayzo/arabic/phone", "path": "packages/arabic/src/phone", "status": "placeholder", "planned": ["R-NUM-001", "R-PHONE-001", "R-PHONE-002", "R-BIDI-008"] },
+    { "id": "iban", "package": "@hayzo/arabic", "import": "@hayzo/arabic/iban", "path": "packages/arabic/src/iban", "status": "placeholder", "planned": ["R-BIDI-008"] },
+    { "id": "plural", "package": "@hayzo/arabic", "import": "@hayzo/arabic/plural", "path": "packages/arabic/src/plural", "status": "placeholder", "planned": ["R-CNT-004"] },
+    { "id": "messages", "package": "@hayzo/arabic", "import": "@hayzo/arabic/messages", "path": "packages/arabic/src/messages", "status": "placeholder", "planned": ["R-CNT-001", "R-CNT-005"] },
+    { "id": "date", "package": "@hayzo/arabic", "import": "@hayzo/arabic/date", "path": "packages/arabic/src/date", "status": "placeholder", "planned": ["R-DATE-001", "R-DATE-002", "R-DATE-003", "R-DATE-004", "R-DATE-005", "R-DATE-006"] },
+    { "id": "bidi", "package": "@hayzo/arabic", "import": "@hayzo/arabic/bidi", "path": "packages/arabic/src/bidi", "status": "placeholder", "planned": ["R-BIDI-004", "R-BIDI-007", "R-BIDI-010", "R-BIDI-012", "R-BIDI-014"] },
+    { "id": "text", "package": "@hayzo/arabic", "import": "@hayzo/arabic/text", "path": "packages/arabic/src/text", "status": "placeholder", "planned": ["R-TYPE-003", "R-TYPE-007", "R-BIDI-011"] },
+    { "id": "names", "package": "@hayzo/arabic", "import": "@hayzo/arabic/names", "path": "packages/arabic/src/names", "status": "placeholder", "planned": ["R-CNT-006", "R-SRCH-002", "R-SRCH-005"] },
+    { "id": "security", "package": "@hayzo/arabic", "import": "@hayzo/arabic/security", "path": "packages/arabic/src/security", "status": "placeholder", "planned": ["R-BIDI-006", "R-BIDI-011", "R-INPUT-002"] }
+  ]
+}

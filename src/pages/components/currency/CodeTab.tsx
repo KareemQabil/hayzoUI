@@ -24,7 +24,7 @@ const PROPS: Array<[string, string, string, string]> = [
   ['ref', 'CurrencyInputHandle', '—', 'focus() · validate() · setDraft(text)'],
 ]
 
-const CORE = `import { parseAmount, formatAmount } from '@/arabic'
+const CORE = `import { parseAmount, formatAmount } from '@hayzo/arabic'
 
 const r = parseAmount('١٢٣٤٫٥٠', { currency: 'EGP' })
 // r.status === 'valid', r.minor === 123450, r.canonical === '1234.50'
@@ -58,7 +58,7 @@ export function CodeTab({ settings }: { settings: LabSettings }) {
         />
       </Section>
       <Section eyebrow="الطبقة العربية" title="دوال نقية بلا DOM" intro="المكوّن طبقة رقيقة فوق دوال L2. يمكن استخدامها في الخادم أو في استيراد ملفات أو في اختبارات.">
-        <CodeBlock code={CORE} label="مثال الطبقة العربية" caption="TypeScript · src/arabic/amount.ts" />
+        <CodeBlock code={CORE} label="مثال الطبقة العربية" caption="TypeScript · packages/arabic/src/amount.ts" />
       </Section>
       <Section eyebrow="الحدود" title="قيود معروفة">
         <ul className="flex flex-col divide-y divide-line border-y border-line">

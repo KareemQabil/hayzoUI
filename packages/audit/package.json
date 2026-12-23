@@ -1,0 +1,59 @@
+{
+  "name": "@hayzo/audit",
+  "version": "0.0.0",
+  "description": "Static audit that finds the Arabic and RTL defects left in a project after \"RTL support\". Any stack, read-only, no network.",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18.17"
+  },
+  "bin": {
+    "hayzo-audit": "./bin/hayzo-audit.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "derive:icons": "node scripts/derive-icon-table.mjs",
+    "readme:rules": "node scripts/sync-readme-rules.mjs"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "peerDependencies": {
+    "typescript": ">=5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
+  },
+  "keywords": [
+    "arabic",
+    "rtl",
+    "bidi",
+    "i18n",
+    "audit",
+    "lint",
+    "sarif",
+    "tailwind",
+    "logical-properties"
+  ]
+}

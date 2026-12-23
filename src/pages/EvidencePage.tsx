@@ -109,7 +109,7 @@ export function EvidencePage() {
           ]}
         />
         <p className="mt-3 t-caption text-fg-3">
-          الحالات نفسها تُشغَّل في <bdi dir="ltr" className="ax-mono">src/arabic/arabic.test.ts</bdi> مع ست خصائص تحويلية (metamorphic) بـ<Digits>500</Digits> حالة لكل منها وبذرة ثابتة <Literal>20260314</Literal>.
+          الحالات نفسها تُشغَّل في <bdi dir="ltr" className="ax-mono">src/knowledge/fixtures.test.ts</bdi>، ومعها في <bdi dir="ltr" className="ax-mono">packages/arabic/src/arabic.test.ts</bdi> ست خصائص تحويلية (metamorphic) بـ<Digits>500</Digits> حالة لكل منها وبذرة ثابتة <Literal>20260314</Literal>.
         </p>
       </Section>
 

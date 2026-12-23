@@ -1,5 +1,5 @@
 {
-  "name": "figma-make-app",
+  "name": "hayzoui-workbench",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -9,14 +9,23 @@
     "preview": "vite preview",
     "format": "oxfmt",
     "test": "vitest run",
+    "typecheck": "node scripts/typecheck.mjs",
     "evidence:unit": "node scripts/record-unit.mjs",
     "evidence:browser": "node scripts/browser-checks.mjs",
     "check:bidi": "node scripts/bidi-scan.mjs",
     "spike:primitives": "node scripts/spike-primitives.mjs",
     "check:visual": "node scripts/matrix-baselines.mjs",
-    "baselines:update": "node scripts/matrix-baselines.mjs --update"
+    "baselines:update": "node scripts/matrix-baselines.mjs --update",
+    "gen": "node scripts/gen.mjs"
   },
   "dependencies": {
+    "@hayzo/arabic": "workspace:*",
+    "@hayzo/audit": "workspace:*",
+    "@hayzo/experience": "workspace:*",
+    "@hayzo/headless": "workspace:*",
+    "@hayzo/react": "workspace:*",
+    "@hayzo/styles": "workspace:*",
+    "@hayzo/tokens": "workspace:*",
     "@internationalized/date": "3.12.4",
     "lucide-react": "^1.69.0",
     "react": "^19.0.0",

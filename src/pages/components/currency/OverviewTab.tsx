@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { parseAmount, type AmountParseResult } from '../../../arabic'
+import { parseAmount, type AmountParseResult } from '@hayzo/arabic'
 import { Button, CurrencyInput, Icon, Literal, useLocale, type CurrencyInputHandle } from '../../../system'
 import { RefLink, Section } from '../../../app/ui'
 import { ContractStrip, StatusBadge } from './shared'

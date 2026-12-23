@@ -3,11 +3,11 @@
  * Query: ?visual=quiet|editorial|soft&context=erp|pos|saas&lang=ar|en (pins a composition for checks and baselines).
  */
 import { useEffect, useMemo, useState } from 'react'
-import { ExperienceScope, Switch, Table, TextField, type TableColumnDef, type TableState } from '../atomic/components'
-import { DEFAULT_TABLE_STATE } from '../atomic/data/table'
-import { CONTEXTS, LANGUAGES, VISUAL_SYSTEMS, type ContextId, type LanguageId, type VisualSystemId } from '../atomic/styles/experience'
+import { ExperienceScope, Switch, Table, TextField, type TableColumnDef, type TableState } from '@hayzo/react'
+import { DEFAULT_TABLE_STATE } from '@hayzo/headless/table'
+import { CONTEXTS, LANGUAGES, VISUAL_SYSTEMS, type ContextId, type LanguageId, type VisualSystemId } from '@hayzo/styles'
 import { Digits, SegmentedControl } from '../system'
-import { numericSpaces, toDisplayDigits } from '../arabic'
+import { numericSpaces, toDisplayDigits } from '@hayzo/arabic'
 
 interface Customer { id: string; name: string; phone: string; region: string; balance: number; invoices: number; since: string }
 

@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { resolveExperiencePlan, type Density, type Direction, type ExperienceContext } from '../atomic/foundations'
-import { arabicErpCompactProfile, arabicPosTouchProfile, englishCrmDefaultProfile } from '../atomic/foundations/context/examples/profiles'
-import { crmResponsiveContextPreset, editorialCleanVisualSystem, erpCompactContextPreset, neutralBlueBrandTheme, posTouchContextPreset, quietEnterpriseVisualSystem } from '../atomic/foundations/styles/examples/assets'
+import { resolveExperiencePlan, type Density, type Direction, type ExperienceContext } from '@hayzo/tokens/foundations'
+import { arabicErpCompactProfile, arabicPosTouchProfile, englishCrmDefaultProfile } from '@hayzo/tokens/foundations/context/examples/profiles'
+import { crmResponsiveContextPreset, editorialCleanVisualSystem, erpCompactContextPreset, neutralBlueBrandTheme, posTouchContextPreset, quietEnterpriseVisualSystem } from '@hayzo/tokens/foundations/styles/examples/assets'
 import { downloadJson } from '../app/ui'
 import { COMPONENTS } from '../knowledge'
 import { UNIT_RUN, type RunFile } from '../knowledge/evidence'
-import { toDisplayDigits, type DisplayNumerals } from '../arabic'
+import { toDisplayDigits, type DisplayNumerals } from '@hayzo/arabic'
 import { Digits, useLocale } from '../system'
 
 /** Counts and date come from the recorded unit run (scripts/record-unit.mjs), never typed by hand. */

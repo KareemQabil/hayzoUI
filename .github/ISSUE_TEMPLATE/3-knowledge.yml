@@ -1,0 +1,58 @@
+name: مساهمة معرفية
+description: قاعدة أو معلومة عن بلد، مع مصدرها. لا يلزم أي كود.
+labels: [knowledge]
+body:
+  - type: markdown
+    attributes:
+      value: لا يمكن دمج معلومة بلا مصدر. اقتبس ما يكفي للدلالة على المصدر فقط، ولا تلصق نصًا محميًا بحقوق النشر.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: النوع
+      options:
+        - معلومة عن بلد (عملة، تقويم، هاتف، أسبوع، معرّفات)
+        - قاعدة لغوية (جمع، صياغة، ترقيم، إملاء)
+        - قاعدة واجهة (سلوك، تخطيط، خطوط)
+        - تصحيح لشيء موجود في قاعدة المعرفة
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: المعلومة أو القاعدة
+      description: معلومة واحدة، مصوغة بحيث يستطيع غيرك التحقق منها.
+    validations:
+      required: true
+  - type: input
+    id: region
+    attributes:
+      label: البلد أو النطاق
+      placeholder: "مصر، السعودية، كل النصوص العربية…"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: المصدر
+      description: رابط أو مرجع كامل. فضّل المصدر الأولي (المعيار، أو الجهة المنظِّمة، أو البنك المركزي).
+    validations:
+      required: true
+  - type: input
+    id: retrieved
+    attributes:
+      label: تاريخ الاطلاع
+      placeholder: YYYY-MM-DD
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: رخصة المصدر
+      description: كما يذكرها المصدر. اكتب «غير معروفة» إن لم يذكر شيئًا.
+    validations:
+      required: true
+  - type: textarea
+    id: cases
+    attributes:
+      label: أمثلة صحيحة وخاطئة
+      description: ستصبح حالات اختبار. استخدم بيانات مختلقة فقط، لا رقم شخص حقيقي أو هويته.

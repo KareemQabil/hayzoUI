@@ -1,4 +1,4 @@
-// Visual baselines for the spec-driven state matrix (replaces the Figma Make approval step).
+// Visual baselines for the spec-driven state matrix.
 //   node scripts/matrix-baselines.mjs          compare every spec × content × density to design/baselines; exit 1 on a diff
 //   node scripts/matrix-baselines.mjs --update  write new baselines (after a person approved the change)
 // Diffs are written next to the baseline as *.diff.png. Same-app regression only: never compare across renderers.

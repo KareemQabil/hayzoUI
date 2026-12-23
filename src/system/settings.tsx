@@ -4,7 +4,7 @@
  */
 import { createContext, useContext, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import { buildThemeVars, DEFAULT_THEME, type ThemeConfig } from '../tokens/theme'
-import type { DisplayNumerals } from '../arabic'
+import type { DisplayNumerals } from '@hayzo/arabic'
 import type { MixedAlign } from './locale'
 
 export type RegionLocale = 'ar-EG' | 'ar-SA'

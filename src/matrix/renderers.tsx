@@ -6,7 +6,7 @@
  * (src/matrix/force-states.ts), so renderers draw those states as default.
  */
 import { useEffect, useRef, type ReactNode } from 'react'
-import type { DisplayNumerals } from '../arabic'
+import type { DisplayNumerals } from '@hayzo/arabic'
 import {
   AutoText,
   Badge,

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { DEFAULT_SEARCH, formatPhoneEG, matchText, nationalPhoneEG, normalizeDigits, toDisplayDigits, type SearchOptions } from '../../arabic'
+import { DEFAULT_SEARCH, formatPhoneEG, matchText, nationalPhoneEG, normalizeDigits, toDisplayDigits, type SearchOptions } from '@hayzo/arabic'
 import {
   AmountText,
   AutoText,
