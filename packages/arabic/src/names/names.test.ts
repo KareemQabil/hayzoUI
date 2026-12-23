@@ -382,3 +382,17 @@ describe('detectNameScript', () => {
     }
   })
 })
+
+describe('everyday titles', () => {
+  test('NAM-29 كابتن, مدام, باشمهندس and a bare «د» before a name are titles', () => {
+    for (const [name, title, first] of [['كابتن هاني رمزي', 'كابتن', 'هاني'], ['مدام سعاد حسن', 'مدام', 'سعاد'], ['الباشمهندس شريف نجيب', 'الباشمهندس', 'شريف'], ['مستر عادل فهمي', 'مستر', 'عادل'], ['د سامي الحلبي', 'د', 'سامي'], ['Captain Hany Ramzy', 'Captain', 'Hany']] as const) {
+      const s = splitName(name)
+      expect([s.honorifics.map((h) => h.text), s.first]).toEqual([[title], first])
+    }
+    expect(splitName('باش مهندس شريف نجيب').first).toBe('شريف')
+  })
+
+  test('NAM-30 a title does not eat a name: alone, as a last name, as an initial or as a word that is a name too', () => {
+    for (const name of ['كابتن', 'مدام', 'محمد كابتن', 'د ع السيد', 'د', 'م خالد', 'حاج محمود', 'عم حسن', 'رائد سمير', 'ميس محمد', 'اللواء أحمد']) expect([name, splitName(name).honorifics]).toEqual([name, []])
+  })
+})
