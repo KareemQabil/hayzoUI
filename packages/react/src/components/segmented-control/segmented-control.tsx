@@ -6,11 +6,12 @@ import type { ReactNode, Ref } from 'react'
 import { hasMessage } from '../../behavior/field'
 import { pickLabels } from '../../internal/locale'
 import { mergeProps, type RootDomProps } from '../../internal/props'
+import { RequiredMark } from '../../internal/required-mark'
 import { VisuallyHidden, visuallyHiddenStyle } from '../../internal/visually-hidden'
 import { useExperience } from '../../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/segmented-control/segmented-control.css'
-import { content, joinIds, splitRootProps } from '../pagination/nav-kit'
+import { content, joinIds, splitRootProps } from '../../internal/nav-kit'
 import { useSegmentedControl, type UseSegmentedControlOptions } from './use-segmented-control'
 
 /** Internal strings of SegmentedControl. Override any of them through `labels`. */
@@ -45,7 +46,7 @@ export function SegmentedControl<V extends string = string>(props: SegmentedCont
     <div {...root} id={id} data-hz="segmented-control" data-size={size} data-full-width={fullWidth ? '' : undefined} data-invalid={state.invalid ? '' : undefined} data-disabled={disabled ? '' : undefined} data-readonly={readOnly ? '' : undefined}>
       <span {...state.getLabelProps()} data-slot="label" style={hideLabel ? visuallyHiddenStyle : undefined}>
         {content(label)}
-        {required ? <span data-slot="required">({text.required})</span> : null}
+        <RequiredMark required={required} text={text.required} />
       </span>
       <div {...mergeProps(control, group)} aria-describedby={joinIds(group['aria-describedby'], control['aria-describedby'])} ref={ref} data-slot="control">
         {state.options.map((option) => {

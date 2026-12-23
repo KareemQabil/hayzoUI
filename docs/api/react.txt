@@ -2,7 +2,7 @@
 After an intended change: node scripts/release/build.mjs && node scripts/checks/api.mjs --update
 
 ====================================================================================================
-@hayzo/react   [experimental]   609 exports
+@hayzo/react   [experimental]   610 exports
 ====================================================================================================
 
 [const] ACCORDION_CONTRACT
@@ -446,6 +446,7 @@ interface ComboboxIds extends FieldIds {
 [interface] ComboboxLabels
 interface ComboboxLabels {
     required: string;
+    list: string;
     open: string;
     clear: string;
     empty: string;
@@ -801,7 +802,7 @@ interface DateFieldIssue {
 }
 
 [type] DateFieldIssueCode
-type DateFieldIssueCode = 'date-incomplete' | 'date-short-year' | 'date-invalid-month' | 'date-invalid-day' | 'date-day-out-of-month' | 'date-out-of-range' | 'date-not-in-calendar' | 'invalid-date' | 'date-before-min' | 'date-after-max' | 'date-unavailable' | 'date-end-before-start' | 'date-range-unavailable';
+type DateFieldIssueCode = 'date-incomplete' | 'date-short-year' | 'date-invalid-month' | 'date-invalid-day' | 'date-day-out-of-month' | 'date-out-of-range' | 'date-not-in-calendar' | 'invalid-date' | 'date-before-min' | 'date-after-max' | 'date-unavailable' | 'date-year-looks-hijri' | 'date-end-before-start' | 'date-range-unavailable';
 
 [interface] DateFieldLabels
 interface DateFieldLabels {
@@ -837,6 +838,17 @@ interface DateFieldOwnProps extends Omit<UseDateFieldOptions, FromScope | 'error
 [type] DateFieldProps
 type DateFieldProps = DateFieldOwnProps & Omit<ComponentPropsWithoutRef<'input'>, keyof DateFieldOwnProps | 'dir' | 'children' | 'type' | 'size'>;
 
+[interface] DateFieldQuestion
+interface DateFieldQuestion {
+    text: string;
+    answers: readonly {
+        calendar: CalendarId;
+        date: string;
+        text: string;
+    }[];
+    answer: (calendar: CalendarId) => void;
+}
+
 [interface] DateFieldSegment
 interface DateFieldSegment {
     segment: DateSegment;
@@ -846,7 +858,7 @@ interface DateFieldSegment {
 }
 
 [type] DateFieldSource
-type DateFieldSource = 'typing' | 'step' | 'paste';
+type DateFieldSource = 'typing' | 'step' | 'paste' | 'answer';
 
 [function] DatePicker
 function DatePicker({ value: valueProp, defaultValue, onValueChange, calendar: calendarProp, defaultCalendar, onCalendarChange, calendars, open: openProp, defaultOpen, onOpenChange, firstDayOfWeek, weekend, today, labels, label, min, max, isDateUnavailable, dualDisplay, required, disabled, readOnly, onKeyDown, ...rest }: DatePickerProps): import("react/jsx-runtime").JSX.Element;
@@ -1872,6 +1884,7 @@ interface NumericKeypadState {
         role: 'group';
         'aria-label': string;
         onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+        onBlur: (event: FocusEvent<HTMLElement>) => void;
     };
     getInputProps: (own?: InputProps) => InputProps & {
         ref: Ref<HTMLInputElement>;
@@ -2747,7 +2760,7 @@ function StreamingText({ source, streaming, format, patience, headingLevel, reso
 type StreamingTextProps = StreamingTextOwnProps & RootDomProps<'div', StreamingTextOwnProps>;
 
 [function] Switch
-function Switch({ label, checked, defaultChecked, onCheckedChange, description, disabled, id, ref, ...rest }: SwitchProps): import("react/jsx-runtime").JSX.Element;
+function Switch({ label, checked, defaultChecked, onCheckedChange, description, error, invalid, required, disabled, name, value, form, id, labels, ref, ...rest }: SwitchProps): import("react/jsx-runtime").JSX.Element;
 
 [type] SwitchProps
 type SwitchProps = SwitchOwnProps & RootDomProps<'div', SwitchOwnProps>;
@@ -2911,7 +2924,7 @@ type TextRange = readonly [
 ];
 
 [type] TextTone
-type TextTone = 'neutral' | 'muted' | 'accent' | 'danger';
+type TextTone = 'neutral' | 'muted' | 'accent' | 'info' | 'success' | 'warning' | 'danger';
 
 [type] TextWeight
 type TextWeight = 'regular' | 'medium' | 'strong';
@@ -4143,6 +4156,7 @@ function useDateField(options?: UseDateFieldOptions): {
     segments: DateFieldSegment[];
     issue: DateFieldIssue | null;
     invalid: boolean;
+    question: DateFieldQuestion | null;
     ids: import('../../behavior/field.js').FieldIds;
     labels: DateFieldLabels;
     environment: DateEnvironment;
@@ -4318,11 +4332,13 @@ const ATOM_LABELS: {
     readonly ar: {
         readonly loading: "جارٍ التنفيذ";
         readonly required: "مطلوب";
+        readonly mustBeOn: "يلزم تفعيل هذا الخيار للمتابعة.";
         readonly errorPrefix: "خطأ:";
     };
     readonly en: {
         readonly loading: "Working";
         readonly required: "required";
+        readonly mustBeOn: "This has to be on to continue.";
         readonly errorPrefix: "Error:";
     };
 }
@@ -5381,8 +5397,15 @@ interface SwitchOwnProps {
     defaultChecked?: boolean;
     onCheckedChange?: (checked: boolean) => void;
     description?: ReactNode;
+    error?: ReactNode;
+    invalid?: boolean;
+    required?: boolean;
     disabled?: boolean;
+    name?: string;
+    value?: string;
+    form?: string;
     id?: string;
+    labels?: Partial<Pick<AtomLabels, 'required' | 'mustBeOn'>>;
     ref?: Ref<HTMLButtonElement>;
 }
 

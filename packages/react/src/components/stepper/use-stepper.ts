@@ -22,7 +22,7 @@ import {
   type StepValidity,
   type StepView,
 } from '@hayzo/headless/stepper'
-import { useNavigationEnvironment, type NavigationEnvironmentOptions } from '../pagination/nav-kit'
+import { useNavigationEnvironment, type NavigationEnvironmentOptions } from '../../internal/nav-kit'
 
 export type StepperValidity = StepValidity
 export interface StepperBlocked {

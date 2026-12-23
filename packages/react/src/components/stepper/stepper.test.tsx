@@ -114,7 +114,7 @@ describe('Stepper — behaviour', () => {
 
   test('STP2-08 states are said in words, not by icon or colour alone; optional steps say so', () => {
     inScope(<Stepper label="x" readOnly defaultValue="c" validity={{ b: 'invalid' }} steps={[{ key: 'a', label: 'أ' }, { key: 'b', label: 'ب' }, { key: 'c', label: 'ج' }, { key: 'd', label: 'د', optional: true }]} />)
-    expect([...document.querySelectorAll("[data-slot='text']")].map((t) => t.textContent)).toEqual(['أ(اكتملت)', 'ب(فيها خطأ)', 'ج', 'د(اختيارية)(لم تبدأ)'])
+    expect([...document.querySelectorAll("[data-slot='text']")].map((t) => t.textContent)).toEqual(['أ (اكتملت)', 'ب (فيها خطأ)', 'ج', 'د (اختيارية) (لم تبدأ)'])
     expect(screen.queryAllByRole('button')).toHaveLength(0) // read-only: progress, not controls
     expect(current()).toContain('ج')
   })

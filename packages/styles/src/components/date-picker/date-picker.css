@@ -41,6 +41,22 @@
     justify-content: space-between;
     gap: var(--hz-component-date-picker-gap);
     padding-block-start: var(--hz-component-date-picker-gap);
+    /* In a short window the calendar scrolls inside the panel; «today» and «clear» stay in sight. */
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    background: var(--hz-component-date-picker-panel-background);
     border-block-start: var(--hz-component-date-picker-separator-width) solid var(--hz-component-date-picker-separator-color);
   }
+  /* The padding of the panel under the footer: without this the days pass through it. */
+  [data-hz='date-picker'] > [data-slot='footer']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    block-size: var(--hz-component-date-picker-panel-padding);
+    background: inherit;
+  }
+  /* A focused day is scrolled clear of the footer, not behind it. */
+  [data-hz='date-picker'][data-part='panel'] td { scroll-margin-block-end: calc(var(--hz-component-date-picker-target-min) + 2 * var(--hz-component-date-picker-gap) + var(--hz-component-date-picker-panel-padding)); }
 }

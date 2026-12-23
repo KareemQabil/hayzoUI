@@ -71,6 +71,7 @@ export const componentChoiceLayer: TokenLayer = {
     alias('component.switch.font-family', 'font-family', 'typography.family.ui'),
     alias('component.switch.label-color', 'color', 'color.text.primary'),
     alias('component.switch.help-color', 'color', 'color.text.secondary'),
+    alias('component.switch.error-color', 'color', 'color.status.danger'),
     alias('component.switch.track-off', 'color', 'color.border.strong'),
     alias('component.switch.track-off-hover', 'color', 'color.text.secondary'),
     alias('component.switch.track-on', 'color', 'color.action.primary'),

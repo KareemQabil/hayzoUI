@@ -4,6 +4,7 @@ export {
   useDateField,
   type DateFieldChangeDetails,
   type DateFieldLabels,
+  type DateFieldQuestion,
   type DateFieldSegment,
   type DateFieldSource,
   type UseDateFieldOptions,

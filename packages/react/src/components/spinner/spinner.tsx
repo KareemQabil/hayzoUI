@@ -16,7 +16,7 @@ import { VisuallyHidden } from '../../internal/visually-hidden'
 import { useExperience } from '../../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/spinner/spinner.css'
-import { messageText } from '../alert/message-text'
+import { messageText } from '../../internal/message-text'
 
 export const SPINNER_LABELS = { ar: { loading: 'جارٍ التحميل' }, en: { loading: 'Loading' } } as const
 export type SpinnerLabels = { loading: string }

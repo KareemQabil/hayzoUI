@@ -44,6 +44,16 @@ export const NEUTRAL_ROLES: Readonly<Record<Appearance, Readonly<Record<string, 
     'color.status.danger': '#B42332',
     'color.status.danger-hover': '#951B28',
     'color.status.on-danger': '#FFFFFF',
+    'color.status.danger-soft': '#FCEBEC',
+    'color.status.info': '#0B5A85',
+    'color.status.info-soft': '#E2F1F9',
+    'color.status.on-info': '#FFFFFF',
+    'color.status.success': '#1A693B',
+    'color.status.success-soft': '#E3F4E9',
+    'color.status.on-success': '#FFFFFF',
+    'color.status.warning': '#874700',
+    'color.status.warning-soft': '#FDF0DB',
+    'color.status.on-warning': '#FFFFFF',
     'color.overlay.backdrop': '#161C2A73',
     'color.shadow.ambient': '#161C2A1F',
     'color.shadow.key': '#161C2A29',
@@ -65,6 +75,16 @@ export const NEUTRAL_ROLES: Readonly<Record<Appearance, Readonly<Record<string, 
     'color.status.danger': '#F28B94',
     'color.status.danger-hover': '#F6A6AD',
     'color.status.on-danger': '#0F131C',
+    'color.status.danger-soft': '#3F1A20',
+    'color.status.info': '#7CC4EA',
+    'color.status.info-soft': '#11303F',
+    'color.status.on-info': '#0F131C',
+    'color.status.success': '#7DD39C',
+    'color.status.success-soft': '#14331F',
+    'color.status.on-success': '#0F131C',
+    'color.status.warning': '#F0BC6A',
+    'color.status.warning-soft': '#3A2A10',
+    'color.status.on-warning': '#0F131C',
     'color.overlay.backdrop': '#05070BB3',
     // Shadows barely read on dark surfaces; they are kept (stronger) for the cases where a raised panel overlaps one.
     'color.shadow.ambient': '#00000066',
@@ -95,6 +115,9 @@ export const CONTRAST_MORE_ROLES: Readonly<Record<Appearance, Readonly<Record<st
     'color.border.strong': '#4E5869',
     'color.status.danger': '#951B28',
     'color.status.danger-hover': '#7A1420',
+    'color.status.info': '#08435F',
+    'color.status.success': '#11492A',
+    'color.status.warning': '#5F3200',
     'color.overlay.backdrop': '#161C2A99',
   },
   dark: {
@@ -104,6 +127,9 @@ export const CONTRAST_MORE_ROLES: Readonly<Record<Appearance, Readonly<Record<st
     'color.border.strong': '#B4BCCB',
     'color.status.danger': '#F6A6AD',
     'color.status.danger-hover': '#FAC5CA',
+    'color.status.info': '#ABDAF4',
+    'color.status.success': '#A9E5BE',
+    'color.status.warning': '#F7D59B',
     'color.overlay.backdrop': '#05070BCC',
   },
 }
@@ -118,8 +144,8 @@ export const CONTRAST_MORE_LAYERS: Readonly<Record<Appearance, TokenLayer>> = { 
  * user's own palette. Shadows are removed. The backdrop keeps its value: user agents force its colour but keep its
  * alpha, and a system colour cannot carry one.
  *
- * There is no system colour for "danger"; it becomes CanvasText, so an error must also be carried by its icon and
- * text (it already is: every error has a message).
+ * There is no system colour for a status; each becomes CanvasText, so a status must also be carried by its icon and
+ * its words (it already is: every tone has both, and every error has a message).
  */
 export const FORCED_ROLES: Readonly<Record<string, string>> = {
   'color.text.primary': 'CanvasText',
@@ -142,6 +168,16 @@ export const FORCED_ROLES: Readonly<Record<string, string>> = {
   'color.status.danger': 'CanvasText',
   'color.status.danger-hover': 'CanvasText',
   'color.status.on-danger': 'Canvas',
+  'color.status.danger-soft': 'Canvas',
+  'color.status.info': 'CanvasText',
+  'color.status.info-soft': 'Canvas',
+  'color.status.on-info': 'Canvas',
+  'color.status.success': 'CanvasText',
+  'color.status.success-soft': 'Canvas',
+  'color.status.on-success': 'Canvas',
+  'color.status.warning': 'CanvasText',
+  'color.status.warning-soft': 'Canvas',
+  'color.status.on-warning': 'Canvas',
   'color.focus.ring': 'Highlight',
   'color.shadow.ambient': 'transparent',
   'color.shadow.key': 'transparent',

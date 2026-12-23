@@ -254,6 +254,8 @@
     [data-hz='combobox-popup'] [data-active] { outline: 2px solid Highlight; outline-offset: -2px; }
     [data-hz='combobox-popup'] mark { forced-color-adjust: none; color: MarkText; background: Mark; }
     [data-hz='combobox'][data-disabled] [data-slot='control'] { border-color: GrayText; }
+    /* Every side of a border is painted, `transparent` too: a closed ring does not look like it turns. */
+    [data-hz='combobox'] [data-slot='spinner'] { forced-color-adjust: none; border-color: ButtonText; border-inline-end-color: transparent; }
   }
 
   /* Reduced motion — the platform preference or the experience's own setting. */

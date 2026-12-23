@@ -16,7 +16,7 @@ import { keyInputFromEvent } from '@hayzo/headless/keyboard'
 import { createRange, type RangeAction, type RangeState, type RangeThumb } from '@hayzo/headless/range'
 import { fieldControlAria, hasMessage, useFieldIds, type FieldIds } from '../../behavior/field'
 import { useControllableState } from '../../platform/controllable'
-import { useNavigationEnvironment, type NavigationDirection, type NavigationEnvironmentOptions } from '../pagination/nav-kit'
+import { useNavigationEnvironment, type NavigationDirection, type NavigationEnvironmentOptions } from '../../internal/nav-kit'
 import { SLIDER_LABELS, type SliderLabels } from './labels'
 
 export interface SliderBaseOptions extends NavigationEnvironmentOptions {

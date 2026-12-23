@@ -7,9 +7,9 @@ export const DATE_FIELD_CONTRACT: AtomContract = {
   nonGoals: ['Picking from a grid (DatePicker, Calendar)', 'Time of day', 'Month names typed as text', 'Guessing a century or correcting an impossible date'],
   element: 'div[role=group] > input[role=spinbutton] × 3',
   accessibleName: 'The visible label names the group; each part is named اليوم / الشهر / السنة.',
-  anatomy: ['root', 'label', 'required', 'control', 'segments', 'segment', 'separator', 'calendar', 'suffix', 'dual-date', 'error', 'error-icon', 'description'],
+  anatomy: ['root', 'label', 'required', 'control', 'segments', 'segment', 'separator', 'calendar', 'suffix', 'dual-date', 'question', 'question-text', 'answers', 'answer', 'error', 'error-icon', 'description'],
   variants: {},
-  states: ['empty', 'partial', 'filled', 'typing', 'invalid', 'disabled', 'readonly', 'value-not-in-calendar'],
+  states: ['empty', 'partial', 'filled', 'typing', 'invalid', 'disabled', 'readonly', 'value-not-in-calendar', 'question'],
   keyboard: [
     { key: '0–9, ٠–٩, ۰–۹', action: 'Fill the part; move on when no further digit could belong to it' },
     { key: 'ArrowUp / ArrowDown', action: 'One more / one less; day and month wrap, the first press on an empty part shows today' },
@@ -25,6 +25,7 @@ export const DATE_FIELD_CONTRACT: AtomContract = {
     'part: role="spinbutton" with aria-valuemin / max / now, and aria-valuetext with the month name',
     'aria-invalid on every part; the field’s own reason is role="alert", the app’s `error` is not',
     'native required on every part',
+    'a Gregorian year that looks Hijri: role="group" named by the question (role="alert"), with one button per reading; the value is null until one is chosen',
   ],
   direction: 'The parts follow the reading order of the locale (day first in Arabic) and run in the experience direction. No dir prop.',
   recipe: 'components/date-field/date-field.css',
@@ -36,5 +37,5 @@ export const DATE_FIELD_CONTRACT: AtomContract = {
     'A native form reset does not reach an uncontrolled field',
     'The Arabic messages were not reviewed by a native editor',
   ],
-  tests: Array.from({ length: 37 }, (_, i) => `DF-${String(i + 1).padStart(2, '0')}`),
+  tests: [...Array.from({ length: 37 }, (_, i) => `DF-${String(i + 1).padStart(2, '0')}`), 'WF-10', 'WF-11', 'WF-12', 'WF-13'],
 }

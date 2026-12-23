@@ -16,6 +16,8 @@ export const layer: TokenLayer = {
     alias('foreground-hover', 'color', 'color.text.primary'),
     alias('focus-color', 'color', 'color.focus.ring'),
     alias('focus-width', 'dimension', 'shape.focus.width'),
+    alias('panel-background', 'color', 'color.surface.raised'),
+    alias('panel-padding', 'dimension', 'control.overlay-padding'),
     alias('separator-color', 'color', 'color.border.default'),
     alias('separator-width', 'dimension', 'shape.border.width'),
     alias('disabled-opacity', 'opacity', 'opacity.disabled'),

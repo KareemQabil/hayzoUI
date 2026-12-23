@@ -14,6 +14,7 @@
 import { scriptRuns } from '@hayzo/arabic'
 import { sanitizeForDisplay } from '@hayzo/arabic/security'
 import type { TextDirection } from '@hayzo/arabic/text'
+import { ARABIC_INDIC_GROUP } from '../../internal/bidi-content'
 
 export type InlineNode =
   | { t: 'text'; v: string }
@@ -327,11 +328,22 @@ interface Island {
   dir: TextDirection
 }
 
+const DIGITS = '[\\d\\u0660-\\u0669\\u06f0-\\u06f9]+'
+const NUMBER = `[$€£]?${DIGITS}(?:[.,:/\\u066b\\u066c]${DIGITS})*[%٪$€£]?`
+/** «10-20», «2+3=5», «2 + 3 = 5». A hyphen between spaces joins only in a sum: «الفصل 3 - 5 طلاب» is punctuation. */
+const JOINT = '(?:[-–+−±×÷*=<>≤≥≈]| [+−×÷*=≤≥≈] | - (?=[^\\p{L}\\n]{0,60}=))'
 /**
- * Latin digits with a sign, a range or an ISO date. In an Arabic line UAX #9 draws «من 10-20» as «20-10», «-5» as
- * «5-» and «2026-12-23» as «23-12-2026» (BLIND_SPOTS D5–D7).
+ * Numbers with a sign, in a range, a sum or an ISO date. In an Arabic line UAX #9 draws «من 10-20» as «20-10», «-5» as
+ * «5-», «2+3=5» as «5=3+2» and «2026-12-23» as «23-12-2026» (BLIND_SPOTS D5–D7).
  */
-const SIGNED = /(?<![\p{L}\p{N}./:,\-–])[-+−±]?[$€£]?\d+(?:[.,:/\-–]\d+)*[%٪$€£]?(?![\p{L}\p{N}])/gu
+const EXPRESSION = new RegExp(`(?<![\\p{L}\\p{N}./:,\\-–])([-+−±]?${NUMBER})((?:${JOINT}[-+−±]?${NUMBER})*)(?![\\p{L}\\p{N}])`, 'gu')
+const EASTERN = /[\u0660-\u0669]/
+
+/**
+ * Whether the browser would move something in it. «٢٣/١٢/٢٠٢٦» and «٢٥٪» stay as they are, and so does «-٥»: on which side
+ * an Arabic-Indic number has its minus is an open question, not a defect.
+ */
+const moves = (value: string, rest: string) => rest !== '' || (!EASTERN.test(value) && /[^\p{Nd}.,:/\u066b\u066c]/u.test(value))
 
 function islandsOf(text: string, base: TextDirection): Island[] {
   const out: Island[] = []
@@ -345,9 +357,9 @@ function islandsOf(text: string, base: TextDirection): Island[] {
   }
   if (base === 'rtl') {
     const words = [...out]
-    for (const m of text.matchAll(SIGNED)) {
+    for (const m of text.matchAll(EXPRESSION)) {
       const end = m.index + m[0].length
-      if (/[^\d.,:/]/.test(m[0]) && !words.some((w) => w.start < end && m.index < w.end)) out.push({ start: m.index, end, dir: 'ltr' })
+      if (moves(m[1]!, m[2]!) && !words.some((w) => w.start < end && m.index < w.end)) out.push({ start: m.index, end, dir: 'ltr' })
     }
   }
   return out.sort((a, b) => a.start - b.start)
@@ -394,10 +406,26 @@ function wrap(nodes: readonly InlineNode[], islands: readonly Island[], from: nu
   return out
 }
 
-/** Nodes with the foreign words, phone numbers and signed numbers of the line isolated for a line of direction `base`. */
+/**
+ * Groups of Arabic-Indic digits that share a left-to-right run («٠١٠ ١٢٣٤», «٢٠٢٦-١٢-٢٣»), each isolated: the algorithm
+ * draws them last group first there too, so an isolate around the whole is not enough.
+ */
+function isolateGroups(nodes: readonly InlineNode[], dir: TextDirection): InlineNode[] {
+  if (dir === 'rtl') return nodes.map((node) => (node.t === 'bdi' && node.dir === 'ltr' ? { ...node, c: isolateGroups(node.c, 'ltr') } : 'c' in node && node.t !== 'bdi' ? { ...node, c: isolateGroups(node.c, 'rtl') } : node))
+  if (flat(nodes).split(ARABIC_INDIC_GROUP).length < 5) return [...nodes]
+  const each = (list: readonly InlineNode[]): InlineNode[] =>
+    list.flatMap((node): InlineNode[] => {
+      if (node.t === 'text') return node.v.split(ARABIC_INDIC_GROUP).flatMap((v, i): InlineNode[] => (v === '' ? [] : i % 2 === 1 ? [{ t: 'bdi', dir: 'ltr', c: [{ t: 'text', v }] }] : [{ t: 'text', v }]))
+      return ['c' in node && node.t !== 'bdi' ? { ...node, c: each(node.c) } : node]
+    })
+  return each(nodes)
+}
+
+/** Nodes with the foreign words, phone numbers, ranges and sums of the line isolated for a line of direction `base`. */
 export function isolateInline(nodes: readonly InlineNode[], base: TextDirection): InlineNode[] {
   const text = flat(nodes)
   // Nothing of the other script, and no number that could move: most lines.
-  if (!(base === 'rtl' ? /[A-Za-z0-9\u00c0-\u058f]/ : /[\u0590-\u08ff]/).test(text)) return [...nodes]
-  return wrap(nodes, islandsOf(text, base), 0)
+  if (!(base === 'rtl' ? /[A-Za-z0-9\u00c0-\u058f\u0660-\u0669\u06f0-\u06f9]/ : /[\u0590-\u08ff]/).test(text)) return [...nodes]
+  const isolated = wrap(nodes, islandsOf(text, base), 0)
+  return EASTERN.test(text) ? isolateGroups(isolated, base) : isolated
 }

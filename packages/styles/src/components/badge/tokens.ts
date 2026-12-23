@@ -2,10 +2,6 @@
  * S2 component tokens of Badge. Pure aliases of semantic tokens (`{ $ref }`, `overridableBy: []`).
  * Naming rule (AGENTS.md, Styling): what follows a context is named height / padding / font-size / gap / target-min /
  * …size; what a visual system changes carries none of those words.
- *
- * Interim aliases: there is no semantic colour for info, success or warning yet. Info uses the accent; success and
- * warning use the primary text colour, so they are told apart by icon and words, never by a colour we do not have.
- * When `color.status.{info,success,warning}` (and their soft surfaces) exist, only these aliases change.
  */
 import type { TokenDefinition, TokenLayer } from '@hayzo/tokens'
 
@@ -30,17 +26,17 @@ export const layer: TokenLayer = {
     alias('accent.color', 'color', 'color.action.primary'),
     alias('accent.background', 'color', 'color.action.primary-soft'),
     alias('accent.on-solid', 'color', 'color.action.on-primary'),
-    alias('info.color', 'color', 'color.action.primary'),
-    alias('info.background', 'color', 'color.action.primary-soft'),
-    alias('info.on-solid', 'color', 'color.action.on-primary'),
-    alias('success.color', 'color', 'color.text.primary'),
-    alias('success.background', 'color', 'color.surface.sunken'),
-    alias('success.on-solid', 'color', 'color.surface.raised'),
-    alias('warning.color', 'color', 'color.text.primary'),
-    alias('warning.background', 'color', 'color.surface.sunken'),
-    alias('warning.on-solid', 'color', 'color.surface.raised'),
+    alias('info.color', 'color', 'color.status.info'),
+    alias('info.background', 'color', 'color.status.info-soft'),
+    alias('info.on-solid', 'color', 'color.status.on-info'),
+    alias('success.color', 'color', 'color.status.success'),
+    alias('success.background', 'color', 'color.status.success-soft'),
+    alias('success.on-solid', 'color', 'color.status.on-success'),
+    alias('warning.color', 'color', 'color.status.warning'),
+    alias('warning.background', 'color', 'color.status.warning-soft'),
+    alias('warning.on-solid', 'color', 'color.status.on-warning'),
     alias('danger.color', 'color', 'color.status.danger'),
-    alias('danger.background', 'color', 'color.surface.raised'),
+    alias('danger.background', 'color', 'color.status.danger-soft'),
     alias('danger.on-solid', 'color', 'color.status.on-danger'),
   ],
 }

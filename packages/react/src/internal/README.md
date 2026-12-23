@@ -1,6 +1,8 @@
+<div dir="rtl" lang="ar">
+
 # internal
 
-Shared pieces for component authors inside `@hayzo/react`, so no component copies a helper again.
+قطع مشتركة لمن يكتب مكوّنًا داخل `@hayzo/react`، حتى لا ينسخ مكوّنٌ مساعدًا من آخر.
 
 ```tsx
 import { MixedText } from '../../internal'
@@ -8,37 +10,55 @@ import { MixedText } from '../../internal'
 <MixedText text="أحمد Khaled" />
 ```
 
-The Arabic line keeps its direction and `Khaled` is isolated in its own `<bdi dir="ltr">`. The snippet is exercised by RIN-01.
+السطر العربي يبقى على اتجاهه، و`Khaled` معزولة في `<bdi dir="ltr">` خاصة بها. الاختبار `RIN-01` يشغّل هذا المقطع.
 
-Evidence level: **unit-verified only** (`internal.test.tsx`, RIN-01…11, jsdom).
+مستوى الدليل: **اختبارات وحدات فقط** (`internal.test.tsx`، ‏`RIN-01` إلى `RIN-11`، و`wave-fixes.test.tsx`، في jsdom).
 
-## Public API
+## المحتوى
 
-| Export | What it does |
+ما يُستورد من `../../internal`:
+
+| الاسم | ما يفعله |
 |---|---|
-| `MixedText({ text, ...bdiProps })` | Renders free text that may mix scripts. Line direction from the dominant script by words; every foreign-script run in its own `<bdi dir>`. Built on `scriptRuns` from `@hayzo/arabic`. Empty text renders nothing. |
-| `VisuallyHidden(spanProps)` / `visuallyHiddenStyle` | Text for assistive technology only. Inline style, no class. |
-| `isArabicLocale(locale)` | True for `ar`, `ar-EG`, `AR_sa`. Language subtag only. |
-| `labelLanguage(locale)` / `pickLabels(locale, { ar, en })` | Which of the two label tables a locale reads. Anything that is not Arabic reads English. |
-| `displayNumerals(context)` | `'arab'` when the scope's numbering system is `arab`, otherwise `'latn'`. |
-| `listSeparator(locale)` | `'، '` or `', '`, for a status appended to a label. |
-| `mergeProps(theirs, ours)` | Merges a caller's passthrough props with a component's own props for one element. |
-| `composeEventHandlers(theirs, ours, { checkDefaultPrevented })` | Caller's handler first, then the component's, unless the caller prevented default. |
-| `mergeRefs(...refs)` / `useMergedRefs(...refs)` | One ref callback for several refs. The hook keeps a stable identity. |
-| `RootDomProps<E, Own>` | The DOM attributes a component passes to its root: those of element `E` minus the own props, `dir` and `children`. |
-| `ScopedPortal`, `useScopeSnapshot` | Re-exported from `../platform/portal`. |
+| `MixedText({ text, ...bdiProps })` | نص حر قد تختلط فيه الكتابات. اتجاه السطر من الكتابة الغالبة بالكلمات، وكل جزء أجنبي في `<bdi dir>`. مبني على `scriptRuns`. والنص الفارغ لا يُرسم. |
+| `VisuallyHidden(spanProps)` / `visuallyHiddenStyle` | نص للتقنيات المساعدة وحدها. نمط مباشر بلا صنف. |
+| `isArabicLocale(locale)` | صحيح لـ `ar` و`ar-EG` و`AR_sa`. ينظر إلى اللغة وحدها. |
+| `labelLanguage(locale)` / `pickLabels(locale, { ar, en })` | أي جدولَي النصوص يُقرأ. وكل ما ليس عربيًّا يقرأ الإنجليزي. |
+| `displayNumerals(context)` | `'arab'` حين يكون نظام الأرقام في النطاق `arab`، وإلا `'latn'`. |
+| `listSeparator(locale)` | `'، '` أو `', '`، لحالة تُلحق باسم. |
+| `mergeProps(theirs, ours)` | يدمج خصائص المستدعي مع خصائص المكوّن لعنصر واحد. |
+| `composeEventHandlers(theirs, ours, { checkDefaultPrevented })` | معالج المستدعي أولًا ثم معالج المكوّن، ما لم يمنع الأول السلوك الافتراضي. |
+| `mergeRefs(...refs)` / `useMergedRefs(...refs)` | دالة `ref` واحدة لعدة مراجع. والخطاف يحفظ هويتها. |
+| `RootDomProps<E, Own>` | خصائص DOM التي يمررها المكوّن إلى جذره: خصائص العنصر `E` ما عدا خصائصه هو و`dir` و`children`. |
+| `ScopedPortal`، `useScopeSnapshot` | من `../platform/portal`. |
 
-## Invariants
+وما يُستورد من ملفه مباشرة، فلا يدفع ثمنه إلا من يستعمله:
 
-- `MixedText` never changes the logical string: `textContent` equals `text`.
-- `MixedText` never forces a direction on text with no strong character.
-- `mergeProps`: handlers are composed, `className` joined, `style` merged with the component's keys winning. A component's `data-*` value always wins, even `undefined`. For other keys the component's value wins when defined; otherwise the caller's stays.
-- `VisuallyHidden` cannot be made visible by a caller's `style`, and never uses `display: none`, `hidden` or `aria-hidden`.
-- The locale helpers are pure and never read a provider.
+| الملف | ما فيه |
+|---|---|
+| `warn-once.ts` | `warnOnce(message, { key, level })`: سوء الاستعمال يُقال مرة واحدة، وفي الرسالة إصلاحه. النسخة الوحيدة في الحزمة (`WF-21`). |
+| `required-mark.tsx` | «(مطلوب)» بعد الاسم، وبينهما مسافة حقيقية حتى لا يلتصقا في الاسم المقروء (`WF-01`). |
+| `form-control.ts` | ما يحتاجه حقل داخل `<form>`: أول حقل خطأ، وإعادة الضبط. |
+| `fraction-digits.ts` | حقل العملة يعلن عدد خاناته العشرية، ولوحة الأرقام تقرؤه. |
+| `field-kit.tsx`، `field-kit.testing.ts` | القشرة والإعدادات المشتركة بين حقول الهاتف والآيبان والبحث والرمز والنص الطويل، ومساعدات اختباراتها. |
+| `nav-kit.tsx`، `environment.ts`، `root-props.ts` | مشترك عائلتي التنقّل والقوائم: اللغة والأرقام والاتجاه بلا نطاق، وفصل خصائص الجذر. |
+| `money.tsx` | المبلغ والكمية في سطر الطلب والمجاميع والإيصال. |
+| `message-text.tsx` | جملة رسالة فيها أسماء وأرقام من كتابتين. |
+| `bidi-content.tsx`، `mark-ranges.ts` | رسم النص المختلط. والثاني وحده يحتاج جداول المحارف، فلا يستورده إلا من يعلّم أجزاء من النص (`WF-23`). |
 
-## Known limits
+## الثوابت
 
-- `displayNumerals` maps `arabext` to `latn`: `@hayzo/arabic` has no `arabext` display system yet.
-- `pickLabels` knows two languages. A third needs a wider table type.
-- `MixedText` isolates by script runs as `scriptRuns` defines them. It does not shape, truncate or wrap.
-- Not part of the public API of `@hayzo/react`. Names may change.
+- `MixedText` لا يغيّر النص: ‏`textContent` يساوي `text`. ولا يفرض اتجاهًا على نص بلا حروف.
+- `mergeProps`: المعالجات تُركَّب، و`className` يُضم، و`style` يُدمج وتغلب مفاتيح المكوّن. وقيمة المكوّن في <span dir="ltr">`data-*`</span> تغلب دائمًا ولو كانت
+  `undefined`، وفي غيرها تغلب إن كانت معرَّفة وإلا بقيت قيمة المستدعي.
+- `VisuallyHidden` لا يُظهره `style` من المستدعي، ولا يستعمل `display: none` ولا `hidden` ولا `aria-hidden`.
+- دوال اللغة نقية ولا تقرأ نطاقًا. ومن يقرأ النطاق وقد لا يجده يستعمل `useOptionalExperience` من `platform/experience`.
+
+## حدود معروفة
+
+- `displayNumerals` تحوّل `arabext` إلى `latn`: لا نظام عرض `arabext` في `@hayzo/arabic` بعد.
+- `pickLabels` تعرف لغتين.
+- `MixedText` يعزل بحسب `scriptRuns`، ولا يشكّل الحروف ولا يقصّ ولا يلفّ.
+- ليس من الواجهة العامة لـ `@hayzo/react`، وقد تتغير الأسماء.
+
+</div>

@@ -5,6 +5,7 @@
 import type { ComponentPropsWithoutRef, ReactNode, Ref } from 'react'
 import { hasMessage } from '../../behavior/field'
 import { MixedText } from '../../internal/mixed-text'
+import { RequiredMark } from '../../internal/required-mark'
 import { VisuallyHidden } from '../../internal/visually-hidden'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/number-field/number-field.css'
@@ -78,7 +79,7 @@ export function NumericShell({ name, field, label, hiddenLabel, description, siz
         <span id={labelId}>{text(label)}</span>
         {hiddenLabel ? <VisuallyHidden>{` (${hiddenLabel})`}</VisuallyHidden> : null}
         {/* The space is part of the name: "Weight (required)". */}
-        {required ? <> <span data-slot="required">({labels.required})</span></> : null}
+        <RequiredMark required={required} text={labels.required} />
       </label>
       <div data-slot="control">
         {stepButtons ? (

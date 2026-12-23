@@ -70,6 +70,183 @@ const modal = (kind: 'dialog' | 'drawer'): ContrastPair[] => {
   return [pair('ui', `${p}.close.color`, `${p}.background`, `${p}.close.background-hover`)]
 }
 
+/**
+ * The pairs of one component family. `foregrounds` and `backgrounds` are lists of its own token names; `PAGE` is the
+ * page, and `@name.token` is a token of another component (a sign drawn inside a number field).
+ */
+const on = (name: string, use: ContrastPairUse, foregrounds: string, backgrounds: string): ContrastPair[] => {
+  const paths = backgrounds.split(' ').flatMap((one) => (one === 'PAGE' ? PAGE : [`component.${one.startsWith('@') ? one.slice(1) : `${name}.${one}`}`]))
+  return foregrounds.split(' ').map((one) => pair(use, `component.${name}.${one}`, paths))
+}
+
+/** What every field draws: its texts on the page, the typed text and placeholder on the fill, and its boundary. */
+const fieldLike = (name: string, dot: '.' | '-', typed = 'foreground placeholder'): ContrastPair[] => [
+  ...on(name, 'text', `label${dot}color help${dot}color error${dot}color`, 'PAGE'),
+  ...on(name, 'text', typed, 'background background-disabled'),
+  ...on(name, 'ui', `border-color border-color-hover border-color-invalid focus${dot}color`, 'PAGE'),
+]
+
+const STATUSES = ['info', 'success', 'warning', 'danger'] as const
+
+const FAMILIES: readonly ContrastPair[] = [
+  // Fields.
+  ...['phone-field', 'iban-field', 'search-field', 'text-area'].flatMap((name) => fieldLike(name, '.')),
+  ...fieldLike('otp-field', '.', 'foreground'),
+  ...on('phone-field', 'text', 'affix.color', 'background background-disabled'),
+  ...on('search-field', 'ui', 'icon.color clear.color clear.color-hover', 'background background-disabled'),
+  ...fieldLike('number-field', '-'),
+  ...on('number-field', 'ui', 'button-color', 'background background-disabled button-background-hover'),
+  ...on('number-field', 'ui', 'button-color-hover', 'button-background-hover'),
+  ...on('number-field', 'text', 'suggestion-color help-color', 'suggestion-background button-background-hover'),
+  ...on('number-field', 'ui', 'suggestion-border', 'suggestion-background PAGE'),
+  ...on('currency-field', 'text', 'mark-color', '@number-field.background @number-field.background-disabled'),
+  ...on('percent-field', 'text', 'sign-color', '@number-field.background @number-field.background-disabled'),
+  ...on('quantity-field', 'decorative', 'divider-color', 'PAGE'),
+  ...on('form', 'text', 'label-color help-color error-color', 'PAGE'),
+  ...on('form', 'text', 'summary-title-color summary-text-color', 'summary-background'),
+  ...on('form', 'ui', 'summary-border-color focus-color', 'PAGE summary-background'),
+
+  // Lists of choices.
+  ...fieldLike('combobox', '-'),
+  ...on('combobox', 'ui', 'icon-color', 'background background-disabled'),
+  ...on('combobox', 'text', 'foreground help-color mark-color', 'list-background option-background-active'),
+  ...on('combobox', 'text', 'mark-color', 'mark-background'),
+  ...on('combobox', 'text', 'error-color', 'list-background'),
+  ...on('combobox', 'ui', 'option-accent', 'list-background option-background-active'),
+  ...on('combobox', 'decorative', 'list-border-color', 'PAGE'),
+  ...fieldLike('select', '.'),
+  ...on('select', 'ui', 'icon-color', 'background background-disabled clear.background-hover'),
+  ...on('select', 'text', 'foreground help.color', 'popup.background'),
+  ...on('select', 'decorative', 'popup.border-color', 'PAGE'),
+  ...on('listbox', 'text', 'label.color error.color', 'PAGE'),
+  ...on('listbox', 'text', 'foreground', 'background background-disabled option.background-active option.background-selected'),
+  ...on('listbox', 'text', 'help.color', 'background background-disabled option.background-active option.background-selected PAGE'),
+  ...on('listbox', 'ui', 'border-color border-color-invalid', 'PAGE'),
+  ...on('listbox', 'ui', 'focus.color', 'PAGE background option.background-active option.background-selected'),
+  ...on('listbox', 'ui', 'indicator.color indicator.border-color', 'background option.background-active option.background-selected'),
+  ...on('listbox', 'ui', 'indicator.on-color', 'indicator.color'),
+  ...on('menu', 'text', 'foreground muted danger', 'background item.background-active'),
+  ...on('menu', 'ui', 'focus.color', 'background item.background-active PAGE'),
+  ...on('menu', 'decorative', 'border-color', 'PAGE background'),
+
+  // Dates.
+  ...on('calendar', 'text', 'foreground muted', 'PAGE background-hover range-background'),
+  ...on('calendar', 'text', 'on-accent', 'accent'),
+  ...on('calendar', 'ui', 'accent focus-color', 'PAGE background-hover range-background'),
+  ...on('calendar', 'ui', 'border-color', 'PAGE'),
+  ...fieldLike('date-field', '-'),
+  ...on('date-field', 'text', 'help-color accent', 'background background-disabled'),
+  ...on('date-field', 'text', 'part-foreground', 'part-background'),
+  ...on('date-field', 'ui', 'part-background', 'background'),
+  ...on('date-picker', 'ui', 'foreground foreground-hover focus-color', '@date-field.background @date-field.background-disabled'),
+  ...on('date-picker', 'decorative', 'separator-color', 'panel-background'),
+  ...on('date-range-picker', 'text', 'label-color help-color error-color', 'PAGE'),
+  ...on('date-range-picker', 'text', 'preset-foreground', 'PAGE preset-background-hover'),
+  ...on('date-range-picker', 'text', 'preset-on-accent', 'preset-accent'),
+  ...on('date-range-picker', 'ui', 'preset-border-color preset-accent focus-color', 'PAGE'),
+
+  // Text, links and small controls.
+  ...on('text', 'text', 'color.neutral color.muted color.accent color.info color.success color.warning color.danger', 'PAGE'),
+  ...on('text', 'text', 'mark.color', 'mark.background'),
+  ...on('text', 'ui', 'mark.line-color', 'mark.background PAGE'),
+  ...on('text', 'text', 'key.color', 'key.background'),
+  ...on('text', 'ui', 'key.border-color', 'PAGE'),
+  ...on('link', 'text', 'color.accent color.accent-hover color.neutral color.neutral-hover', 'PAGE'),
+  ...on('link', 'ui', 'focus.color', 'PAGE'),
+  ...on('icon-button', 'ui', 'neutral.foreground', 'PAGE neutral.background neutral.tint'),
+  ...on('icon-button', 'ui', 'neutral.border focus.color', 'PAGE'),
+  ...on('icon-button', 'ui', 'accent.foreground', 'accent.background accent.background-hover'),
+  ...on('icon-button', 'ui', 'accent.background', 'PAGE accent.tint'),
+  ...on('icon-button', 'ui', 'danger.foreground', 'danger.background danger.background-hover'),
+  ...on('icon-button', 'ui', 'danger.background', 'PAGE neutral.tint'),
+  ...on('separator', 'text', 'label-color', 'PAGE'),
+  ...on('separator', 'decorative', 'color', 'PAGE'),
+  ...on('amount-in-words', 'text', 'foreground label-color', 'PAGE'),
+
+  // Messages and progress. A tone is read on its own soft surface, on the page and as a solid fill.
+  ...STATUSES.flatMap((tone) => [
+    ...on('alert', 'text', 'foreground muted', `${tone}.background`),
+    ...on('alert', 'ui', `${tone}.color focus.color`, `${tone}.background PAGE`),
+    ...on('toast', 'ui', `${tone}.color`, 'background'),
+  ]),
+  ...on('alert', 'text', 'foreground muted', 'PAGE'),
+  ...on('alert', 'text', 'foreground', 'dismiss.background-hover'),
+  ...on('alert', 'ui', 'warning.border danger.border', 'PAGE'),
+  ...on('alert', 'decorative', 'info.border success.border', 'PAGE'),
+  ...on('toast', 'text', 'foreground', 'background close.background-hover'),
+  ...on('toast', 'text', 'muted', 'background'),
+  ...on('toast', 'ui', 'focus.color', 'background PAGE'),
+  ...on('toast', 'decorative', 'border-color', 'PAGE background'),
+  ...['neutral', 'accent', ...STATUSES].flatMap((tone) => [
+    ...on('badge', 'text', `${tone}.color`, `${tone}.background surface`),
+    ...on('badge', 'text', `${tone}.on-solid`, `${tone}.color`),
+    ...on('badge', 'ui', `${tone}.color`, 'PAGE'),
+  ]),
+  ...on('badge', 'ui', 'border-color', 'PAGE'),
+  ...on('progress', 'text', 'label-color help-color error-color', 'PAGE'),
+  ...on('progress', 'ui', 'range range-invalid', 'track PAGE'),
+  ...on('spinner', 'ui', 'color', 'PAGE'),
+  ...on('spinner', 'text', 'label-color', 'PAGE'),
+  ...on('empty-state', 'text', 'foreground muted', 'PAGE'),
+
+  // Navigation and structure.
+  ...on('pagination', 'text', 'foreground', 'PAGE background-hover field-background'),
+  ...on('pagination', 'text', 'muted error-color', 'PAGE'),
+  ...on('pagination', 'text', 'on-accent', 'accent'),
+  ...on('pagination', 'ui', 'accent field-border-color focus-color', 'PAGE'),
+  ...on('breadcrumb', 'text', 'foreground muted link link-hover', 'PAGE'),
+  ...on('breadcrumb', 'ui', 'focus-color', 'PAGE'),
+  ...on('accordion', 'text', 'foreground muted', 'PAGE background background-hover'),
+  ...on('accordion', 'ui', 'focus-color', 'PAGE background background-hover'),
+  ...on('accordion', 'decorative', 'border-color', 'PAGE'),
+  ...on('segmented-control', 'text', 'muted', 'track PAGE'),
+  ...on('segmented-control', 'text', 'foreground', 'track background-selected PAGE'),
+  ...on('segmented-control', 'text', 'error-color', 'PAGE'),
+  ...on('segmented-control', 'ui', 'error-color focus-color', 'PAGE track'),
+  ...on('segmented-control', 'ui', 'border-color-selected', 'track background-selected'),
+  ...on('stepper', 'text', 'foreground muted error-color accent', 'PAGE marker-background'),
+  ...on('stepper', 'text', 'on-accent', 'accent'),
+  ...on('stepper', 'ui', 'marker-border-color line-color focus-color', 'PAGE'),
+  ...on('slider', 'text', 'foreground muted error-color', 'PAGE'),
+  ...on('slider', 'ui', 'track-color fill focus-color', 'PAGE thumb-background'),
+  ...on('tree-view', 'text', 'foreground muted accent error-color', 'PAGE background-hover background-selected'),
+  ...on('tree-view', 'ui', 'on-accent', 'accent'),
+  ...on('tree-view', 'ui', 'border-color', 'PAGE'),
+  ...on('tree-view', 'ui', 'focus-color', 'PAGE background-hover background-selected'),
+
+  // Point of sale, data and conversation.
+  ...on('numeric-keypad', 'text', 'foreground', 'key-background key-background-hover quick-background display-background'),
+  ...on('numeric-keypad', 'text', 'muted placeholder', 'display-background'),
+  ...on('numeric-keypad', 'text', 'label-color message-color', 'PAGE'),
+  ...on('numeric-keypad', 'ui', 'quick-border key-border-hover focus-color', 'PAGE'),
+  // The display shows a value and takes no input: its edge is not what says that it is there.
+  ...on('numeric-keypad', 'decorative', 'display-border', 'PAGE'),
+  ...on('order-line', 'text', 'foreground muted', 'PAGE'),
+  ...on('order-line', 'decorative', 'divider-color', 'PAGE'),
+  ...on('tax-summary', 'text', 'foreground muted', 'PAGE'),
+  ...on('tax-summary', 'ui', 'divider-color', 'PAGE'),
+  ...on('receipt', 'text', 'foreground', 'background'),
+  ...on('receipt', 'ui', 'rule-color', 'background'),
+  ...on('receipt', 'decorative', 'border-color', 'PAGE'),
+  ...on('data-grid', 'text', 'foreground muted', 'background row-hover row-selected header.background group-background PAGE'),
+  ...on('data-grid', 'text', 'header.color accent', 'header.background'),
+  ...on('data-grid', 'text', 'danger', 'background row-hover row-selected group-background'),
+  ...on('data-grid', 'ui', 'focus.color', 'background row-hover row-selected header.background group-background'),
+  ...on('data-grid', 'ui', 'pin-edge-color', 'background'),
+  ...on('data-grid', 'decorative', 'border-color', 'background'),
+  ...on('chat', 'text', 'color.text', 'PAGE color.fill color.surface input.background input.background-disabled'),
+  ...on('chat', 'text', 'color.muted color.link color.link-hover', 'PAGE color.fill color.surface'),
+  ...on('chat', 'text', 'color.error', 'PAGE color.surface'),
+  ...on('chat', 'text', 'avatar.color', 'avatar.background'),
+  ...on('chat', 'text', 'input.placeholder', 'input.background input.background-disabled'),
+  ...on('chat', 'ui', 'color.line-strong input.border-color input.border-color-hover input.border-color-invalid focus.color', 'PAGE'),
+  ...on('chat', 'decorative', 'color.line', 'PAGE color.surface'),
+  ...on('experience', 'text', 'color.text color.muted', 'surface.region surface.sunken surface.hover PAGE'),
+  ...on('experience', 'text', 'color.accent color.danger', 'surface.region PAGE'),
+  ...on('experience', 'ui', 'color.boundary focus.color', 'surface.region'),
+  ...on('experience', 'decorative', 'color.hairline', 'surface.region'),
+]
+
 export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   // Button — solid fills with their labels; outline and ghost labels on the page and on their hover tint.
   pair('text', `${b}.primary.foreground`, `${b}.primary.background`, `${b}.primary.background-hover`),
@@ -97,6 +274,8 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   // Switch — both track states against the page, and the thumb against every track state.
   pair('text', `${s}.label-color`, PAGE),
   pair('text', `${s}.help-color`, PAGE),
+  pair('text', `${s}.error-color`, PAGE),
+  pair('ui', `${s}.error-color`, PAGE),
   pair('ui', `${s}.track-off`, PAGE),
   pair('ui', `${s}.track-off-hover`, PAGE),
   pair('ui', `${s}.track-on`, PAGE),
@@ -126,12 +305,17 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   pair('text', `${tb}.accent`, `${tb}.header-background`),
   pair('ui', `${tb}.focus-color`, `${tb}.background`, `${tb}.header-background`),
   pair('decorative', `${tb}.border-color`, `${tb}.background`),
+
+  ...FAMILIES,
 ]
 
 /** Colour tokens of the built-in component layers that take part in no pair, each with the reason. */
 export const CONTRAST_EXEMPT: Readonly<Record<string, string>> = {
   'component.dialog.backdrop': 'A translucent scrim over the page; it carries no text and no boundary.',
   'component.drawer.backdrop': 'A translucent scrim over the page; it carries no text and no boundary.',
+  'component.select.popup.backdrop': 'A translucent scrim over the page; it carries no text and no boundary.',
+  'component.skeleton.background': 'A placeholder for content that is loading; the region says it in words (aria-busy and a status text).',
+  'component.skeleton.highlight': 'The moving light on the placeholder. It says nothing the placeholder does not.',
   'component.radio.on-accent': 'Not read by the radio recipe: the checked dot is the box background inside the accent ring.',
 }
 

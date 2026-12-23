@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { inScope } from '../../testing'
-import { type } from '../phone-field/field-kit.testing'
+import { type } from '../../internal/field-kit.testing'
 import { SearchField } from './index'
 
 beforeEach(() => void vi.useFakeTimers())

@@ -2,10 +2,6 @@
  * S2 component tokens of Toast. Pure aliases of semantic tokens (`{ $ref }`, `overridableBy: []`).
  * Naming rule (AGENTS.md, Styling): what follows a context is named height / padding / font-size / gap / target-min /
  * …size; what a visual system changes carries none of those words.
- *
- * Interim aliases: there is no semantic colour for info, success or warning yet. Info uses the accent; success and
- * warning use the primary text colour, so they are told apart by icon and words, never by a colour we do not have.
- * When `color.status.{info,success,warning}` (and their soft surfaces) exist, only these aliases change.
  */
 import type { TokenDefinition, TokenLayer } from '@hayzo/tokens'
 
@@ -30,9 +26,9 @@ export const layer: TokenLayer = {
     alias('border-width', 'dimension', 'shape.border.width'),
     alias('radius', 'dimension', 'shape.radius.overlay'),
     alias('shadow', 'shadow', 'elevation.overlay'),
-    alias('info.color', 'color', 'color.action.primary'),
-    alias('success.color', 'color', 'color.text.primary'),
-    alias('warning.color', 'color', 'color.text.primary'),
+    alias('info.color', 'color', 'color.status.info'),
+    alias('success.color', 'color', 'color.status.success'),
+    alias('warning.color', 'color', 'color.status.warning'),
     alias('danger.color', 'color', 'color.status.danger'),
     alias('close.size', 'dimension', 'control.height.sm'),
     alias('close.target-min', 'dimension', 'control.target-min'),

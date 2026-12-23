@@ -15,6 +15,7 @@
 import { useId, type ReactNode, type Ref } from 'react'
 import { fieldControlAria, hasMessage, useFieldIds } from '../behavior/field'
 import type { RootDomProps } from '../internal/props'
+import { RequiredMark } from '../internal/required-mark'
 import { useControllableState } from '../platform/controllable'
 import { useExperience } from '../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
@@ -80,7 +81,7 @@ export function RadioGroup<V extends string = string>({ label, options, value, d
     >
       <legend data-slot="legend" id={ids.label}>
         {label}
-        {required ? <span data-slot="required">({text.required})</span> : null}
+        <RequiredMark required={required} text={text.required} />
       </legend>
       {hasError ? <p data-slot="error" id={ids.error}>{error}</p> : null}
       {description ? <p data-slot="description" id={ids.description}>{description}</p> : null}

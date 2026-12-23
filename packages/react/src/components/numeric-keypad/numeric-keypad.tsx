@@ -38,7 +38,7 @@ export function NumericKeypad({ target, value, defaultValue, onValueChange, layo
   useExperience() // a component needs its scope: outside one it would be unstyled
   const labelId = useId()
   const keypad = useNumericKeypad({ target, value, defaultValue, onValueChange, layout, currency, maxFractionDigits, min, max, quickAmounts, quickAmountMode, disabled, labels })
-  const { role, onKeyDown } = keypad.getKeypadProps()
+  const { role, onKeyDown, onBlur } = keypad.getKeypadProps()
   const holds = target === undefined
   const hidden = useRef<HTMLInputElement>(null)
   const { reset } = keypad
@@ -62,7 +62,7 @@ export function NumericKeypad({ target, value, defaultValue, onValueChange, layo
     </button>
   )
   return (
-    <div {...mergeProps(rest as Record<string, unknown>, { onKeyDown })} ref={ref} data-hz="numeric-keypad" data-size={size} data-disabled={disabled ? '' : undefined} role={role} aria-labelledby={labelId}>
+    <div {...mergeProps(rest as Record<string, unknown>, { onKeyDown, onBlur })} ref={ref} data-hz="numeric-keypad" data-size={size} data-disabled={disabled ? '' : undefined} role={role} aria-labelledby={labelId}>
       {holds ? (
         <>
           <div data-slot="label" id={labelId}>

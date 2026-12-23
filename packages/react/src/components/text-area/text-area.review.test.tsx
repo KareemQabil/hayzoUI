@@ -5,7 +5,7 @@ import { StrictMode, useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { graphemeLength } from '@hayzo/arabic/text'
 import { inScope } from '../../testing'
-import { edit, pasteText, type } from '../phone-field/field-kit.testing'
+import { edit, pasteText, type } from '../../internal/field-kit.testing'
 import { TextArea, useTextArea } from './index'
 
 afterEach(() => {

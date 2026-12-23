@@ -13,7 +13,7 @@ import { pickLabels } from '../../internal/locale'
 import { useExperience } from '../../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/phone-field/phone-field.css'
-import { FieldShell, splitRest } from './field-kit'
+import { FieldShell, splitRest } from '../../internal/field-kit'
 import { PHONE_FIELD_LABELS, usePhoneField, type PhoneFieldLabels, type UsePhoneFieldOptions } from './use-phone-field'
 
 interface PhoneFieldOwnProps extends Omit<UsePhoneFieldOptions, 'locale' | 'numerals'> {

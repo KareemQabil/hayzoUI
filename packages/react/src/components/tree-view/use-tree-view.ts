@@ -10,7 +10,7 @@ import { useEffect, useId, useMemo, useReducer, useRef, useState, type KeyboardE
 import type { CollectionItem } from '@hayzo/headless/collection'
 import { keyInputFromEvent } from '@hayzo/headless/keyboard'
 import { buildTreeCollection, EMPTY_TREE, treeKeyAction, treeReducer, treeRows, type TreeAction, type TreeContext, type TreeNode, type TreeRow, type TreeState } from '@hayzo/headless/tree'
-import { useNavigationEnvironment, type NavigationEnvironmentOptions } from '../pagination/nav-kit'
+import { useNavigationEnvironment, type NavigationEnvironmentOptions } from '../../internal/nav-kit'
 
 export interface TreeViewItem {
   key: string

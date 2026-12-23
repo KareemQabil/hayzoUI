@@ -16,7 +16,7 @@ import type { RootDomProps } from '../../internal/props'
 import { useExperience } from '../../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/empty-state/empty-state.css'
-import { messageText } from '../alert/message-text'
+import { messageText } from '../../internal/message-text'
 
 export const EMPTY_STATE_LABELS = {
   ar: { emptyTitle: 'لا يوجد شيء هنا بعد', emptyDescription: '', noResultsTitle: 'لا توجد نتائج مطابقة', noResultsDescription: 'يمكن تغيير كلمات البحث أو إزالة بعض عوامل التصفية.' },

@@ -30,9 +30,10 @@ export const NUMERIC_KEYPAD_CONTRACT: AtomContract = {
   limitations: [
     'Unit-verified (jsdom) and looked at in headless Chromium; no screen reader, no other browser, no phone',
     'No press-and-hold on backspace',
-    'Nothing tells the keypad the rules of the field it drives: pass `currency` or `maxFractionDigits` to match it',
+    'It learns the decimals of the hayzo field it drives; a plain input or a field of another library needs `currency` or `maxFractionDigits`',
+    'The minimum and maximum of the field are not known to the keypad: the field reports them',
     'Writing into a field that has the focus does not join the browser\'s undo history',
     'No plus/minus key',
   ],
-  tests: ['KP-01', 'KP-02', 'KP-03', 'KP-04', 'KP-05', 'KP-06', 'KP-07', 'KP-08', 'KP-09', 'KP-10', 'KP-11', 'KP-12', 'KP-13', 'KP-14', 'KP-15', 'KP-16', 'KP-17', 'KP-18', 'KP-19', 'KP-20', 'KP-21', 'KP-22', 'KP-23', 'KP-24', 'KP-25', 'KP-26', 'KP-27', 'KP-28', 'KP-29', 'KP-30', 'KP-31', 'KP-32', 'KP-33'],
+  tests: ['KP-01', 'KP-02', 'KP-03', 'KP-04', 'KP-05', 'KP-06', 'KP-07', 'KP-08', 'KP-09', 'KP-10', 'KP-11', 'KP-12', 'KP-13', 'KP-14', 'KP-15', 'KP-16', 'KP-17', 'KP-18', 'KP-19', 'KP-20', 'KP-21', 'KP-22', 'KP-23', 'KP-24', 'KP-25', 'KP-26', 'KP-27', 'KP-28', 'KP-29', 'KP-30', 'KP-31', 'KP-32', 'KP-33', 'KP-34', 'KP-35'],
 }

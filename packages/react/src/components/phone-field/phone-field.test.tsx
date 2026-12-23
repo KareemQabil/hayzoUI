@@ -4,7 +4,7 @@ import { createRef, useState, type ReactNode } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { layer } from '@hayzo/styles/components/phone-field'
 import { EVERY_SELECTION_TIMEOUT, expectContractMatchesDom, expectIdenticalBehaviorDom, expectRecipeReadsOnlyOwnTokens, expectTokenNamesFollowOwnership, inScope as inExperience, readStyles, type ScopeSelection } from '../../testing'
-import { caretTo, described, edit, erase, expectContrast, expectRoomForArabic, fieldPairs, pasteText, type } from './field-kit.testing'
+import { caretTo, described, edit, erase, expectContrast, expectRoomForArabic, fieldPairs, pasteText, type } from '../../internal/field-kit.testing'
 import { PHONE_FIELD_CONTRACT, PhoneField, usePhoneField } from './index'
 
 afterEach(cleanup)

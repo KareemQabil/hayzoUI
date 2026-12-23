@@ -4,7 +4,7 @@ import { act, cleanup, screen } from '@testing-library/react'
 import { StrictMode, useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { inScope } from '../../testing'
-import { edit } from '../phone-field/field-kit.testing'
+import { edit } from '../../internal/field-kit.testing'
 import { OtpField, useOtpField } from './index'
 
 afterEach(() => {

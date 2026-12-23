@@ -10,7 +10,7 @@
  */
 import { useEffect, useRef, type RefObject } from 'react'
 import type { Accelerator, ShortcutIntent } from '@hayzo/experience'
-import { layerCount } from '../behavior/overlay/layers'
+import { blockingLayerCount } from '../behavior/overlay/layers'
 
 /** Keys of each intent, as `Ctrl+Enter`. Override any of them with the `shortcuts` prop; `null` turns one off. */
 export const EXPERIENCE_SHORTCUTS: Readonly<Record<ShortcutIntent, string>> = {
@@ -71,7 +71,8 @@ const mounted = new Set<object>()
 
 /**
  * Runs `run(id)` when a shortcut is pressed inside `root`, or while nothing has focus and this is the only experience
- * on the page. Never while an overlay is open: a question that waits for an answer must not be paid over.
+ * on the page. Never while an overlay is open: a question that waits for an answer must not be paid over. A tooltip
+ * asks nothing, and is on screen exactly when the button with the shortcut has the focus, so it does not count.
  */
 export function useExperienceShortcuts(root: RefObject<HTMLElement | null>, bindings: ReadonlyMap<string, string>, run: (id: string) => void): void {
   const latest = useRef({ bindings, run })
@@ -81,7 +82,7 @@ export function useExperienceShortcuts(root: RefObject<HTMLElement | null>, bind
     mounted.add(token)
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as Element | null
-      if (event.isComposing || layerCount() > 0 || !target) return
+      if (event.isComposing || blockingLayerCount() > 0 || !target) return
       if (!(root.current?.contains(target) ?? false) && !(target === document.body && mounted.size === 1)) return
       for (const [shortcut, id] of latest.current.bindings) {
         if (!matchesShortcut(shortcut, event)) continue
