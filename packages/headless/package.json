@@ -1,8 +1,26 @@
 {
   "name": "@hayzo/headless",
   "version": "0.0.0",
+  "description": "Framework-free behaviour engines: collection, selection, keyboard, typeahead, listbox, combobox, menu, calendar, table, form and more.",
+  "keywords": [
+    "headless",
+    "a11y",
+    "keyboard",
+    "rtl",
+    "arabic",
+    "combobox",
+    "table",
+    "form"
+  ],
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KareemQabil/hayzoUI.git",
+    "directory": "packages/headless"
+  },
+  "homepage": "https://github.com/KareemQabil/hayzoUI/tree/main/packages/headless#readme",
+  "bugs": "https://github.com/KareemQabil/hayzoUI/issues",
   "sideEffects": false,
   "exports": {
     ".": {
@@ -41,6 +59,111 @@
       "types": "./src/*/index.ts",
       "default": "./src/*/index.ts"
     }
+  },
+  "files": [
+    "dist",
+    "NOTICE.md"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/release/build.mjs headless"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./calendar": {
+        "types": "./dist/calendar/index.d.ts",
+        "default": "./dist/calendar/index.js"
+      },
+      "./collection": {
+        "types": "./dist/collection/index.d.ts",
+        "default": "./dist/collection/index.js"
+      },
+      "./combobox": {
+        "types": "./dist/combobox/index.d.ts",
+        "default": "./dist/combobox/index.js"
+      },
+      "./disclosure": {
+        "types": "./dist/disclosure/index.d.ts",
+        "default": "./dist/disclosure/index.js"
+      },
+      "./form": {
+        "types": "./dist/form/index.d.ts",
+        "default": "./dist/form/index.js"
+      },
+      "./keyboard": {
+        "types": "./dist/keyboard/index.d.ts",
+        "default": "./dist/keyboard/index.js"
+      },
+      "./listbox": {
+        "types": "./dist/listbox/index.d.ts",
+        "default": "./dist/listbox/index.js"
+      },
+      "./menu": {
+        "types": "./dist/menu/index.d.ts",
+        "default": "./dist/menu/index.js"
+      },
+      "./numeric-input": {
+        "types": "./dist/numeric-input/index.d.ts",
+        "default": "./dist/numeric-input/index.js"
+      },
+      "./otp": {
+        "types": "./dist/otp/index.d.ts",
+        "default": "./dist/otp/index.js"
+      },
+      "./pagination": {
+        "types": "./dist/pagination/index.d.ts",
+        "default": "./dist/pagination/index.js"
+      },
+      "./range": {
+        "types": "./dist/range/index.d.ts",
+        "default": "./dist/range/index.js"
+      },
+      "./selection": {
+        "types": "./dist/selection/index.d.ts",
+        "default": "./dist/selection/index.js"
+      },
+      "./stepper": {
+        "types": "./dist/stepper/index.d.ts",
+        "default": "./dist/stepper/index.js"
+      },
+      "./table": {
+        "types": "./dist/table/index.d.ts",
+        "default": "./dist/table/index.js"
+      },
+      "./toast": {
+        "types": "./dist/toast/index.d.ts",
+        "default": "./dist/toast/index.js"
+      },
+      "./tree": {
+        "types": "./dist/tree/index.d.ts",
+        "default": "./dist/tree/index.js"
+      },
+      "./typeahead": {
+        "types": "./dist/typeahead/index.d.ts",
+        "default": "./dist/typeahead/index.js"
+      },
+      "./virtual": {
+        "types": "./dist/virtual/index.d.ts",
+        "default": "./dist/virtual/index.js"
+      },
+      "./fit": {
+        "types": "./dist/fit/index.d.ts",
+        "default": "./dist/fit/index.js"
+      },
+      "./trace": {
+        "types": "./dist/trace/index.d.ts",
+        "default": "./dist/trace/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "engines": {
+    "node": ">=20"
   },
   "dependencies": {
     "@hayzo/arabic": "workspace:*"

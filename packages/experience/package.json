@@ -1,8 +1,22 @@
 {
   "name": "@hayzo/experience",
   "version": "0.0.0",
+  "description": "Experience grammar: describe a task as data, compose it into a layout, check it and explain it.",
+  "keywords": [
+    "ux",
+    "composition",
+    "grammar",
+    "arabic"
+  ],
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KareemQabil/hayzoUI.git",
+    "directory": "packages/experience"
+  },
+  "homepage": "https://github.com/KareemQabil/hayzoUI/tree/main/packages/experience#readme",
+  "bugs": "https://github.com/KareemQabil/hayzoUI/issues",
   "sideEffects": false,
   "exports": {
     ".": {
@@ -13,5 +27,54 @@
       "types": "./src/*/index.ts",
       "default": "./src/*/index.ts"
     }
+  },
+  "files": [
+    "dist",
+    "NOTICE.md"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/release/build.mjs experience"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./check": {
+        "types": "./dist/check/index.d.ts",
+        "default": "./dist/check/index.js"
+      },
+      "./explain": {
+        "types": "./dist/explain/index.d.ts",
+        "default": "./dist/explain/index.js"
+      },
+      "./grammar": {
+        "types": "./dist/grammar/index.d.ts",
+        "default": "./dist/grammar/index.js"
+      },
+      "./hierarchy": {
+        "types": "./dist/hierarchy/index.d.ts",
+        "default": "./dist/hierarchy/index.js"
+      },
+      "./rules": {
+        "types": "./dist/rules/index.d.ts",
+        "default": "./dist/rules/index.js"
+      },
+      "./task": {
+        "types": "./dist/task/index.d.ts",
+        "default": "./dist/task/index.js"
+      },
+      "./tasks": {
+        "types": "./dist/tasks/index.d.ts",
+        "default": "./dist/tasks/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

@@ -1,8 +1,22 @@
 {
   "name": "@hayzo/tokens",
   "version": "0.0.0",
+  "description": "Design token engine: layers, resolution, validation, provenance, CSS variables and colour contrast.",
+  "keywords": [
+    "design-tokens",
+    "theming",
+    "css-variables",
+    "contrast"
+  ],
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KareemQabil/hayzoUI.git",
+    "directory": "packages/tokens"
+  },
+  "homepage": "https://github.com/KareemQabil/hayzoUI/tree/main/packages/tokens#readme",
+  "bugs": "https://github.com/KareemQabil/hayzoUI/issues",
   "sideEffects": false,
   "exports": {
     ".": {
@@ -29,5 +43,38 @@
       "types": "./src/*/index.ts",
       "default": "./src/*/index.ts"
     }
+  },
+  "files": [
+    "dist",
+    "NOTICE.md"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/release/build.mjs tokens"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./color": {
+        "types": "./dist/color/index.d.ts",
+        "default": "./dist/color/index.js"
+      },
+      "./foundations": {
+        "types": "./dist/foundations/index.d.ts",
+        "default": "./dist/foundations/index.js"
+      },
+      "./integration": {
+        "types": "./dist/integration/index.d.ts",
+        "default": "./dist/integration/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

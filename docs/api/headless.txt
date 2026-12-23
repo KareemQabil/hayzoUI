@@ -1,0 +1,3995 @@
+@hayzo/headless — public API. Generated from the built .d.ts by scripts/checks/api.mjs; do not edit.
+After an intended change: node scripts/release/build.mjs && node scripts/checks/api.mjs --update
+
+====================================================================================================
+@hayzo/headless   [alpha]   54 exports
+====================================================================================================
+
+[interface] Collection
+interface Collection<T> {
+    readonly items: readonly CollectionItem<T>[];
+    readonly size: number;
+    get(key: string): CollectionItem<T> | undefined;
+    keys(): readonly string[];
+    next(key: string | null, opts?: {
+        wrap?: boolean;
+        skipDisabled?: boolean;
+    }): string | null;
+    prev(key: string | null, opts?: {
+        wrap?: boolean;
+        skipDisabled?: boolean;
+    }): string | null;
+    first(skipDisabled?: boolean): string | null;
+    last(skipDisabled?: boolean): string | null;
+    flatten(expanded: ReadonlySet<string>): readonly {
+        key: string;
+        depth: number;
+        parent: string | null;
+    }[];
+}
+
+[class] CollectionError
+class CollectionError extends Error {
+    readonly code: 'DUPLICATE_KEY' | 'INVALID_ITEM' | 'CYCLIC_ITEMS';
+    readonly key: string;
+    readonly name = "CollectionError";
+    constructor(code: 'DUPLICATE_KEY' | 'INVALID_ITEM' | 'CYCLIC_ITEMS', key: string, message: string);
+}
+
+[interface] CollectionItem
+interface CollectionItem<T> {
+    key: string;
+    value: T;
+    textValue: string;
+    disabled?: boolean;
+    children?: CollectionItem<T>[];
+}
+
+[interface] ColumnDef
+interface ColumnDef<R> {
+    key: string;
+    header: string;
+    accessor: (row: R) => unknown;
+    type?: 'text' | 'number' | 'money' | 'date' | 'boolean';
+    sortable?: boolean;
+    filterable?: boolean;
+    pin?: 'start' | 'end';
+    width?: number;
+    minWidth?: number;
+    maxWidth?: number;
+    flex?: number;
+    aggregate?: 'sum' | 'avg' | 'min' | 'max' | 'count';
+    compare?: (a: unknown, b: unknown) => number;
+}
+
+[const] DEFAULT_TABLE_STATE
+const DEFAULT_TABLE_STATE: TableState
+
+[const] DEFAULT_TYPEAHEAD_TIMEOUT_MS
+const DEFAULT_TYPEAHEAD_TIMEOUT_MS = 500
+
+[type] Dir
+type Dir = 'ltr' | 'rtl';
+
+[const] EMPTY_SELECTION
+const EMPTY_SELECTION: SelectionState
+
+[interface] FieldConfig
+interface FieldConfig {
+    validators?: readonly Validator[];
+    dependsOn?: readonly FieldPath[];
+    validateOn?: 'change' | 'blur' | 'submit';
+    debounceMs?: number;
+}
+
+[type] FieldPath
+type FieldPath = string;
+
+[interface] FieldState
+interface FieldState {
+    value: unknown;
+    error: string | null;
+    touched: boolean;
+    dirty: boolean;
+    validating: boolean;
+}
+
+[type] Filter
+type Filter = {
+    type: 'text';
+    column: string;
+    query: string;
+} | {
+    type: 'in';
+    column: string;
+    values: readonly unknown[];
+} | {
+    type: 'range';
+    column: string;
+    min?: number | string;
+    max?: number | string;
+} | {
+    type: 'global';
+    query: string;
+};
+
+[interface] FormStore
+interface FormStore {
+    register(path: FieldPath, config?: FieldConfig): () => void;
+    getField(path: FieldPath): FieldState;
+    setValue(path: FieldPath, value: unknown): void;
+    blur(path: FieldPath): void;
+    list(path: FieldPath): {
+        keys(): readonly string[];
+        append(v: unknown): void;
+        remove(key: string): void;
+        move(from: number, to: number): void;
+    };
+    submit(onValid: (values: Record<string, unknown>) => unknown | Promise<unknown>): Promise<{
+        ok: true;
+    } | {
+        ok: false;
+        firstInvalid: FieldPath;
+    }>;
+    reset(values?: Record<string, unknown>): void;
+    subscribe(listener: () => void): () => void;
+    getSnapshot(): {
+        values: Record<string, unknown>;
+        submitting: boolean;
+        submitCount: number;
+        valid: boolean;
+    };
+}
+
+[interface] GridPos
+interface GridPos {
+    row: number;
+    col: number;
+}
+
+[interface] KeyInput
+interface KeyInput {
+    key: string;
+    shift?: boolean;
+    ctrl?: boolean;
+    meta?: boolean;
+    alt?: boolean;
+}
+
+[type] ListMove
+type ListMove = 'next' | 'prev' | 'first' | 'last' | 'pageNext' | 'pagePrev' | null;
+
+[const] MAX_VIRTUAL_COUNT
+const MAX_VIRTUAL_COUNT: number
+
+[type] SelectionAction
+type SelectionAction = {
+    type: 'toggle';
+    key: string;
+} | {
+    type: 'replace';
+    key: string;
+} | {
+    type: 'extendTo';
+    key: string;
+} | {
+    type: 'selectAll';
+} | {
+    type: 'clear';
+} | {
+    type: 'setMany';
+    keys: readonly string[];
+};
+
+[interface] SelectionContext
+interface SelectionContext {
+    mode: SelectionMode;
+    collection: Collection<unknown>;
+    disabled?: ReadonlySet<string>;
+}
+
+[type] SelectionMode
+type SelectionMode = 'none' | 'single' | 'multiple';
+
+[interface] SelectionQueryContext
+interface SelectionQueryContext {
+    disabled?: ReadonlySet<string>;
+    collection?: Collection<unknown>;
+}
+
+[interface] SelectionState
+interface SelectionState {
+    readonly selected: ReadonlySet<string> | 'all';
+    readonly anchor: string | null;
+}
+
+[const] TYPEAHEAD_SEARCH
+const TYPEAHEAD_SEARCH: Readonly<SearchOptions>
+
+[interface] TableColumn
+interface TableColumn<R> {
+    def: ColumnDef<R>;
+    width: number;
+    pin: 'start' | 'end' | null;
+    offset: number;
+}
+
+[class] TableError
+class TableError extends Error {
+    readonly code: 'DUPLICATE_ROW_KEY' | 'TREE_CYCLE';
+    constructor(message: string, code: 'DUPLICATE_ROW_KEY' | 'TREE_CYCLE');
+}
+
+[interface] TableModel
+interface TableModel<R> {
+    rows: readonly TableRow<R>[];
+    totalRows: number;
+    filteredRows: number;
+    pageCount: number;
+    columns: readonly TableColumn<R>[];
+    aggregates: Readonly<Record<string, number | null>>;
+}
+
+[interface] TableRow
+interface TableRow<R> {
+    key: string;
+    row: R;
+    depth: number;
+    group?: {
+        column: string;
+        value: unknown;
+        count: number;
+    };
+}
+
+[interface] TableState
+interface TableState {
+    sort: readonly {
+        column: string;
+        dir: 'asc' | 'desc';
+    }[];
+    filters: readonly Filter[];
+    page: {
+        index: number;
+        size: number;
+    } | null;
+    groupBy: readonly string[];
+    expanded: ReadonlySet<string>;
+    columnOrder: readonly string[];
+    columnWidths: Readonly<Record<string, number>>;
+    hidden: ReadonlySet<string>;
+}
+
+[interface] Typeahead
+interface Typeahead {
+    search(char: string, keys: readonly string[], textOf: (key: string) => string, from: string | null): string | null;
+    reset(): void;
+}
+
+[interface] TypeaheadOptions
+interface TypeaheadOptions {
+    timeoutMs?: number;
+    now: () => number;
+}
+
+[type] Validator
+type Validator = (value: unknown, values: Readonly<Record<string, unknown>>, signal: AbortSignal) => string | null | Promise<string | null>;
+
+[class] VirtualError
+class VirtualError extends Error {
+    readonly code: VirtualErrorCode;
+    readonly name = "VirtualError";
+    constructor(code: VirtualErrorCode, message: string);
+}
+
+[type] VirtualErrorCode
+type VirtualErrorCode = 'INVALID_COUNT' | 'INVALID_SIZE' | 'INDEX_OUT_OF_RANGE' | 'INVALID_ARGUMENT' | 'INVALID_DIRECTION' | 'COUNT_MISMATCH';
+
+[interface] VirtualWindow
+interface VirtualWindow {
+    start: number;
+    end: number;
+    offsetStart: number;
+    totalSize: number;
+}
+
+[function] computeWindow
+function computeWindow(o: {
+    count: number;
+    viewport: number;
+    scroll: number;
+    overscan: number;
+    sizes: ReturnType<typeof createSizeCache>;
+}): VirtualWindow;
+
+[function] createCollection
+function createCollection<T>(items: readonly CollectionItem<T>[]): Collection<T>;
+
+[function] createFormStore
+function createFormStore(o: {
+    initialValues: Record<string, unknown>;
+    scheduler?: {
+        setTimeout: typeof setTimeout;
+        clearTimeout: typeof clearTimeout;
+    };
+}): FormStore;
+
+[function] createSizeCache
+function createSizeCache(count: number, estimate: number): {
+    set(index: number, size: number): void;
+    offsetOf(index: number): number;
+    indexAt(offset: number): number;
+    total(): number;
+};
+
+[function] createTableModel
+function createTableModel<R>(o: {
+    rows: readonly R[];
+    rowKey: (r: R) => string;
+    columns: readonly ColumnDef<R>[];
+    state: TableState;
+    locale: string;
+    availableWidth: number;
+    getChildren?: (r: R) => readonly R[] | undefined;
+}): TableModel<R>;
+
+[function] createTypeahead
+function createTypeahead(o: {
+    timeoutMs?: number;
+    now: () => number;
+}): Typeahead;
+
+[function] denormalizeScrollLeft
+function denormalizeScrollLeft(normalized: number, o: {
+    dir: Dir;
+    max: number;
+}): number;
+
+[function] gridKeyAction
+function gridKeyAction(e: KeyInput, o: {
+    dir: Dir;
+    rows: number;
+    cols: number;
+    pos: GridPos;
+    pageSize: number;
+}): GridPos | null;
+
+[function] groupKey
+function groupKey(path: readonly {
+    column: string;
+    value: unknown;
+}[]): string;
+
+[function] isActivationKey
+function isActivationKey(e: KeyInput): boolean;
+
+[function] isSelected
+function isSelected(state: SelectionState, key: string, ctx?: SelectionQueryContext): boolean;
+
+[function] keyInputFromEvent
+function keyInputFromEvent(e: {
+    key: string;
+    shiftKey?: boolean;
+    ctrlKey?: boolean;
+    metaKey?: boolean;
+    altKey?: boolean;
+}): KeyInput;
+
+[function] listKeyAction
+function listKeyAction(e: KeyInput, o: {
+    orientation: 'vertical' | 'horizontal';
+    dir: Dir;
+}): ListMove;
+
+[function] normalizeScrollLeft
+function normalizeScrollLeft(raw: number, o: {
+    dir: Dir;
+    max: number;
+}): number;
+
+[function] normalizeTypeaheadText
+function normalizeTypeaheadText(text: string): string;
+
+[function] parseTableState
+function parseTableState(json: string): TableState | {
+    error: string;
+};
+
+[function] scrollToIndex
+function scrollToIndex(o: {
+    index: number;
+    align: 'start' | 'center' | 'end' | 'nearest';
+    viewport: number;
+    scroll: number;
+    sizes: ReturnType<typeof createSizeCache>;
+}): number;
+
+[function] selectedKeys
+function selectedKeys(state: SelectionState, scope: readonly string[], ctx?: SelectionQueryContext): readonly string[];
+
+[function] selectionReducer
+function selectionReducer(state: SelectionState, action: SelectionAction, ctx: {
+    mode: SelectionMode;
+    collection: Collection<unknown>;
+    disabled?: ReadonlySet<string>;
+}): SelectionState;
+
+[function] serializeTableState
+function serializeTableState(s: TableState): string;
+
+====================================================================================================
+@hayzo/headless/calendar   [alpha]   27 exports
+====================================================================================================
+
+[type] CalendarAction
+type CalendarAction = {
+    type: 'move';
+    move: CalendarMove;
+} | {
+    type: 'focus';
+    date: string;
+} | {
+    type: 'select';
+    date?: string;
+} | {
+    type: 'hover';
+    date: string | null;
+} | {
+    type: 'page';
+    months: number;
+} | {
+    type: 'show';
+    year: number;
+    month: number;
+} | {
+    type: 'setValue';
+    value: string | null;
+} | {
+    type: 'setRange';
+    range: {
+        start: string;
+        end: string;
+    } | null;
+} | {
+    type: 'cancelRange';
+} | {
+    type: 'clear';
+};
+
+[interface] CalendarCell
+interface CalendarCell {
+    iso: IsoDate;
+    year: number;
+    month: number;
+    day: number;
+    inMonth: boolean;
+    weekday: Weekday;
+}
+
+[interface] CalendarCellState
+interface CalendarCellState {
+    focused: boolean;
+    today: boolean;
+    selected: boolean;
+    inRange: boolean;
+    rangeStart: boolean;
+    rangeEnd: boolean;
+    pending: boolean;
+    disabled: boolean;
+    unavailable: boolean;
+    selectable: boolean;
+    weekend: boolean;
+}
+
+[interface] CalendarConfig
+interface CalendarConfig {
+    today: string;
+    mode?: CalendarMode;
+    calendar?: CalendarId;
+    firstDayOfWeek?: Weekday;
+    min?: string | null;
+    max?: string | null;
+    isDateUnavailable?: (iso: IsoDate) => boolean;
+    rangeSpansUnavailable?: boolean;
+    weekend?: readonly Weekday[];
+}
+
+[type] CalendarId
+type CalendarId = 'gregory' | 'islamic-umalqura';
+
+[type] CalendarMode
+type CalendarMode = 'single' | 'range';
+
+[type] CalendarMove
+type CalendarMove = 'prevDay' | 'nextDay' | 'prevWeek' | 'nextWeek' | 'prevMonth' | 'nextMonth' | 'prevYear' | 'nextYear' | 'weekStart' | 'weekEnd' | 'monthStart' | 'monthEnd';
+
+[interface] CalendarState
+interface CalendarState {
+    calendar: CalendarId;
+    focused: IsoDate;
+    visible: YearMonth;
+    value: IsoDate | null;
+    range: DateRange | null;
+    anchor: IsoDate | null;
+    hovered: IsoDate | null;
+}
+
+[interface] CalendarView
+interface CalendarView extends Omit<MonthGrid, 'weeks'> {
+    weeks: (CalendarCell & CalendarCellState)[][];
+}
+
+[interface] DateRange
+interface DateRange {
+    start: IsoDate;
+    end: IsoDate;
+}
+
+[type] Dir
+type Dir = 'ltr' | 'rtl';
+
+[type] IsoDate
+type IsoDate = `${number}-${number}-${number}`;
+
+[interface] KeyInput
+interface KeyInput {
+    key: string;
+    shift?: boolean;
+    ctrl?: boolean;
+    meta?: boolean;
+    alt?: boolean;
+}
+
+[interface] MonthGrid
+interface MonthGrid {
+    calendar: CalendarId;
+    year: number;
+    month: number;
+    firstDayOfWeek: Weekday;
+    weekdays: Weekday[];
+    weeks: CalendarCell[][];
+    first: IsoDate;
+    last: IsoDate;
+    days: number;
+}
+
+[interface] MonthGridOptions
+interface MonthGridOptions {
+    year?: number;
+    month?: number;
+    date?: string;
+    calendar?: CalendarId;
+    firstDayOfWeek?: Weekday;
+    fixedWeeks?: boolean;
+}
+
+[const] RANGE_SCAN_LIMIT
+const RANGE_SCAN_LIMIT = 36600
+
+[const] UNAVAILABLE_SCAN_LIMIT
+const UNAVAILABLE_SCAN_LIMIT = 400
+
+[type] Weekday
+type Weekday = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat';
+
+[function] calendarCellState
+function calendarCellState(state: CalendarState, config: CalendarConfig, cell: string): CalendarCellState;
+
+[function] calendarGrid
+function calendarGrid(state: CalendarState, config: CalendarConfig, options?: {
+    fixedWeeks?: boolean;
+}): MonthGrid;
+
+[function] calendarKeyAction
+function calendarKeyAction(key: KeyInput, options: {
+    dir: Dir;
+}): CalendarAction | null;
+
+[function] calendarPreviewRange
+function calendarPreviewRange(state: CalendarState, config: CalendarConfig): (DateRange & {
+    pending: boolean;
+}) | null;
+
+[function] calendarReducer
+function calendarReducer(state: CalendarState, action: CalendarAction, config: CalendarConfig): CalendarState;
+
+[function] calendarView
+function calendarView(state: CalendarState, config: CalendarConfig, options?: {
+    fixedWeeks?: boolean;
+}): CalendarView;
+
+[function] calendarViewRange
+function calendarViewRange(calendar?: CalendarId): ViewBounds;
+
+[function] createCalendarState
+function createCalendarState(config: CalendarConfig, init?: {
+    value?: string | null;
+    range?: {
+        start: string;
+        end: string;
+    } | null;
+    focused?: string;
+}): CalendarState;
+
+[function] monthGrid
+function monthGrid(options: MonthGridOptions): MonthGrid;
+
+-- mentioned above, not exported --
+
+[interface] ViewBounds
+interface ViewBounds {
+    firstMonth: YearMonth;
+    lastMonth: YearMonth;
+    min: IsoDate;
+    max: IsoDate;
+}
+
+[interface] YearMonth
+interface YearMonth {
+    year: number;
+    month: number;
+}
+
+====================================================================================================
+@hayzo/headless/collection   [alpha]   4 exports
+====================================================================================================
+
+[interface] Collection
+interface Collection<T> {
+    readonly items: readonly CollectionItem<T>[];
+    readonly size: number;
+    get(key: string): CollectionItem<T> | undefined;
+    keys(): readonly string[];
+    next(key: string | null, opts?: {
+        wrap?: boolean;
+        skipDisabled?: boolean;
+    }): string | null;
+    prev(key: string | null, opts?: {
+        wrap?: boolean;
+        skipDisabled?: boolean;
+    }): string | null;
+    first(skipDisabled?: boolean): string | null;
+    last(skipDisabled?: boolean): string | null;
+    flatten(expanded: ReadonlySet<string>): readonly {
+        key: string;
+        depth: number;
+        parent: string | null;
+    }[];
+}
+
+[class] CollectionError
+class CollectionError extends Error {
+    readonly code: 'DUPLICATE_KEY' | 'INVALID_ITEM' | 'CYCLIC_ITEMS';
+    readonly key: string;
+    readonly name = "CollectionError";
+    constructor(code: 'DUPLICATE_KEY' | 'INVALID_ITEM' | 'CYCLIC_ITEMS', key: string, message: string);
+}
+
+[interface] CollectionItem
+interface CollectionItem<T> {
+    key: string;
+    value: T;
+    textValue: string;
+    disabled?: boolean;
+    children?: CollectionItem<T>[];
+}
+
+[function] createCollection
+function createCollection<T>(items: readonly CollectionItem<T>[]): Collection<T>;
+
+====================================================================================================
+@hayzo/headless/combobox   [alpha]   32 exports
+====================================================================================================
+
+[const] COMBOBOX_CREATE_KEY
+const COMBOBOX_CREATE_KEY = "\0hayzo:create"
+
+[const] COMBOBOX_SEARCH
+const COMBOBOX_SEARCH: Readonly<import("@hayzo/arabic").SearchOptions>
+
+[interface] Combobox
+interface Combobox {
+    readonly state: ComboboxState;
+    readonly value: ComboboxValue | null;
+    readonly inputValue: string;
+    readonly open: boolean;
+    readonly view: ComboboxView;
+    readonly context: ComboboxContext;
+    send(event: ComboboxEvent): ComboboxResult;
+    resolve(requestId: number, items: readonly ItemInput[] | Collection<unknown>): boolean;
+    reject(requestId: number): boolean;
+    update(patch: Partial<Omit<ComboboxOptions, 'value'>>): ComboboxResult;
+}
+
+[type] ComboboxCloseReason
+type ComboboxCloseReason = 'escape' | 'commit' | 'blur' | 'outside' | 'toggle' | 'alt-arrow' | 'programmatic';
+
+[type] ComboboxCommitReason
+type ComboboxCommitReason = 'enter' | 'press' | 'blur' | 'clear' | 'escape';
+
+[interface] ComboboxContext
+interface ComboboxContext {
+    collection: Collection<unknown>;
+    matcher?: ComboboxMatcher;
+    filter?: 'local' | 'remote';
+    allowsCustomValue?: boolean;
+    allowsCreate?: boolean;
+    autoHighlight?: boolean;
+    blurBehavior?: 'commit' | 'revert';
+    clearOnEscape?: boolean;
+    clearable?: boolean;
+    wrap?: boolean;
+    pageSize?: number;
+    filterWhileComposing?: boolean;
+    openOnFocus?: boolean;
+    disabledKeys?: ReadonlySet<string>;
+    disabled?: boolean;
+    readOnly?: boolean;
+}
+
+[type] ComboboxEffect
+type ComboboxEffect = {
+    type: 'open';
+    reason: ComboboxOpenReason;
+} | {
+    type: 'close';
+    reason: ComboboxCloseReason;
+} | {
+    type: 'commit';
+    value: ComboboxValue | null;
+    reason: ComboboxCommitReason;
+} | {
+    type: 'inputChange';
+    text: string;
+    reason: ComboboxInputReason;
+} | {
+    type: 'scrollIntoView';
+    key: string;
+} | {
+    type: 'focusInput';
+} | {
+    type: 'load';
+    requestId: number;
+    query: string;
+} | {
+    type: 'abort';
+    requestId: number;
+} | {
+    type: 'create';
+    text: string;
+} | {
+    type: 'announce';
+    code: 'results' | 'empty' | 'loading' | 'error';
+    count: number;
+};
+
+[type] ComboboxEvent
+type ComboboxEvent = {
+    type: 'input';
+    text: string;
+    composing?: boolean;
+} | {
+    type: 'compositionStart';
+} | {
+    type: 'compositionEnd';
+    text?: string;
+} | ComboboxKeyEvent | {
+    type: 'focus';
+} | {
+    type: 'blur';
+} | {
+    type: 'press';
+    key: string;
+} | {
+    type: 'pointerMove';
+    key: string;
+} | {
+    type: 'toggle';
+} | {
+    type: 'open';
+} | {
+    type: 'close';
+    reason?: ComboboxCloseReason;
+} | {
+    type: 'clear';
+} | {
+    type: 'loaded';
+    requestId: number;
+} | {
+    type: 'loadFailed';
+    requestId: number;
+} | {
+    type: 'setValue';
+    value: ComboboxValue | string | null;
+} | {
+    type: 'setInputValue';
+    text: string;
+} | {
+    type: 'sync';
+};
+
+[type] ComboboxInputReason
+type ComboboxInputReason = 'input' | 'commit' | 'revert' | 'clear';
+
+[interface] ComboboxKeyEvent
+interface ComboboxKeyEvent extends KeyInput {
+    type: 'key';
+    composing?: boolean;
+}
+
+[interface] ComboboxMatch
+interface ComboboxMatch {
+    readonly match: boolean;
+    readonly ranges: readonly HighlightRange[];
+}
+
+[type] ComboboxMatcher
+type ComboboxMatcher = (query: string, text: string, key: string) => ComboboxMatch;
+
+[type] ComboboxOpenReason
+type ComboboxOpenReason = 'input' | 'arrow' | 'toggle' | 'focus' | 'programmatic';
+
+[interface] ComboboxOptions
+interface ComboboxOptions extends Omit<ComboboxContext, 'collection'> {
+    items: readonly ItemInput[] | Collection<unknown>;
+    value?: ComboboxValue | string | null;
+    onEffect?: (effect: ComboboxEffect, state: ComboboxState) => void;
+}
+
+[interface] ComboboxResult
+interface ComboboxResult {
+    readonly state: ComboboxState;
+    readonly effects: readonly ComboboxEffect[];
+    readonly handled: boolean;
+}
+
+[interface] ComboboxRow
+interface ComboboxRow {
+    readonly key: string;
+    readonly kind: 'section' | 'option' | 'create';
+    readonly textValue: string;
+    readonly disabled: boolean;
+    readonly section: string | null;
+    readonly ranges: readonly HighlightRange[];
+}
+
+[interface] ComboboxState
+interface ComboboxState {
+    readonly inputValue: string;
+    readonly value: ComboboxValue | null;
+    readonly open: boolean;
+    readonly activeKey: string | null;
+    readonly query: string;
+    readonly composing: boolean;
+    readonly focused: boolean;
+    readonly pending: {
+        readonly id: number;
+        readonly query: string;
+    } | null;
+    readonly requestSeq: number;
+    readonly loadedQuery: string | null;
+    readonly loadError: boolean;
+}
+
+[type] ComboboxStatus
+type ComboboxStatus = 'ready' | 'empty' | 'loading' | 'error';
+
+[interface] ComboboxValue
+interface ComboboxValue {
+    readonly key: string | null;
+    readonly text: string;
+}
+
+[interface] ComboboxView
+interface ComboboxView {
+    readonly rows: readonly ComboboxRow[];
+    readonly count: number;
+    readonly status: ComboboxStatus;
+    readonly loading: boolean;
+}
+
+[class] EngineInputError
+class EngineInputError extends Error {
+    readonly code: EngineInputErrorCode;
+    readonly messageAr: string;
+    readonly subject: string;
+    readonly name = "EngineInputError";
+    constructor(code: EngineInputErrorCode, message: string, messageAr: string, subject?: string);
+}
+
+[type] EngineInputErrorCode
+type EngineInputErrorCode = 'DUPLICATE_KEY' | 'INVALID_ITEM' | 'INVALID_OPTION';
+
+[type] HighlightRange
+type HighlightRange = readonly [
+    number,
+    number
+];
+
+[type] ItemInput
+type ItemInput<T = unknown> = string | {
+    readonly key: string;
+    readonly textValue?: string;
+    readonly value?: T;
+    readonly disabled?: boolean;
+    readonly children?: readonly ItemInput<T>[];
+};
+
+[function] cleanQuery
+function cleanQuery(query: string): string;
+
+[function] comboboxReducer
+function comboboxReducer(state: ComboboxState, event: ComboboxEvent, ctx: ComboboxContext): ComboboxResult;
+
+[function] comboboxView
+function comboboxView(state: ComboboxState, ctx: ComboboxContext): ComboboxView;
+
+[function] createCombobox
+function createCombobox(options: ComboboxOptions): Combobox;
+
+[function] createComboboxState
+function createComboboxState(ctx: Pick<ComboboxContext, 'collection' | 'disabledKeys'>, init?: {
+    value?: ComboboxValue | string | null;
+    inputValue?: string;
+}): ComboboxState;
+
+[const] defaultComboboxMatcher
+const defaultComboboxMatcher: ComboboxMatcher
+
+[function] isCurrentRequest
+function isCurrentRequest(state: ComboboxState, requestId: number): boolean;
+
+[function] toCollection
+function toCollection<T = unknown>(items: readonly ItemInput<T>[] | Collection<T>): Collection<T>;
+
+-- mentioned above, not exported --
+
+[interface] Collection
+interface Collection<T> {
+    readonly items: readonly CollectionItem<T>[];
+    readonly size: number;
+    get(key: string): CollectionItem<T> | undefined;
+    keys(): readonly string[];
+    next(key: string | null, opts?: {
+        wrap?: boolean;
+        skipDisabled?: boolean;
+    }): string | null;
+    prev(key: string | null, opts?: {
+        wrap?: boolean;
+        skipDisabled?: boolean;
+    }): string | null;
+    first(skipDisabled?: boolean): string | null;
+    last(skipDisabled?: boolean): string | null;
+    flatten(expanded: ReadonlySet<string>): readonly {
+        key: string;
+        depth: number;
+        parent: string | null;
+    }[];
+}
+
+[interface] CollectionItem
+interface CollectionItem<T> {
+    key: string;
+    value: T;
+    textValue: string;
+    disabled?: boolean;
+    children?: CollectionItem<T>[];
+}
+
+[interface] KeyInput
+interface KeyInput {
+    key: string;
+    shift?: boolean;
+    ctrl?: boolean;
+    meta?: boolean;
+    alt?: boolean;
+}
+
+====================================================================================================
+@hayzo/headless/disclosure   [alpha]   27 exports
+====================================================================================================
+
+[const] DEFAULT_DISCLOSURE_DIR
+const DEFAULT_DISCLOSURE_DIR: Dir
+
+[type] Dir
+type Dir = 'ltr' | 'rtl';
+
+[type] DisclosureAction
+type DisclosureAction = {
+    type: 'toggle';
+    key: string;
+} | {
+    type: 'open';
+    key: string;
+} | {
+    type: 'close';
+    key: string;
+} | {
+    type: 'set';
+    keys: readonly string[];
+} | {
+    type: 'openAll';
+    keys: readonly string[];
+} | {
+    type: 'closeAll';
+};
+
+[interface] DisclosureItem
+interface DisclosureItem {
+    key: string;
+    open: boolean;
+    disabled: boolean;
+    locked: boolean;
+}
+
+[interface] DisclosureOptions
+interface DisclosureOptions {
+    multiple?: boolean;
+    collapsible?: boolean;
+    disabled?: Iterable<string>;
+}
+
+[interface] KeyInput
+interface KeyInput {
+    key: string;
+    shift?: boolean;
+    ctrl?: boolean;
+    meta?: boolean;
+    alt?: boolean;
+}
+
+[const] NO_PANELS
+const NO_PANELS: readonly string[]
+
+[interface] RovingKeyOptions
+interface RovingKeyOptions {
+    orientation: RovingOrientation;
+    dir: Dir;
+}
+
+[type] RovingMove
+type RovingMove = 'next' | 'prev' | 'first' | 'last';
+
+[type] RovingOrientation
+type RovingOrientation = 'horizontal' | 'vertical';
+
+[interface] TabItem
+interface TabItem {
+    key: string;
+    selected: boolean;
+    focused: boolean;
+    tabStop: boolean;
+    disabled: boolean;
+}
+
+[type] TabsAction
+type TabsAction = {
+    type: 'key';
+    key: KeyInput;
+} | {
+    type: 'move';
+    move: RovingMove;
+} | {
+    type: 'focus';
+    key: string;
+} | {
+    type: 'blur';
+} | {
+    type: 'select';
+    key: string;
+} | {
+    type: 'sync';
+};
+
+[type] TabsEffect
+type TabsEffect = {
+    type: 'focus';
+    key: string;
+} | {
+    type: 'select';
+    key: string;
+};
+
+[interface] TabsOptions
+interface TabsOptions {
+    keys: readonly string[];
+    disabled?: Iterable<string>;
+    activation?: 'automatic' | 'manual';
+    orientation?: RovingOrientation;
+    dir?: Dir;
+    wrap?: boolean;
+}
+
+[interface] TabsState
+interface TabsState {
+    readonly selected: string | null;
+    readonly focused: string | null;
+}
+
+[interface] TabsTransition
+interface TabsTransition {
+    readonly state: TabsState;
+    readonly effects: readonly TabsEffect[];
+    readonly handled: boolean;
+}
+
+[function] disclosureItems
+function disclosureItems(open: readonly string[], keys: readonly string[], options?: DisclosureOptions): DisclosureItem[];
+
+[function] disclosureKeyTarget
+function disclosureKeyTarget(e: KeyInput, keys: readonly string[], current: string | null, options?: DisclosureOptions): string | null;
+
+[function] disclosureReducer
+function disclosureReducer(open: readonly string[], action: DisclosureAction, options?: DisclosureOptions): readonly string[];
+
+[function] initialTabs
+function initialTabs(options: TabsOptions, selected?: string | null): TabsState;
+
+[function] rovingMove
+function rovingMove(key: string, { orientation, dir }: RovingKeyOptions): RovingMove | null;
+
+[function] rovingTargetIndex
+function rovingTargetIndex(disabled: readonly boolean[], current: number, move: RovingMove, wrap?: boolean): number;
+
+[function] rovingTargetKey
+function rovingTargetKey(keys: readonly string[], disabled: Iterable<string> | undefined, current: string | null, move: RovingMove, wrap?: boolean): string | null;
+
+[function] tabItems
+function tabItems(state: TabsState, options: TabsOptions): TabItem[];
+
+[function] tabsKey
+function tabsKey(state: TabsState, key: KeyInput, options: TabsOptions): TabsTransition;
+
+[function] tabsReducer
+function tabsReducer(state: TabsState, action: TabsAction, options: TabsOptions): TabsTransition;
+
+[function] toggleDisclosure
+function toggleDisclosure(open: readonly string[], key: string, options?: DisclosureOptions): readonly string[];
+
+====================================================================================================
+@hayzo/headless/form   [alpha]   6 exports
+====================================================================================================
+
+[interface] FieldConfig
+interface FieldConfig {
+    validators?: readonly Validator[];
+    dependsOn?: readonly FieldPath[];
+    validateOn?: 'change' | 'blur' | 'submit';
+    debounceMs?: number;
+}
+
+[type] FieldPath
+type FieldPath = string;
+
+[interface] FieldState
+interface FieldState {
+    value: unknown;
+    error: string | null;
+    touched: boolean;
+    dirty: boolean;
+    validating: boolean;
+}
+
+[interface] FormStore
+interface FormStore {
+    register(path: FieldPath, config?: FieldConfig): () => void;
+    getField(path: FieldPath): FieldState;
+    setValue(path: FieldPath, value: unknown): void;
+    blur(path: FieldPath): void;
+    list(path: FieldPath): {
+        keys(): readonly string[];
+        append(v: unknown): void;
+        remove(key: string): void;
+        move(from: number, to: number): void;
+    };
+    submit(onValid: (values: Record<string, unknown>) => unknown | Promise<unknown>): Promise<{
+        ok: true;
+    } | {
+        ok: false;
+        firstInvalid: FieldPath;
+    }>;
+    reset(values?: Record<string, unknown>): void;
+    subscribe(listener: () => void): () => void;
+    getSnapshot(): {
+        values: Record<string, unknown>;
+        submitting: boolean;
+        submitCount: number;
+        valid: boolean;
+    };
+}
+
+[type] Validator
+type Validator = (value: unknown, values: Readonly<Record<string, unknown>>, signal: AbortSignal) => string | null | Promise<string | null>;
+
+[function] createFormStore
+function createFormStore(o: {
+    initialValues: Record<string, unknown>;
+    scheduler?: {
+        setTimeout: typeof setTimeout;
+        clearTimeout: typeof clearTimeout;
+    };
+}): FormStore;
+
+====================================================================================================
+@hayzo/headless/keyboard   [alpha]   8 exports
+====================================================================================================
+
+[type] Dir
+type Dir = 'ltr' | 'rtl';
+
+[interface] GridPos
+interface GridPos {
+    row: number;
+    col: number;
+}
+
+[interface] KeyInput
+interface KeyInput {
+    key: string;
+    shift?: boolean;
+    ctrl?: boolean;
+    meta?: boolean;
+    alt?: boolean;
+}
+
+[type] ListMove
+type ListMove = 'next' | 'prev' | 'first' | 'last' | 'pageNext' | 'pagePrev' | null;
+
+[function] gridKeyAction
+function gridKeyAction(e: KeyInput, o: {
+    dir: Dir;
+    rows: number;
+    cols: number;
+    pos: GridPos;
+    pageSize: number;
+}): GridPos | null;
+
+[function] isActivationKey
+function isActivationKey(e: KeyInput): boolean;
+
+[function] keyInputFromEvent
+function keyInputFromEvent(e: {
+    key: string;
+    shiftKey?: boolean;
+    ctrlKey?: boolean;
+    metaKey?: boolean;
+    altKey?: boolean;
+}): KeyInput;
+
+[function] listKeyAction
+function listKeyAction(e: KeyInput, o: {
+    orientation: 'vertical' | 'horizontal';
+    dir: Dir;
+}): ListMove;
+
+====================================================================================================
+@hayzo/headless/listbox   [alpha]   28 exports
+====================================================================================================
+
+[type] Dir
+type Dir = 'ltr' | 'rtl';
+
+[const] EMPTY_TYPEAHEAD
+const EMPTY_TYPEAHEAD: TypeaheadBuffer
+
+[class] EngineInputError
+class EngineInputError extends Error {
+    readonly code: EngineInputErrorCode;
+    readonly messageAr: string;
+    readonly subject: string;
+    readonly name = "EngineInputError";
+    constructor(code: EngineInputErrorCode, message: string, messageAr: string, subject?: string);
+}
+
+[type] EngineInputErrorCode
+type EngineInputErrorCode = 'DUPLICATE_KEY' | 'INVALID_ITEM' | 'INVALID_OPTION';
+
+[type] ItemInput
+type ItemInput<T = unknown> = string | {
+    readonly key: string;
+    readonly textValue?: string;
+    readonly value?: T;
+    readonly disabled?: boolean;
+    readonly children?: readonly ItemInput<T>[];
+};
+
+[interface] Listbox
+interface Listbox {
+    readonly state: ListboxState;
+    readonly value: string | null;
+    readonly selectedKeys: readonly string[];
+    readonly rows: readonly OptionRow[];
+    readonly context: ListboxContext;
+    send(event: ListboxEvent): ListboxResult;
+    update(patch: Partial<Omit<ListboxOptions, 'selectedKeys' | 'now'>>): ListboxResult;
+}
+
+[interface] ListboxContext
+interface ListboxContext {
+    collection: Collection<unknown>;
+    dir: Dir;
+    now: () => number;
+    selectionMode?: SelectionMode;
+    orientation?: ListboxOrientation;
+    columns?: number;
+    pageSize?: number;
+    wrap?: boolean;
+    selectOnFocus?: boolean;
+    focusOnHover?: boolean;
+    deselectable?: boolean;
+    disabledKeys?: ReadonlySet<string>;
+    disabled?: boolean;
+    loading?: boolean;
+    typeahead?: boolean;
+    typeaheadTimeoutMs?: number;
+}
+
+[type] ListboxEffect
+type ListboxEffect = {
+    type: 'focus';
+    key: string;
+} | {
+    type: 'scrollIntoView';
+    key: string;
+} | {
+    type: 'selectionChange';
+    selectedKeys: readonly string[];
+    value: string | null;
+} | {
+    type: 'activate';
+    key: string;
+    via: 'enter' | 'space' | 'press';
+} | {
+    type: 'announce';
+    code: 'empty' | 'loading' | 'loaded';
+    count: number;
+};
+
+[type] ListboxEvent
+type ListboxEvent = ListboxKeyEvent | {
+    type: 'text';
+    text: string;
+} | {
+    type: 'focus';
+    strategy?: 'auto' | 'selected' | 'first' | 'last';
+} | {
+    type: 'blur';
+} | {
+    type: 'press';
+    key: string;
+    shift?: boolean;
+    ctrl?: boolean;
+    meta?: boolean;
+} | {
+    type: 'pointerMove';
+    key: string;
+} | {
+    type: 'setActive';
+    key: string | null;
+} | {
+    type: 'setSelected';
+    keys: readonly string[];
+} | {
+    type: 'selectAll';
+} | {
+    type: 'clear';
+} | {
+    type: 'sync';
+};
+
+[interface] ListboxKeyEvent
+interface ListboxKeyEvent extends KeyInput {
+    type: 'key';
+    code?: string;
+}
+
+[interface] ListboxOptions
+interface ListboxOptions extends Omit<ListboxContext, 'collection' | 'dir' | 'now'> {
+    items: readonly ItemInput[] | Collection<unknown>;
+    dir?: Dir;
+    now?: () => number;
+    selectedKeys?: Iterable<string>;
+    onEffect?: (effect: ListboxEffect, state: ListboxState) => void;
+}
+
+[type] ListboxOrientation
+type ListboxOrientation = 'vertical' | 'horizontal' | 'grid';
+
+[interface] ListboxResult
+interface ListboxResult {
+    readonly state: ListboxState;
+    readonly effects: readonly ListboxEffect[];
+    readonly handled: boolean;
+}
+
+[interface] ListboxState
+interface ListboxState {
+    readonly activeKey: string | null;
+    readonly selectedKeys: ReadonlySet<string>;
+    readonly anchorKey: string | null;
+    readonly focused: boolean;
+    readonly typeahead: TypeaheadBuffer;
+    readonly status: ListboxStatus;
+}
+
+[type] ListboxStatus
+type ListboxStatus = 'ready' | 'empty' | 'loading';
+
+[interface] OptionModel
+interface OptionModel {
+    readonly rows: readonly OptionRow[];
+    readonly optionKeys: readonly string[];
+    readonly enabledKeys: readonly string[];
+    readonly enabled: ReadonlySet<string>;
+    readonly unselectable: ReadonlySet<string>;
+    readonly indexOf: ReadonlyMap<string, number>;
+    textOf(key: string): string;
+    readonly typeahead: TypeaheadMatcher;
+}
+
+[interface] OptionRow
+interface OptionRow {
+    readonly key: string;
+    readonly kind: 'section' | 'option';
+    readonly textValue: string;
+    readonly disabled: boolean;
+    readonly section: string | null;
+    readonly index: number;
+}
+
+[type] SelectionMode
+type SelectionMode = 'none' | 'single' | 'multiple';
+
+[interface] TypeaheadBuffer
+interface TypeaheadBuffer {
+    readonly text: string;
+    readonly at: number;
+}
+
+[function] createListbox
+function createListbox(options: ListboxOptions): Listbox;
+
+[function] createListboxState
+function createListboxState(ctx: Pick<ListboxContext, 'collection' | 'disabledKeys' | 'selectionMode' | 'loading'>, init?: {
+    selectedKeys?: Iterable<string>;
+    activeKey?: string | null;
+}): ListboxState;
+
+[function] getOptionModel
+function getOptionModel(collection: Collection<unknown>, disabledKeys?: ReadonlySet<string>): OptionModel;
+
+[function] isTextKey
+function isTextKey(key: string): boolean;
+
+[function] listboxReducer
+function listboxReducer(state: ListboxState, event: ListboxEvent, ctx: ListboxContext): ListboxResult;
+
+[function] listboxRows
+function listboxRows(ctx: Pick<ListboxContext, 'collection' | 'disabledKeys'>): readonly OptionRow[];
+
+[function] listboxSelectedKeys
+function listboxSelectedKeys(state: ListboxState, ctx: Pick<ListboxContext, 'collection' | 'disabledKeys'>): readonly string[];
+
+[function] listboxValue
+function listboxValue(state: ListboxState, ctx: Pick<ListboxContext, 'collection' | 'disabledKeys'>): string | null;
+
+[function] toCollection
+function toCollection<T = unknown>(items: readonly ItemInput<T>[] | Collection<T>): Collection<T>;
+
+-- mentioned above, not exported --
+
+[interface] Collection
+interface Collection<T> {
+    readonly items: readonly CollectionItem<T>[];
+    readonly size: number;
+    get(key: string): CollectionItem<T> | undefined;
+    keys(): readonly string[];
+    next(key: string | null, opts?: {
+        wrap?: boolean;
+        skipDisabled?: boolean;
+    }): string | null;
+    prev(key: string | null, opts?: {
+        wrap?: boolean;
+        skipDisabled?: boolean;
+    }): string | null;
+    first(skipDisabled?: boolean): string | null;
+    last(skipDisabled?: boolean): string | null;
+    flatten(expanded: ReadonlySet<string>): readonly {
+        key: string;
+        depth: number;
+        parent: string | null;
+    }[];
+}
+
+[interface] CollectionItem
+interface CollectionItem<T> {
+    key: string;
+    value: T;
+    textValue: string;
+    disabled?: boolean;
+    children?: CollectionItem<T>[];
+}
+
+[interface] KeyInput
+interface KeyInput {
+    key: string;
+    shift?: boolean;
+    ctrl?: boolean;
+    meta?: boolean;
+    alt?: boolean;
+}
+
+[type] TypeaheadMatcher
+type TypeaheadMatcher = (buffer: string, from: string | null) => string | null;
+
+====================================================================================================
+@hayzo/headless/menu   [alpha]   27 exports
+====================================================================================================
+
+[type] Dir
+type Dir = 'ltr' | 'rtl';
+
+[class] EngineInputError
+class EngineInputError extends Error {
+    readonly code: EngineInputErrorCode;
+    readonly messageAr: string;
+    readonly subject: string;
+    readonly name = "EngineInputError";
+    constructor(code: EngineInputErrorCode, message: string, messageAr: string, subject?: string);
+}
+
+[type] EngineInputErrorCode
+type EngineInputErrorCode = 'DUPLICATE_KEY' | 'INVALID_ITEM' | 'INVALID_OPTION';
+
+[interface] Menu
+interface Menu {
+    readonly state: MenuState;
+    readonly open: boolean;
+    readonly levels: readonly MenuLevelView[];
+    readonly context: MenuContext;
+    send(event: MenuEvent): MenuResult;
+    update(patch: Partial<Omit<MenuOptions, 'checkedKeys' | 'now' | 'scheduler'>>): MenuResult;
+    dispose(): void;
+}
+
+[type] MenuAnchor
+type MenuAnchor = {
+    readonly kind: 'trigger';
+} | {
+    readonly kind: 'point';
+    readonly x: number;
+    readonly y: number;
+    readonly pointerType?: string;
+};
+
+[type] MenuCloseReason
+type MenuCloseReason = 'escape' | 'select' | 'tab' | 'outside' | 'blur' | 'trigger' | 'inline-start' | 'navigate' | 'pointer' | 'reopen' | 'programmatic';
+
+[type] MenuCollection
+type MenuCollection = Collection<MenuItemData | undefined>;
+
+[interface] MenuContext
+interface MenuContext {
+    collection: MenuCollection;
+    dir: Dir;
+    now: () => number;
+    disabledKeys?: ReadonlySet<string>;
+    wrap?: boolean;
+    pageSize?: number;
+    submenuOpenDelayMs?: number;
+    submenuCloseDelayMs?: number;
+    typeaheadTimeoutMs?: number;
+    escape?: 'one' | 'all';
+    closeOnSelect?: boolean;
+    triggerKeys?: boolean;
+}
+
+[type] MenuEffect
+type MenuEffect = {
+    type: 'open';
+    anchor: MenuAnchor;
+    focus: 'first' | 'last' | 'none';
+} | {
+    type: 'close';
+    scope: 'all';
+    reason: MenuCloseReason;
+    restoreFocus: boolean;
+} | {
+    type: 'close';
+    scope: 'one';
+    key: string;
+    reason: MenuCloseReason;
+} | {
+    type: 'openSubmenu';
+    key: string;
+    via: 'keyboard' | 'pointer';
+} | {
+    type: 'focus';
+    key: string | null;
+    level: number;
+} | {
+    type: 'scrollIntoView';
+    key: string;
+} | {
+    type: 'select';
+    key: string;
+} | {
+    type: 'checkedChange';
+    key: string;
+    checked: boolean;
+} | {
+    type: 'radioChange';
+    group: string;
+    key: string;
+} | {
+    type: 'startTimer';
+    token: number;
+    ms: number;
+    purpose: 'open' | 'close';
+} | {
+    type: 'cancelTimer';
+    token: number;
+};
+
+[type] MenuEvent
+type MenuEvent = MenuKeyEvent | {
+    type: 'text';
+    text: string;
+} | {
+    type: 'open';
+    focus?: 'first' | 'last' | 'none';
+    anchor?: MenuAnchor;
+} | {
+    type: 'contextMenu';
+    x: number;
+    y: number;
+    pointerType?: string;
+} | {
+    type: 'close';
+    reason?: MenuCloseReason;
+} | {
+    type: 'toggle';
+} | {
+    type: 'pointerEnter';
+    key: string;
+    safe?: boolean;
+} | {
+    type: 'pointerLeave';
+} | {
+    type: 'press';
+    key: string;
+} | {
+    type: 'timer';
+    token: number;
+} | {
+    type: 'outsidePress';
+} | {
+    type: 'blur';
+} | {
+    type: 'setChecked';
+    keys: readonly string[];
+} | {
+    type: 'sync';
+};
+
+[interface] MenuItemData
+interface MenuItemData {
+    readonly kind?: MenuItemKind;
+    readonly checked?: boolean;
+    readonly radioGroup?: string;
+    readonly closeOnSelect?: boolean;
+}
+
+[type] MenuItemInput
+type MenuItemInput = string | {
+    readonly key?: string;
+    readonly textValue?: string;
+    readonly kind?: MenuItemKind;
+    readonly disabled?: boolean;
+    readonly checked?: boolean;
+    readonly radioGroup?: string;
+    readonly closeOnSelect?: boolean;
+    readonly children?: readonly MenuItemInput[];
+};
+
+[type] MenuItemKind
+type MenuItemKind = 'item' | 'checkbox' | 'radio' | 'separator' | 'label';
+
+[interface] MenuKeyEvent
+interface MenuKeyEvent extends KeyInput {
+    type: 'key';
+    composing?: boolean;
+}
+
+[interface] MenuLevelView
+interface MenuLevelView {
+    readonly parent: string | null;
+    readonly level: number;
+    readonly rows: readonly MenuRow[];
+}
+
+[interface] MenuOptions
+interface MenuOptions extends Omit<MenuContext, 'collection' | 'dir' | 'now'> {
+    items: readonly MenuItemInput[] | MenuCollection;
+    dir?: Dir;
+    now?: () => number;
+    scheduler?: MenuScheduler;
+    checkedKeys?: Iterable<string>;
+    onEffect?: (effect: MenuEffect, state: MenuState) => void;
+}
+
+[interface] MenuResult
+interface MenuResult {
+    readonly state: MenuState;
+    readonly effects: readonly MenuEffect[];
+    readonly handled: boolean;
+}
+
+[interface] MenuRow
+interface MenuRow {
+    readonly key: string;
+    readonly kind: MenuItemKind;
+    readonly textValue: string;
+    readonly disabled: boolean;
+    readonly hasSubmenu: boolean;
+    readonly expanded: boolean;
+    readonly checked: boolean | null;
+    readonly active: boolean;
+}
+
+[interface] MenuScheduler
+interface MenuScheduler {
+    setTimeout(callback: () => void, ms: number): unknown;
+    clearTimeout(handle: unknown): void;
+}
+
+[interface] MenuState
+interface MenuState {
+    readonly open: boolean;
+    readonly path: readonly string[];
+    readonly activeKey: string | null;
+    readonly checked: ReadonlySet<string>;
+    readonly typeahead: TypeaheadBuffer;
+    readonly timer: MenuTimer | null;
+    readonly timerSeq: number;
+    readonly anchor: MenuAnchor | null;
+}
+
+[interface] MenuTimer
+interface MenuTimer {
+    readonly purpose: 'open' | 'close';
+    readonly key: string;
+    readonly token: number;
+}
+
+[function] createMenu
+function createMenu(options: MenuOptions): Menu;
+
+[function] createMenuState
+function createMenuState(ctx: Pick<MenuContext, 'collection' | 'disabledKeys'>, init?: {
+    checkedKeys?: Iterable<string>;
+}): MenuState;
+
+[function] menuLevels
+function menuLevels(state: MenuState, ctx: Pick<MenuContext, 'collection' | 'disabledKeys'>): readonly MenuLevelView[];
+
+[function] menuReducer
+function menuReducer(state: MenuState, event: MenuEvent, ctx: MenuContext): MenuResult;
+
+[function] submenuKeys
+function submenuKeys(dir: Dir): {
+    open: 'ArrowLeft' | 'ArrowRight';
+    close: 'ArrowLeft' | 'ArrowRight';
+};
+
+[function] toMenuCollection
+function toMenuCollection(items: readonly MenuItemInput[] | MenuCollection): MenuCollection;
+
+-- mentioned above, not exported --
+
+[interface] Collection
+interface Collection<T> {
+    readonly items: readonly CollectionItem<T>[];
+    readonly size: number;
+    get(key: string): CollectionItem<T> | undefined;
+    keys(): readonly string[];
+    next(key: string | null, opts?: {
+        wrap?: boolean;
+        skipDisabled?: boolean;
+    }): string | null;
+    prev(key: string | null, opts?: {
+        wrap?: boolean;
+        skipDisabled?: boolean;
+    }): string | null;
+    first(skipDisabled?: boolean): string | null;
+    last(skipDisabled?: boolean): string | null;
+    flatten(expanded: ReadonlySet<string>): readonly {
+        key: string;
+        depth: number;
+        parent: string | null;
+    }[];
+}
+
+[interface] CollectionItem
+interface CollectionItem<T> {
+    key: string;
+    value: T;
+    textValue: string;
+    disabled?: boolean;
+    children?: CollectionItem<T>[];
+}
+
+[interface] KeyInput
+interface KeyInput {
+    key: string;
+    shift?: boolean;
+    ctrl?: boolean;
+    meta?: boolean;
+    alt?: boolean;
+}
+
+[interface] TypeaheadBuffer
+interface TypeaheadBuffer {
+    readonly text: string;
+    readonly at: number;
+}
+
+====================================================================================================
+@hayzo/headless/numeric-input   [alpha]   22 exports
+====================================================================================================
+
+[interface] BeforeInputEventLike
+interface BeforeInputEventLike {
+    inputType: string;
+    data?: string | null;
+    selectionStart: number;
+    selectionEnd: number;
+}
+
+[interface] BeforeInputUpdate
+interface BeforeInputUpdate extends NumericInputUpdate {
+    handled: boolean;
+}
+
+[type] CaretSelection
+type CaretSelection = number | {
+    start: number;
+    end: number;
+};
+
+[interface] DescribeOptions
+interface DescribeOptions {
+    language?: 'ar' | 'en';
+    numerals?: NumberNumerals;
+}
+
+[const] NUMERIC_SPACE
+const NUMERIC_SPACE = "\u202F"
+
+[interface] NumericInput
+interface NumericInput {
+    readonly config: Readonly<NumericInputConfig>;
+    initial(value?: DecimalInput | null): NumericInputState;
+    beforeInput(state: NumericInputState, event: BeforeInputEventLike): BeforeInputUpdate;
+    insert(state: NumericInputState, text: string, selection?: CaretSelection): NumericInputUpdate;
+    delete(state: NumericInputState, direction: 'backward' | 'forward', selection?: CaretSelection, unit?: 'character' | 'word' | 'line'): NumericInputUpdate;
+    paste(state: NumericInputState, pasted: string, selection?: CaretSelection): NumericInputUpdate;
+    input(state: NumericInputState, text: string, caret?: number): NumericInputUpdate;
+    focus(state: NumericInputState, caret?: number): NumericInputUpdate;
+    blur(state: NumericInputState, caret?: number): NumericInputUpdate;
+    step(state: NumericInputState, direction: 1 | -1, options?: {
+        multiplier?: number;
+        clamp?: 'clamp' | 'reject' | 'none';
+    }): NumericInputUpdate;
+    setValue(state: NumericInputState, value: DecimalInput | null): NumericInputUpdate;
+    applySuggestion(state: NumericInputState, suggestion: NumberSuggestion): NumericInputUpdate;
+    display(value: DecimalInput): string;
+    editing(value: DecimalInput): string;
+}
+
+[interface] NumericInputConfig
+interface NumericInputConfig {
+    kind?: NumericInputKind;
+    numerals?: NumberNumerals;
+    transliterate?: boolean;
+    allowNegative?: boolean;
+    min?: DecimalInput | null;
+    max?: DecimalInput | null;
+    step?: DecimalInput;
+    stepClamp?: 'clamp' | 'reject' | 'none';
+    maxFractionDigits?: number;
+    maxIntegerDigits?: number;
+    minFractionDigits?: number;
+    grouping?: boolean;
+    formatOnBlur?: boolean;
+    decimalSeparator?: '.' | ',';
+    groupSeparator?: ',' | '.';
+    length?: number;
+    minLength?: number;
+    maxLength?: number;
+}
+
+[interface] NumericInputError
+interface NumericInputError {
+    code: NumericInputErrorCode;
+    char?: string;
+    maxFractionDigits?: number;
+    maxIntegerDigits?: number;
+    bound?: string;
+    length?: number;
+}
+
+[type] NumericInputErrorCode
+type NumericInputErrorCode = NumberErrorCode | 'too-short' | 'too-long';
+
+[interface] NumericInputErrorText
+interface NumericInputErrorText {
+    code: NumericInputErrorCode | RejectedInput['reason'];
+    message: string;
+    fix: string;
+}
+
+[type] NumericInputKind
+type NumericInputKind = 'decimal' | 'integer' | 'percent' | 'digits';
+
+[interface] NumericInputState
+interface NumericInputState {
+    readonly text: string;
+    readonly value: string | null;
+    readonly status: NumericInputStatus;
+    readonly error: NumericInputError | null;
+    readonly suggestions: readonly NumberSuggestion[];
+    readonly focused: boolean;
+}
+
+[type] NumericInputStatus
+type NumericInputStatus = 'empty' | 'incomplete' | 'valid' | 'invalid';
+
+[interface] NumericInputUpdate
+interface NumericInputUpdate {
+    state: NumericInputState;
+    caret: number;
+    textChanged: boolean;
+    valueChanged: boolean;
+    rejected: RejectedInput | null;
+    paste: PasteReport | null;
+    step: StepReport | null;
+}
+
+[interface] PasteReport
+interface PasteReport {
+    original: string;
+    inserted: string;
+    bidiControls: number;
+    trimmed: boolean;
+    leading: string;
+    trailing: string;
+    separators: number;
+    magnitudeWord: string | null;
+    rejected: null | 'no-digits' | 'invalid-character' | 'too-long';
+}
+
+[interface] RejectedInput
+interface RejectedInput {
+    text: string;
+    char: string;
+    reason: 'invalid-character' | 'negative-not-allowed' | 'percent-not-allowed' | 'decimal-not-allowed' | 'too-long';
+}
+
+[interface] StepReport
+interface StepReport {
+    applied: boolean;
+    clamped: 'min' | 'max' | null;
+    reason: null | 'invalid-draft' | 'out-of-range' | 'not-steppable';
+}
+
+[function] createNumericInput
+function createNumericInput(config?: NumericInputConfig): NumericInput;
+
+[function] describeNumericInputError
+function describeNumericInputError(error: NumericInputError, options?: DescribeOptions): NumericInputErrorText;
+
+[function] describeRejectedInput
+function describeRejectedInput(rejected: RejectedInput, options?: DescribeOptions): NumericInputErrorText;
+
+[function] mapCaret
+function mapCaret(beforeText: string, afterText: string, caretBefore: number): number;
+
+[function] sanitizeNumericPaste
+function sanitizeNumericPaste(pasted: string, kind?: 'number' | 'digits'): PasteReport;
+
+====================================================================================================
+@hayzo/headless/otp   [alpha]   27 exports
+====================================================================================================
+
+[const] DEFAULT_OTP_LENGTH
+const DEFAULT_OTP_LENGTH = 6
+
+[type] DisplayNumerals
+type DisplayNumerals = 'latn' | 'arab';
+
+[interface] KeyInput
+interface KeyInput {
+    key: string;
+    shift?: boolean;
+    ctrl?: boolean;
+    meta?: boolean;
+    alt?: boolean;
+}
+
+[const] MAX_OTP_LENGTH
+const MAX_OTP_LENGTH = 64
+
+[interface] Otp
+interface Otp {
+    readonly length: number;
+    readonly initial: OtpState;
+    reduce(state: OtpState, action: OtpAction): OtpTransition;
+    input(state: OtpState, text: string): OtpTransition;
+    paste(state: OtpState, text: string): OtpTransition;
+    key(state: OtpState, e: KeyInput): OtpKeyResult;
+    focus(state: OtpState, index: number): OtpTransition;
+    clear(state: OtpState): OtpTransition;
+    code(state: OtpState): string | null;
+    cells(state: OtpState, options?: {
+        numerals?: DisplayNumerals;
+    }): OtpCell[];
+    fromValue(value: string | null): OtpState;
+}
+
+[type] OtpAction
+type OtpAction = {
+    type: 'input';
+    text: string;
+} | {
+    type: 'paste';
+    text: string;
+} | {
+    type: 'backspace';
+} | {
+    type: 'delete';
+} | {
+    type: 'key';
+    key: KeyInput;
+} | {
+    type: 'focus';
+    index: number;
+} | {
+    type: 'move';
+    to: 'prev' | 'next' | 'first' | 'last';
+} | {
+    type: 'clear';
+};
+
+[interface] OtpCell
+interface OtpCell {
+    index: number;
+    char: string | null;
+    display: string;
+    filled: boolean;
+    focused: boolean;
+    tabStop: boolean;
+}
+
+[type] OtpEffect
+type OtpEffect = {
+    type: 'focus';
+    index: number;
+} | {
+    type: 'complete';
+    code: string;
+} | {
+    type: 'rejected';
+    code: OtpRejectCode;
+    text: string;
+};
+
+[interface] OtpKeyResult
+interface OtpKeyResult extends OtpTransition {
+    readonly handled: boolean;
+}
+
+[interface] OtpOptions
+interface OtpOptions {
+    length?: number;
+    type?: 'numeric' | 'alphanumeric';
+    paste?: 'strict' | 'extract';
+}
+
+[type] OtpRejectCode
+type OtpRejectCode = 'INVALID_CHARACTER' | 'PASTE_INVALID' | 'PASTE_TOO_LONG' | 'PASTE_AMBIGUOUS';
+
+[interface] OtpState
+interface OtpState {
+    readonly cells: readonly (string | null)[];
+    readonly focused: number;
+}
+
+[interface] OtpTextOptions
+interface OtpTextOptions {
+    language?: 'ar' | 'en';
+    numerals?: DisplayNumerals;
+}
+
+[interface] OtpTransition
+interface OtpTransition {
+    readonly state: OtpState;
+    readonly effects: readonly OtpEffect[];
+}
+
+[class] OtpUsageError
+class OtpUsageError extends Error {
+    readonly code: OtpUsageErrorCode;
+    readonly fix: string;
+    constructor(code: OtpUsageErrorCode, problem: string, fix: string);
+}
+
+[type] OtpUsageErrorCode
+type OtpUsageErrorCode = 'INVALID_LENGTH' | 'INVALID_VALUE';
+
+[function] createOtp
+function createOtp(options?: OtpOptions): Otp;
+
+[function] decimalDigitValue
+function decimalDigitValue(char: string): number | null;
+
+[function] describeOtpCell
+function describeOtpCell(index: number, length: number, options?: OtpTextOptions): string;
+
+[function] describeOtpRejection
+function describeOtpRejection(code: OtpRejectCode, options?: {
+    language?: 'ar' | 'en';
+    type?: 'numeric' | 'alphanumeric';
+}): string;
+
+[function] initialOtp
+function initialOtp(options?: OtpOptions): OtpState;
+
+[function] otpCells
+function otpCells(state: OtpState, options?: {
+    numerals?: DisplayNumerals;
+}): OtpCell[];
+
+[function] otpCode
+function otpCode(state: OtpState): string | null;
+
+[function] otpFromValue
+function otpFromValue(value: string | null, options?: OtpOptions): OtpState;
+
+[function] otpInputHints
+function otpInputHints(options?: OtpOptions): {
+    dir: 'ltr';
+    inputMode: 'numeric' | 'text';
+    autoComplete: 'one-time-code';
+    autoCapitalize: 'off' | 'characters';
+    maxLength: number;
+};
+
+[function] otpKeyAction
+function otpKeyAction(e: KeyInput): OtpAction | null;
+
+[function] otpReducer
+function otpReducer(state: OtpState, action: OtpAction, options?: OtpOptions): OtpTransition;
+
+====================================================================================================
+@hayzo/headless/pagination   [alpha]   25 exports
+====================================================================================================
+
+[const] DEFAULT_BOUNDARY_COUNT
+const DEFAULT_BOUNDARY_COUNT = 1
+
+[const] DEFAULT_PAGE_SIZE
+const DEFAULT_PAGE_SIZE = 20
+
+[const] DEFAULT_SIBLING_COUNT
+const DEFAULT_SIBLING_COUNT = 1
+
+[type] Dir
+type Dir = 'ltr' | 'rtl';
+
+[type] DisplayNumerals
+type DisplayNumerals = 'latn' | 'arab';
+
+[const] INITIAL_PAGINATION
+const INITIAL_PAGINATION: PaginationState
+
+[interface] KeyInput
+interface KeyInput {
+    key: string;
+    shift?: boolean;
+    ctrl?: boolean;
+    meta?: boolean;
+    alt?: boolean;
+}
+
+[type] PageItem
+type PageItem = {
+    type: 'page';
+    page: number;
+    current: boolean;
+} | {
+    type: 'ellipsis';
+    from: number;
+    to: number | null;
+};
+
+[type] PaginationAction
+type PaginationAction = {
+    type: 'goTo';
+    page: number;
+} | {
+    type: 'next';
+} | {
+    type: 'prev';
+} | {
+    type: 'first';
+} | {
+    type: 'last';
+} | {
+    type: 'setPageSize';
+    pageSize: number;
+} | {
+    type: 'sync';
+};
+
+[interface] PaginationContext
+interface PaginationContext {
+    total?: number | null;
+    hasNext?: boolean;
+}
+
+[type] PaginationErrorCode
+type PaginationErrorCode = 'INVALID_PAGE_SIZE' | 'INVALID_TOTAL' | 'INVALID_COUNT';
+
+[interface] PaginationInput
+interface PaginationInput {
+    page?: number;
+    pageSize?: number;
+    total?: number | null;
+    totalIsEstimate?: boolean;
+    hasNext?: boolean;
+    rowsOnPage?: number;
+    siblings?: number;
+    boundaries?: number;
+}
+
+[type] PaginationLabel
+type PaginationLabel = {
+    kind: 'empty';
+} | {
+    kind: 'rows';
+    from: number;
+    to: number | null;
+    total: number | null;
+    totalKind: TotalKind;
+};
+
+[interface] PaginationModel
+interface PaginationModel {
+    page: number;
+    pageSize: number;
+    pageCount: number | null;
+    total: number | null;
+    totalKind: TotalKind;
+    items: readonly PageItem[];
+    canPrev: boolean;
+    canNext: boolean;
+    prevPage: number | null;
+    nextPage: number | null;
+    offset: number;
+    label: PaginationLabel;
+}
+
+[interface] PaginationState
+interface PaginationState {
+    readonly page: number;
+    readonly pageSize: number;
+}
+
+[interface] PaginationText
+interface PaginationText {
+    range: string;
+    page: string;
+    previous: string;
+    next: string;
+    pageButton: (page: number, current: boolean) => string;
+    navigation: string;
+}
+
+[interface] PaginationTextOptions
+interface PaginationTextOptions {
+    language?: 'ar' | 'en';
+    numerals?: DisplayNumerals;
+}
+
+[class] PaginationUsageError
+class PaginationUsageError extends Error {
+    readonly code: PaginationErrorCode;
+    readonly fix: string;
+    constructor(code: PaginationErrorCode, problem: string, fix: string);
+}
+
+[type] TotalKind
+type TotalKind = 'exact' | 'estimated' | 'unknown';
+
+[function] describePagination
+function describePagination(model: PaginationModel, options?: PaginationTextOptions): PaginationText;
+
+[function] pageChevron
+function pageChevron(move: 'prev' | 'next', dir: Dir): 'left' | 'right';
+
+[function] pageCountOf
+function pageCountOf(total: number, pageSize: number): number;
+
+[function] paginate
+function paginate(input?: PaginationInput): PaginationModel;
+
+[function] paginationKeyAction
+function paginationKeyAction(e: KeyInput, o: {
+    dir: Dir;
+}): PaginationAction | null;
+
+[function] paginationReducer
+function paginationReducer(state: PaginationState, action: PaginationAction, ctx?: PaginationContext): PaginationState;
+
+====================================================================================================
+@hayzo/headless/range   [alpha]   17 exports
+====================================================================================================
+
+[const] DEFAULT_RANGE_DIR
+const DEFAULT_RANGE_DIR: Dir
+
+[type] Dir
+type Dir = 'ltr' | 'rtl';
+
+[interface] KeyInput
+interface KeyInput {
+    key: string;
+    shift?: boolean;
+    ctrl?: boolean;
+    meta?: boolean;
+    alt?: boolean;
+}
+
+[interface] Range
+interface Range {
+    readonly min: number;
+    readonly max: number;
+    readonly step: number;
+    readonly steps: number;
+    readonly dir: Dir;
+    readonly orientation: RangeOrientation;
+    readonly inverted: boolean;
+    readonly crossing: 'block' | 'swap';
+    snap(value: number): number;
+    normalize(values: readonly number[]): number[];
+    percentOf(value: number): number;
+    positionOf(value: number): number;
+    valueAt(position: number): number;
+    move(values: readonly number[], index: number, target: number): RangeMove;
+    keyIntent(e: KeyInput): RangeKeyIntent | null;
+    key(values: readonly number[], index: number, e: KeyInput): RangeKeyResult;
+    nearestThumb(values: readonly number[], value: number): number;
+    thumbs(values: readonly number[]): RangeThumb[];
+    fill(values: readonly number[]): {
+        from: number;
+        to: number;
+    };
+    initial(values?: readonly number[]): RangeState;
+    reduce(state: RangeState, action: RangeAction): RangeTransition;
+}
+
+[type] RangeAction
+type RangeAction = {
+    type: 'pointerDown';
+    position: number;
+} | {
+    type: 'pointerMove';
+    position: number;
+} | {
+    type: 'pointerUp';
+} | {
+    type: 'key';
+    index: number;
+    key: KeyInput;
+} | {
+    type: 'setValues';
+    values: readonly number[];
+} | {
+    type: 'focus';
+    index: number;
+} | {
+    type: 'blur';
+};
+
+[type] RangeEffect
+type RangeEffect = {
+    type: 'change';
+    values: readonly number[];
+} | {
+    type: 'commit';
+    values: readonly number[];
+} | {
+    type: 'focusThumb';
+    index: number;
+};
+
+[type] RangeErrorCode
+type RangeErrorCode = 'INVALID_BOUNDS' | 'INVALID_STEP' | 'TOO_MANY_STEPS';
+
+[type] RangeKeyIntent
+type RangeKeyIntent = {
+    type: 'step';
+    steps: number;
+} | {
+    type: 'min';
+} | {
+    type: 'max';
+};
+
+[interface] RangeKeyResult
+interface RangeKeyResult extends RangeMove {
+    handled: boolean;
+}
+
+[interface] RangeMove
+interface RangeMove {
+    values: number[];
+    index: number;
+}
+
+[interface] RangeOptions
+interface RangeOptions {
+    min?: number;
+    max?: number;
+    step?: number;
+    largeStep?: number;
+    dir?: Dir;
+    orientation?: RangeOrientation;
+    inverted?: boolean;
+    crossing?: 'block' | 'swap';
+    minDistance?: number;
+}
+
+[type] RangeOrientation
+type RangeOrientation = 'horizontal' | 'vertical';
+
+[interface] RangeState
+interface RangeState {
+    readonly values: readonly number[];
+    readonly active: number | null;
+    readonly dragging: boolean;
+}
+
+[interface] RangeThumb
+interface RangeThumb {
+    index: number;
+    value: number;
+    percent: number;
+    position: number;
+    min: number;
+    max: number;
+}
+
+[interface] RangeTransition
+interface RangeTransition {
+    readonly state: RangeState;
+    readonly effects: readonly RangeEffect[];
+}
+
+[class] RangeUsageError
+class RangeUsageError extends Error {
+    readonly code: RangeErrorCode;
+    readonly fix: string;
+    constructor(code: RangeErrorCode, problem: string, fix: string);
+}
+
+[function] createRange
+function createRange(options?: RangeOptions): Range;
+
+====================================================================================================
+@hayzo/headless/selection   [alpha]   9 exports
+====================================================================================================
+
+[const] EMPTY_SELECTION
+const EMPTY_SELECTION: SelectionState
+
+[type] SelectionAction
+type SelectionAction = {
+    type: 'toggle';
+    key: string;
+} | {
+    type: 'replace';
+    key: string;
+} | {
+    type: 'extendTo';
+    key: string;
+} | {
+    type: 'selectAll';
+} | {
+    type: 'clear';
+} | {
+    type: 'setMany';
+    keys: readonly string[];
+};
+
+[interface] SelectionContext
+interface SelectionContext {
+    mode: SelectionMode;
+    collection: Collection<unknown>;
+    disabled?: ReadonlySet<string>;
+}
+
+[type] SelectionMode
+type SelectionMode = 'none' | 'single' | 'multiple';
+
+[interface] SelectionQueryContext
+interface SelectionQueryContext {
+    disabled?: ReadonlySet<string>;
+    collection?: Collection<unknown>;
+}
+
+[interface] SelectionState
+interface SelectionState {
+    readonly selected: ReadonlySet<string> | 'all';
+    readonly anchor: string | null;
+}
+
+[function] isSelected
+function isSelected(state: SelectionState, key: string, ctx?: SelectionQueryContext): boolean;
+
+[function] selectedKeys
+function selectedKeys(state: SelectionState, scope: readonly string[], ctx?: SelectionQueryContext): readonly string[];
+
+[function] selectionReducer
+function selectionReducer(state: SelectionState, action: SelectionAction, ctx: {
+    mode: SelectionMode;
+    collection: Collection<unknown>;
+    disabled?: ReadonlySet<string>;
+}): SelectionState;
+
+-- mentioned above, not exported --
+
+[interface] Collection
+interface Collection<T> {
+    readonly items: readonly CollectionItem<T>[];
+    readonly size: number;
+    get(key: string): CollectionItem<T> | undefined;
+    keys(): readonly string[];
+    next(key: string | null, opts?: {
+        wrap?: boolean;
+        skipDisabled?: boolean;
+    }): string | null;
+    prev(key: string | null, opts?: {
+        wrap?: boolean;
+        skipDisabled?: boolean;
+    }): string | null;
+    first(skipDisabled?: boolean): string | null;
+    last(skipDisabled?: boolean): string | null;
+    flatten(expanded: ReadonlySet<string>): readonly {
+        key: string;
+        depth: number;
+        parent: string | null;
+    }[];
+}
+
+[interface] CollectionItem
+interface CollectionItem<T> {
+    key: string;
+    value: T;
+    textValue: string;
+    disabled?: boolean;
+    children?: CollectionItem<T>[];
+}
+
+====================================================================================================
+@hayzo/headless/stepper   [alpha]   26 exports
+====================================================================================================
+
+[type] Dir
+type Dir = 'ltr' | 'rtl';
+
+[type] DisplayNumerals
+type DisplayNumerals = 'latn' | 'arab';
+
+[interface] StepDefinition
+interface StepDefinition {
+    key: string;
+    optional?: boolean;
+    disabled?: boolean;
+}
+
+[type] StepDisplayState
+type StepDisplayState = 'current' | 'complete' | 'error' | 'upcoming';
+
+[interface] StepMove
+interface StepMove {
+    from: string;
+    to: string | null;
+    state: StepperState;
+}
+
+[interface] StepStatus
+interface StepStatus {
+    readonly visited: boolean;
+    readonly validity: StepValidity;
+}
+
+[type] StepValidity
+type StepValidity = 'unknown' | 'valid' | 'invalid';
+
+[interface] StepView
+interface StepView {
+    key: string;
+    position: number;
+    state: StepDisplayState;
+    current: boolean;
+    visited: boolean;
+    validity: StepValidity;
+    optional: boolean;
+    disabled: boolean;
+    reachable: boolean;
+}
+
+[interface] Stepper
+interface Stepper {
+    readonly options: StepperOptions;
+    readonly initial: StepperState;
+    reduce(state: StepperState, action: StepperAction): StepperTransition;
+    next(state: StepperState): StepperTransition;
+    prev(state: StepperState): StepperTransition;
+    goTo(state: StepperState, key: string): StepperTransition;
+    setValidity(state: StepperState, key: string, validity: StepValidity): StepperState;
+    complete(state: StepperState): StepperTransition;
+    view(state: StepperState): StepperView;
+}
+
+[type] StepperAction
+type StepperAction = {
+    type: 'next';
+} | {
+    type: 'prev';
+} | {
+    type: 'goTo';
+    key: string;
+} | {
+    type: 'setValidity';
+    key: string;
+    validity: StepValidity;
+} | {
+    type: 'complete';
+} | {
+    type: 'reset';
+} | {
+    type: 'sync';
+};
+
+[type] StepperBlockCode
+type StepperBlockCode = 'STEP_INVALID' | 'STEP_UNREACHABLE' | 'STEP_DISABLED' | 'UNKNOWN_STEP' | 'INCOMPLETE' | 'GUARD_REJECTED';
+
+[type] StepperEffect
+type StepperEffect = {
+    type: 'change';
+    from: string | null;
+    to: string;
+} | {
+    type: 'blocked';
+    code: StepperBlockCode;
+    step: string;
+    reason?: unknown;
+} | {
+    type: 'complete';
+};
+
+[interface] StepperOptions
+interface StepperOptions {
+    steps: readonly StepDefinition[];
+    linear?: boolean;
+    canAdvance?: (move: StepMove) => boolean | {
+        allowed: boolean;
+        reason?: unknown;
+    };
+}
+
+[interface] StepperState
+interface StepperState {
+    readonly current: string | null;
+    readonly status: Readonly<Record<string, StepStatus>>;
+    readonly completed: boolean;
+}
+
+[interface] StepperTextOptions
+interface StepperTextOptions {
+    language?: 'ar' | 'en';
+    numerals?: DisplayNumerals;
+}
+
+[interface] StepperTransition
+interface StepperTransition {
+    readonly state: StepperState;
+    readonly effects: readonly StepperEffect[];
+}
+
+[class] StepperUsageError
+class StepperUsageError extends Error {
+    readonly code: StepperUsageErrorCode;
+    readonly fix: string;
+    constructor(code: StepperUsageErrorCode, problem: string, fix: string);
+}
+
+[type] StepperUsageErrorCode
+type StepperUsageErrorCode = 'DUPLICATE_STEP' | 'INVALID_STEP' | 'INVALID_GUARD_RESULT';
+
+[interface] StepperView
+interface StepperView {
+    steps: StepView[];
+    current: string | null;
+    position: number;
+    count: number;
+    isFirst: boolean;
+    isLast: boolean;
+    canPrev: boolean;
+    canNext: boolean;
+    completed: boolean;
+}
+
+[function] createStepper
+function createStepper(steps: readonly (string | StepDefinition)[], config?: Omit<StepperOptions, 'steps'>): Stepper;
+
+[function] describeStepper
+function describeStepper(view: Pick<StepperView, 'position' | 'count'>, options?: StepperTextOptions): string;
+
+[function] describeStepperBlock
+function describeStepperBlock(code: StepperBlockCode, language?: 'ar' | 'en'): string;
+
+[function] initialStepper
+function initialStepper(options: StepperOptions): StepperState;
+
+[function] stepChevron
+function stepChevron(move: 'prev' | 'next', dir: Dir): 'left' | 'right';
+
+[function] stepperReducer
+function stepperReducer(state: StepperState, action: StepperAction, options: StepperOptions): StepperTransition;
+
+[function] stepperView
+function stepperView(state: StepperState, options: StepperOptions): StepperView;
+
+====================================================================================================
+@hayzo/headless/table   [alpha]   12 exports
+====================================================================================================
+
+[interface] ColumnDef
+interface ColumnDef<R> {
+    key: string;
+    header: string;
+    accessor: (row: R) => unknown;
+    type?: 'text' | 'number' | 'money' | 'date' | 'boolean';
+    sortable?: boolean;
+    filterable?: boolean;
+    pin?: 'start' | 'end';
+    width?: number;
+    minWidth?: number;
+    maxWidth?: number;
+    flex?: number;
+    aggregate?: 'sum' | 'avg' | 'min' | 'max' | 'count';
+    compare?: (a: unknown, b: unknown) => number;
+}
+
+[const] DEFAULT_TABLE_STATE
+const DEFAULT_TABLE_STATE: TableState
+
+[type] Filter
+type Filter = {
+    type: 'text';
+    column: string;
+    query: string;
+} | {
+    type: 'in';
+    column: string;
+    values: readonly unknown[];
+} | {
+    type: 'range';
+    column: string;
+    min?: number | string;
+    max?: number | string;
+} | {
+    type: 'global';
+    query: string;
+};
+
+[interface] TableColumn
+interface TableColumn<R> {
+    def: ColumnDef<R>;
+    width: number;
+    pin: 'start' | 'end' | null;
+    offset: number;
+}
+
+[class] TableError
+class TableError extends Error {
+    readonly code: 'DUPLICATE_ROW_KEY' | 'TREE_CYCLE';
+    constructor(message: string, code: 'DUPLICATE_ROW_KEY' | 'TREE_CYCLE');
+}
+
+[interface] TableModel
+interface TableModel<R> {
+    rows: readonly TableRow<R>[];
+    totalRows: number;
+    filteredRows: number;
+    pageCount: number;
+    columns: readonly TableColumn<R>[];
+    aggregates: Readonly<Record<string, number | null>>;
+}
+
+[interface] TableRow
+interface TableRow<R> {
+    key: string;
+    row: R;
+    depth: number;
+    group?: {
+        column: string;
+        value: unknown;
+        count: number;
+    };
+}
+
+[interface] TableState
+interface TableState {
+    sort: readonly {
+        column: string;
+        dir: 'asc' | 'desc';
+    }[];
+    filters: readonly Filter[];
+    page: {
+        index: number;
+        size: number;
+    } | null;
+    groupBy: readonly string[];
+    expanded: ReadonlySet<string>;
+    columnOrder: readonly string[];
+    columnWidths: Readonly<Record<string, number>>;
+    hidden: ReadonlySet<string>;
+}
+
+[function] createTableModel
+function createTableModel<R>(o: {
+    rows: readonly R[];
+    rowKey: (r: R) => string;
+    columns: readonly ColumnDef<R>[];
+    state: TableState;
+    locale: string;
+    availableWidth: number;
+    getChildren?: (r: R) => readonly R[] | undefined;
+}): TableModel<R>;
+
+[function] groupKey
+function groupKey(path: readonly {
+    column: string;
+    value: unknown;
+}[]): string;
+
+[function] parseTableState
+function parseTableState(json: string): TableState | {
+    error: string;
+};
+
+[function] serializeTableState
+function serializeTableState(s: TableState): string;
+
+====================================================================================================
+@hayzo/headless/toast   [alpha]   28 exports
+====================================================================================================
+
+[const] DEFAULT_MAX_VISIBLE_TOASTS
+const DEFAULT_MAX_VISIBLE_TOASTS = 3
+
+[const] DEFAULT_TOAST_DURATIONS
+const DEFAULT_TOAST_DURATIONS: Readonly<Record<ToastTone, number | null>>
+
+[type] Dir
+type Dir = 'ltr' | 'rtl';
+
+[const] EMPTY_TOASTS
+const EMPTY_TOASTS: ToastState<never>
+
+[type] ToastAction
+type ToastAction<T = unknown> = {
+    type: 'add';
+    toast: ToastInput<T>;
+    now: number;
+} | {
+    type: 'update';
+    id: string;
+    patch: Partial<Omit<ToastInput<T>, 'id' | 'key'>>;
+    now: number;
+} | {
+    type: 'settle';
+    id: string;
+    outcome: 'success' | 'error';
+    payload?: T;
+    durationMs?: number | null;
+    now: number;
+} | {
+    type: 'dismiss';
+    id: string;
+    reason?: ToastDismissReason;
+    now: number;
+} | {
+    type: 'dismissAll';
+    reason?: ToastDismissReason;
+    now: number;
+} | {
+    type: 'expire';
+    id: string;
+    now: number;
+} | {
+    type: 'tick';
+    now: number;
+} | {
+    type: 'pause';
+    reason: ToastPauseReason;
+    now: number;
+} | {
+    type: 'resume';
+    reason: ToastPauseReason;
+    now: number;
+};
+
+[interface] ToastConfig
+interface ToastConfig {
+    maxVisible?: number;
+    durations?: Partial<Record<ToastTone, number | null>>;
+}
+
+[type] ToastDismissReason
+type ToastDismissReason = 'timeout' | 'user' | 'swipe' | 'programmatic';
+
+[type] ToastEffect
+type ToastEffect<T = unknown> = {
+    type: 'schedule';
+    id: string;
+    delayMs: number;
+} | {
+    type: 'cancel';
+    id: string;
+} | {
+    type: 'shown';
+    id: string;
+} | {
+    type: 'dismissed';
+    id: string;
+    reason: ToastDismissReason;
+    toast: ToastItem<T>;
+} | {
+    type: 'deduped';
+    id: string;
+    requestedId: string;
+};
+
+[interface] ToastHost
+interface ToastHost {
+    now: () => number;
+    setTimeout: (callback: () => void, delayMs: number) => unknown;
+    clearTimeout: (handle: never) => void;
+}
+
+[interface] ToastInput
+interface ToastInput<T = unknown> {
+    id: string;
+    payload: T;
+    tone?: ToastTone;
+    key?: string;
+    priority?: number;
+    durationMs?: number | null;
+    loading?: boolean;
+}
+
+[interface] ToastItem
+interface ToastItem<T = unknown> {
+    readonly id: string;
+    readonly key: string | null;
+    readonly payload: T;
+    readonly tone: ToastTone;
+    readonly priority: number;
+    readonly loading: boolean;
+    readonly durationMs: number | null;
+    readonly remainingMs: number | null;
+    readonly runningSince: number | null;
+    readonly visible: boolean;
+    readonly seq: number;
+    readonly shownOrder: number | null;
+    readonly count: number;
+    readonly politeness: 'polite' | 'assertive';
+}
+
+[type] ToastPauseReason
+type ToastPauseReason = 'hover' | 'focus' | 'window-blur';
+
+[interface] ToastPromiseMessages
+interface ToastPromiseMessages<T, V> {
+    loading: T;
+    success: T | ((value: V) => T);
+    error: T | ((reason: unknown) => T);
+}
+
+[interface] ToastState
+interface ToastState<T = unknown> {
+    readonly toasts: readonly ToastItem<T>[];
+    readonly paused: readonly ToastPauseReason[];
+    readonly seq: number;
+}
+
+[interface] ToastSwipe
+interface ToastSwipe {
+    distance: number;
+    translateX: number;
+    progress: number;
+    dismiss: boolean;
+}
+
+[interface] ToastSwipeInput
+interface ToastSwipeInput {
+    deltaX: number;
+    width: number;
+    velocityX?: number;
+}
+
+[interface] ToastSwipeOptions
+interface ToastSwipeOptions {
+    dir: Dir;
+    toward?: 'inline-end' | 'inline-start';
+    threshold?: number;
+    velocityThreshold?: number;
+}
+
+[type] ToastTone
+type ToastTone = 'info' | 'success' | 'warning' | 'danger';
+
+[interface] ToastTransition
+interface ToastTransition<T = unknown> {
+    readonly state: ToastState<T>;
+    readonly effects: readonly ToastEffect<T>[];
+}
+
+[class] ToastUsageError
+class ToastUsageError extends Error {
+    readonly code: 'MISSING_HOST';
+    readonly fix: string;
+    constructor(code: 'MISSING_HOST', problem: string, fix: string);
+}
+
+[interface] Toaster
+interface Toaster<T = unknown> {
+    add(toast: ToasterInput<T>): string;
+    update(id: string, patch: Partial<Omit<ToastInput<T>, 'id' | 'key'>>): void;
+    dismiss(id: string, reason?: ToastDismissReason): void;
+    dismissAll(): void;
+    pause(reason: ToastPauseReason): void;
+    resume(reason: ToastPauseReason): void;
+    promise<V>(promise: PromiseLike<V>, messages: ToastPromiseMessages<T, V>, options?: Omit<ToasterInput<T>, 'payload' | 'loading' | 'tone'>): string;
+    getState(): ToastState<T>;
+    subscribe(listener: (state: ToastState<T>, effects: readonly ToastEffect<T>[]) => void): () => void;
+    destroy(): void;
+}
+
+[type] ToasterInput
+type ToasterInput<T> = Omit<ToastInput<T>, 'id'> & {
+    id?: string;
+};
+
+[function] createToaster
+function createToaster<T = unknown>(host: ToastHost, config?: ToastConfig): Toaster<T>;
+
+[function] queuedToasts
+function queuedToasts<T>(state: ToastState<T>): readonly ToastItem<T>[];
+
+[function] toastReducer
+function toastReducer<T>(state: ToastState<T>, action: ToastAction<T>, config?: ToastConfig): ToastTransition<T>;
+
+[function] toastRemaining
+function toastRemaining<T>(state: ToastState<T>, id: string, now: number): number | null;
+
+[function] toastSwipe
+function toastSwipe(input: ToastSwipeInput, options: ToastSwipeOptions): ToastSwipe;
+
+[function] visibleToasts
+function visibleToasts<T>(state: ToastState<T>): readonly ToastItem<T>[];
+
+====================================================================================================
+@hayzo/headless/tree   [alpha]   24 exports
+====================================================================================================
+
+[const] DEFAULT_TREE_DIR
+const DEFAULT_TREE_DIR: Dir
+
+[type] Dir
+type Dir = 'ltr' | 'rtl';
+
+[const] EMPTY_TREE
+const EMPTY_TREE: TreeState
+
+[interface] KeyInput
+interface KeyInput {
+    key: string;
+    shift?: boolean;
+    ctrl?: boolean;
+    meta?: boolean;
+    alt?: boolean;
+}
+
+[type] SelectionMode
+type SelectionMode = 'none' | 'single' | 'multiple';
+
+[interface] SelectionState
+interface SelectionState {
+    readonly selected: ReadonlySet<string> | 'all';
+    readonly anchor: string | null;
+}
+
+[interface] Tree
+interface Tree<T> {
+    readonly collection: Collection<T>;
+    readonly context: TreeContext;
+    readonly initial: TreeState;
+    reduce(state: TreeState, action: TreeAction): TreeTransition;
+    key(state: TreeState, e: KeyInput): TreeKeyResult;
+    rows(state: TreeState): readonly TreeRow[];
+}
+
+[type] TreeAction
+type TreeAction = {
+    type: 'expand';
+    key: string;
+} | {
+    type: 'collapse';
+    key: string;
+} | {
+    type: 'toggleExpanded';
+    key: string;
+} | {
+    type: 'expandSiblings';
+    key: string;
+} | {
+    type: 'expandAll';
+} | {
+    type: 'collapseAll';
+} | {
+    type: 'focus';
+    key: string;
+} | {
+    type: 'blur';
+} | {
+    type: 'move';
+    to: TreeMove;
+    extend?: boolean;
+} | {
+    type: 'into';
+} | {
+    type: 'out';
+} | {
+    type: 'toggleSelected';
+    key: string;
+} | {
+    type: 'selectOnly';
+    key: string;
+} | {
+    type: 'extendSelectionTo';
+    key: string;
+} | {
+    type: 'selectAllVisible';
+} | {
+    type: 'clearSelection';
+} | {
+    type: 'activate';
+    key: string;
+} | {
+    type: 'typeahead';
+    char: string;
+    now?: number;
+} | {
+    type: 'loadSucceeded';
+    key: string;
+} | {
+    type: 'loadFailed';
+    key: string;
+} | {
+    type: 'sync';
+};
+
+[interface] TreeContext
+interface TreeContext {
+    collection: Collection<unknown>;
+    dir?: Dir;
+    selectionMode?: SelectionMode;
+    lazy?: ReadonlySet<string>;
+    typeaheadTimeoutMs?: number;
+    selectionFollowsFocus?: boolean;
+}
+
+[type] TreeEffect
+type TreeEffect = {
+    type: 'load';
+    key: string;
+} | {
+    type: 'focus';
+    key: string;
+} | {
+    type: 'activate';
+    key: string;
+};
+
+[interface] TreeKeyResult
+interface TreeKeyResult extends TreeTransition {
+    readonly handled: boolean;
+}
+
+[type] TreeLoadStatus
+type TreeLoadStatus = 'loading' | 'loaded' | 'error';
+
+[type] TreeMove
+type TreeMove = 'next' | 'prev' | 'first' | 'last' | 'parent' | 'firstChild';
+
+[interface] TreeNode
+interface TreeNode<T = unknown> {
+    key: string;
+    textValue: string;
+    value?: T;
+    disabled?: boolean;
+    children?: readonly TreeNode<T>[];
+    hasChildren?: boolean;
+}
+
+[interface] TreeOptions
+interface TreeOptions {
+    dir?: Dir;
+    selectionMode?: SelectionMode;
+    selectionFollowsFocus?: boolean;
+    defaultExpanded?: Iterable<string>;
+    typeaheadTimeoutMs?: number;
+    now?: () => number;
+}
+
+[interface] TreeRow
+interface TreeRow {
+    key: string;
+    textValue: string;
+    level: number;
+    posInSet: number;
+    setSize: number;
+    parent: string | null;
+    branch: boolean;
+    expanded: boolean | null;
+    selected: boolean;
+    focused: boolean;
+    tabStop: boolean;
+    disabled: boolean;
+    loadStatus: 'idle' | TreeLoadStatus;
+}
+
+[interface] TreeState
+interface TreeState {
+    readonly expanded: ReadonlySet<string>;
+    readonly focused: string | null;
+    readonly selection: SelectionState;
+    readonly loading: ReadonlyMap<string, TreeLoadStatus>;
+    readonly typeahead: readonly TreeTypeaheadInput[];
+}
+
+[interface] TreeTransition
+interface TreeTransition {
+    readonly state: TreeState;
+    readonly effects: readonly TreeEffect[];
+}
+
+[interface] TreeTypeaheadInput
+interface TreeTypeaheadInput {
+    readonly char: string;
+    readonly at: number;
+}
+
+[function] buildTreeCollection
+function buildTreeCollection<T>(nodes: readonly TreeNode<T>[]): {
+    collection: Collection<T>;
+    lazy: ReadonlySet<string>;
+};
+
+[function] createTree
+function createTree<T = unknown>(nodes: readonly TreeNode<T>[], options?: TreeOptions): Tree<T>;
+
+[function] treeKeyAction
+function treeKeyAction(e: KeyInput, state: TreeState, ctx: TreeContext, now?: number): TreeAction | null;
+
+[function] treeReducer
+function treeReducer(state: TreeState, action: TreeAction, ctx: TreeContext): TreeTransition;
+
+[function] treeRows
+function treeRows(state: TreeState, ctx: TreeContext): readonly TreeRow[];
+
+-- mentioned above, not exported --
+
+[interface] Collection
+interface Collection<T> {
+    readonly items: readonly CollectionItem<T>[];
+    readonly size: number;
+    get(key: string): CollectionItem<T> | undefined;
+    keys(): readonly string[];
+    next(key: string | null, opts?: {
+        wrap?: boolean;
+        skipDisabled?: boolean;
+    }): string | null;
+    prev(key: string | null, opts?: {
+        wrap?: boolean;
+        skipDisabled?: boolean;
+    }): string | null;
+    first(skipDisabled?: boolean): string | null;
+    last(skipDisabled?: boolean): string | null;
+    flatten(expanded: ReadonlySet<string>): readonly {
+        key: string;
+        depth: number;
+        parent: string | null;
+    }[];
+}
+
+[interface] CollectionItem
+interface CollectionItem<T> {
+    key: string;
+    value: T;
+    textValue: string;
+    disabled?: boolean;
+    children?: CollectionItem<T>[];
+}
+
+====================================================================================================
+@hayzo/headless/typeahead   [alpha]   6 exports
+====================================================================================================
+
+[const] DEFAULT_TYPEAHEAD_TIMEOUT_MS
+const DEFAULT_TYPEAHEAD_TIMEOUT_MS = 500
+
+[const] TYPEAHEAD_SEARCH
+const TYPEAHEAD_SEARCH: Readonly<SearchOptions>
+
+[interface] Typeahead
+interface Typeahead {
+    search(char: string, keys: readonly string[], textOf: (key: string) => string, from: string | null): string | null;
+    reset(): void;
+}
+
+[interface] TypeaheadOptions
+interface TypeaheadOptions {
+    timeoutMs?: number;
+    now: () => number;
+}
+
+[function] createTypeahead
+function createTypeahead(o: {
+    timeoutMs?: number;
+    now: () => number;
+}): Typeahead;
+
+[function] normalizeTypeaheadText
+function normalizeTypeaheadText(text: string): string;
+
+====================================================================================================
+@hayzo/headless/virtual   [alpha]   10 exports
+====================================================================================================
+
+[type] Dir
+type Dir = 'ltr' | 'rtl';
+
+[const] MAX_VIRTUAL_COUNT
+const MAX_VIRTUAL_COUNT: number
+
+[class] VirtualError
+class VirtualError extends Error {
+    readonly code: VirtualErrorCode;
+    readonly name = "VirtualError";
+    constructor(code: VirtualErrorCode, message: string);
+}
+
+[type] VirtualErrorCode
+type VirtualErrorCode = 'INVALID_COUNT' | 'INVALID_SIZE' | 'INDEX_OUT_OF_RANGE' | 'INVALID_ARGUMENT' | 'INVALID_DIRECTION' | 'COUNT_MISMATCH';
+
+[interface] VirtualWindow
+interface VirtualWindow {
+    start: number;
+    end: number;
+    offsetStart: number;
+    totalSize: number;
+}
+
+[function] computeWindow
+function computeWindow(o: {
+    count: number;
+    viewport: number;
+    scroll: number;
+    overscan: number;
+    sizes: ReturnType<typeof createSizeCache>;
+}): VirtualWindow;
+
+[function] createSizeCache
+function createSizeCache(count: number, estimate: number): {
+    set(index: number, size: number): void;
+    offsetOf(index: number): number;
+    indexAt(offset: number): number;
+    total(): number;
+};
+
+[function] denormalizeScrollLeft
+function denormalizeScrollLeft(normalized: number, o: {
+    dir: Dir;
+    max: number;
+}): number;
+
+[function] normalizeScrollLeft
+function normalizeScrollLeft(raw: number, o: {
+    dir: Dir;
+    max: number;
+}): number;
+
+[function] scrollToIndex
+function scrollToIndex(o: {
+    index: number;
+    align: 'start' | 'center' | 'end' | 'nearest';
+    viewport: number;
+    scroll: number;
+    sizes: ReturnType<typeof createSizeCache>;
+}): number;
+
+====================================================================================================
+@hayzo/headless/fit   [experimental]   34 exports
+====================================================================================================
+
+[interface] CutOptions
+interface CutOptions {
+    at?: 'word' | 'letters';
+    most?: number;
+}
+
+[type] EstimatedFont
+type EstimatedFont = keyof typeof FONT_SCALE;
+
+[interface] EstimatorOptions
+interface EstimatorOptions {
+    fontSize: number;
+    font?: EstimatedFont | {
+        readonly letters: number;
+        readonly digits: number;
+    };
+    bold?: boolean;
+}
+
+[const] FONT_SCALE
+const FONT_SCALE: {
+    readonly 'IBM Plex Sans Arabic': {
+        readonly regular: readonly [
+            1.06,
+            1
+        ];
+        readonly bold: readonly [
+            1.2,
+            1.06
+        ];
+    };
+    readonly 'Noto Sans Arabic': {
+        readonly regular: readonly [
+            1.14,
+            1.62
+        ];
+        readonly bold: readonly [
+            1.26,
+            1.6
+        ];
+    };
+    readonly 'Noto Naskh Arabic': {
+        readonly regular: readonly [
+            1.1,
+            1.24
+        ];
+        readonly bold: readonly [
+            1.13,
+            1.36
+        ];
+    };
+    readonly Cairo: {
+        readonly regular: readonly [
+            1.27,
+            1.06
+        ];
+        readonly bold: readonly [
+            1.39,
+            1.16
+        ];
+    };
+    readonly Almarai: {
+        readonly regular: readonly [
+            1.25,
+            1.02
+        ];
+        readonly bold: readonly [
+            1.33,
+            1.09
+        ];
+    };
+    readonly Tajawal: {
+        readonly regular: readonly [
+            1.21,
+            0.79
+        ];
+        readonly bold: readonly [
+            1.34,
+            0.93
+        ];
+    };
+}
+
+[class] FitError
+class FitError extends Error {
+    readonly code: FitErrorCode;
+    readonly fix: string;
+    readonly messageAr: string;
+    constructor(code: FitErrorCode, what: string, fix: string, messageAr: string);
+}
+
+[type] FitErrorCode
+type FitErrorCode = 'invalid-width' | 'invalid-measure' | 'invalid-variants' | 'invalid-item' | 'invalid-option' | 'compact-payable';
+
+[interface] FitGroupOptions
+interface FitGroupOptions extends FitOptions {
+    gap?: number;
+    use?: 'steady' | 'fill';
+}
+
+[interface] FitItem
+interface FitItem {
+    readonly id: string;
+    readonly variants: readonly FitVariant[] | string;
+    readonly priority?: number;
+    readonly minimum?: number;
+    readonly siblings?: string;
+}
+
+[interface] FitLoss
+interface FitLoss {
+    readonly full: string;
+    readonly words: readonly string[];
+    readonly approximate: boolean;
+}
+
+[interface] FitMemory
+interface FitMemory {
+    readonly signature: string;
+    readonly positions: readonly number[];
+}
+
+[interface] FitOptions
+interface FitOptions {
+    previous?: {
+        readonly memory: FitMemory;
+    } | null;
+    hysteresis?: number;
+}
+
+[interface] FitTextOptions
+interface FitTextOptions extends FitOptions {
+    minimum?: number;
+}
+
+[type] FitVariant
+type FitVariant = string | {
+    readonly text: string;
+    readonly keepsMeaning?: boolean;
+    readonly approximate?: boolean;
+};
+
+[interface] FittedItem
+interface FittedItem extends FittedText {
+    readonly id: string;
+}
+
+[interface] FittedText
+interface FittedText {
+    readonly text: string;
+    readonly level: number;
+    readonly width: number;
+    readonly full: string;
+    readonly lost: FitLoss | null;
+}
+
+[type] GroupFit
+type GroupFit = (GroupCommon & {
+    readonly fits: true;
+    readonly items: readonly FittedItem[];
+    readonly width: number;
+    readonly shortened: readonly string[];
+}) | (GroupCommon & {
+    readonly fits: false;
+    readonly items: null;
+    readonly narrowest: readonly FittedItem[];
+    readonly overflowBy: number;
+    readonly overflowing: readonly string[];
+});
+
+[type] Measure
+type Measure = (text: string) => number;
+
+[interface] MoneyVariantOptions
+interface MoneyVariantOptions extends NumberVariantOptions {
+    purpose?: 'payable' | 'statistic';
+    currencyShown?: boolean;
+}
+
+[interface] NumberVariantOptions
+interface NumberVariantOptions {
+    numerals?: Numerals;
+    locale?: string;
+    compact?: boolean;
+}
+
+[type] RefusalReason
+type RefusalReason = 'drops-number' | 'changes-negation' | 'empty';
+
+[interface] RefusedItemVariant
+interface RefusedItemVariant extends RefusedVariant {
+    readonly id: string;
+}
+
+[interface] RefusedVariant
+interface RefusedVariant {
+    readonly level: number;
+    readonly text: string;
+    readonly reason: RefusalReason;
+    readonly missing: readonly string[];
+}
+
+[type] TextFit
+type TextFit = ({
+    readonly fits: true;
+    readonly refused: readonly RefusedVariant[];
+    readonly memory: FitMemory;
+} & FittedText) | {
+    readonly fits: false;
+    readonly text: null;
+    readonly narrowest: FittedText;
+    readonly overflowBy: number;
+    readonly full: string;
+    readonly refused: readonly RefusedVariant[];
+    readonly memory: FitMemory;
+};
+
+[interface] UsableVariant
+interface UsableVariant {
+    readonly level: number;
+    readonly text: string;
+    readonly approximate: boolean;
+}
+
+[const] columns
+const columns: Measure
+
+[function] cutVariants
+function cutVariants(text: string, options?: CutOptions): FitVariant[];
+
+[function] estimator
+function estimator(options: EstimatorOptions): Measure;
+
+[function] fitGroup
+function fitGroup(items: readonly FitItem[], width: number | readonly number[], measure: Measure, options?: FitGroupOptions): GroupFit;
+
+[function] fitText
+function fitText(variants: readonly FitVariant[] | string, width: number, measure: Measure, options?: FitTextOptions): TextFit;
+
+[function] moneyVariants
+function moneyVariants(amount: Money, options?: MoneyVariantOptions): FitVariant[];
+
+[function] negationsIn
+function negationsIn(text: string): string[];
+
+[function] numberVariants
+function numberVariants(value: DecimalInput, options?: NumberVariantOptions): FitVariant[];
+
+[function] numbersIn
+function numbersIn(text: string): string[];
+
+[function] reviewVariants
+function reviewVariants(variants: readonly FitVariant[]): {
+    usable: UsableVariant[];
+    refused: RefusedVariant[];
+};
+
+-- mentioned above, not exported --
+
+[interface] GroupCommon
+interface GroupCommon {
+    readonly refused: readonly RefusedItemVariant[];
+    readonly memory: FitMemory;
+}
+
+[type] Numerals
+type Numerals = 'latn' | 'arab' | 'arabext';
+
+====================================================================================================
+@hayzo/headless/trace   [experimental]   40 exports
+====================================================================================================
+
+[interface] CheckFailure
+interface CheckFailure {
+    readonly check: TraceCheck;
+    readonly difference: TraceValue | null;
+    readonly nodes: readonly string[];
+    readonly sentence: string;
+}
+
+[interface] CheckReport
+interface CheckReport {
+    readonly ok: boolean;
+    readonly checked: number;
+    readonly failures: readonly CheckFailure[];
+}
+
+[interface] Contribution
+interface Contribution {
+    readonly type: ContributionType;
+    readonly ids: readonly string[];
+    readonly label: string;
+    readonly from: TraceValue | null;
+    readonly to: TraceValue | null;
+    readonly source: TraceSource | null;
+    readonly amount: TraceValue;
+    readonly alone: TraceValue | null;
+    readonly sentence: string;
+}
+
+[type] ContributionType
+type ContributionType = 'input' | 'added' | 'removed' | 'rule' | 'together';
+
+[interface] ExplainOptions
+interface ExplainOptions extends TraceTextOptions {
+    depth?: number;
+    terms?: number;
+}
+
+[interface] ExplainStep
+interface ExplainStep {
+    readonly id: string;
+    readonly op: NodeOp;
+    readonly label: string;
+    readonly value: TraceValue;
+    readonly text: string;
+    readonly sentence: string;
+    readonly source: TraceSource | null;
+    readonly steps: readonly ExplainStep[];
+    readonly repeated: boolean;
+    readonly collapsed: boolean;
+}
+
+[interface] Explanation
+interface Explanation {
+    readonly id: string;
+    readonly text: string;
+    readonly root: ExplainStep;
+    readonly sentences: readonly string[];
+}
+
+[type] InputChange
+type InputChange = InputValue | {
+    readonly value: InputValue;
+    readonly source?: TraceSource;
+};
+
+[interface] InputMeta
+interface InputMeta extends StepMeta {
+    readonly source?: TraceSource;
+}
+
+[interface] InputNode
+interface InputNode extends InputMeta {
+    readonly op: 'input';
+    readonly value: InputValue;
+    readonly unit?: 'percent';
+}
+
+[type] InputValue
+type InputValue = Money | DecimalInput | null;
+
+[type] NodeOp
+type NodeOp = 'input' | StepOp;
+
+[interface] RoundStepOptions
+interface RoundStepOptions extends StepMeta {
+    mode: RoundingMode;
+    to?: DecimalInput;
+}
+
+[interface] StepMeta
+interface StepMeta {
+    readonly label?: TraceLabel;
+}
+
+[interface] StepNode
+interface StepNode extends StepMeta {
+    readonly op: StepOp;
+    readonly of: readonly string[];
+    readonly currency?: string;
+    readonly mode?: RoundingMode;
+    readonly to?: string;
+    readonly index?: number;
+}
+
+[type] StepOp
+type StepOp = 'sum' | 'subtract' | 'multiply' | 'percent' | 'percent-included' | 'round' | 'allocate' | 'part' | 'min' | 'max' | 'variance';
+
+[type] StoredNode
+type StoredNode = (Omit<InputNode, 'value'> & {
+    readonly id: string;
+    readonly value: StoredValue | null;
+}) | (StepNode & {
+    readonly id: string;
+    readonly result: StoredValue | null;
+});
+
+[type] StoredValue
+type StoredValue = {
+    readonly minor: string;
+    readonly currency: string;
+} | {
+    readonly number: string;
+};
+
+[const] TRACE_FORMAT
+const TRACE_FORMAT = "hayzo.trace"
+
+[const] TRACE_VERSION
+const TRACE_VERSION = 1
+
+[interface] Trace
+interface Trace<Id extends string = string> {
+    readonly ids: readonly Id[];
+    readonly recalculated: number;
+    node(id: Id): TraceNode;
+    value(id: Id): TraceValue;
+    money(id: Id): Money;
+    inputsOf(id: Id): Id[];
+    explain(id: Id, options?: ExplainOptions): Explanation;
+    whatIf(changes: {
+        readonly [K in Id]?: InputChange;
+    }): Trace<Id>;
+    check(rules?: readonly TraceCheck[], options?: TraceTextOptions): CheckReport;
+    toJSON(): TraceDocument;
+}
+
+[type] TraceCheck
+type TraceCheck = {
+    readonly type: 'adds-up';
+    readonly total: string;
+    readonly parts: readonly string[];
+    readonly label?: TraceLabel;
+} | {
+    readonly type: 'all-parts';
+    readonly allocation: string;
+    readonly label?: TraceLabel;
+} | {
+    readonly type: 'whole-units';
+    readonly of: readonly string[];
+    readonly label?: TraceLabel;
+};
+
+[interface] TraceDiff
+interface TraceDiff {
+    readonly id: string;
+    readonly before: TraceValue;
+    readonly after: TraceValue;
+    readonly change: TraceValue;
+    readonly contributions: readonly Contribution[];
+    readonly noEffect: readonly string[];
+    readonly orderDependent: boolean;
+    readonly sentences: readonly string[];
+}
+
+[interface] TraceDocument
+interface TraceDocument {
+    readonly format: typeof TRACE_FORMAT;
+    readonly version: typeof TRACE_VERSION;
+    readonly nodes: readonly StoredNode[];
+    readonly checks: readonly TraceCheck[];
+}
+
+[class] TraceError
+class TraceError extends Error {
+    readonly code: TraceErrorCode;
+    readonly nodes: readonly string[];
+    readonly fix: string;
+    readonly messageAr: string;
+    constructor(code: TraceErrorCode, nodes: readonly string[], what: string, fix: string, messageAr: string);
+}
+
+[type] TraceErrorCode
+type TraceErrorCode = 'invalid-graph' | 'unknown-node' | 'cycle' | 'missing-input' | 'mixed-currency' | 'invalid-operands' | 'empty-sum' | 'not-rounded' | 'not-an-input' | 'invalid-value' | 'invalid-option' | 'invalid-document' | 'unsupported-version' | 'result-mismatch';
+
+[type] TraceLabel
+type TraceLabel = string | {
+    readonly ar: string;
+    readonly en: string;
+};
+
+[type] TraceNode
+type TraceNode = InputNode | StepNode;
+
+[type] TraceNodes
+type TraceNodes = Readonly<Record<string, TraceNode>>;
+
+[interface] TraceOptions
+interface TraceOptions {
+    checks?: readonly TraceCheck[];
+}
+
+[interface] TraceSource
+interface TraceSource {
+    readonly by?: string;
+    readonly from?: string;
+    readonly at?: string;
+    readonly ref?: string;
+}
+
+[interface] TraceTextOptions
+interface TraceTextOptions {
+    locale?: string;
+    numerals?: 'latn' | 'arab' | 'arabext';
+    calendar?: 'gregory' | 'islamic-umalqura';
+    isolate?: boolean;
+    formatTime?: (iso: string) => string;
+}
+
+[type] TraceValue
+type TraceValue = {
+    readonly kind: 'money';
+    readonly currency: string;
+    readonly numerator: bigint;
+    readonly denominator: bigint;
+    readonly money: Money | null;
+} | {
+    readonly kind: 'number';
+    readonly numerator: bigint;
+    readonly denominator: bigint;
+    readonly decimal: Decimal | null;
+};
+
+[const] check
+const check: {
+    addsUp: (total: string, parts: readonly string[], label?: TraceLabel) => TraceCheck;
+    allParts: (allocation: string, label?: TraceLabel) => TraceCheck;
+    wholeUnits: (of: readonly string[], label?: TraceLabel) => TraceCheck;
+}
+
+[function] createTrace
+function createTrace<const N extends TraceNodes>(nodes: N, options?: TraceOptions): Trace<keyof N & string>;
+
+[function] diff
+function diff<Id extends string>(before: Trace<Id> | Trace, after: Trace<NoInfer<Id>> | Trace, id: Id, options?: TraceTextOptions): TraceDiff;
+
+[function] input
+function input(value: InputValue, meta?: InputMeta): InputNode;
+
+[function] rate
+function rate(value: DecimalInput | null, meta?: InputMeta): InputNode;
+
+[function] readTrace
+function readTrace(stored: unknown): Trace;
+
+[const] step
+const step: {
+    sum: (of: readonly string[], meta?: StepMeta & {
+        currency?: string;
+    }) => StepNode;
+    subtract: (a: string, b: string, meta?: StepMeta) => StepNode;
+    multiply: (a: string, b: string, meta?: StepMeta) => StepNode;
+    percentOf: (amount: string, percentage: string, meta?: StepMeta) => StepNode;
+    percentIncluded: (amount: string, percentage: string, meta?: StepMeta) => StepNode;
+    round: (of: string, options: RoundStepOptions) => StepNode;
+    allocate: (amount: string, weights: readonly string[], meta?: StepMeta) => StepNode;
+    part: (allocation: string, index: number, meta?: StepMeta) => StepNode;
+    min: (of: readonly string[], meta?: StepMeta) => StepNode;
+    max: (of: readonly string[], meta?: StepMeta) => StepNode;
+    variance: (counted: string, expected: string, meta?: StepMeta) => StepNode;
+}

@@ -1,8 +1,23 @@
 {
   "name": "@hayzo/styles",
   "version": "0.0.0",
+  "description": "The hayzoUI style catalogue: token layers, visual systems, brands, contexts, Arabic typography, and the CSS recipes.",
+  "keywords": [
+    "css",
+    "design-tokens",
+    "arabic",
+    "typography",
+    "rtl"
+  ],
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KareemQabil/hayzoUI.git",
+    "directory": "packages/styles"
+  },
+  "homepage": "https://github.com/KareemQabil/hayzoUI/tree/main/packages/styles#readme",
+  "bugs": "https://github.com/KareemQabil/hayzoUI/issues",
   "sideEffects": [
     "**/*.css"
   ],
@@ -17,6 +32,41 @@
       "default": "./src/*/index.ts"
     },
     "./components/*.css": "./src/components/*.css"
+  },
+  "files": [
+    "dist",
+    "NOTICE.md"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/release/build.mjs styles"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./typography": {
+        "types": "./dist/typography/index.d.ts",
+        "default": "./dist/typography/index.js"
+      },
+      "./styles.css": "./dist/styles.css",
+      "./recipes/*.css": {
+        "hayzo-no-css": "./dist/no-css.js",
+        "module": "./dist/recipes/*.css",
+        "node": "./dist/no-css.js",
+        "default": "./dist/recipes/*.css"
+      },
+      "./components/*.css": {
+        "hayzo-no-css": "./dist/no-css.js",
+        "module": "./dist/components/*.css",
+        "node": "./dist/no-css.js",
+        "default": "./dist/components/*.css"
+      },
+      "./package.json": "./package.json"
+    }
   },
   "dependencies": {
     "@hayzo/tokens": "workspace:*"

@@ -1,40 +1,139 @@
 name: CI
 
+# Pull requests only, read-only, no secrets: a fork's pull request runs exactly what a maintainer's does.
+# Every step is a command that also runs on a laptop; see docs/RELEASING.md for the list.
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
-  verify:
-    name: Typecheck, test, build
+  static:
+    name: Types and structure
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 8
     steps:
-      - name: Check out
+      - &checkout
+        name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Set up pnpm
+      - &pnpm
+        name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 10.34.3 # keep in step with .mise.toml
-
-      - name: Set up Node
+      - &node
+        name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            e2e/pnpm-lock.yaml
+      - &install
+        name: Install
+        run: pnpm install --frozen-lockfile
+      - run: node scripts/checks/guards.mjs
+      - run: node scripts/release/status.mjs --check
       - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
+
+  unit:
+    name: Unit tests ${{ matrix.shard }}/3
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - run: pnpm exec vitest run --shard="$SHARD/3" --exclude packages/probe/test/fixtures.test.ts # needs a browser: the probe job
+        env:
+          SHARD: ${{ matrix.shard }}
+
+  packages:
+    name: Packages and consumers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - name: Build the packages
+        run: node scripts/release/build.mjs
+      - name: Public API matches docs/api
+        run: node scripts/checks/api.mjs
+      - name: Bundle sizes are within budget
+        run: node scripts/checks/sizes.mjs
+      - name: Pack
+        run: node scripts/release/pack.mjs
+      - name: Install, type-check and build in clean projects
+        run: node scripts/release/consumer.mjs --out "$RUNNER_TEMP/consumers"
+
+  e2e:
+    name: Browser (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      BROWSER: ${{ matrix.browser }}
+      HAYZO_CONSUMERS: ${{ github.workspace }}/../consumers
+      # Development builds report attribute mismatches that production builds do not; one browser is enough for that.
+      HAYZO_NEXT_DEV: ${{ matrix.browser == 'chromium' && '1' || '0' }}
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - name: Install the browser
+        run: |
+          pnpm --dir e2e install --frozen-lockfile --ignore-workspace
+          pnpm --dir e2e exec playwright install --with-deps "$BROWSER"
+      - name: Build the site
+        run: pnpm build
+      - name: Build the consumer projects
+        run: |
+          node scripts/release/build.mjs
+          node scripts/release/pack.mjs
+          node scripts/release/consumer.mjs vite next --out "$HAYZO_CONSUMERS"
+      - run: pnpm --dir e2e exec playwright test --project="$BROWSER"
+
+  probe:
+    name: Probe against its fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - name: Install the browser
+        run: pnpm exec playwright-core install --with-deps chromium
+      - run: pnpm exec vitest run packages/probe/test/fixtures.test.ts
+
+  # One name to require in branch protection, whatever the jobs above are called.
+  verify:
+    name: Typecheck, test, build
+    if: always()
+    needs: [static, unit, packages, e2e, probe]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every job succeeded
+        run: test "$RESULTS" = "success success success success success"
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}

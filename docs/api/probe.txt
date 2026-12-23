@@ -1,0 +1,249 @@
+@hayzo/probe — public API. Generated from the built .d.ts by scripts/checks/api.mjs; do not edit.
+After an intended change: node scripts/release/build.mjs && node scripts/checks/api.mjs --update
+
+====================================================================================================
+@hayzo/probe   [alpha]   28 exports
+====================================================================================================
+
+[type] Area
+type Area = 'REN' | 'BID' | 'DOC' | 'INP' | 'SEA' | 'KBD' | 'LAY' | 'NUM';
+
+[interface] CliIo
+interface CliIo {
+    stdout: (s: string) => void;
+    stderr: (s: string) => void;
+    isTTY: boolean;
+    env: Record<string, string | undefined>;
+}
+
+[interface] Crop
+interface Crop {
+    label: Localized;
+    png: Buffer;
+    width: number;
+    height: number;
+}
+
+[interface] FieldReport
+interface FieldReport {
+    locator: string;
+    label: string;
+    kind: string;
+    reasons: string[];
+    outcome: string;
+}
+
+[interface] Finding
+interface Finding {
+    id: string;
+    status: Status;
+    severity: Severity;
+    title: Localized;
+    url: string;
+    viewports: string[];
+    locator: string;
+    excerpt: string;
+    did: Localized;
+    expected: Localized;
+    observed: Localized;
+    fix: Localized;
+    measured: Record<string, unknown>;
+    count: number;
+    others: string[];
+    crops: Crop[];
+    brief: FixBrief;
+}
+
+[interface] FixBrief
+interface FixBrief {
+    rule: string;
+    status: Status;
+    severity: Severity;
+    url: string;
+    viewport: string;
+    locator: string;
+    problem: string;
+    reproduce: string[];
+    expected: string;
+    observed: string;
+    fix: string;
+    measured: Readonly<Record<string, unknown>>;
+    verify: string;
+}
+
+[type] Lang
+type Lang = 'ar' | 'en';
+
+[type] Localized
+type Localized = Readonly<Record<Lang, string>>;
+
+[interface] PageReport
+interface PageReport {
+    url: string;
+    viewport: string;
+    title: string;
+    arabicBlocks: number;
+    fields: FieldReport[];
+}
+
+[class] ProbeError
+class ProbeError extends Error {
+    readonly code: ProbeErrorCode;
+    readonly detail: string;
+    constructor(code: ProbeErrorCode, detail?: string);
+    text(lang: Lang): string;
+}
+
+[type] ProbeErrorCode
+type ProbeErrorCode = keyof typeof MESSAGES;
+
+[interface] ProbeOptions
+interface ProbeOptions {
+    only?: readonly string[];
+    viewports?: readonly Viewport[];
+    maxPages?: number;
+    timeLimitMs?: number;
+    explore?: boolean;
+    allowWrites?: boolean;
+    storageState?: string;
+    executablePath?: string;
+    locale?: string;
+    onProgress?: (line: string) => void;
+}
+
+[interface] ProbeResult
+interface ProbeResult {
+    tool: {
+        name: '@hayzo/probe';
+        version: string;
+    };
+    browser: string;
+    startedAt: string;
+    durationMs: number;
+    target: string;
+    pages: PageReport[];
+    findings: Finding[];
+    skipped: Skipped[];
+    safety: SafetyReport;
+    summary: {
+        proven: number;
+        likely: number;
+        needsAPerson: number;
+        error: number;
+        warning: number;
+        info: number;
+    };
+}
+
+[const] RULES
+const RULES: readonly Rule[]
+
+[interface] Rect
+interface Rect {
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+}
+
+[interface] Rule
+interface Rule {
+    id: string;
+    area: Area;
+    title: Localized;
+    fix: Localized;
+}
+
+[interface] SafetyReport
+interface SafetyReport {
+    writesAllowed: boolean;
+    exploring: boolean;
+    blockedRequests: {
+        method: string;
+        url: string;
+    }[];
+    blockedNavigations: string[];
+    blockedSubmits: number;
+    heldWebSockets: number;
+}
+
+[type] Severity
+type Severity = 'error' | 'warning' | 'info';
+
+[interface] Skipped
+interface Skipped {
+    what: string;
+    why: Localized;
+}
+
+[type] Status
+type Status = 'proven' | 'likely' | 'needs-a-person';
+
+[const] VERSION
+const VERSION = "0.0.0"
+
+[interface] Viewport
+interface Viewport {
+    width: number;
+    height: number;
+}
+
+[function] formatHtml
+function formatHtml(r: ProbeResult, lang?: Lang): string;
+
+[function] formatJson
+function formatJson(r: ProbeResult): string;
+
+[function] formatText
+function formatText(r: ProbeResult, options?: {
+    lang?: Lang;
+    color?: boolean;
+    hint?: boolean;
+}): string;
+
+[function] getRule
+function getRule(id: string): Rule;
+
+[function] main
+function main(argv: readonly string[], io?: CliIo): Promise<number>;
+
+[function] probe
+function probe(url: string, options?: ProbeOptions): Promise<ProbeResult>;
+
+-- mentioned above, not exported --
+
+[const] MESSAGES
+const MESSAGES: {
+    readonly 'HZP-E001': {
+        readonly en: "No URL was given. Fix: hayzo-probe http://localhost:3000";
+        readonly ar: "لم تُعطِ الأداة رابطًا. الحل: ‎hayzo-probe http://localhost:3000";
+    };
+    readonly 'HZP-E002': {
+        readonly en: "The address must start with http:// or https://. A file on disk has to be served first, for example with `npx serve`.";
+        readonly ar: "يجب أن يبدأ العنوان بـ ‎http://‎ أو ‎https://‎. الملف المحلي يحتاج خادمًا أولًا، مثل ‎npx serve‎.";
+    };
+    readonly 'HZP-E003': {
+        readonly en: "playwright-core is not installed. Fix: npm i -D playwright-core && npx playwright-core install chromium";
+        readonly ar: "الحزمة playwright-core غير مثبتة. الحل: ‎npm i -D playwright-core && npx playwright-core install chromium";
+    };
+    readonly 'HZP-E004': {
+        readonly en: "No Chromium could be started. Fix: npx playwright-core install chromium, or pass --browser /path/to/chrome.";
+        readonly ar: "تعذّر تشغيل Chromium. الحل: ‎npx playwright-core install chromium‎ أو ‎--browser /path/to/chrome";
+    };
+    readonly 'HZP-E005': {
+        readonly en: "The page could not be opened. Check that the app is running at this address.";
+        readonly ar: "تعذّر فتح الصفحة. تأكد أن التطبيق يعمل على هذا العنوان.";
+    };
+    readonly 'HZP-E006': {
+        readonly en: "Unknown or incomplete option. See hayzo-probe --help.";
+        readonly ar: "خيار غير معروف أو ناقص. راجع ‎hayzo-probe --help";
+    };
+    readonly 'HZP-E007': {
+        readonly en: "No such rule. See hayzo-probe --list-rules.";
+        readonly ar: "لا توجد قاعدة بهذا المعرّف. راجع ‎hayzo-probe --list-rules";
+    };
+    readonly 'HZP-E008': {
+        readonly en: "The storage-state file could not be read. Create one with Playwright and pass its path.";
+        readonly ar: "تعذّرت قراءة ملف حالة الدخول. أنشئه بأداة Playwright ومرّر مساره.";
+    };
+}

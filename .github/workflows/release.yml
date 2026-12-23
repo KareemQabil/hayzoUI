@@ -1,0 +1,94 @@
+name: Release to npm
+
+# Inert until the owner sets it up (docs/RELEASING.md). Started by hand only. The first job never publishes. The second
+# needs all of: `publish` ticked, the main branch, the repository owner, an approval on the `npm-release` environment, and
+# that environment's NPM_TOKEN secret and NPM_RELEASE_ENABLED variable, none of which exist today.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish for real. Leave off for a rehearsal.
+        type: boolean
+        default: false
+      tag:
+        description: npm dist-tag
+        type: choice
+        options: [alpha, latest]
+        default: alpha
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  rehearse:
+    name: Build, check and pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.3 # keep in step with .mise.toml
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/checks/guards.mjs
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: node scripts/release/build.mjs
+      - run: node scripts/checks/api.mjs
+      - run: node scripts/checks/sizes.mjs
+      - run: node scripts/release/pack.mjs
+      - run: node scripts/release/consumer.mjs --out "$RUNNER_TEMP/consumers"
+      - name: Rehearse the upload
+        run: node scripts/release/publish.mjs --tag "$TAG"
+        env:
+          TAG: ${{ inputs.tag }}
+
+  publish:
+    name: Publish
+    needs: rehearse
+    if: inputs.publish && github.ref == 'refs/heads/main' && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write # npm provenance: signs a statement of which commit and workflow built the tarball
+    steps:
+      - name: The owner has switched releases on
+        run: test "$ENABLED" = "true"
+        env:
+          ENABLED: ${{ vars.NPM_RELEASE_ENABLED }}
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.3 # keep in step with .mise.toml
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: node scripts/release/build.mjs
+      - run: node scripts/release/pack.mjs
+      - name: Publish the tarballs
+        run: node scripts/release/publish.mjs --tag "$TAG" --publish
+        env:
+          TAG: ${{ inputs.tag }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
