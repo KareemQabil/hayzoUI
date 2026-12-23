@@ -1,15 +1,17 @@
 name: CI
 
-# Pull requests only, read-only, no secrets: a fork's pull request runs exactly what a maintainer's does.
+# Read-only, no secrets: a fork's pull request runs exactly what a maintainer's does. main runs too, so the badge is about main.
 # Every step is a command that also runs on a laptop; see docs/RELEASING.md for the list.
 on:
   pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number }}
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:

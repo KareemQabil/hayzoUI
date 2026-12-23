@@ -10,16 +10,16 @@
 
 | الحزمة | نقاط الدخول | الأسماء العامة | اختبارات الوحدة في آخر تسجيل | نقطة الدخول الرئيسية كاملة (gzip) |
 |---|---|---:|---|---:|
-| <span dir="ltr">`@hayzo/arabic`</span> | <span dir="ltr">14 alpha · 4 experimental</span> | 611 | 546 ناجح، 2 متجاوَز | <span dir="ltr">9.0 KB</span> |
-| <span dir="ltr">`@hayzo/headless`</span> | <span dir="ltr">20 alpha · 2 experimental</span> | 493 | 640 ناجح | <span dir="ltr">11.3 KB</span> |
-| <span dir="ltr">`@hayzo/tokens`</span> | <span dir="ltr">2 alpha · 2 experimental</span> | 167 | 263 ناجح | <span dir="ltr">8.5 KB</span> |
-| <span dir="ltr">`@hayzo/styles`</span> | <span dir="ltr">1 alpha · 1 experimental</span> | 203 | 57 ناجح | <span dir="ltr">39.9 KB</span> |
-| <span dir="ltr">`@hayzo/experience`</span> | <span dir="ltr">8 experimental</span> | 405 | غير مسجَّلة | <span dir="ltr">38.1 KB</span> |
-| <span dir="ltr">`@hayzo/react`</span> | <span dir="ltr">2 experimental</span> | 626 | 168 ناجح | <span dir="ltr">319.2 KB</span> |
-| <span dir="ltr">`@hayzo/audit`</span> | <span dir="ltr">1 alpha</span> | 45 | غير مسجَّلة | Node فقط |
-| <span dir="ltr">`@hayzo/probe`</span> | <span dir="ltr">1 alpha</span> | 28 | غير مسجَّلة | Node فقط |
+| <span dir="ltr">`@hayzo/arabic`</span> | <span dir="ltr">14 alpha · 4 experimental</span> | 611 | 1056 ناجح، 2 متجاوَز | <span dir="ltr">9.0 KB</span> |
+| <span dir="ltr">`@hayzo/headless`</span> | <span dir="ltr">20 alpha · 2 experimental</span> | 493 | 928 ناجح | <span dir="ltr">11.3 KB</span> |
+| <span dir="ltr">`@hayzo/tokens`</span> | <span dir="ltr">2 alpha · 2 experimental</span> | 167 | 269 ناجح | <span dir="ltr">8.5 KB</span> |
+| <span dir="ltr">`@hayzo/styles`</span> | <span dir="ltr">1 alpha · 1 experimental</span> | 203 | 157 ناجح | <span dir="ltr">39.9 KB</span> |
+| <span dir="ltr">`@hayzo/experience`</span> | <span dir="ltr">8 experimental</span> | 405 | 117 ناجح | <span dir="ltr">38.1 KB</span> |
+| <span dir="ltr">`@hayzo/react`</span> | <span dir="ltr">2 experimental</span> | 626 | 1340 ناجح | <span dir="ltr">319.2 KB</span> |
+| <span dir="ltr">`@hayzo/audit`</span> | <span dir="ltr">1 alpha</span> | 45 | 83 ناجح | Node فقط |
+| <span dir="ltr">`@hayzo/probe`</span> | <span dir="ltr">1 alpha</span> | 28 | 34 ناجح | Node فقط |
 
-اختبارات الوحدة سُجّلت عند <span dir="ltr">`afb88cb`</span> وفي الشجرة تعديلات غير مودَعة يوم <span dir="ltr">2026-12-23</span>. وقائمة الأسماء العامة لكل حزمة في <span dir="ltr">[`docs/api/`](api/)</span>، ومع كل نقطة دخول درجة نضجها.
+اختبارات الوحدة سُجّلت عند <span dir="ltr">`62ccbbc`</span> يوم <span dir="ltr">2026-12-23</span>. وقائمة الأسماء العامة لكل حزمة في <span dir="ltr">[`docs/api/`](api/)</span>، ومع كل نقطة دخول درجة نضجها.
 
 ## كم يكلّف استيراد واحد
 
