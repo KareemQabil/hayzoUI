@@ -1,0 +1,83 @@
+/* Site styles */
+body {
+  font-family: "Helvetica Neue", Helvetica, sans-serif;
+  line-height: 1.2;
+}
+
+.site-header {
+  padding: 0 16px;
+  border-bottom: 1px solid #ddd;
+}
+
+.logo {
+  float: left;
+  margin-right: 24px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.nav a {
+  margin-left: 16px;
+  padding: 8px 12px 8px 0;
+}
+
+.price {
+  text-align: right;
+  font: bold 14px/1 Georgia, serif;
+}
+
+.card {
+  border-left: 4px solid #06c;
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+  border-radius: 0 6px 6px 0;
+}
+
+.card .badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  height: 18px;
+  font-size: 11px;
+  overflow: hidden;
+}
+
+.modal {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+}
+
+.drawer {
+  transform: translateX(-100%);
+  transition: transform 0.2s;
+}
+
+.search {
+  background-position: right 8px center;
+  unicode-bidi: bidi-override;
+}
+
+pre,
+code {
+  text-align: left;
+  font-family: "Fira Code", monospace;
+}
+
+@font-face {
+  font-family: "Brand";
+  src: url(fonts/brand.woff2) format("woff2");
+}
+
+@media (min-width: 768px) {
+  .nav a {
+    padding-right: 24px;
+  }
+}
