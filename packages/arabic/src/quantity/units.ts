@@ -9,7 +9,7 @@ import { mulRatio, ratio, toRational, toRatio } from './rational'
 
 export type UnitId =
   | 'kg' | 'g' | 'ton' | 'l' | 'ml' | 'm' | 'cm' | 'dozen' | 'piece'
-  | 'box' | 'carton' | 'bag' | 'pack' | 'bottle' | 'plate'
+  | 'box' | 'carton' | 'bag' | 'pack' | 'bottle' | 'plate' | 'tray'
 
 export interface UnitNoun {
   gender: 'masculine' | 'feminine'
@@ -57,6 +57,7 @@ export const UNITS: readonly UnitDefinition[] = [
   { id: 'pack', dimension: 'pack', factor: 1, forms: ['باكت', 'باكيت', 'باكتات', 'بكت', 'عبوه', 'pack', 'packs'], plural: ['عبوات'], dual: ['باكتين', 'باكيتين', 'عبوتين', 'عبوتان'], noun: same(n('feminine', 'عبوة', 'عبوتان', 'عبوات'), n('feminine', 'عبوة', 'عبوتين', 'عبوات')) },
   { id: 'bottle', dimension: 'bottle', factor: 1, forms: ['ازازه', 'قزازه', 'زجاجه', 'قاروره', 'bottle', 'bottles'], plural: ['ازايز', 'قزايز', 'زجاجات', 'قوارير'], dual: ['ازازتين', 'قزازتين', 'زجاجتين', 'زجاجتان', 'قارورتين'], noun: same(n('feminine', 'زجاجة', 'زجاجتان', 'زجاجات'), n('feminine', 'إزازة', 'إزازتين', 'إزازات')) },
   { id: 'plate', dimension: 'plate', factor: 1, forms: ['طبق', 'طبقا', 'صحن', 'plate', 'plates'], plural: ['اطباق', 'صحون'], dual: ['طبقين', 'صحنين', 'طبقان'], noun: same(n('masculine', 'طبق', 'طبقان', 'أطباق', 'طبقًا'), n('masculine', 'طبق', 'طبقين', 'أطباق')) },
+  { id: 'tray', dimension: 'tray', factor: 1, forms: ['صينية', 'tray', 'trays'], plural: ['صواني'], dual: ['صينيتين', 'صينيتان'], noun: same(n('feminine', 'صينية', 'صينيتان', 'صوانٍ', 'صينيةً'), n('feminine', 'صينية', 'صينيتين', 'صواني')) },
 ]
 
 export interface UnitWord {

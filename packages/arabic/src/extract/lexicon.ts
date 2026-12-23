@@ -29,6 +29,8 @@ export const GIVEN_NAMES = set(`
   فاطمة عائشة خديجة زينب مريم سارة سارا نورة نوره نورا نور هدى هند هبة هالة هناء هيفاء منى مها مي ميادة منال منيرة مروة مرام ملك ليلى لينا لمياء لمى لطيفة لبنى رنا رانيا ريم ريهام رشا رغد روان رحاب رضوى دينا دعاء دلال داليا دانة
   سلمى سمر سمية سهام سهى سناء سعاد سحر سلوى شيماء شهد شيرين شروق صفاء ضحى عبير عفاف علا غادة غدير فرح فريدة كوثر نادية نجلاء نجوى نسرين نهى نهلة نوال نوف ندى نرمين هاجر وفاء ولاء ياسمين يارا يسرا أسماء أمل أماني أميرة أمينة آمال آلاء علياء صباح آية إيمان إيناس ابتسام بسمة بشرى جميلة جنى حنان حنين
   ابو ام بن بنت ابن
+  سها رغدة لجين ليان جوري رهف شادن ريما ديما لولوة موضي نوير العنود الجوهرة حصة منيرة مشاعل بدور إسراء نهال سوزان شاهندة صابرين عزة فوزية نبيلة هدير هويدا جيهان نعيمة سميرة سوسن
+  متعب سطام مشاري راكان ريان زايد حمد حمود فواز معتز منذر هيثم وجدي شهاب ضياء رفعت رأفت جلال جاد مشاري خليل رزق سيد
   mohamed mohammed muhammad ahmed ahmad mahmoud mostafa ali omar hassan hussein ibrahim youssef yousef khaled khalid tarek hany sami karim kareem adel amr laila layla sara sarah nour nora mona heba dina rania reem salma yasmin mariam maryam majed fahad faisal saud sultan nasser
 `)
 
@@ -92,7 +94,7 @@ export const QUESTION_WORD = set('ايه إيه ايش وش شو كام انهي
 
 export const TIME_WORDS = set('الصبح الصباح صباحا الضهر الظهر العصر المغرب العشا العشاء المسا المساء مساء مساءا بالليل بليل الليل ليلا الفجر الساعة ص م am pm')
 
-export const TOTAL = set('الإجمالي إجمالي الاجماليه المجموع مجموع total الكلي النهائي الإجمالية الصافي')
+export const TOTAL = set('الكل الإجمالي إجمالي الاجماليه المجموع مجموع total الكلي النهائي الإجمالية الصافي')
 export const AMOUNT_LABEL = set('المبلغ مبلغ بمبلغ القيمة قيمة بقيمة الحساب السعر سعر سعره سعرها بسعر التكلفة amount price')
 /** Labels that name what is owed when nothing but {@link OWED_FILLER} stands between them and the amount. */
 export const OWED = set('المبلغ مبلغ بمبلغ القيمة بقيمة الحساب المطلوب المستحق amount due')
@@ -128,7 +130,6 @@ export const HEDGE = set('المفروض فاكر فاكرة أظن اعتقد �
 export const ASKED = set('بكام بكم سعر كام كم عندكم عندك فيه how')
 /** Before a date: from it, until it, not on it. */
 export const DATE_BOUND = set('من لحد لغاية لغايه حتى لين الى قبل بعد حد مواليد')
-export const REPORTED = set('وصلني وصلتني جالي ناقصني ناقص كنت طلبت مجاش رجعت رجعلي استلمت')
 /** «شقة ٣ غرف», «بيت ٣ أدوار», «شقة ١٢٠ متر»: the number counts, it does not name. */
 export const COUNTED = set('غرف أوض أدوار طوابق شقق متر م امتار حمام عمارات بيوت أشخاص أفراد فرد مرات مرة أيام شهور')
 

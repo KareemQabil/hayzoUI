@@ -110,6 +110,11 @@ describe('reading', () => {
 })
 
 describe('units and exactness', () => {
+  test('QTY-22 a tray is a unit of its own, with its dual and its broken plural', () => {
+    table({ 'صينية': '1 tray', 'صينيتين': '2 tray', '٣ صواني': '3 tray' })
+    expect(convertValue(rational(1), 'tray', 'piece')).toBeNull()
+  })
+
   test('QTY-15 conversions are exact and exist only inside one dimension', () => {
     expect(convertValue(rational(3, 2), 'kg', 'g')).toEqual(rational(1500))
     expect(convertValue(rational(1, 3), 'dozen', 'piece')).toEqual(rational(4))

@@ -31,7 +31,7 @@ describe('compareIdentity', () => {
   })
 
   test('IDN-03 one-letter and gender-marked differences are different people even on one phone', () => {
-    for (const [a, b] of [['علاء', 'علا'], ['أمين', 'أمينة'], ['أمين', 'امينه'], ['سعيد', 'سعد'], ['نور', 'نورا'], ['حسن', 'حسين'], ['عمر', 'عمرو'], ['هنا', 'هناء'], ['عليا', 'علياء'], ['سمير', 'سامر'], ['عبد الرحمن', 'عبد الرحيم'], ['عبد الله', 'عبيد الله']] as const) {
+    for (const [a, b] of [['علاء', 'علا'], ['أمين', 'أمينة'], ['أمين', 'امينه'], ['سعيد', 'سعد'], ['نور', 'نورا'], ['حسن', 'حسين'], ['عمر', 'عمرو'], ['عليا', 'علياء'], ['سمير', 'سامر'], ['عبد الرحمن', 'عبد الرحيم'], ['عبد الله', 'عبيد الله']] as const) {
       expect([a, b, verdict(`${a} محمد`, `${b} محمد`)]).toEqual([a, b, 'different'])
       expect([a, b, verdict(`خالد ${a}`, `خالد ${b}`)]).toEqual([a, b, 'different'])
     }
@@ -471,5 +471,48 @@ describe('titles, spellings and pet names', () => {
   test('IDN-53 «يسرى» and «يسري» can be a woman and a man; one spelling on both sides, or a name of one sex, is not in doubt', () => {
     for (const [a, b] of [['يسرى', 'يسري'], ['يسرى أحمد', 'يسري أحمد'], ['بشرى أحمد', 'بشري أحمد'], ['تقى أحمد', 'تقي أحمد'], ['حسنى أحمد', 'حسني أحمد'], ['Yosra Ahmed', 'يسري أحمد'], ['Yosra Ahmed', 'Yousry Ahmed']] as const) expect([a, b, verdict(a, b)]).toEqual([a, b, 'unsure'])
     for (const [a, b] of [['يسرى أحمد', 'يسرى احمد'], ['Yosra Ahmed', 'يسرى أحمد'], ['صبرى أحمد', 'صبري أحمد'], ['على أحمد', 'علي أحمد'], ['هدى أحمد', 'هدي أحمد'], ['محمد يسرى', 'محمد يسري']] as const) expect([a, b, verdict(a, b)]).toEqual([a, b, 'same'])
+  })
+
+  test('IDN-54 French and English spelling habits give another reading, never a sure one', () => {
+    for (const [a, b] of [['شيرين حسن', 'Sherine Hassan'], ['شيرين حسن', 'Cherine Hassan'], ['ياسمين حسن', 'Jasmine Hassan'], ['جمال حسن', 'Djamal Hassan'], ['يوسف حسن', 'Joussef Hassan'], ['جيهان حسن', 'Jehane Hassan'], ['سيرين حسن', 'Serine Hassan'], ['Yasmine Hassan', 'Jasmine Hassan']] as const) expect([a, b, verdict(a, b)]).toEqual([a, b, 'likely'])
+    for (const [a, b] of [['شيرين حسن', 'Nesrine Hassan'], ['نادين حسن', 'Nadia Hassan'], ['ياسمين حسن', 'Yassin Hassan'], ['سيرين حسن', 'Sherine Hassan'], ['Jasmine Hassan', 'Yassine Hassan'], ['جمال حسن', 'Yamal Hassan'], ['سوسن حسن', 'Susan Hassan'], ['نادية حسن', 'Nadine Hassan']] as const) expect([a, b, verdict(a, b)]).toEqual([a, b, 'different'])
+  })
+
+  test('IDN-55 «نرمين» and «نيرمين» are one name, and «باجنيد» may be written apart', () => {
+    expect(verdict('نرمين حسن', 'نيرمين حسن')).toBe('same')
+    expect(verdict('سالم باجنيد', 'سالم با جنيد')).toBe('same')
+    expect(verdict('خالد باجنيد', 'سالم با جنيد')).toBe('different')
+  })
+
+  test('IDN-56 a kunya before a name is not the name; a kunya on its own is of a parent', () => {
+    for (const [a, b] of [['ام سعود منيرة الدوسري', 'منيرة الدوسري'], ['أبو محمد خالد الدوسري', 'خالد الدوسري']] as const) {
+      expect([a, verdict(a, b)]).toEqual([a, 'likely'])
+      expect(both(a, b).limits.map((l) => l.id)).toContain('kunya')
+    }
+    for (const [a, b] of [['ام سعود', 'سعود'], ['ام سعود منيرة الدوسري', 'سعود الدوسري'], ['ابو بكر سالم', 'سالم بكر'], ['ام خالد', 'ام فهد']] as const) expect([a, b, verdict(a, b)]).toEqual([a, b, 'different'])
+  })
+
+  test('IDN-57 a relative is not the person named after the word for the relation', () => {
+    for (const a of ['بنت', 'ابن', 'حرم', 'زوجة', 'والدة', 'أخت']) expect([a, verdict(`${a} الحاج محمود عادل`, 'الحاج محمود عادل')]).toEqual([a, 'different'])
+    expect(verdict('بنت الحاج محمود', 'الحاج محمود')).toBe('different')
+    expect(verdict('بنت خالد حسن', 'بنت خالد حسن')).toBe('same')
+    expect(verdict('بن حازم الحربي', 'ابن حازم الحربي')).toBe('same')
+  })
+
+  test('IDN-58 a business and a person on one phone are a question; without a shared number they are two', () => {
+    for (const [a, b] of [['شركة النور للتجارة', 'خالد حسن'], ['بقالة أبو خالد', 'خالد حسن'], ['مؤسسة خالد حسن', 'خالد حسن'], ['Al Noor Trading Co', 'Khaled Hassan']] as const) {
+      const r = both(a, b)
+      expect([a, r.verdict, codes(r).includes('business-and-person')]).toEqual([a, 'unsure', true])
+      expect(verdict(b, a)).toBe('unsure')
+    }
+    expect(compareIdentity({ name: 'شركة النور' }, { name: 'خالد حسن' }).verdict).toBe('different')
+  })
+
+  test('IDN-59 «هناء» and «هنا» on one phone are a question both ways: two names, and one often typed for the other', () => {
+    for (const [a, b] of [['هنا', 'هناء'], ['صفا', 'صفاء'], ['وفا', 'وفاء'], ['سنا', 'سناء']] as const) {
+      expect([a, verdict(`${a} محمد`, `${b} محمد`)]).toEqual([a, 'unsure'])
+      expect([b, verdict(`${b} محمد`, `${a} محمد`)]).toEqual([b, 'unsure'])
+      expect(['likely', 'unsure']).toContain(verdict(`خالد ${a}`, `خالد ${b}`))
+    }
   })
 })

@@ -44,9 +44,11 @@ const NAMED = new RegExp(String.raw`(?<![\d/.\p{L}-])(?:(\d{1,2})[^\S\n]*(او|�
 const NAMED_EN = /(?<!\p{L})(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)[^\S\n]+(\d{1,2})(?:st|nd|rd|th)?(?!\d)(?:[^\S\n]*,?[^\S\n]*(\d{4})(?!\d))?/gu
 const SHORT = /(?<![\d/.\p{L}-])(\d{1,2})\/(\d{1,2})(?![\d/])/gu
 const DAY_ONLY = /(?<!\p{L})يوم[^\S\n]+(\d{1,2})(?![\d/.:])(?![^\S\n]*(?:او|ولا)[^\S\n]*\d)/gu
+/** «خلوه الأحد», «يوصل الاثنين»: said to a day even without «يوم». «خليهم الاتنين» is «make it both». */
+const TO_A_DAY = /^[وفه]?(?:خل[يو]?ه|خليها|خلوها|اجلو?ه|اجلها|اجلوها|غيروه|غيروها|نأجله|ناجله|يكون|يوصل|توصل|يوصلني|توصيل|التوصيل|توصلوه|توصلونه|وصلوه|ابعتوه|ابعتوها|ابعته|ارسلوه|ارسلوها|ترسلونه|التسليم|الاستلام|موعد|الموعد|استلم|استلمه|هستلم|استلام|قبل|بعد|لحد|حتي|من)$/
 const DATE_CUE = new Set(['يوم', 'بتاريخ', 'تاريخ', 'التاريخ', 'الموافق', 'موعد', 'الموعد', 'معاد', 'المعاد', 'قبل', 'حتي', 'لحد', 'التسليم', 'on', 'date', 'by', 'في'].map(foldWord))
 /** «شارع ٢٦ يوليو» and «مدينة ٦ أكتوبر» are places. */
-const NAMED_AFTER_A_DAY = new Set(['شارع', 'مدينه', 'حي', 'ميدان', 'كوبري', 'محور', 'مدرسه', 'مسجد'])
+const NAMED_AFTER_A_DAY = new Set(['شارع', 'مدينه', 'حي', 'ميدان', 'كوبري', 'محور', 'مدرسه', 'مسجد', 'العنوان', 'عنوان', 'عنواني', 'ساكن', 'ساكنه', 'المدينه'])
 
 const DAY_NAMES = new Map<string, Weekday>()
 for (const locale of ['ar-EG', 'en-US'] as const) {
@@ -195,9 +197,9 @@ export function readDates(ctx: Context, today: IsoDate | null, baseAt: (a: numbe
   for (let i = 0; i < ctx.tokens.length; i++) {
     const w = ctx.word(i)
     if (w === '') continue
-    const bare = w.length > 4 && w.startsWith('و') ? w.slice(1) : w.length > 5 && w.startsWith('ل') && !RELATIVE.has(w) ? w.slice(1) : w
+    const bare = w.length > 4 && w.startsWith('و') ? w.slice(1) : w.length > 5 && w.startsWith('لل') ? `ال${w.slice(2)}` : w.length > 4 && w.startsWith('ل') && !RELATIVE.has(w) && !DAY_NAMES.has(w) ? w.slice(1) : w
     const t = ctx.tokens[i] as { a: number; b: number }
-    const from = t.a + (w.length - bare.length)
+    const from = t.a + (w.startsWith('لل') && bare !== w ? 0 : w.length - bare.length)
     const prev = ctx.word(i - 1)
     const next = ctx.word(i + 1)
     const shift = RELATIVE.get(bare)
@@ -223,8 +225,9 @@ export function readDates(ctx: Context, today: IsoDate | null, baseAt: (a: numbe
     if (day !== undefined) {
       // «الأحد الموافق 27/12», «الأحد 27/12»: the date beside it makes it a day.
       const beside = next === 'الموافق' || (absolute.length > 0 && ctx.tokens[i + 1]?.kind === 'num')
-      const said = prev === 'يوم'
-      if (NEEDS_DAY.has(bare) && !said && !beside && !NEXT.has(next) && !(next === 'اللي')) continue
+      const said = /^[لبو]?يوم$/.test(prev)
+      const pointed = said || w.startsWith('ل') || (TO_A_DAY.test(prev) && !(prev === 'بعد' && i < 2)) || (/^(?:مش|مو|لا)$/.test(prev) && DAY_NAMES.has(ctx.word(i + 2)))
+      if (NEEDS_DAY.has(bare) && !pointed && !beside && !NEXT.has(next) && !(next === 'اللي')) continue
       if (prev === 'كل' || (said && ctx.word(i - 2) === 'كل')) continue
       const base = baseAt(from)
       const a = said ? (ctx.tokens[i - 1] as { a: number }).a : from

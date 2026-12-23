@@ -10,12 +10,14 @@
  */
 import { isIsoDate, type IsoDate } from '../date/iso'
 import { unitTable } from '../quantity/units'
-import { Context, pick, reasonOf, type Alt, type Hit } from './context'
+import { NUMBER_WORDS } from '../quantity/lexicon'
+import { Context, pick, reasonOf, weaker, type Alt, type Hit } from './context'
 import { blockTimes, readDates, type DateBase } from './dates'
-import { blockLinks, blockListNumbers, readCodes, readHeaders, readIbans, readPhones, settlePhones } from './identifiers'
+import { blockGreetings, blockLinks, blockListNumbers, readCodes, readHeaders, readIbans, readPhones, settlePhones } from './identifiers'
 import { Catalogue, readItems, type ItemHit } from './items'
 import { CURRENCY_UNITS, freePhrases, readMoney } from './money'
 import { isTitled, PlaceIndex, readAddress, readLoneNames, readNames, readNotes } from './people'
+import { Scope, type Standing } from './scope'
 import type { Candidate, CatalogueEntry, ExtractedField, ExtractOptions, ExtractResult, ExtractSchema, FieldKind, FieldSpec, ItemsSpec, ItemValue, MultipleReport, PlaceEntry, PlaceSpec, Span } from './types'
 
 export type * from './types'
@@ -78,6 +80,9 @@ export function extractFields<const S extends ExtractSchema>(message: string, sc
   const headers = readHeaders(ctx, today)
   blockLinks(ctx)
   blockListNumbers(ctx)
+  blockGreetings(ctx)
+  // Who says what, decided once for the whole message and before any value is read.
+  const scope = new Scope(ctx)
   const ibans = readIbans(ctx)
   const phones = readPhones(ctx, options.region)
   const countsSomething = (i: number): boolean => ctx.units.has(ctx.word(i)) || isItem(i)
@@ -93,12 +98,53 @@ export function extractFields<const S extends ExtractSchema>(message: string, sc
   }
   const dates = readDates(ctx, today as IsoDate | null, baseAt)
   const { hits: amounts, rest } = readMoney(ctx, freePhrases(ctx), { region: options.region, currency: options.currency }, isItem)
-  const itemHits = new Map(items.map(({ key, catalogue }) => [key, readItems(ctx, catalogue, rest)]))
+  const itemHits = new Map(items.map(({ key, catalogue }) => [key, readItems(ctx, catalogue, rest, scope)]))
   for (const list of itemHits.values()) for (const h of list) ctx.take(h.itemSpan[0], h.itemSpan[1])
   names.push(...readLoneNames(ctx, isItem))
 
   const mine = [...names.filter((h) => !isTitled(ctx, h)), ...address.street, ...address.building, ...address.floor, ...address.apartment, ...address.landmark, ...address.place]
   settlePhones(ctx, phones, mine.filter((h) => h.rank > 0).map((h) => [h.a, h.b] as const))
+
+  const due = new Set(amounts.filter((h) => h.value.role === 'total' && h.rank > 0))
+  // Every value takes the stance of the clause and the block it stands in.
+  const known = (i: number): boolean => ctx.taken[i] !== 0 || isItem(i)
+  const standing = (h: Hit<unknown>): Standing => scope.over(ctx.tokenAt(h.label ? Math.min(h.label[0], h.a) : h.a), ctx.tokenAt(h.b))
+  const lower = (h: Pick<Hit<unknown>, 'conf' | 'reason'>, to: Hit<unknown>['conf'], why: Hit<unknown>['reason']): void => {
+    if (weaker(h.conf, to) !== h.conf) h.reason = why
+    h.conf = weaker(h.conf, to)
+  }
+  const fieldHits: ReadonlyArray<readonly [string, Hit<unknown>[]]> = [['name', names], ['phone', phones], ['money', amounts], ['date', dates], ['place', address.place], ['street', address.street], ['building', address.building], ['floor', address.floor], ['apartment', address.apartment], ['landmark', address.landmark], ['code', codes], ['iban', ibans]]
+  for (const [kind, hits] of fieldHits) {
+    for (const h of hits) {
+      const s = standing(h)
+      // «الأوردر رقم 4471 مجاش», «فين الأوردر 4471؟»: the number of an order is right in a complaint and in a question.
+      if (kind === 'code' && (s.reason === 'reported' || s.reason === 'asked')) continue
+      if (s.reason) lower(h, s.max, s.reason)
+      if (s.yields) h.rank -= 10
+      if (kind === 'date' && h.conf === 'certain' && !scope.ordered(ctx.tokenAt(h.a), ctx.tokenAt(h.b), known)) lower(h, 'likely', 'stance-unknown')
+    }
+  }
+  // Two places: the street and the building are known, and which of the two they are in is not.
+  if (new Set(address.place.map((h) => h.key)).size > 1) for (const h of [...address.street, ...address.building, ...address.floor, ...address.apartment, ...address.landmark]) lower(h, 'likely', 'several-values')
+  reachBack(ctx, scope, [...fieldHits, ...[...itemHits.values()].map((list) => ['items', list] as const)], lower)
+
+  // «الإجمالي ٣٠٠، غلط، الصح ٣٥٠»: the corrected figure is the total, though the word is not said again.
+  for (const h of amounts) {
+    if (h.value.role !== 'unspecified') continue
+    const cue = scope.changes.filter((i) => (ctx.tokens[i]?.a ?? 0) < h.a).pop()
+    const from = cue === undefined ? -1 : (ctx.tokens[cue]?.a ?? -1)
+    if (from < 0 || ctx.tokens[cue as number]?.text === 'بدل' || h.a - from > 24 || ctx.text.slice(from, h.a).includes('\n') || ![...due].some((t) => t.b <= from)) continue
+    h.value = { ...h.value, role: 'total' }
+    lower(h, 'likely', 'corrected')
+    due.add(h)
+  }
+
+  // «ما تبعتوش النهاردة»: a day that is ruled out is not a day to offer.
+  for (const h of [...dates]) {
+    if (!scope.in(ctx.tokenAt(h.a), 'negated')) continue
+    dates.splice(dates.indexOf(h), 1)
+    ctx.reject('date', 'negated', h.a, h.b)
+  }
 
   const multiple = findMultiple(ctx, headers, names)
   const several = multiple !== null
@@ -142,7 +188,7 @@ export function extractFields<const S extends ExtractSchema>(message: string, sc
     else if (kind === 'note') found = single(notes)
     else if (kind === 'money') {
       // Rank 0 is a total the writer has replaced («كان ٥٠٠ بقى ٤٥٠»).
-      const totals = amounts.filter((h) => h.value.role === 'total' && h.rank > 0)
+      const totals = amounts.filter((h) => due.has(h))
       found = totals.length > 0 ? single(totals, amounts.filter((h) => h.value.role !== 'total' && !totals.some((t) => t.key === h.key))) : single(amounts)
     } else if (kind === 'place') {
       const own = new Set((spec as PlaceSpec).places.map((p) => (typeof p === 'string' ? p : p.name)))
@@ -158,6 +204,51 @@ export function extractFields<const S extends ExtractSchema>(message: string, sc
     multiple,
     rejected: [...ctx.rejected].sort((x, y) => x.start - y.start),
     security: ctx.scan.findings,
+  }
+}
+
+interface Said {
+  a: number
+  b: number
+  conf: Hit<unknown>['conf']
+  reason: Hit<unknown>['reason']
+  rank?: number
+}
+
+/**
+ * The second pass, over the whole message: a correction («خلوه الأحد», «قصدي», «الصح») reaches back to every earlier
+ * value of the kind it names, and to all of them when it names none; «الغوا الأوردر» reaches back to everything.
+ */
+function reachBack(ctx: Context, scope: Scope, kinds: ReadonlyArray<readonly [string, Said[]]>, lower: (h: Said, to: Said['conf'], why: Said['reason']) => void): void {
+  const at = (i: number): number => ctx.tokens[i]?.a ?? ctx.text.length
+  // «خلاص مش عايز الأوردر», then the form: called off as well, unless a new wish follows.
+  if (scope.cancelled >= 0) for (const [, hits] of kinds) for (const h of hits) if (h.b <= at(scope.cancelled) || !scope.wantsAfter(scope.cancelled + 1)) lower(h, 'unsure', 'corrected')
+  for (const i of scope.changes.slice(-200)) {
+    const from = at(i)
+    const word = ctx.tokens[i]?.text ?? ''
+    const line = /[\n.!?]/.exec(ctx.text.slice(from))
+    const to = line ? from + line.index : ctx.text.length
+    const inside = (h: Said): boolean => h.a >= from && h.a < to
+    if (word === 'بدل') {
+      // «٣ بدل ٢»: what follows is the old value.
+      for (const [, hits] of kinds) for (const h of hits) if (inside(h) && h.rank !== undefined && h.a - from < 24) h.rank -= 10
+      continue
+    }
+    // «٤٠٠ لا ٤٥٠» in one breath is open; on a line of its own it is a correction.
+    const clean = /(?:^|[\n,;.])[^\S\n]*$/.test(ctx.text.slice(0, from))
+    const named = kinds.filter(([, hits]) => hits.some(inside))
+    const verb = /^[وف]?(?:خل|غير)/.test(word)
+    // «خليها ٣»: a bare number is a quantity. «خليها في كيس» changes nothing that is read here.
+    const amount = /^[^,;\n]{0,24}\d/.test(ctx.text.slice(from, to)) || NUMBER_WORDS.has(ctx.tokens[i + 1]?.text ?? '')
+    if (named.length === 0 && verb && !amount) continue
+    if (word === 'لا' && clean) for (const [, hits] of named) for (const h of hits) if (inside(h) && h.rank !== undefined) h.rank += 5
+    for (const [, hits] of named.length > 0 ? named : amount ? kinds.filter(([kind]) => kind === 'items' || kind === 'money') : kinds) {
+      for (const h of hits) {
+        if (h.b > from) continue
+        lower(h, 'likely', 'corrected')
+        if (named.length > 0 && h.rank !== undefined && (word !== 'لا' || clean)) h.rank -= 5
+      }
+    }
   }
 }
 

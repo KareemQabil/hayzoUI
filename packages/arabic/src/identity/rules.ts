@@ -92,6 +92,9 @@ export type IdentityFlag =
   | 'nickname'
   | 'yaa-or-alef'
   | 'title-as-name'
+  | 'kunya'
+  | 'relative'
+  | 'business'
   | 'gender-conflict'
   | 'typing'
 
@@ -134,6 +137,10 @@ export const VERDICT_LIMITS: readonly VerdictLimit[] = [
   { id: 'yaa-or-alef', when: 'yaa-or-alef', max: 'unsure', unless: 'two-identifiers', why: { ar: 'بالألف المقصورة اسم امرأة وبالياء اسم رجل («يسرى» و«يسري»)، وكثيرون يكتبون أحدهما مكان الآخر.', en: 'With «ى» it is a woman’s name and with «ي» a man’s («يسرى», «يسري»), and many people write one for the other.' } },
   { id: 'yaa-or-alef-two', when: 'yaa-or-alef', max: 'likely', unless: 'national-id', why: { ar: 'الفرق بين «ى» و«ي» قد يفرّق هنا بين امرأة ورجل.', en: 'Here «ى» and «ي» can tell a woman from a man.' } },
   { id: 'title-or-name', when: 'title-as-name', max: 'likely', unless: 'two-identifiers', why: { ar: 'كلمة مثل «السيد» قد تكون لقبًا وقد تكون اسمًا.', en: 'A word such as «السيد» may be a title or a name.' } },
+  { id: 'kunya', when: 'kunya', max: 'likely', unless: 'national-id', why: { ar: 'أحد السجلين يبدأ بكنية («أم سعود») لا يذكرها الآخر.', en: 'One record opens with a kunya («أم سعود») that the other leaves out.' } },
+  { id: 'relative', when: 'relative', max: 'different', unless: 'national-id', why: { ar: 'أحد السجلين لقريب من يذكره الآخر («بنت»، «حرم»، «والدة»)، لا له.', en: 'One record is a relative of the person the other names («بنت», «حرم», «والدة»).' } },
+  { id: 'relative-id', when: 'relative', max: 'unsure', why: { ar: 'رقم الهوية واحد، وأحد السجلين لقريب من يذكره الآخر.', en: 'One identity number, and one record is a relative of the person the other names.' } },
+  { id: 'business', when: 'business', max: 'unsure', why: { ar: 'أحد السجلين لشركة أو محل والآخر لشخص: قد يكون صاحبه.', en: 'One record is a business and the other a person, who may be its owner.' } },
   { id: 'gender', when: 'gender-conflict', max: 'unsure', why: { ar: 'اللقب أو «بن/بنت» يدل على رجل في سجل وامرأة في الآخر.', en: 'A title or «بن/بنت» says a man in one record and a woman in the other.' } },
   { id: 'still-typing', when: 'typing', max: 'likely', why: { ar: 'الاسم لم يكتمل بعد.', en: 'The name is still being typed.' } },
 ]

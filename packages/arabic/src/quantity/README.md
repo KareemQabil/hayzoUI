@@ -71,11 +71,11 @@ toSpeech({ value: rational(11, 2), unit: 'kg' }, { dialect: 'egyptian' }) // 'خ
 
 ## التحويل
 
-لا يوجد تحويل إلا حيث هو مضبوط بالتعريف: طن وكيلو وجرام، لتر ومل، متر وسم، دستة وحبة. العلبة والكرتونة والكيس
+لا يوجد تحويل إلا حيث هو مضبوط بالتعريف: طن وكيلو وجرام، لتر ومل، متر وسم، دستة وحبة. العلبة والكرتونة والكيس والصينية
 لا يُعرف محتواها، فجواب التحويل `null`. ولك أن تضيف وحدتك (`QTY-14`):
 
 ```ts
-const units = [{ id: 'tray', dimension: 'count', factor: 30, forms: ['صينية'], dual: ['صينيتين'] }]
+const units = [{ id: 'tray', dimension: 'count', factor: 30, forms: ['صينية'], dual: ['صينيتين'] }] // 30 in your shop
 convertValue(rational(2), 'tray', 'piece', units) // { num: '60', den: '1' }
 ```
 
