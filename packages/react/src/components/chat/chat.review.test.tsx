@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { visualOrder } from '@hayzo/arabic/bidi'
 import { inScope, readStyles } from '../../testing'
 import { ExperienceScope } from '../../platform/experience'
-import { pasteText, type as typeIn } from '../phone-field/field-kit.testing'
+import { pasteText, type as typeIn } from '../../internal/field-kit.testing'
 import { inlineNodes, plainInline, safeHref } from './inline'
 import { readerOf } from './stream-source'
 import { ChatMessage, ChatThread, MarkdownMessage, PromptInput, usePromptInput } from './index'
@@ -84,10 +84,11 @@ describe('What a model writes', () => {
   })
 
   test('CH-44 leaving while the clipboard is still answering leaves no timer behind', async () => {
-    vi.useFakeTimers()
     let answer: () => void = () => {}
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => new Promise<void>((resolve) => { answer = resolve }) } })
     const { unmount } = inScope(<StrictMode><MarkdownMessage text={'```\nx\n```'} /></StrictMode>)
+    // From here on: when the scope puts the page's first <style> in, jsdom queues tasks of its own with setImmediate.
+    vi.useFakeTimers()
     fireEvent.click(screen.getByRole('button', { name: 'نسخ الشيفرة' }))
     unmount()
     await act(async () => answer())

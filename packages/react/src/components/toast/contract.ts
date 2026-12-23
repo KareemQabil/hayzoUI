@@ -27,7 +27,6 @@ export const TOAST_CONTRACT: AtomContract = {
     'No bar for the remaining time',
     'No leaving animation',
     'Swiping is horizontal only and was tested with synthetic pointer events, not on a device',
-    'No semantic colour exists for success and warning: both use the primary text colour and are told apart by icon and text',
     'Unit-verified (jsdom) and looked at once in Chromium; not verified with a screen reader or on a device',
   ],
   tests: TESTS,

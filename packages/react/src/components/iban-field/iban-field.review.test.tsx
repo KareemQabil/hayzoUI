@@ -4,7 +4,7 @@ import { act, cleanup, screen } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { inScope } from '../../testing'
-import { pasteText, type } from '../phone-field/field-kit.testing'
+import { pasteText, type } from '../../internal/field-kit.testing'
 import { IbanField } from './index'
 
 afterEach(cleanup)

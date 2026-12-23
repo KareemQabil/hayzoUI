@@ -9,7 +9,7 @@ import { ExperienceScope } from '../../platform/experience'
 import { EVERY_SELECTION_TIMEOUT, expectContractMatchesDom, expectIdenticalBehaviorDom, expectRecipeReadsOnlyOwnTokens, expectTokenNamesFollowOwnership, inScope, readStyles, resolveWithComponentLayer } from '../../testing'
 import { Button } from '../button'
 import { ALERT_CONTRACT, Alert, InlineMessage } from './index'
-import { sentenceRuns } from './message-text'
+import { sentenceRuns } from '../../internal/message-text'
 
 afterEach(cleanup)
 const recipe = readStyles('@hayzo/styles/components/alert/alert.css')

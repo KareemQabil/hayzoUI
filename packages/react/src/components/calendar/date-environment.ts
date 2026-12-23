@@ -9,7 +9,8 @@
 import { toDisplayDigits, type DisplayNumerals } from '@hayzo/arabic'
 import { assertDateLocale, eraName, formatDate, isIsoDate, isoFromJsDate, monthName, tryFormatDate, weekInfo, type CalendarId, type DateLocale, type IsoDate, type Weekday } from '@hayzo/arabic/date'
 import { displayNumerals, isArabicLocale } from '../../internal/locale'
-import { useExperience, type ExperienceValue } from '../../platform/experience'
+import { warnOnce } from '../../internal/warn-once'
+import { useOptionalExperience } from '../../platform/experience'
 
 /** Settings every date hook accepts. All optional: each one defaults from the experience scope. */
 export interface DateEnvironmentOptions {
@@ -42,18 +43,6 @@ export interface DateEnvironment {
 /** ISO-8601 weekday numbers (Monday = 1), as the experience context states them. */
 const ISO_WEEKDAYS: readonly Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 
-/**
- * The nearest scope, or `null` outside one. `useExperience` calls one `useContext` and then throws when there is no
- * provider, so catching it keeps the hook order identical on every render.
- */
-function useScopeOrNull(): ExperienceValue | null {
-  try {
-    return useExperience()
-  } catch {
-    return null
-  }
-}
-
 function currentDay(timeZone: string | undefined): IsoDate {
   const now = new Date()
   if (timeZone !== undefined) {
@@ -70,12 +59,12 @@ function currentDay(timeZone: string | undefined): IsoDate {
 
 function readToday(today: string | undefined): IsoDate | null {
   if (today === undefined || isIsoDate(today)) return today ?? null
-  warnOnce(`today=${JSON.stringify(today)} is not a date in the form YYYY-MM-DD, so the current day is used. Pass a real Gregorian date such as "2026-12-23". | القيمة today ليست تاريخًا بالصيغة YYYY-MM-DD، فيُستعمل اليوم الحالي.`)
+  warnOnce(`[hz] today=${JSON.stringify(today)} is not a date in the form YYYY-MM-DD, so the current day is used. Pass a real Gregorian date such as "2026-12-23". | القيمة today ليست تاريخًا بالصيغة YYYY-MM-DD، فيُستعمل اليوم الحالي.`)
   return null
 }
 
 export function useDateEnvironment(options: DateEnvironmentOptions): DateEnvironment {
-  const scope = useScopeOrNull()
+  const scope = useOptionalExperience()
   const locale = assertDateLocale(options.locale ?? scope?.locale ?? 'ar-EG')
   // A locale stated by the caller also states its region, unless the caller names another one.
   const region = options.region ?? (options.locale === undefined ? scope?.region : undefined) ?? locale
@@ -136,10 +125,3 @@ export function spokenDate(iso: string, calendar: CalendarId, env: TextSettings)
   return shown.ok ? shown.value : formatDate(iso, { locale: env.locale, numerals: env.numerals, style: 'full', isolate: false })
 }
 
-const warned = new Set<string>()
-/** Development-time misuse is reported once per message, with the fix. */
-export function warnOnce(message: string): void {
-  if (warned.has(message)) return
-  warned.add(message)
-  console.warn(`[hz] ${message}`)
-}

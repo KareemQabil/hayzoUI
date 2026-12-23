@@ -23,8 +23,9 @@ import { createTableModel, DEFAULT_TABLE_STATE, type TableColumn, type TableRow 
 import { createSizeCache, denormalizeScrollLeft, normalizeScrollLeft, scrollToIndex } from '@hayzo/headless/virtual'
 import { displayNumerals, isArabicLocale, pickLabels } from '../../internal/locale'
 import { mergeProps, mergeRefs } from '../../internal/props'
+import { warnOnce } from '../../internal/warn-once'
 import { useControllableState } from '../../platform/controllable'
-import { useExperience, type ExperienceValue } from '../../platform/experience'
+import { useOptionalExperience } from '../../platform/experience'
 import { useSearchField } from '../search-field/use-search-field'
 import { engineColumn, formatCell, isNumericColumn, numericWidth, readCell, totalCell, type DataGridColumn, type DataGridFormat, type DataGridText } from './columns'
 import { dataGridToCsv, dataGridToTsv, downloadDataGridFile, type DataGridExportOptions } from './export'
@@ -132,15 +133,6 @@ const NO_KEYS: readonly string[] = []
 const ALL_FIELDS: readonly never[] = []
 const SHOWN_ONLY = ['cell', 'header', 'rowHeader'] as const
 
-/** `useExperience` throws outside a scope, after its only hook has run, so the hook order never changes. */
-function useScopeOrNull(): ExperienceValue | null {
-  try {
-    return useExperience()
-  } catch {
-    return null
-  }
-}
-
 /** Equal lists, sets or records, one level deep: a change that changes nothing is not reported. */
 function sameEntries(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true
@@ -148,13 +140,6 @@ function sameEntries(a: unknown, b: unknown): boolean {
   if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null || a instanceof Set || b instanceof Set) return false
   const keys = Object.keys(a)
   return keys.length === Object.keys(b).length && keys.every((key) => Object.is((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]))
-}
-
-const warned = new Set<string>()
-function warnOnce(message: string): void {
-  if (warned.has(message)) return
-  warned.add(message)
-  console.warn(message)
 }
 
 /** The same columns written inline again are the same columns: no re-sort when a parent re-renders. `ignore`: fields that do not count. */
@@ -175,7 +160,7 @@ export function useDataGrid<R>(options: UseDataGridOptions<R>) {
   const { label, rows, selectionMode = 'none', rowDisabled, loading = false, visibleRows = 12, printRows = 2000, initialWidth = 960 } = options
 
   // ── Where it is ────────────────────────────────────────────────────────────────────────────────────────────────
-  const scope = useScopeOrNull()
+  const scope = useOptionalExperience()
   const locale = options.locale ?? scope?.locale ?? 'ar-EG'
   const direction = options.direction ?? scope?.direction ?? (isArabicLocale(locale) ? 'rtl' : 'ltr')
   const numerals = options.numerals ?? (scope ? displayNumerals(scope) : /^ar[-_](eg|sa)$/i.test(locale) ? 'arab' : 'latn')

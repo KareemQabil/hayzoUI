@@ -9,13 +9,14 @@
  */
 import { useEffect, type ReactElement, type ReactNode, type Ref } from 'react'
 import { mergeProps, useMergedRefs, type RootDomProps } from '../../internal/props'
+import { RequiredMark } from '../../internal/required-mark'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/listbox/listbox.css'
 import type { ListboxMultipleValue, ListboxSingleValue, ListboxValueProps } from './core'
-import { FieldMessages, RequiredMark } from './field-view'
+import { FieldMessages } from './field-view'
 import { listboxLabels, type ListboxLabels } from './labels'
 import { ListboxOptionsView } from './options-view'
-import { joinIds, splitRootProps } from './root-props'
+import { joinIds, splitRootProps } from '../../internal/root-props'
 import { useListboxInternals, type UseListboxBaseOptions } from './use-listbox'
 
 interface ListboxOwnProps<V extends string = string> extends Omit<UseListboxBaseOptions<V>, 'locale' | 'numerals' | 'direction' | 'autoComplete'> {

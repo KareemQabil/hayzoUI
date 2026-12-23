@@ -15,7 +15,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { createMenu, type Menu, type MenuEffect, type MenuEvent, type MenuState } from '@hayzo/headless/menu'
 import { useAnchoredPosition, useFocusScope, useLayer, type Placement } from '../../behavior/overlay'
 import { mergeProps } from '../../internal/props'
-import { useExperience } from '../../platform/experience'
+import { useOptionalExperience } from '../../platform/experience'
 import { buildMenuModel, menuView, reconcileChecked, type MenuEntryGroup, type MenuEntryItem, type MenuItem, type MenuLevel, type MenuRadioItem } from './model'
 import { isTravellingTo, type SafeAreaPoint } from './safe-area'
 
@@ -76,22 +76,13 @@ export interface MenuInternals {
 /** How long a pointer may rest on a sibling inside the safe area before the sibling takes over. */
 const SAFE_AREA_REST_MS = 300
 
-/** The scope's direction, or null outside an ExperienceScope. The hook order is the same either way. */
-function useScopeDirection(): 'rtl' | 'ltr' | null {
-  try {
-    return useExperience().direction
-  } catch {
-    return null
-  }
-}
-
 const byId = (id: string) => (typeof document === 'undefined' ? null : document.getElementById(id))
 const pointOf = (event: { clientX: number; clientY: number }): SafeAreaPoint => ({ x: event.clientX, y: event.clientY })
 const keyEvent = (event: KeyboardEvent): MenuEvent => ({ type: 'key', key: event.key, shift: event.shiftKey, ctrl: event.ctrlKey, alt: event.altKey, meta: event.metaKey, composing: event.nativeEvent.isComposing })
 
 export function useMenu(options: UseMenuOptions): MenuController {
   const { label, items, open: openProp, defaultOpen = false, closeOnSelect = true, id } = options
-  const scopeDirection = useScopeDirection()
+  const scopeDirection = useOptionalExperience()?.direction ?? null
   const dir = options.dir ?? scopeDirection ?? 'rtl'
   const base = `hz-${useId().replace(/[^A-Za-z0-9_-]/g, '')}`
   const rootId = id ?? `${base}-menu`

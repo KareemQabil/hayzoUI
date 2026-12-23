@@ -23,7 +23,6 @@ export const BADGE_CONTRACT: AtomContract = {
   limitations: [
     'A changing count is not announced',
     'A status word has to agree with its noun in Arabic («مدفوع» / «مدفوعة»); the component cannot know the noun',
-    'No semantic colour exists for success and warning: both use the primary text colour and are told apart by icon and text',
     'BadgeAnchor is a layout helper without a contract of its own',
     'Unit-verified (jsdom) and looked at once in Chromium; not verified with a screen reader or on a device',
   ],

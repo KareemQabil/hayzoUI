@@ -2,6 +2,8 @@
 // Pure: no React, no DOM. A copy of countStrong/wordDir/dominantDir lives in scripts/bidi-scan.mjs (oracle 2,
 // measureMixed) — keep them in sync.
 
+import { isNumberRange, numberIslands } from './bidi-numbers'
+
 export type ScriptDir = 'rtl' | 'ltr'
 export interface ScriptRun {
   text: string
@@ -286,8 +288,9 @@ function joinIbans(text: string, ws: Word[], value: (start: number, end: number)
  * brackets at a word's edges stay outside the isolate and end it, and so does the sentence's punctuation.
  *
  * A phone number and an IBAN are one left-to-right value each, digits in groups included: in an Arabic line, or in
- * a text with no letters at all, each is a whole `ltr` isolate. Concatenating the runs' text always gives back the
- * input.
+ * a text with no letters at all, each is a whole `ltr` isolate. So is a signed number, a sum or an ISO date in an
+ * Arabic line. A range («10-20») is two isolates, one for each number, so it starts from the side the line starts from
+ * (docs/adr/0013). Concatenating the runs' text always gives back the input.
  */
 export function scriptRuns(text: string): ScriptRuns {
   const dir = dominantDir(text)
@@ -320,6 +323,17 @@ export function scriptRuns(text: string): ScriptRuns {
     }
     islands.push([first.coreStart, end])
     i = last
+  }
+  if (dir === 'rtl' || (dir === null && islands.length === 0 && isNumberRange(text))) {
+    // Both lists are in order and neither overlaps itself, so one pass finds the numbers that are free.
+    let next = 0
+    const free = numberIslands(text).filter(([s, e]) => {
+      while (next < islands.length && (islands[next] as [number, number])[1] <= s) next++
+      const word = islands[next]
+      return word === undefined || word[0] >= e
+    })
+    for (const island of free) islands.push(island)
+    if (free.length > 0) islands.sort((a, b) => a[0] - b[0])
   }
   const runs: ScriptRun[] = []
   let cursor = 0

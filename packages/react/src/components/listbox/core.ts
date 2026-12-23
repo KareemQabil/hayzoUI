@@ -21,8 +21,9 @@ import {
   type ListboxState,
   type ListboxStatus,
 } from '@hayzo/headless/listbox'
+import { warnOnce } from '../../internal/warn-once'
 import { useControllableState } from '../../platform/controllable'
-import { directionOf, type ListboxDirection } from './environment'
+import { directionOf, type ListboxDirection } from '../../internal/environment'
 import { arrangeOptions, sameListboxOptions, type ListboxOption, type ListboxOptionInput, type ListboxOptionList } from './options'
 
 /** What made the value change. */
@@ -117,13 +118,6 @@ export interface ListboxOptionProps {
   'data-disabled': '' | undefined
   onClick: (event: MouseEvent) => void
   onPointerMove: (event: PointerEvent) => void
-}
-
-const warned = new Set<string>()
-export function warnOnce(message: string): void {
-  if (warned.has(message)) return
-  warned.add(message)
-  console.warn(message)
 }
 
 /** A React key event as the engine reads it; null while an input method is composing. */

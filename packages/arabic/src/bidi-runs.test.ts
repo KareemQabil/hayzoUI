@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'vitest'
+import { isolate, visualOrder } from './bidi'
+import { isNumberRange } from './bidi-numbers'
 import { countStrong, dominantDir, scriptRuns, wordDir } from './bidi-runs'
 
 const shape = (text: string) => {
@@ -145,10 +147,38 @@ describe('scriptRuns — blind-spot regressions', () => {
     expect(shape('Please call the office of سامي +20 10 1234 5678 سعيد')).toEqual({ dir: 'ltr', runs: 'Please call the office of [rtl:سامي] +20 10 1234 5678 [rtl:سعيد]' })
   })
 
-  test('FIX-12 numbers that are not phones stay in the flow of the line: counts, dates, times, prices, ranges, signed numbers', () => {
-    for (const text of ['لديك 3 رسائل', 'التاريخ 2026-12-23', 'التاريخ 01/02/2026', 'التاريخ 01-02-2026', 'من 09:00 إلى 10:30', 'السعر 1,234.50 جنيه', 'زيادة +5 درجات', 'من 100 200 300', 'عام 2026 15 3', 'القيمة 0.123456789', 'رقم 0101234567م']) {
+  test('FIX-12 numbers the browser already draws in order stay in the flow of the line: counts, dates with slashes, times, prices', () => {
+    for (const text of ['لديك 3 رسائل', 'التاريخ 01/02/2026', 'من 09:00 إلى 10:30', 'السعر 1,234.50 جنيه', 'من 100 200 300', 'عام 2026 15 3', 'القيمة 0.123456789', 'رقم 0101234567م']) {
       expect(scriptRuns(text).runs, text).toEqual([{ text, isolate: null }])
     }
+  })
+
+  test('BD-11 a signed number, a percentage, a sum and an ISO date in an Arabic line are one ltr isolate each', () => {
+    for (const value of ['2026-12-23', '٢٠٢٦-١٢-٢٣', '۲۰۲۶-۱۲-۲۳', '01-02-2026', '2026-12', '+5', '-5', '25%', '$5', '2+3=5', '٢ + ٣ = ٥', '7 - 2 = 5', '010-1234']) {
+      expect(shape(`القيمة ${value} هنا`).runs, value).toBe(`القيمة [ltr:${value}] هنا`)
+      expect(shape(`the value ${value} here`).runs, value).toBe(`the value ${value} here`)
+    }
+    // A code, a path or a name keeps its number.
+    for (const text of ['ملف أ-5', 'الرصيد -٥', 'خصم ٢٥٪', 'الفصل 3 - 5 طلاب', 'الأسعار 3 – 5']) expect(shape(text).runs, text).toBe(text)
+    expect(shape('مرض COVID-19 و10-20').runs).toBe('مرض [ltr:COVID-19] و10-20')
+  })
+
+  test('BD-12 a range starts from the side the line starts from: in Arabic the first number is on the right, in every digit system, with either dash and after any word', () => {
+    for (const [from, to] of [['10', '20'], ['١٠', '٢٠'], ['۱۰', '۲۰'], ['9:30', '11:00'], ['1,000', '2,500'], ['2026', '2027'], ['10%', '20%']] as const) {
+      for (const dash of ['-', '–']) {
+        const range = `${from}${dash}${to}`
+        expect(isNumberRange(range), range).toBe(true)
+        for (const text of [`من ${range} طلبًا`, `${range} طلبًا`, `طلبات (${range})`]) {
+          expect(shape(text).runs, text).toBe(text.replace(range, `[ltr:${from}]${dash}[ltr:${to}]`))
+          const drawn = visualOrder(scriptRuns(text).runs.map((run) => (run.isolate ? isolate(run.text, run.isolate) : run.text)).join(''), 'rtl').replace(/[\u2066-\u2069]/g, '')
+          expect(drawn, text).toContain(`${to}${dash}${from}`)
+        }
+        // Alone it has no line of its own: the two numbers are isolated and the caller's direction decides.
+        expect(scriptRuns(range).runs.map((run) => run.isolate), range).toEqual(['ltr', null, 'ltr'])
+        expect(shape(`from ${range} orders`).runs).toBe(`from ${range} orders`)
+      }
+    }
+    for (const text of ['2026-12', '010-1234', '01-02', '1-2-3', '10-٢٠', '-10', '10', '10-', '10 - 20', 'أ-ب', '']) expect(isNumberRange(text), text).toBe(false)
   })
 
   test('FIX-13 B1: a file name with a bracketed number is one isolate; brackets around a word still stay outside', () => {
@@ -227,11 +257,16 @@ describe('scriptRuns — blind-spot regressions', () => {
   test('FIX-19 B2: a single-digit area code between hyphens is part of the phone number', () => {
     expect(shape('فاكس +20-2-2345-6789').runs).toBe('فاكس [ltr:+20-2-2345-6789]')
     expect(shape('فاكس ٠٠٢٠-٢-٢٣٤٥-٦٧٨٩').runs).toBe('فاكس [ltr:٠٠٢٠-٢-٢٣٤٥-٦٧٨٩]')
-    for (const text of ['التاريخ 01-2-2026', 'التاريخ 2026-1-03', 'النتيجة 3-1']) expect(scriptRuns(text).runs, text).toEqual([{ text, isolate: null }])
+    // Not phones: a date is isolated as a date, and a pair follows the line (BD-11, BD-12).
+    expect(shape('التاريخ 01-2-2026').runs).toBe('التاريخ [ltr:01-2-2026]')
+    expect(shape('التاريخ 2026-1-03').runs).toBe('التاريخ [ltr:2026-1-03]')
+    expect(shape('النتيجة 3-1').runs).toBe('النتيجة [ltr:3]-[ltr:1]')
   })
 
   test('FIX-22 a number longer than the 15 digits a phone can have is not a phone', () => {
     expect(shape('اتصل +123456789012345').runs).toBe('اتصل [ltr:+123456789012345]')
-    for (const text of ['القيمة +1234567890123456', 'القيمة 0123 4567 8901 2345']) expect(scriptRuns(text).runs, text).toEqual([{ text, isolate: null }])
+    expect(scriptRuns('القيمة 0123 4567 8901 2345').runs).toEqual([{ text: 'القيمة 0123 4567 8901 2345', isolate: null }])
+    // Isolated for its sign, as any signed number; its groups are not joined to it.
+    expect(shape('القيمة +1234567890123456 0123 4567').runs).toBe('القيمة [ltr:+1234567890123456] 0123 4567')
   })
 })

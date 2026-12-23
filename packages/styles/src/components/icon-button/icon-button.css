@@ -13,6 +13,11 @@
     --_accent-hover: var(--hz-component-icon-button-neutral-foreground);
     --_on-accent: var(--hz-component-icon-button-neutral-foreground);
     --_tint: var(--hz-component-icon-button-neutral-tint);
+    /* Declared here, not in a fallback: they are inherited, and a button may sit inside another component. */
+    --_fg: var(--_accent);
+    --_bg: transparent;
+    --_border: transparent;
+    --_shadow: none;
     --_side: max(var(--_h), var(--hz-component-icon-button-target-min));
 
     display: inline-flex;
@@ -24,11 +29,11 @@
     block-size: var(--_side);
     margin: 0;
     padding: 0;
-    border: var(--hz-component-icon-button-border-width) solid var(--_border, transparent);
+    border: var(--hz-component-icon-button-border-width) solid var(--_border);
     border-radius: var(--hz-component-icon-button-radius);
-    background: var(--_bg, transparent);
-    color: var(--_fg, var(--_accent));
-    box-shadow: var(--_shadow, none);
+    background: var(--_bg);
+    color: var(--_fg);
+    box-shadow: var(--_shadow);
     font-size: var(--hz-component-icon-button-icon-size);
     line-height: 1;
     cursor: pointer;
@@ -73,10 +78,10 @@
   [data-hz='icon-button']:disabled { opacity: var(--hz-component-icon-button-disabled-opacity); cursor: not-allowed; box-shadow: none; }
   [data-hz='icon-button'][data-loading] { cursor: progress; }
 
-  [data-hz='icon-button'] [data-slot='icon'] { display: inline-flex; }
+  [data-hz='icon-button'] > [data-slot='icon'] { display: inline-flex; }
   /* The button already sized the glyph through font-size. */
-  [data-hz='icon-button'] [data-slot='icon'] > svg { inline-size: 1em; block-size: 1em; vertical-align: 0; }
-  [data-hz='icon-button'] [data-slot='spinner'] {
+  [data-hz='icon-button'] > [data-slot='icon'] > svg { inline-size: 1em; block-size: 1em; vertical-align: 0; }
+  [data-hz='icon-button'] > [data-slot='spinner'] {
     inline-size: 1em;
     block-size: 1em;
     box-sizing: border-box;
@@ -89,17 +94,17 @@
 
   /* Forced colours keep the disabled state visible without relying on opacity. */
   @media (forced-colors: active) {
-    [data-hz='icon-button'] { --_border: ButtonBorder; }
+    [data-hz='icon-button'] { --_border: ButtonBorder; background: ButtonFace; color: ButtonText; }
     [data-hz='icon-button']:disabled { opacity: 1; color: GrayText; border-color: GrayText; }
     /* The user agent would paint the open quarter of the ring too, and a closed ring does not look like it turns. */
-    [data-hz='icon-button'] [data-slot='spinner'] { forced-color-adjust: none; border-color: ButtonText; border-inline-end-color: transparent; }
+    [data-hz='icon-button'] > [data-slot='spinner'] { forced-color-adjust: none; border-color: ButtonText; border-inline-end-color: transparent; }
   }
   @media (prefers-reduced-motion: reduce) {
     [data-hz='icon-button'] { transition: none; }
     [data-hz='icon-button'][data-pressed] { transform: none; }
-    [data-hz='icon-button'] [data-slot='spinner'] { animation-duration: 2.4s; }
+    [data-hz='icon-button'] > [data-slot='spinner'] { animation-duration: 2.4s; }
   }
   [data-motion='reduced'] [data-hz='icon-button'] { transition: none; }
   [data-motion='reduced'] [data-hz='icon-button'][data-pressed] { transform: none; }
-  [data-motion='reduced'] [data-hz='icon-button'] [data-slot='spinner'] { animation-duration: 2.4s; }
+  [data-motion='reduced'] [data-hz='icon-button'] > [data-slot='spinner'] { animation-duration: 2.4s; }
 }

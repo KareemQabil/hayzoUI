@@ -15,7 +15,7 @@ import { format } from '@hayzo/arabic/messages'
 import { createOtp, describeOtpCell, describeOtpRejection, otpInputHints, type OtpCell, type OtpOptions, type OtpRejectCode, type OtpState, type OtpTransition } from '@hayzo/headless/otp'
 import { mergeRefs } from '../../internal/props'
 import { useControllableState } from '../../platform/controllable'
-import { controlProps, useFieldChrome, useFieldSettings, useFormReset, type FieldChromeOptions, type FieldSettingsOptions, type FieldValidation, type MergedRef } from '../phone-field/field-kit'
+import { controlProps, useFieldChrome, useFieldSettings, useFormReset, type FieldChromeOptions, type FieldSettingsOptions, type FieldValidation, type MergedRef } from '../../internal/field-kit'
 
 export const OTP_FIELD_LABELS = { ar: { required: 'مطلوب' }, en: { required: 'required' } } as const
 

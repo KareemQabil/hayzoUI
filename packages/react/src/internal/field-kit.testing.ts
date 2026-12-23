@@ -7,7 +7,7 @@ import { expect } from 'vitest'
 import { checkContrast, type ContrastPair } from '@hayzo/styles'
 import { safeLineHeight } from '@hayzo/styles/typography'
 import type { TokenLayer } from '@hayzo/tokens'
-import { resolveWithComponentLayer } from '../../testing'
+import { resolveWithComponentLayer } from '../testing'
 
 type Control = HTMLInputElement | HTMLTextAreaElement
 

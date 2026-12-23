@@ -31,7 +31,7 @@ Options added for listboxes and menus:
 
 `availableHeight` and `availableWidth` are the room on the final side: on the main axis from the anchor edge, after the offset, to the viewport edge minus the padding; on the cross axis the viewport minus both paddings. Never negative.
 
-`focus-scope.ts` and `layers.ts` are unchanged; their contracts are in their header comments.
+`focus-scope.ts` is unchanged; its contract, like that of `layers.ts`, is in its header comment. `layerCount()` counts every open layer; `blockingLayerCount()` leaves out transient ones (a tooltip), and is what a page-wide shortcut asks before it runs (WF-14).
 
 ## Invariants
 

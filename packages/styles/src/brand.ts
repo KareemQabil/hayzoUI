@@ -114,6 +114,7 @@ export type BrandValidation = { readonly ok: true; readonly brand: BrandDefiniti
 
 const INK: Readonly<Record<Appearance, string>> = { light: '#161C2A', dark: '#0F131C' }
 const TEXT_SURFACES = ['color.surface.canvas', 'color.surface.raised', 'color.surface.sunken', 'color.surface.hover'] as const
+const STATUS_SURFACES = ['color.status.danger-soft', 'color.status.info-soft', 'color.status.success-soft', 'color.status.warning-soft'] as const
 const PAGE = ['color.surface.canvas', 'color.surface.raised'] as const
 
 type Roles = Record<string, string>
@@ -169,7 +170,10 @@ function neutralRoles(appearance: Appearance, level: Level, tint: string | undef
     const current = roles[path]
     if (current !== undefined && backgrounds.length > 0) roles[path] = adjustToContrast(current, backgrounds, ratio).color
   }
-  for (const path of ['color.text.primary', 'color.text.secondary', 'color.text.placeholder']) fix(path, surfaces, minimum.text)
+  for (const path of ['color.text.primary', 'color.text.secondary']) fix(path, [...surfaces, ...pick(roles, STATUS_SURFACES)], minimum.text)
+  fix('color.text.placeholder', surfaces, minimum.text)
+  // The status colours are not tinted, but the surfaces under them are.
+  for (const path of ['color.status.danger', 'color.status.info', 'color.status.success', 'color.status.warning']) fix(path, surfaces, minimum.text)
   fix('color.border.strong', pick(roles, PAGE), minimum.ui)
   if (level === 'more') fix('color.border.default', pick(roles, PAGE), CONTRAST_MINIMUM.ui)
   fix('color.text.inverse', pick(roles, ['color.surface.inverse']), minimum.text)
@@ -190,7 +194,8 @@ function deriveFill(
   textMinimum: number,
   paths: { fill: string; hover: string; on: string; soft?: string },
   canvas: string,
-  textPrimary: string,
+  /** What is written on the soft tint. */
+  readers: readonly string[],
 ): Derived {
   const colors: Roles = {}
   const report: BrandColorReport[] = []
@@ -202,7 +207,7 @@ function deriveFill(
   if (paths.soft) {
     let weight = appearance === 'light' ? 0.9 : 0.8
     soft = toHex(mixColors(base, canvas, weight))
-    for (let step = 0; step < 8 && contrastRatio(textPrimary, soft) < textMinimum; step += 1) {
+    for (let step = 0; step < 10 && readers.some((reader) => contrastRatio(reader, soft!) < textMinimum); step += 1) {
       weight = Math.min(1, weight + 0.02)
       soft = toHex(mixColors(base, canvas, weight))
     }
@@ -224,7 +229,7 @@ function deriveFill(
 
   if (paths.soft && soft) {
     colors[paths.soft] = soft
-    report.push({ role: paths.soft, requested: null, value: soft, adjusted: false, ratio: contrastRatio(textPrimary, soft), minimum: textMinimum })
+    report.push({ role: paths.soft, requested: null, value: soft, adjusted: false, ratio: Math.min(...readers.map((reader) => contrastRatio(reader, soft!))), minimum: textMinimum })
   }
   return { colors, report, unreachable }
 }
@@ -234,33 +239,31 @@ function buildTheme(input: BrandInput, appearance: Appearance, level: Level): De
   const neutrals = neutralRoles(appearance, level, input.neutral)
   const surfaces = pick(neutrals, TEXT_SURFACES)
   const canvas = neutrals['color.surface.canvas'] ?? '#FFFFFF'
-  const textPrimary = neutrals['color.text.primary'] ?? INK.light
+  const text = pick(neutrals, ['color.text.primary', 'color.text.secondary'])
   const colors: Roles = {}
   const report: BrandColorReport[] = []
   const unreachable: string[] = []
 
   // A tinted neutral scale is part of the brand layer; an untinted one already comes from the appearance layers.
   if (input.neutral !== undefined) {
+    const untinted = neutralRoles(appearance, level, undefined)
     for (const [path, value] of Object.entries(neutrals)) {
-      if (/^color\.(text|surface|border)\./.test(path)) colors[path] = value
+      if (/^color\.(text|surface|border)\./.test(path) || (path.startsWith('color.status.') && value !== untinted[path])) colors[path] = value
     }
   }
 
+  const danger = input.danger === undefined ? null : deriveFill(colorOf(input.danger, appearance), appearance, surfaces, minimum.text, {
+    fill: 'color.status.danger', hover: 'color.status.danger-hover', on: 'color.status.on-danger', soft: 'color.status.danger-soft',
+  }, canvas, text)
+  // A selected row is the accent's tint, and an error can be written in it.
   const accent = deriveFill(colorOf(input.accent, appearance), appearance, surfaces, minimum.text, {
     fill: 'color.action.primary', hover: 'color.action.primary-hover', on: 'color.action.on-primary', soft: 'color.action.primary-soft',
-  }, canvas, textPrimary)
-  Object.assign(colors, accent.colors)
+  }, canvas, [...text, ...pick({ ...neutrals, ...danger?.colors }, ['color.status.danger'])])
   colors['color.focus.ring'] = accent.colors['color.action.primary'] ?? canvas
-  report.push(...accent.report)
-  unreachable.push(...accent.unreachable)
-
-  if (input.danger !== undefined) {
-    const danger = deriveFill(colorOf(input.danger, appearance), appearance, surfaces, minimum.text, {
-      fill: 'color.status.danger', hover: 'color.status.danger-hover', on: 'color.status.on-danger',
-    }, canvas, textPrimary)
-    Object.assign(colors, danger.colors)
-    report.push(...danger.report)
-    unreachable.push(...danger.unreachable)
+  for (const derived of [accent, ...(danger ? [danger] : [])]) {
+    Object.assign(colors, derived.colors)
+    report.push(...derived.report)
+    unreachable.push(...derived.unreachable)
   }
   return { colors, report, unreachable }
 }

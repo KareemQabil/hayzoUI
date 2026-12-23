@@ -8,8 +8,8 @@
  */
 import type { ReactNode } from 'react'
 import { scriptRuns, wordDir, type ScriptRun } from '@hayzo/arabic'
-import { MixedText } from '../../internal/mixed-text'
-import { useExperience } from '../../platform/experience'
+import { MixedText } from './mixed-text'
+import { useExperience } from '../platform/experience'
 
 /** The runs of `text` when its base direction is `base`; null when MixedText already decides the same. */
 export function sentenceRuns(text: string, base: 'rtl' | 'ltr'): ScriptRun[] | null {

@@ -12,7 +12,7 @@ import { pickLabels } from '../../internal/locale'
 import { useExperience } from '../../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/iban-field/iban-field.css'
-import { FieldShell, splitRest } from '../phone-field/field-kit'
+import { FieldShell, splitRest } from '../../internal/field-kit'
 import { IBAN_FIELD_LABELS, useIbanField, type IbanFieldLabels, type UseIbanFieldOptions } from './use-iban-field'
 
 interface IbanFieldOwnProps extends Omit<UseIbanFieldOptions, 'locale' | 'numerals'> {

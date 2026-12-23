@@ -13,7 +13,7 @@ import { defineMessages, format } from '@hayzo/arabic/messages'
 import { graphemeLength } from '@hayzo/arabic/text'
 import { labelLanguage, pickLabels } from '../../internal/locale'
 import { useControllableState } from '../../platform/controllable'
-import { controlProps, isComposing, typedDirection, useCaret, useFieldChrome, useFieldSettings, useFormReset, useMergedRef, type FieldChromeOptions, type FieldSettingsOptions, type FieldValidation } from '../phone-field/field-kit'
+import { controlProps, isComposing, typedDirection, useCaret, useFieldChrome, useFieldSettings, useFormReset, useMergedRef, type FieldChromeOptions, type FieldSettingsOptions, type FieldValidation } from '../../internal/field-kit'
 import { limitEdit } from './limit'
 
 const COUNTER = defineMessages({

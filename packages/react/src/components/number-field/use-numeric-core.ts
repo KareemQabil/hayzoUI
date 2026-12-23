@@ -15,6 +15,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, u
 import { compareDecimal, decimal, toCanonical, type DecimalInput, type NumberSuggestion } from '@hayzo/arabic/number'
 import { createNumericInput, mapCaret, type NumericInput, type NumericInputConfig, type NumericInputError, type NumericInputState, type NumericInputStatus, type PasteReport } from '@hayzo/headless/numeric-input'
 import { fieldControlAria, hasMessage, useFieldIds, type FieldIds } from '../../behavior/field'
+import { declareFractionDigits } from '../../internal/fraction-digits'
 import { mergeProps, useMergedRefs } from '../../internal/props'
 import type { NumericEnvironment, NumericEnvironmentOptions } from './environment'
 import { describeCleanedPaste, type NumericFieldLabels } from './numeric-labels'
@@ -574,6 +575,11 @@ export function useNumericCore(options: NumericCoreOptions): NumericCore {
     blocked.current = blocking
     element.current.setCustomValidity(blocking)
   }, [blocking])
+
+  const { maxFractionDigits, kind } = options.config
+  useLayoutEffect(() => {
+    if (element.current) declareFractionDigits(element.current, kind === 'integer' ? 0 : maxFractionDigits)
+  })
 
   const validate = useCallback((): boolean => {
     setRevealed(true)

@@ -14,6 +14,11 @@
     --_accent-hover: var(--hz-component-button-primary-background-hover);
     --_on-accent: var(--hz-component-button-primary-foreground);
     --_tint: var(--hz-component-button-primary-soft);
+    /* Declared here, not in a fallback: they are inherited, and a button may sit inside another component. */
+    --_fg: var(--_accent);
+    --_bg: transparent;
+    --_border: transparent;
+    --_shadow: none;
 
     display: inline-flex;
     align-items: center;
@@ -30,11 +35,11 @@
     font-weight: var(--hz-component-button-font-weight);
     line-height: 1.2;
     white-space: nowrap;
-    border: var(--hz-component-button-border-width) solid var(--_border, transparent);
+    border: var(--hz-component-button-border-width) solid var(--_border);
     border-radius: var(--hz-component-button-radius);
-    background: var(--_bg, transparent);
-    color: var(--_fg, var(--_accent));
-    box-shadow: var(--_shadow, none);
+    background: var(--_bg);
+    color: var(--_fg);
+    box-shadow: var(--_shadow);
     cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
@@ -87,12 +92,12 @@
   [data-hz='button'][data-loading] { cursor: progress; }
 
   /* Slots */
-  [data-hz='button'] [data-slot='icon-start'],
-  [data-hz='button'] [data-slot='icon-end'] { display: inline-flex; flex: none; }
+  [data-hz='button'] > [data-slot='icon-start'],
+  [data-hz='button'] > [data-slot='icon-end'] { display: inline-flex; flex: none; }
   /* Clip on the inline axis only. `overflow: hidden` also clips the block axis at the 1.2 line box, which cuts the
      bowls of final Arabic letters (غ ع ج) and tashkeel. */
-  [data-hz='button'] [data-slot='label'] { min-inline-size: 0; overflow-x: clip; overflow-y: visible; text-overflow: ellipsis; }
-  [data-hz='button'] [data-slot='spinner'] {
+  [data-hz='button'] > [data-slot='label'] { min-inline-size: 0; overflow-x: clip; overflow-y: visible; text-overflow: ellipsis; }
+  [data-hz='button'] > [data-slot='spinner'] {
     flex: none;
     inline-size: 1em;
     block-size: 1em;
@@ -108,9 +113,19 @@
   @media (prefers-reduced-motion: reduce) {
     [data-hz='button'] { transition: none; }
     [data-hz='button'][data-pressed] { transform: none; }
-    [data-hz='button'] [data-slot='spinner'] { animation-duration: 2.4s; }
+    [data-hz='button'] > [data-slot='spinner'] { animation-duration: 2.4s; }
   }
   [data-motion='reduced'] [data-hz='button'] { transition: none; }
   [data-motion='reduced'] [data-hz='button'][data-pressed] { transform: none; }
-  [data-motion='reduced'] [data-hz='button'] [data-slot='spinner'] { animation-duration: 2.4s; }
+  [data-motion='reduced'] [data-hz='button'] > [data-slot='spinner'] { animation-duration: 2.4s; }
+
+  /*
+   * Forced colours. The system's own button colours, also when the experience says `contrast: 'forced'`: a system colour
+   * is left as the fill, and the plate the browser paints behind text would hide the label on it.
+   * Every side of a border is painted, `transparent` too: the arc would close into a ring that shows no turning.
+   */
+  @media (forced-colors: active) {
+    [data-hz='button'] { background: ButtonFace; border-color: ButtonBorder; color: ButtonText; }
+    [data-hz='button'] > [data-slot='spinner'] { forced-color-adjust: none; border-color: ButtonText; border-inline-end-color: transparent; }
+  }
 }

@@ -4,7 +4,7 @@
  * border or font change, so Arabic letters keep joining across its edges.
  */
 import { Fragment, type ReactNode } from 'react'
-import { scriptRuns } from '@hayzo/arabic'
+import { isNumberRange, scriptRuns } from '@hayzo/arabic'
 import type { ComboboxTextPart } from './options'
 
 const LETTER = /\p{L}/u
@@ -14,7 +14,7 @@ export function HighlightedText({ parts }: { parts: readonly ComboboxTextPart[] 
   const text = parts.map((part) => part.text).join('')
   const { dir, runs } = scriptRuns(text)
   // A phone number or a code has no direction of its own; it is read left to right.
-  const line = dir ?? (DIGIT.test(text) && !LETTER.test(text) ? 'ltr' : undefined)
+  const line = dir ?? (DIGIT.test(text) && !LETTER.test(text) && !isNumberRange(text) ? 'ltr' : undefined)
   let partIndex = 0
   let offset = 0
   /** The next `length` characters, cut at the edges of the highlighted parts. */

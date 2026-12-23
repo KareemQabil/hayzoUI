@@ -5,13 +5,10 @@ import {
   BASE_LAYERS,
   BRANDS,
   CONTRAST_EXEMPT,
+  COMPONENT_LAYERS,
   CONTRAST_PAIRS,
   PAGE,
   checkContrast,
-  componentChoiceLayer,
-  componentLayer,
-  componentOverlayLayer,
-  componentTableLayer,
   resolveExperienceStyle,
   type ExperienceSelection,
 } from './index'
@@ -21,21 +18,24 @@ const style = (selection: ExperienceSelection) => {
   if (!result.ok) throw new Error(`${JSON.stringify(selection)} → ${result.stage}: ${JSON.stringify(result.issues).slice(0, 600)}`)
   return result.style
 }
+/** Every boundary that is the semantic `color.field.border`, in the order of the pair list. */
+const BORDERLESS = ['field', 'phone-field', 'iban-field', 'search-field', 'text-area', 'otp-field', 'number-field', 'combobox', 'select', 'date-field']
+  .map((name) => `component.${name}.border-color`).concat('component.numeric-keypad.display-border', 'component.chat.input.border-color')
 const brandIds = Object.keys(BRANDS)
 const describeFailure = (finding: { foreground: string; background: string; foregroundValue: string; backgroundValue: string; ratio: number | null; required: number }) =>
   `${finding.foreground} (${finding.foregroundValue}) on ${finding.background} (${finding.backgroundValue}) = ${finding.ratio?.toFixed(2)} < ${finding.required}`
 
 describe('contrast gate: WCAG contrast of every text, action and boundary pair the component tokens use', () => {
-  test('CG-01 the pair list names real tokens and covers every colour token of the four built-in component layers (or exempts it with a reason)', () => {
+  test('CG-01 the pair list names real tokens and covers every colour token of every component layer (or exempts it with a reason)', () => {
     const known = new Set(BASE_LAYERS.flatMap((layer) => layer.tokens.map((token) => token.path)))
     const named = new Set(CONTRAST_PAIRS.flatMap((pair) => [pair.foreground, ...pair.backgrounds]))
     expect([...named].filter((path) => !known.has(path))).toEqual([])
-    const componentColors = [componentLayer, componentChoiceLayer, componentOverlayLayer, componentTableLayer].flatMap((layer) => layer.tokens.filter((token) => token.type === 'color').map((token) => token.path))
-    expect(componentColors.length).toBeGreaterThan(90)
+    const componentColors = COMPONENT_LAYERS.flatMap((layer) => layer.tokens.filter((token) => token.type === 'color').map((token) => token.path))
+    expect(componentColors.length).toBeGreaterThan(400)
     expect(componentColors.filter((path) => !named.has(path) && !(path in CONTRAST_EXEMPT))).toEqual([])
     // Exemptions are exact: each one is a real colour token that no pair uses.
     expect(Object.keys(CONTRAST_EXEMPT).filter((path) => !componentColors.includes(path) || named.has(path))).toEqual([])
-    expect(Object.keys(CONTRAST_EXEMPT)).toEqual(['component.dialog.backdrop', 'component.drawer.backdrop', 'component.radio.on-accent'])
+    expect(Object.keys(CONTRAST_EXEMPT)).toEqual(['component.dialog.backdrop', 'component.drawer.backdrop', 'component.select.popup.backdrop', 'component.skeleton.background', 'component.skeleton.highlight', 'component.radio.on-accent'])
     expect(PAGE).toEqual(['color.surface.canvas', 'color.surface.raised'])
     expect(CONTRAST_PAIRS.filter((pair) => pair.use === 'text').length).toBeGreaterThan(30)
     expect(CONTRAST_PAIRS.filter((pair) => pair.use === 'ui').length).toBeGreaterThan(30)
@@ -49,8 +49,8 @@ describe('contrast gate: WCAG contrast of every text, action and boundary pair t
         const report = checkContrast(style({ ...selection, brand }).variables)
         expect(report.failures.map(describeFailure), `${JSON.stringify(selection)} ${brand}`).toEqual([])
         expect(report.uncomputable).toEqual([])
-        // The one boundary that does not exist at normal contrast: Soft's filled, borderless field (a known limit).
-        expect(report.absent).toEqual(selection.visual === 'soft' ? [{ foreground: 'component.field.border-color', use: 'ui' }] : [])
+        // The one boundary that does not exist at normal contrast: Soft's filled, borderless field (a known limit), in every field.
+        expect(report.absent.map((entry) => entry.foreground)).toEqual(selection.visual === 'soft' ? BORDERLESS : [])
         expect(report.checked).toBeGreaterThanOrEqual(140)
         checked += report.checked
       }
@@ -75,7 +75,7 @@ describe('contrast gate: WCAG contrast of every text, action and boundary pair t
       const more = style({ ...selection, contrast: 'more' }).variables
       const canvas = normal['--hz-color-surface-canvas']!
       expect(more['--hz-color-surface-canvas']).toBe(canvas)
-      for (const name of ['--hz-color-text-secondary', '--hz-color-text-placeholder', '--hz-color-border-default', '--hz-color-border-strong', '--hz-color-action-primary', '--hz-color-status-danger']) {
+      for (const name of ['--hz-color-text-secondary', '--hz-color-text-placeholder', '--hz-color-border-default', '--hz-color-border-strong', '--hz-color-action-primary', '--hz-color-status-danger', '--hz-color-status-info', '--hz-color-status-success', '--hz-color-status-warning']) {
         expect(contrastRatio(more[name]!, canvas), `${name} ${JSON.stringify(selection)}`).toBeGreaterThan(contrastRatio(normal[name]!, canvas))
       }
       expect(contrastRatio(more['--hz-color-border-default']!, canvas)).toBeGreaterThanOrEqual(3)
@@ -139,5 +139,28 @@ describe('contrast gate: WCAG contrast of every text, action and boundary pair t
       expect(dark['--hz-component-tooltip-background']).not.toBe(light['--hz-component-tooltip-background'])
       expect(parseColor(dark['--hz-component-dialog-backdrop'])!.a).toBeGreaterThan(parseColor(light['--hz-component-dialog-backdrop'])!.a)
     }
+  })
+
+  test('CG-09 each status has its own colour, soft surface and on-colour in light, dark and contrast more, and none is the accent or the text', () => {
+    const statuses = ['info', 'success', 'warning', 'danger'] as const
+    for (const appearance of ['light', 'dark'] as const) {
+      for (const contrast of ['normal', 'more'] as const) {
+        const [text, ui] = contrast === 'more' ? [7, 4.5] : [4.5, 3]
+        for (const brand of brandIds) {
+          const found = style({ visual: 'quiet', context: 'saas', language: 'ar', appearance, contrast, brand }).variables
+          const role = (name: string) => found[`--hz-color-${name}`]!
+          const colors = statuses.map((name) => role(`status-${name}`))
+          expect(new Set([...colors, role('text-primary'), role('action-primary')]).size, `${appearance} ${contrast} ${brand}`).toBe(6)
+          for (const name of statuses) {
+            for (const surface of ['surface-canvas', 'surface-raised', 'surface-sunken', 'surface-hover', `status-${name}-soft`]) expect(contrastRatio(role(`status-${name}`), role(surface)), `${name} on ${surface}`).toBeGreaterThanOrEqual(text!)
+            expect(contrastRatio(role(`status-on-${name}`), role(`status-${name}`)), `on ${name}`).toBeGreaterThanOrEqual(text!)
+            for (const reader of ['text-primary', 'text-secondary']) expect(contrastRatio(role(reader), role(`status-${name}-soft`)), `${reader} on ${name}-soft`).toBeGreaterThanOrEqual(text!)
+            expect(contrastRatio(role('focus-ring'), role(`status-${name}-soft`))).toBeGreaterThanOrEqual(ui!)
+          }
+        }
+      }
+    }
+    const forced = style({ visual: 'quiet', context: 'saas', language: 'ar', contrast: 'forced' }).variables
+    for (const name of statuses) expect([forced[`--hz-color-status-${name}`], forced[`--hz-color-status-${name}-soft`], forced[`--hz-color-status-on-${name}`]]).toEqual(['CanvasText', 'Canvas', 'Canvas'])
   })
 })

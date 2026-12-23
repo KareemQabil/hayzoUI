@@ -6,6 +6,7 @@
  */
 import type { DisplayNumerals } from '@hayzo/arabic'
 import { builtinMessages, defineMessages, type MessageDefinitions, type MessageParams } from '@hayzo/arabic/messages'
+import { warnOnce } from '../../internal/warn-once'
 
 /**
  * Why a value is not accepted.
@@ -86,13 +87,6 @@ function catalogueOf(messages: FormMessages): FormMessageCatalog {
 /** A control that says it is invalid while the form knows no issue: text typed that never became a value. */
 export const UNREADABLE = 'form.unreadable'
 
-const warned = new Set<string>()
-export function warnOnce(key: string, text: string): void {
-  if (warned.has(key)) return
-  warned.add(key)
-  console.warn(`[hayzo form] ${text}`)
-}
-
 /** The sentence for a code, or null when no catalogue has it. */
 export function formSentence(code: string, params: MessageParams | undefined, { locale, numerals, messages }: FormLanguage): string | null {
   const all = [...(messages ? [catalogueOf(messages)] : []), formMessages as unknown as FormMessageCatalog, builtinMessages as unknown as FormMessageCatalog]
@@ -112,9 +106,9 @@ export function describeFormIssue(issue: FormIssue, language: FormLanguage): str
   try {
     const text = formSentence(code, params, language)
     if (text !== null) return text
-    warnOnce(code, `There is no message for the code "${code}". Add it with <Form messages={{ '${code}': { ar: '…', en: '…' } }}>, or return { message: '…' } for a finished sentence.`)
+    warnOnce(`[hayzo form] There is no message for the code "${code}". Add it with <Form messages={{ '${code}': { ar: '…', en: '…' } }}>, or return { message: '…' } for a finished sentence.`, { key: `form ${code}` })
   } catch (error) {
-    warnOnce(code, `The message "${code}" could not be written: ${error instanceof Error ? error.message : String(error)}`)
+    warnOnce(`[hayzo form] The message "${code}" could not be written: ${error instanceof Error ? error.message : String(error)}`, { key: `form ${code}` })
   }
   return formSentence('form.invalid', undefined, language)!
 }

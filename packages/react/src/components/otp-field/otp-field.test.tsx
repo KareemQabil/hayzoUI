@@ -4,7 +4,7 @@ import { createRef, StrictMode, useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { layer } from '@hayzo/styles/components/otp-field'
 import { EVERY_SELECTION_TIMEOUT, expectContractMatchesDom, expectIdenticalBehaviorDom, expectRecipeReadsOnlyOwnTokens, expectTokenNamesFollowOwnership, inScope, readStyles } from '../../testing'
-import { edit, expectContrast, expectRoomForArabic, fieldPairs } from '../phone-field/field-kit.testing'
+import { edit, expectContrast, expectRoomForArabic, fieldPairs } from '../../internal/field-kit.testing'
 import { OTP_FIELD_CONTRACT, OtpField, useOtpField } from './index'
 
 afterEach(cleanup)

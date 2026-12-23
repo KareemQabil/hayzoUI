@@ -392,7 +392,9 @@ describe('DateField — gates', () => {
   })
 
   test('DF-27 the contract anatomy is exactly the rendered slots', () => {
-    const { container } = inScope(<Sample />)
+    const { container } = inScope(<><DateField label="q" /><Sample /></>)
+    focus('day')
+    type('01091447') // a year that looks Hijri: the question is on screen
     expectContractMatchesDom(DATE_FIELD_CONTRACT, container.querySelectorAll("[data-hz='date-field']"))
   })
 })

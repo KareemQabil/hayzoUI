@@ -13,7 +13,7 @@ import { pickLabels } from '../../internal/locale'
 import { useExperience } from '../../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/search-field/search-field.css'
-import { FieldShell, splitRest } from '../phone-field/field-kit'
+import { FieldShell, splitRest } from '../../internal/field-kit'
 import { SEARCH_FIELD_LABELS, useSearchField, type SearchFieldLabels, type UseSearchFieldOptions } from './use-search-field'
 
 interface SearchFieldOwnProps extends Omit<UseSearchFieldOptions, 'locale' | 'numerals'> {

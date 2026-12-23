@@ -20,6 +20,7 @@ export const ORDER_LINE_CONTRACT: AtomContract = {
   limitations: [
     'Unit-verified (jsdom) and looked at in headless Chromium; no screen reader, no other browser, no phone',
     'Must be inside a list',
+    'A line on its own is a size container: its width comes from its parent, not from its content',
     'Money display covers Arabic and English',
   ],
   tests: ['OL-01', 'OL-02', 'OL-03', 'OL-04', 'OL-08', 'OL-09', 'OL-10', 'OL-11', 'OL-12', 'OL-13', 'OL-15'],

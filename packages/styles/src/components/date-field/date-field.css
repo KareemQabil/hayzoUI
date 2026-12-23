@@ -23,7 +23,7 @@
     color: var(--hz-component-date-field-label-color);
   }
   [data-hz='date-field'] [data-slot='required'] {
-    margin-inline-start: 0.4em;
+    margin-inline-start: 0.15em;
     font-size: var(--hz-component-date-field-help-size);
     font-weight: 400;
     color: var(--hz-component-date-field-help-color);
@@ -125,6 +125,37 @@
   }
   [data-hz='date-field'] [data-slot='error'] { display: flex; align-items: flex-start; gap: 0.35em; color: var(--hz-component-date-field-error-color); }
   [data-hz='date-field'] [data-slot='error-icon'] { flex: none; inline-size: 1.15em; block-size: 1.9em; }
+
+  /* A Gregorian year that looks Hijri: the question and its two answers. */
+  [data-hz='date-field'] [data-slot='question'] { display: grid; gap: var(--hz-component-date-field-gap); }
+  [data-hz='date-field'] [data-slot='question-text'] {
+    margin: 0;
+    font-size: var(--hz-component-date-field-help-size);
+    line-height: 1.9;
+    color: var(--hz-component-date-field-error-color);
+  }
+  [data-hz='date-field'] [data-slot='answers'] { display: flex; flex-wrap: wrap; gap: var(--hz-component-date-field-gap); }
+  [data-hz='date-field'] [data-slot='answer'] {
+    min-block-size: var(--hz-component-date-field-target-min);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: 0.8em;
+    border: 1px solid var(--hz-component-date-field-accent);
+    border-radius: var(--hz-component-date-field-part-radius);
+    background: transparent;
+    font-family: inherit;
+    font-size: var(--hz-component-date-field-help-size);
+    line-height: 1.9;
+    color: var(--hz-component-date-field-accent);
+    cursor: pointer;
+  }
+  [data-hz='date-field'] [data-slot='answer']:focus-visible {
+    outline: var(--hz-component-date-field-focus-width) solid var(--hz-component-date-field-focus-color);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    [data-hz='date-field'] [data-slot='answer']:not(:disabled):hover { text-decoration: underline; text-underline-offset: 0.35em; }
+  }
 
   /* The focused part is marked by its fill; forced colours drop the fill, so it gets an outline there. */
   @media (forced-colors: active) {

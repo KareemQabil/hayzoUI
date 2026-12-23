@@ -10,6 +10,7 @@ import { useImperativeHandle, useRef, type ComponentPropsWithoutRef, type ReactN
 import type { CalendarId, DateSegment } from '@hayzo/arabic/date'
 import { hasMessage } from '../../behavior/field'
 import { mergeProps } from '../../internal/props'
+import { RequiredMark } from '../../internal/required-mark'
 import { useExperience } from '../../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/date-field/date-field.css'
@@ -68,14 +69,17 @@ export function DateField(props: DateFieldProps) {
 
   const own = field.getGroupProps()
   const complete = autoComplete === 'bday' && field.calendar === 'gregory'
-  const message: ReactNode = hasMessage(error) ? error : field.issue?.message
+  const { question } = field
+  // The question is its own message: the reason once, with the answers beside it.
+  const message: ReactNode = hasMessage(error) ? error : question ? null : field.issue?.message
+  const questionId = hasMessage(error) ? `${field.ids.error}-question` : field.ids.error
   const switchable = calendars !== undefined && calendars.length > 1
 
   return (
     <div {...root} id={id} data-hz="date-field" data-invalid={field.invalid ? '' : undefined} data-disabled={disabled ? '' : undefined} data-readonly={readOnly ? '' : undefined}>
       <label data-slot="label" {...field.getLabelProps()}>
         {label}
-        {required ? <span data-slot="required">({field.labels.required})</span> : null}
+        <RequiredMark required={required} text={field.labels.required} />
       </label>
       <div data-slot="control">
         <div
@@ -104,6 +108,16 @@ export function DateField(props: DateFieldProps) {
             {[field.dualDate.primary, field.dualDate.secondary].map((text) => text ?? field.labels.noHijri).join(' — ')}
           </bdi>
         </p>
+      ) : null}
+      {question ? (
+        <div data-slot="question" role="group" aria-labelledby={questionId}>
+          <p data-slot="question-text" id={questionId} role="alert">{question.text}</p>
+          <div data-slot="answers">
+            {question.answers.map((answer) => (
+              <button key={answer.calendar} type="button" data-slot="answer" disabled={disabled} onClick={() => question.answer(answer.calendar)}>{answer.text}</button>
+            ))}
+          </div>
+        </div>
       ) : null}
       {hasMessage(message) ? (
         // The field's own reasons appear while the user is still in it, so they are announced; the app's are not ours to announce.

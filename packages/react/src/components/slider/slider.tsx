@@ -10,7 +10,7 @@ import { visuallyHiddenStyle } from '../../internal/visually-hidden'
 import { useExperience } from '../../platform/experience'
 import '@hayzo/styles/recipes/layer.css'
 import '@hayzo/styles/components/slider/slider.css'
-import { content, joinIds, splitRootProps } from '../pagination/nav-kit'
+import { content, joinIds, splitRootProps } from '../../internal/nav-kit'
 import { useRangeSlider, useSlider, type RangeSliderState, type SliderBaseOptions, type SliderInputProps, type SliderState, type UseRangeSliderOptions, type UseSliderOptions } from './use-slider'
 
 export interface SliderMark {

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { graphemeLength, graphemes } from '@hayzo/arabic/text'
 import { layer } from '@hayzo/styles/components/text-area'
 import { EVERY_SELECTION_TIMEOUT, expectContractMatchesDom, expectIdenticalBehaviorDom, expectRecipeReadsOnlyOwnTokens, expectTokenNamesFollowOwnership, inScope, readStyles } from '../../testing'
-import { caretTo, described, edit, erase, expectContrast, expectRoomForArabic, fieldPairs, pasteText, type } from '../phone-field/field-kit.testing'
+import { caretTo, described, edit, erase, expectContrast, expectRoomForArabic, fieldPairs, pasteText, type } from '../../internal/field-kit.testing'
 import { limitEdit } from './limit'
 import { TEXT_AREA_CONTRACT, TextArea, useTextArea } from './index'
 
