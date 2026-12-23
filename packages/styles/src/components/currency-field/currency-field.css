@@ -1,0 +1,17 @@
+/*
+ * Recipe: currency-field (S3). Reads only --hz-component-currency-field-* tokens. The frame is number-field.css.
+ * Anatomy added to it: [data-slot=currency], after the input in the document.
+ * Arabic writes the currency after the amount («١٬٢٥٠ ج.م»), English before it ("EGP 1,250"): the place follows the
+ * language of the text, not the direction, and never the DOM.
+ */
+@layer hayzo {
+  [data-hz='currency-field'] [data-slot='currency'] {
+    order: -1;
+    flex: none;
+    font-size: var(--hz-component-currency-field-mark-font-size);
+    line-height: 1.75;
+    white-space: nowrap;
+    color: var(--hz-component-currency-field-mark-color);
+  }
+  [data-hz='currency-field'] [data-slot='currency']:lang(ar) { order: 1; }
+}

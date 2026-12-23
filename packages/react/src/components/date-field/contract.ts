@@ -1,0 +1,40 @@
+import type { AtomContract } from '../contracts'
+
+export const DATE_FIELD_CONTRACT: AtomContract = {
+  id: 'atomic.date-field',
+  version: '0.1.0',
+  purpose: 'Type one date in three parts, in the Gregorian or the Umm al-Qura calendar, and store it as Gregorian ISO.',
+  nonGoals: ['Picking from a grid (DatePicker, Calendar)', 'Time of day', 'Month names typed as text', 'Guessing a century or correcting an impossible date'],
+  element: 'div[role=group] > input[role=spinbutton] × 3',
+  accessibleName: 'The visible label names the group; each part is named اليوم / الشهر / السنة.',
+  anatomy: ['root', 'label', 'required', 'control', 'segments', 'segment', 'separator', 'calendar', 'suffix', 'dual-date', 'error', 'error-icon', 'description'],
+  variants: {},
+  states: ['empty', 'partial', 'filled', 'typing', 'invalid', 'disabled', 'readonly', 'value-not-in-calendar'],
+  keyboard: [
+    { key: '0–9, ٠–٩, ۰–۹', action: 'Fill the part; move on when no further digit could belong to it' },
+    { key: 'ArrowUp / ArrowDown', action: 'One more / one less; day and month wrap, the first press on an empty part shows today' },
+    { key: 'PageUp / PageDown', action: '7 days, 3 months or 10 years' },
+    { key: 'Home / End', action: 'Smallest / largest value of the part' },
+    { key: 'ArrowLeft / ArrowRight', action: 'Next / previous part in RTL, previous / next in LTR' },
+    { key: '/ - . ، Space', action: 'Finish the part and move on' },
+    { key: 'Backspace', action: 'Clear the part; in an empty part, go back to the previous one' },
+    { key: 'Ctrl or Meta + V', action: 'A whole date fills the three parts' },
+  ],
+  aria: [
+    'group: aria-labelledby → label; aria-describedby → error then description (also on the first part)',
+    'part: role="spinbutton" with aria-valuemin / max / now, and aria-valuetext with the month name',
+    'aria-invalid on every part; the field’s own reason is role="alert", the app’s `error` is not',
+    'native required on every part',
+  ],
+  direction: 'The parts follow the reading order of the locale (day first in Arabic) and run in the experience direction. No dir prop.',
+  recipe: 'components/date-field/date-field.css',
+  supportedContexts: ['erp-compact', 'pos-touch', 'saas-responsive'],
+  limitations: [
+    'Unit-verified (jsdom) and looked at in Chromium; not checked with a screen reader, on a device or with a touch keyboard',
+    'Month names cannot be typed or pasted',
+    'Resetting value from null to null does not clear half-typed parts; change the React key',
+    'A native form reset does not reach an uncontrolled field',
+    'The Arabic messages were not reviewed by a native editor',
+  ],
+  tests: Array.from({ length: 37 }, (_, i) => `DF-${String(i + 1).padStart(2, '0')}`),
+}

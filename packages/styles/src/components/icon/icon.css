@@ -1,0 +1,22 @@
+/*
+ * Recipe: icon (S3). Reads only --hz-component-icon-* tokens.
+ * Root: svg[data-hz=icon]. Colour is currentColor. Without data-size it is 1.25em, so it follows the text beside it.
+ * Mirroring is an attribute on the inner <g>, not CSS: it works before this file loads and leaves `transform` free.
+ * Cascade: everything is inside `@layer hayzo` (order declared in recipes/layer.css), so host CSS can override.
+ */
+@layer hayzo {
+  [data-hz='icon'] {
+    --_size: 1.25em;
+
+    display: inline-block;
+    flex: none;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    overflow: visible;
+    /* The middle of a 1.25em box on the middle of the text, Arabic or Latin, without growing the line. */
+    vertical-align: -0.28em;
+  }
+  [data-hz='icon'][data-size='sm'] { --_size: var(--hz-component-icon-size); }
+  [data-hz='icon'][data-size='md'] { --_size: var(--hz-component-icon-title-size); }
+  [data-hz='icon'][data-size='lg'] { --_size: calc(var(--hz-component-icon-title-size) * 1.4); }
+}

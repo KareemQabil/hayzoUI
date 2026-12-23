@@ -1,0 +1,104 @@
+/*
+ * Recipe: otp-field (S3). Reads only --hz-component-otp-field-* tokens.
+ * Anatomy: [data-hz=otp-field] > label (required) · cells > cell × length · status · error (error-icon) · description
+ * States on the root: [data-invalid], [data-disabled], [data-readonly]; focus from :focus-visible. Logical properties
+ * only, except `data-align`: content with its own direction is put at the interface's edge, which is a physical side.
+ * Line heights: labels and messages keep neighbouring lines apart; a line of typed text is given the whole height of
+ * the control, so tashkeel is not cut at the edge of a shorter line box.
+ * Cascade: everything is inside `@layer hayzo` (order declared in recipes/layer.css), so host CSS can override.
+ */
+@layer hayzo {
+  [data-hz='otp-field'] {
+    position: relative;
+    display: grid;
+    /* One column no wider than the place it is in (an input has a width of its own), and rows that are not stretched
+       when the field sits beside a taller one. */
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--hz-component-otp-field-gap);
+    min-inline-size: 0;
+    font-family: var(--hz-component-otp-field-font-family);
+  }
+
+  [data-hz='otp-field'] [data-slot='label'] {
+    justify-self: start;
+    font-size: var(--hz-component-otp-field-label-size);
+    font-weight: var(--hz-component-otp-field-label-weight);
+    line-height: 1.6;
+    color: var(--hz-component-otp-field-label-color);
+  }
+  [data-hz='otp-field'] [data-slot='required'] {
+    margin-inline-start: 0.4em;
+    font-size: var(--hz-component-otp-field-help-size);
+    font-weight: 400;
+    color: var(--hz-component-otp-field-help-color);
+  }
+
+  /* `dir="ltr"` on the row keeps cell 1 on the left; the row itself starts at the interface's own edge. */
+  [data-hz='otp-field'] [data-slot='cells'] {
+    display: flex;
+    gap: var(--hz-component-otp-field-cell-gap);
+    inline-size: 100%;
+    max-inline-size: calc(var(--_cells, 6) * (var(--hz-component-otp-field-cell-height) + var(--hz-component-otp-field-cell-gap)) - var(--hz-component-otp-field-cell-gap));
+  }
+  [data-hz='otp-field'] [data-slot='cell'] {
+    flex: 0 1 var(--hz-component-otp-field-cell-height);
+    min-inline-size: 0;
+    block-size: var(--hz-component-otp-field-cell-height);
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    background: var(--hz-component-otp-field-background);
+    border-style: solid;
+    border-color: var(--hz-component-otp-field-border-color);
+    border-inline-width: var(--hz-component-otp-field-border-width-inline);
+    border-block-start-width: var(--hz-component-otp-field-border-width-block-start);
+    border-block-end-width: var(--hz-component-otp-field-border-width-block-end);
+    border-radius: var(--hz-component-otp-field-radius);
+    font: inherit;
+    font-size: var(--hz-component-otp-field-cell-font-size);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.75;
+    text-align: center;
+    color: var(--hz-component-otp-field-foreground);
+    outline: none;
+  }
+
+  @media (hover: hover) {
+    [data-hz='otp-field']:not([data-disabled]):not([data-readonly]):not([data-invalid]) [data-slot='cell']:hover { border-color: var(--hz-component-otp-field-border-color-hover); }
+  }
+
+  /* Text inputs match :focus-visible whenever focused, so the ring shows for pointer and keyboard alike. */
+  [data-hz='otp-field'] [data-slot='cell']:focus-visible {
+    outline: var(--hz-component-otp-field-focus-width) solid var(--hz-component-otp-field-focus-color);
+    outline-offset: var(--hz-component-otp-field-focus-offset);
+  }
+
+  [data-hz='otp-field'][data-invalid] [data-slot='cell'] { border-color: var(--hz-component-otp-field-border-color-invalid); }
+  [data-hz='otp-field'][data-disabled] [data-slot='cell'],
+  [data-hz='otp-field'][data-readonly] [data-slot='cell'] { background: var(--hz-component-otp-field-background-disabled); cursor: default; }
+  [data-hz='otp-field'][data-disabled] [data-slot='cell'],
+  [data-hz='otp-field'][data-disabled] [data-slot='cell'] { cursor: not-allowed; }
+  [data-hz='otp-field'][data-disabled] [data-slot='cell'],
+  [data-hz='otp-field'][data-disabled] [data-slot='label'] { opacity: var(--hz-component-otp-field-disabled-opacity); }
+
+  [data-hz='otp-field'] [data-slot='description'],
+  [data-hz='otp-field'] [data-slot='error'] {
+    margin: 0;
+    font-size: var(--hz-component-otp-field-help-size);
+    line-height: 1.75;
+  }
+  [data-hz='otp-field'] [data-slot='description'] { color: var(--hz-component-otp-field-help-color); }
+  /* Why the last character was refused. The element is always there (a live region), and takes no room while empty. */
+  [data-hz='otp-field'] [data-slot='status'] { margin: 0; font-size: var(--hz-component-otp-field-help-size); line-height: 1.75; color: var(--hz-component-otp-field-error-color); }
+  [data-hz='otp-field'] [data-slot='status']:empty { position: absolute; }
+  [data-hz='otp-field'] [data-slot='error'] { display: flex; align-items: flex-start; gap: 0.35em; color: var(--hz-component-otp-field-error-color); }
+  [data-hz='otp-field'] [data-slot='error-icon'] { flex: none; inline-size: 1.15em; block-size: 1.75em; }
+
+  /* Forced colours: every border is one colour, so an invalid field is told apart by its line, a disabled one by GrayText. */
+  @media (forced-colors: active) {
+    [data-hz='otp-field'][data-invalid] [data-slot='cell'] { border-style: dashed; }
+    [data-hz='otp-field'][data-disabled] [data-slot='label'],
+    [data-hz='otp-field'][data-disabled] [data-slot='cell'] { color: GrayText; opacity: 1; }
+  }
+}

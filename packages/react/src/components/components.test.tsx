@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { componentLayer } from '@hayzo/styles'
-import { ALL_SELECTIONS, DEFAULT_SELECTION as AR, EVERY_SELECTION_TIMEOUT, expectContractMatchesDom, expectIdenticalBehaviorDom, expectRecipeReadsOnlyOwnTokens, inScope, readStyles } from '../testing'
+import { ALL_SELECTIONS, DEFAULT_SELECTION as AR, EVERY_SELECTION_TIMEOUT, expectContractMatchesDom, expectIdenticalBehaviorDom, expectRecipeReadsOnlyOwnTokens, inScope, readStyles, tokenOn } from '../testing'
 import { BUTTON_CONTRACT, Button, ExperienceScope, TEXT_FIELD_CONTRACT, TextField } from './index'
 
 afterEach(cleanup)
@@ -204,7 +204,7 @@ describe('invariants across experiences', () => {
     const scope = container.firstElementChild as HTMLElement
     expect([scope.dir, scope.lang, scope.dataset.numerals, scope.dataset.density]).toEqual(['rtl', 'ar-EG', 'arab', 'touch'])
     expect(container.querySelectorAll('[dir]').length).toBe(1)
-    expect(scope.style.getPropertyValue('--hz-component-button-height-md')).toBe('52px')
+    expect(tokenOn(scope, '--hz-component-button-height-md')).toBe('52px')
   })
 })
 

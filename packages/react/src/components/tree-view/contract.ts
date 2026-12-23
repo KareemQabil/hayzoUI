@@ -1,0 +1,31 @@
+import type { AtomContract } from '../contracts'
+
+export const TREE_VIEW_CONTRACT: AtomContract = {
+  id: 'atomic.tree-view',
+  version: '0.1.0',
+  purpose: 'Read, open and choose in a hierarchy: folders, categories, a chart of accounts.',
+  nonGoals: ['Site navigation with a few links (use a list of links)', 'Rows with several columns (a tree grid)', 'Reordering'],
+  element: 'div[role=tree] > div[role=treeitem], flat, with aria-level',
+  accessibleName: 'The tree by `label`, also when hidden; each item by its label.',
+  anatomy: ['root', 'label', 'tree', 'item', 'toggle', 'toggle-icon', 'indicator', 'check', 'icon', 'item-label', 'status', 'error', 'empty', 'description'],
+  variants: { selection: ['single', 'multiple', 'none'] },
+  states: ['expanded', 'collapsed', 'selected', 'disabled', 'loading', 'load failed', 'empty'],
+  keyboard: [
+    { key: 'ArrowLeft', action: 'RTL: opens a closed branch, then enters it. LTR: closes an open branch, then goes to the parent.' },
+    { key: 'ArrowRight', action: 'RTL: closes an open branch, then goes to the parent. LTR: opens a closed branch, then enters it.' },
+    { key: 'ArrowDown / ArrowUp', action: 'Next / previous visible item' },
+    { key: 'Home / End', action: 'First / last visible item' },
+    { key: 'Space', action: 'Selects; toggles in a multiple tree' },
+    { key: 'Enter', action: 'The item’s action; selects it in a single tree' },
+    { key: 'Shift + ArrowDown / ArrowUp / Home / End / Space', action: 'Extends a multiple selection' },
+    { key: 'Ctrl/⌘ + A', action: 'Selects every visible item of a multiple tree' },
+    { key: '*', action: 'Opens all branches beside the focused one' },
+    { key: 'Text', action: 'Typeahead, Arabic-aware' },
+  ],
+  aria: ['aria-level, aria-posinset, aria-setsize on every item', 'aria-expanded on branches only', 'aria-selected where an item can be selected', 'aria-multiselectable', 'aria-busy while children are fetched', 'one tab stop'],
+  direction: 'Levels are indented from the inline start and the closed chevron points into the indentation: to the left in RTL. The arrow that points there opens.',
+  recipe: 'components/tree-view/tree-view.css',
+  supportedContexts: ['erp-compact', 'pos-touch', 'saas-responsive'],
+  limitations: ['Unit-verified in jsdom; looked at once in Chromium, no browser test is recorded in the repository', 'Not checked with a screen reader', 'Every visible row is in the page: no virtual scrolling', 'Selecting a parent does not select its children', 'No drag and drop, renaming or search field'],
+  tests: ['TV-01', 'TV-02', 'TV-03', 'TV-04', 'TV-05', 'TV-06', 'TV-07', 'TV-08', 'TV-09', 'TV-10', 'TV-11', 'TV-12', 'TV-13', 'TV-14', 'TV-15', 'TV-16', 'TV-17', 'TV-18', 'TV-19', 'TV-20', 'TV-21'],
+}

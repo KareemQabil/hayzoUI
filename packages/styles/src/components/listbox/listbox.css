@@ -1,0 +1,173 @@
+/*
+ * Recipe: listbox (S3). Reads only --hz-component-listbox-* tokens.
+ * Anatomy: [data-hz=listbox] > [data-slot=label] ([data-slot=required]) · [data-slot=control] > the list, [data-slot=status],
+ *          [data-slot=input] (visually hidden inline) · [data-slot=error] ([data-slot=error-icon]) · [data-slot=description]
+ *          [data-hz=listbox-options] > [data-slot=option] > [data-slot=indicator] > [data-slot=check]
+ *                                                         · [data-slot=text] > [data-slot=option-label] [data-slot=option-description]
+ *                                    · [data-slot=group] > [data-slot=group-label]
+ * [data-hz=listbox-options] is the list wherever it is shown: in the frame of Listbox or in the popup of Select.
+ * States: root [data-invalid] [data-disabled] [data-readonly] [data-multiple], data-orientation; option [data-active]
+ *         [data-focus-visible] [data-selected] [data-disabled]. Logical properties only.
+ * Height: the list is as tall as its options. Give the root a `max-block-size` and the list scrolls inside it.
+ */
+@layer hayzo {
+  [data-hz='listbox'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--hz-component-listbox-gap);
+    min-inline-size: 0;
+    font-family: var(--hz-component-listbox-font-family);
+  }
+  [data-hz='listbox'] > [data-slot='label'] {
+    align-self: flex-start;
+    font-size: var(--hz-component-listbox-label-size);
+    font-weight: var(--hz-component-listbox-label-weight);
+    line-height: 1.6;
+    color: var(--hz-component-listbox-label-color);
+  }
+  [data-hz='listbox'] [data-slot='required'] {
+    margin-inline-start: 0.4em;
+    font-size: var(--hz-component-listbox-help-size);
+    font-weight: 400;
+    color: var(--hz-component-listbox-help-color);
+  }
+  [data-hz='listbox'] > [data-slot='control'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    background: var(--hz-component-listbox-background);
+    border: var(--hz-component-listbox-border-width) solid var(--hz-component-listbox-border-color);
+    border-radius: var(--hz-component-listbox-radius);
+  }
+  [data-hz='listbox'] > [data-slot='control']:has(> [data-hz='listbox-options']:focus-visible) {
+    outline: var(--hz-component-listbox-focus-width) solid var(--hz-component-listbox-focus-color);
+    outline-offset: 2px;
+  }
+  [data-hz='listbox'][data-invalid] > [data-slot='control'] { border-color: var(--hz-component-listbox-border-color-invalid); }
+  [data-hz='listbox'][data-disabled] > [data-slot='control'],
+  [data-hz='listbox'][data-readonly] > [data-slot='control'] { background: var(--hz-component-listbox-background-disabled); }
+  [data-hz='listbox'][data-disabled] > [data-slot='label'] { opacity: var(--hz-component-listbox-disabled-opacity); }
+
+  [data-hz='listbox'] > [data-slot='description'],
+  [data-hz='listbox'] > [data-slot='error'] {
+    margin: 0;
+    font-size: var(--hz-component-listbox-help-size);
+    line-height: 1.6;
+  }
+  [data-hz='listbox'] > [data-slot='description'] { color: var(--hz-component-listbox-help-color); }
+  [data-hz='listbox'] > [data-slot='error'] { display: flex; align-items: flex-start; gap: 0.35em; color: var(--hz-component-listbox-error-color); }
+  [data-hz='listbox'] [data-slot='error-icon'] { flex: none; inline-size: 1.15em; block-size: 1.6em; }
+
+  /* Loading and empty. The element stays in the page while it is empty, so its text is announced when it appears. */
+  [data-hz='listbox'] [data-slot='status']:not(:empty) {
+    padding: calc(var(--hz-component-listbox-option-padding) * 1.5);
+    font-size: var(--hz-component-listbox-font-size);
+    line-height: 1.6;
+    color: var(--hz-component-listbox-help-color);
+  }
+
+  /* ---------- The list ---------- */
+  [data-hz='listbox-options'] {
+    box-sizing: border-box;
+    min-block-size: 0;
+    padding: var(--hz-component-listbox-padding);
+    overflow: auto;
+    overscroll-behavior: contain;
+    font-family: var(--hz-component-listbox-font-family);
+    font-size: var(--hz-component-listbox-font-size);
+    color: var(--hz-component-listbox-foreground);
+    outline: none;
+  }
+  [data-hz='listbox-options']:empty { padding: 0; }
+  [data-hz='listbox'][data-orientation='horizontal'] [data-hz='listbox-options'] { display: flex; gap: var(--hz-component-listbox-padding); }
+  [data-hz='listbox'][data-orientation='horizontal'] [data-slot='group'] { display: flex; align-items: center; margin: 0; }
+  [data-hz='listbox'][data-orientation='horizontal'] [data-slot='option'] { flex: none; }
+
+  [data-hz='listbox-options'] [data-slot='option'] {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--hz-component-listbox-option-gap);
+    box-sizing: border-box;
+    min-block-size: max(var(--hz-component-listbox-option-height), var(--hz-component-listbox-option-target-min));
+    /* One line of text is centred in the row; a longer option grows downwards with the check on its first line. */
+    padding-block: max(0px, (max(var(--hz-component-listbox-option-height), var(--hz-component-listbox-option-target-min)) - 1.7em) / 2);
+    padding-inline: var(--hz-component-listbox-option-padding);
+    border-radius: var(--hz-component-listbox-option-radius);
+    line-height: 1.7;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  [data-hz='listbox-options'] [data-slot='option'] + [data-slot='option'] { margin-block-start: 1px; }
+  [data-hz='listbox'][data-orientation='horizontal'] [data-slot='option'] + [data-slot='option'] { margin-block-start: 0; }
+  [data-hz='listbox-options'] [data-slot='option'][data-selected] { background: var(--hz-component-listbox-option-background-selected); font-weight: var(--hz-component-listbox-option-weight-selected); }
+  [data-hz='listbox-options'] [data-slot='option'][data-active]:not([data-selected]) { background: var(--hz-component-listbox-option-background-active); }
+  @media (hover: hover) {
+    [data-hz='listbox-options'] [data-slot='option']:hover:not([data-selected]):not([data-disabled]) { background: var(--hz-component-listbox-option-background-active); }
+  }
+  /* The hover tint is far below 3:1, so the option the keyboard is on is ringed. Inside the row: the list clips. */
+  [data-hz='listbox-options'] [data-slot='option'][data-focus-visible] {
+    outline: var(--hz-component-listbox-focus-width) solid var(--hz-component-listbox-focus-color);
+    outline-offset: calc(var(--hz-component-listbox-focus-width) * -1);
+  }
+  [data-hz='listbox-options'] [data-slot='option'][data-disabled] { cursor: not-allowed; }
+  [data-hz='listbox-options'] [data-slot='option'][data-disabled] > * { opacity: var(--hz-component-listbox-disabled-opacity); }
+  [data-hz='listbox'][data-readonly] [data-slot='option'] { cursor: default; }
+
+  [data-hz='listbox-options'] [data-slot='indicator'] {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--hz-component-listbox-indicator-size);
+    block-size: var(--hz-component-listbox-indicator-size);
+    margin-block-start: calc((1.7em - var(--hz-component-listbox-indicator-size)) / 2);
+    color: var(--hz-component-listbox-indicator-color);
+  }
+  [data-hz='listbox-options'] [data-slot='check'] { inline-size: 100%; block-size: 100%; visibility: hidden; }
+  [data-hz='listbox-options'] [data-slot='option'][data-selected] [data-slot='check'] { visibility: visible; }
+  /* Several choices: a box says «more than one» before anything is chosen. */
+  [data-hz='listbox-options'][aria-multiselectable='true'] [data-slot='indicator'] {
+    border: var(--hz-component-listbox-border-width) solid var(--hz-component-listbox-indicator-border-color);
+    border-radius: var(--hz-component-listbox-indicator-radius);
+  }
+  [data-hz='listbox-options'][aria-multiselectable='true'] [data-slot='option'][data-selected] [data-slot='indicator'] {
+    background: var(--hz-component-listbox-indicator-color);
+    border-color: var(--hz-component-listbox-indicator-color);
+    color: var(--hz-component-listbox-indicator-on-color);
+  }
+
+  [data-hz='listbox-options'] [data-slot='text'] { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; }
+  /* Blocks of their own, so an English line wraps in its own direction; both scripts still start at the interface's edge. */
+  [data-hz='listbox-options'] [data-slot='option-label'],
+  [data-hz='listbox-options'] [data-slot='option-description'] { display: block; text-align: -webkit-match-parent; text-align: match-parent; }
+  [data-mixed-script='content'] [data-hz='listbox-options'] [data-slot='option-label'],
+  [data-mixed-script='content'] [data-hz='listbox-options'] [data-slot='option-description'] { text-align: start; }
+  [data-hz='listbox-options'] [data-slot='option-description'] {
+    font-size: var(--hz-component-listbox-help-size);
+    font-weight: 400;
+    color: var(--hz-component-listbox-help-color);
+  }
+
+  [data-hz='listbox-options'] [data-slot='group'] + *,
+  [data-hz='listbox-options'] [data-slot='option'] + [data-slot='group'] { margin-block-start: var(--hz-component-listbox-padding); }
+  [data-hz='listbox-options'] [data-slot='group-label'] {
+    padding-inline: var(--hz-component-listbox-option-padding);
+    font-size: var(--hz-component-listbox-help-size);
+    font-weight: var(--hz-component-listbox-label-weight);
+    line-height: 1.9;
+    color: var(--hz-component-listbox-help-color);
+  }
+
+  /* Forced colours flatten every background: the active option needs a line, and a filled box needs its check back.
+     The red border is replaced too, so a refused value also gets a thicker one. */
+  @media (forced-colors: active) {
+    [data-hz='listbox'][data-invalid] > [data-slot='control'] { border-width: var(--hz-component-listbox-focus-width); }
+    [data-hz='listbox-options'] [data-slot='option'][data-active] { outline: var(--hz-component-listbox-focus-width) solid Highlight; outline-offset: calc(var(--hz-component-listbox-focus-width) * -1); }
+    [data-hz='listbox-options'] [data-slot='option'][data-selected] [data-slot='indicator'] { color: CanvasText; border-color: CanvasText; }
+    [data-hz='listbox-options'] [data-slot='option'][data-disabled] > * { color: GrayText; opacity: 1; }
+  }
+}

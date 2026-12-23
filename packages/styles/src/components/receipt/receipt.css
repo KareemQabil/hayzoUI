@@ -1,0 +1,127 @@
+/*
+ * Recipe: receipt (S3). Reads only --hz-component-receipt-* tokens.
+ * Anatomy: [data-slot=header] > [data-slot=store] [data-slot=store-line] · [data-slot=meta] > [data-slot=pair] ·
+ *          [data-slot=lines] > [data-slot=line] ([data-slot=note] [data-slot=times] [data-slot=line-discount]) ·
+ *          [data-slot=totals] (a tax-summary) · [data-slot=words] (an amount-in-words) · [data-slot=payment] ·
+ *          [data-slot=qr] · [data-slot=footer]
+ * Variant: data-paper (58mm|80mm|a4).
+ *
+ * Paper is physical. Widths are in mm and type is in pt, the same in every product context: these are the one place a
+ * recipe states sizes itself, because no screen token can say how wide a roll of paper is. A 58 mm roll prints 48 mm
+ * and an 80 mm roll 72 mm on common heads; the side padding is the rest.
+ */
+@layer hayzo {
+  [data-hz='receipt'] {
+    --_pad: 4mm;
+    --_type: 9.5pt;
+    --_small: 8.5pt;
+    --_gap: 2mm;
+
+    box-sizing: border-box;
+    inline-size: 80mm;
+    max-inline-size: 100%;
+    padding-block: 4mm;
+    padding-inline: var(--_pad);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--_gap);
+    font-family: var(--hz-component-receipt-font-family);
+    font-size: var(--_type);
+    /* Thin Arabic strokes and dots drop out at 203 dpi, so ordinary text is a step heavier than on screen. */
+    font-weight: var(--hz-component-receipt-text-weight);
+    font-variant-numeric: tabular-nums;
+    /* Paper costs length: room for wrapped lines without tashkeel. The amount in words, which has tanween, gets more. */
+    line-height: 1.6;
+    background: var(--hz-component-receipt-background);
+    color: var(--hz-component-receipt-foreground);
+    border: var(--hz-component-receipt-border-width) solid var(--hz-component-receipt-border-color);
+  }
+  [data-hz='receipt'][hidden] { display: none; }
+  [data-hz='receipt'][data-paper='58mm'] { --_pad: 5mm; --_type: 8.5pt; --_small: 8pt; --_gap: 1.5mm; inline-size: 58mm; }
+  [data-hz='receipt'][data-paper='a4'] { --_pad: 12mm; --_type: 11pt; --_small: 10pt; --_gap: 6mm; inline-size: 210mm; padding-block: 12mm; }
+
+  [data-hz='receipt'] [data-slot='header'],
+  [data-hz='receipt'] [data-slot='footer'] { text-align: center; }
+  [data-hz='receipt'] [data-slot='header'] p,
+  [data-hz='receipt'] [data-slot='footer'] p { margin: 0; }
+  [data-hz='receipt'] [data-slot='store'] { margin: 0; font-size: 1.35em; font-weight: var(--hz-component-receipt-strong-weight); line-height: 1.7; }
+  [data-hz='receipt'] [data-slot='store-line'] { font-size: var(--_small); }
+
+  [data-hz='receipt'] [data-slot='meta'],
+  [data-hz='receipt'] [data-slot='payment'] { margin: 0; }
+  [data-hz='receipt'] [data-slot='pair'] { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 2mm; }
+  [data-hz='receipt'] [data-slot='pair'] dd { margin: 0; margin-inline-start: auto; overflow-wrap: anywhere; }
+  [data-hz='receipt'] [data-row='change'],
+  [data-hz='receipt'] [data-row='due'] { font-weight: var(--hz-component-receipt-strong-weight); }
+
+  /* Rules between the parts: dashed, as a printer draws them, and never a colour alone. */
+  [data-hz='receipt'] > [data-slot='meta'],
+  [data-hz='receipt'] > [data-slot='totals'],
+  [data-hz='receipt'] > [data-slot='payment'],
+  [data-hz='receipt'] > [data-slot='footer'] {
+    border-block-start: var(--hz-component-receipt-border-width) dashed var(--hz-component-receipt-rule-color);
+    padding-block-start: var(--_gap);
+  }
+
+  [data-hz='receipt'] [data-slot='lines'] {
+    inline-size: 100%;
+    border-collapse: collapse;
+    border-block-start: var(--hz-component-receipt-border-width) dashed var(--hz-component-receipt-rule-color);
+  }
+  [data-hz='receipt'] [data-slot='lines'] :is(th, td) { padding-block: 0.6mm; padding-inline: 0 2.5mm; text-align: start; vertical-align: top; }
+  [data-hz='receipt'] [data-slot='lines'] th { font-size: var(--_small); font-weight: var(--hz-component-receipt-strong-weight); }
+  [data-hz='receipt'] [data-slot='lines'] :is([data-cell='quantity'], [data-cell='price'], [data-cell='total']) { white-space: nowrap; }
+  [data-hz='receipt'] [data-slot='lines'] :is([data-cell='price'], [data-cell='total']) { text-align: end; }
+  [data-hz='receipt'] [data-slot='lines'] [data-cell='total'] { padding-inline-end: 0; }
+  /* `anywhere`, not `break-word`: a table sizes its columns by the longest word, and a code would push the amounts off the paper. */
+  [data-hz='receipt'] [data-slot='lines'] td[data-cell='name'] { inline-size: 100%; overflow-wrap: anywhere; }
+  [data-hz='receipt'] [data-slot='note'] { display: block; font-size: var(--_small); }
+  [data-hz='receipt'] [data-slot='line-discount'] td { padding-block-start: 0; font-size: var(--_small); }
+  [data-hz='receipt'] [data-slot='times'] { display: none; }
+
+  /* 58 mm: the name has the line to itself, the figures sit under it. */
+  [data-hz='receipt'][data-paper='58mm'] [data-slot='lines'] { display: block; }
+  [data-hz='receipt'][data-paper='58mm'] [data-slot='lines'] thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-hz='receipt'][data-paper='58mm'] [data-slot='line'] { display: block; padding-block-start: 0.8mm; }
+  [data-hz='receipt'][data-paper='58mm'] [data-slot='line'] tr { display: flex; flex-wrap: wrap; }
+  [data-hz='receipt'][data-paper='58mm'] [data-slot='line'] td { padding-block: 0; }
+  [data-hz='receipt'][data-paper='58mm'] [data-slot='line'] [data-cell='name'] { flex: 0 0 100%; box-sizing: border-box; }
+  /* Figures too wide for one line continue under it instead of printing over each other. */
+  [data-hz='receipt'][data-paper='58mm'] [data-slot='line'] [data-cell='total'] { margin-inline-start: auto; }
+  [data-hz='receipt'][data-paper='58mm'] [data-slot='line'] [data-cell='price'] { text-align: start; }
+  [data-hz='receipt'][data-paper='58mm'] [data-slot='times'] { display: inline; }
+
+  /* The parts that are components of their own take the paper's type, not the screen's. */
+  [data-hz='receipt'] > [data-slot='totals'] { gap: 0.5mm; font: inherit; font-variant-numeric: tabular-nums; }
+  [data-hz='receipt'] > [data-slot='totals'] [data-slot='label'] { color: inherit; }
+  [data-hz='receipt'] > [data-slot='totals'] [data-row='total'] { font-size: 1.25em; }
+  [data-hz='receipt'] > [data-slot='totals'] > :only-child { border-block-start: 0; padding-block-start: 0; }
+  [data-hz='receipt'] > [data-slot='words'] { font: inherit; font-size: var(--_small); line-height: 1.92; }
+
+  [data-hz='receipt'] [data-slot='qr'] { display: flex; justify-content: center; }
+  [data-hz='receipt'] [data-slot='footer'] { font-size: var(--_small); }
+
+  /* A roll has no fixed page length and CSS cannot say so (`58mm auto` is invalid). These pages are the fallback;
+     useReceiptPage replaces them at print time with a page as long as the receipt. */
+  @page hz-receipt-58 { size: 58mm 297mm; margin: 0; }
+  @page hz-receipt-80 { size: 80mm 297mm; margin: 0; }
+  @page hz-receipt-a4 { size: A4; margin: 12mm; }
+
+  @media print {
+    [data-hz='receipt'] {
+      page: hz-receipt-80;
+      max-inline-size: none;
+      border-color: transparent;
+      /* Paper is white whatever the screen was: the system colours of the light scheme. */
+      color-scheme: light;
+      background: Canvas;
+      color: CanvasText;
+    }
+    [data-hz='receipt'] * { color: CanvasText; }
+    [data-hz='receipt'][data-paper] > [data-slot],
+    [data-hz='receipt'][data-paper] > [data-slot='totals'] [data-row] { border-color: CanvasText; }
+    [data-hz='receipt'][data-paper='58mm'] { page: hz-receipt-58; }
+    [data-hz='receipt'][data-paper='a4'] { page: hz-receipt-a4; inline-size: auto; padding: 0; border: 0; }
+    [data-hz='receipt'] :is([data-slot='line'], [data-slot='totals'], [data-slot='payment'], [data-slot='qr'], [data-slot='pair']) { break-inside: avoid; }
+  }
+}

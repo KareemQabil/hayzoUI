@@ -237,9 +237,10 @@ describe('review — MixedText', () => {
         expect(before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff, `surrogate pair split in ${JSON.stringify(text)} at ${offset}`).toBe(false)
         expect(letter.test(text[offset - 1]!) && /\p{Mn}/u.test(text[offset]!), `mark separated from its base in ${JSON.stringify(text)} at ${offset}`).toBe(false)
       }
-      // Every inner isolate states a direction; the nesting is one level deep.
+      // Every inner isolate states a direction. A second level holds one group of Arabic-Indic digits and nothing else.
       for (const inner of outer.querySelectorAll('bdi')) expect(['ltr', 'rtl'], JSON.stringify(text)).toContain(inner.getAttribute('dir'))
-      expect(outer.querySelectorAll(':scope bdi bdi')).toHaveLength(0)
+      for (const nested of outer.querySelectorAll(':scope bdi bdi')) expect(nested.textContent, JSON.stringify(text)).toMatch(/^[\u0660-\u0669]/)
+      expect(outer.querySelectorAll(':scope bdi bdi bdi')).toHaveLength(0)
       // Rendering the same text again gives the same DOM.
       const html = view.container.innerHTML
       view.rerender(<MixedText text={text} />)

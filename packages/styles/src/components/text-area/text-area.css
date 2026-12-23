@@ -1,0 +1,115 @@
+/*
+ * Recipe: text-area (S3). Reads only --hz-component-text-area-* tokens.
+ * Anatomy: [data-hz=text-area] > label (required) · control > input · status · counter · error (error-icon) · description
+ * States on the root: [data-invalid], [data-disabled], [data-readonly]; focus from :focus-visible. Logical properties
+ * only, except `data-align`: content with its own direction is put at the interface's edge, which is a physical side.
+ * Line heights: labels and messages keep neighbouring lines apart; a line of typed text is given the whole height of
+ * the control, so tashkeel is not cut at the edge of a shorter line box.
+ * Cascade: everything is inside `@layer hayzo` (order declared in recipes/layer.css), so host CSS can override.
+ */
+@layer hayzo {
+  [data-hz='text-area'] {
+    position: relative;
+    display: grid;
+    /* One column no wider than the place it is in (an input has a width of its own), and rows that are not stretched
+       when the field sits beside a taller one. */
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--hz-component-text-area-gap);
+    min-inline-size: 0;
+    font-family: var(--hz-component-text-area-font-family);
+  }
+
+  [data-hz='text-area'] [data-slot='label'] {
+    justify-self: start;
+    font-size: var(--hz-component-text-area-label-size);
+    font-weight: var(--hz-component-text-area-label-weight);
+    line-height: 1.6;
+    color: var(--hz-component-text-area-label-color);
+  }
+  [data-hz='text-area'] [data-slot='required'] {
+    margin-inline-start: 0.4em;
+    font-size: var(--hz-component-text-area-help-size);
+    font-weight: 400;
+    color: var(--hz-component-text-area-help-color);
+  }
+
+  [data-hz='text-area'] [data-slot='control'] {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    background: var(--hz-component-text-area-background);
+    border-style: solid;
+    border-color: var(--hz-component-text-area-border-color);
+    border-inline-width: var(--hz-component-text-area-border-width-inline);
+    border-block-start-width: var(--hz-component-text-area-border-width-block-start);
+    border-block-end-width: var(--hz-component-text-area-border-width-block-end);
+    border-radius: var(--hz-component-text-area-radius);
+    cursor: text;
+  }
+  [data-hz='text-area'] [data-slot='input'] {
+    flex: 1;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--hz-component-text-area-field-padding-block) var(--hz-component-text-area-field-padding-inline);
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: var(--hz-component-text-area-font-size);
+    line-height: 1.92;
+    color: var(--hz-component-text-area-foreground);
+    text-align: start;
+    outline: none;
+    resize: vertical;
+  }
+  [data-hz='text-area'] [data-slot='input'][data-align='right'] { text-align: right; }
+  [data-hz='text-area'] [data-slot='input'][data-align='left'] { text-align: left; }
+  [data-hz='text-area'] [data-slot='input']::placeholder { color: var(--hz-component-text-area-placeholder); opacity: 1; }
+  [data-hz='text-area'][data-autogrow] [data-slot='input'] { resize: none; }
+
+  [data-hz='text-area'] [data-slot='counter'] {
+    justify-self: end;
+    margin: 0;
+    font-size: var(--hz-component-text-area-help-size);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.75;
+    color: var(--hz-component-text-area-help-color);
+  }
+  [data-hz='text-area'][data-over] [data-slot='counter'] { color: var(--hz-component-text-area-error-color); font-weight: var(--hz-component-text-area-label-weight); }
+
+  @media (hover: hover) {
+    [data-hz='text-area']:not([data-disabled]):not([data-readonly]):not([data-invalid]) [data-slot='control']:hover { border-color: var(--hz-component-text-area-border-color-hover); }
+  }
+
+  /* Text inputs match :focus-visible whenever focused, so the ring shows for pointer and keyboard alike. */
+  [data-hz='text-area'] [data-slot='control']:has([data-slot='input']:focus-visible) {
+    outline: var(--hz-component-text-area-focus-width) solid var(--hz-component-text-area-focus-color);
+    outline-offset: var(--hz-component-text-area-focus-offset);
+  }
+
+  [data-hz='text-area'][data-invalid] [data-slot='control'] { border-color: var(--hz-component-text-area-border-color-invalid); }
+  [data-hz='text-area'][data-disabled] [data-slot='control'],
+  [data-hz='text-area'][data-readonly] [data-slot='control'] { background: var(--hz-component-text-area-background-disabled); cursor: default; }
+  [data-hz='text-area'][data-disabled] [data-slot='control'],
+  [data-hz='text-area'][data-disabled] [data-slot='input'] { cursor: not-allowed; }
+  [data-hz='text-area'][data-disabled] [data-slot='input'],
+  [data-hz='text-area'][data-disabled] [data-slot='label'] { opacity: var(--hz-component-text-area-disabled-opacity); }
+
+  [data-hz='text-area'] [data-slot='description'],
+  [data-hz='text-area'] [data-slot='error'] {
+    margin: 0;
+    font-size: var(--hz-component-text-area-help-size);
+    line-height: 1.75;
+  }
+  [data-hz='text-area'] [data-slot='description'] { color: var(--hz-component-text-area-help-color); }
+  [data-hz='text-area'] [data-slot='error'] { display: flex; align-items: flex-start; gap: 0.35em; color: var(--hz-component-text-area-error-color); }
+  [data-hz='text-area'] [data-slot='error-icon'] { flex: none; inline-size: 1.15em; block-size: 1.75em; }
+
+  /* Forced colours: every border is one colour, so an invalid field is told apart by its line, a disabled one by GrayText. */
+  @media (forced-colors: active) {
+    [data-hz='text-area'][data-invalid] [data-slot='control'] { border-style: dashed; }
+    [data-hz='text-area'][data-disabled] [data-slot='label'],
+    [data-hz='text-area'][data-disabled] [data-slot='input'] { color: GrayText; opacity: 1; }
+  }
+}

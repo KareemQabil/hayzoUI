@@ -1,0 +1,91 @@
+/*
+ * Recipe: form (S3). Reads only --hz-component-form-* tokens.
+ * Anatomy: [data-hz=form] · [data-hz=form-field] > label (required) · control · error · description · status
+ *          · [data-hz=form-summary] > title · list > item > link, message
+ * The control inside a form field is not styled here: a hayzo field has its own recipe, a plain input its host's.
+ * Nothing is said by colour alone: errors are sentences, the summary has a heading and a border.
+ */
+@layer hayzo {
+  [data-hz='form'] {
+    display: grid;
+    gap: var(--hz-component-form-gap);
+    min-inline-size: 0;
+    margin: 0;
+  }
+  [data-hz='form'][data-layout='vertical'] { grid-template-columns: minmax(0, 1fr); }
+  /* A lone button keeps its own width at the inline start instead of filling the column. */
+  [data-hz='form'][data-layout='vertical'] > [data-hz='button'] { justify-self: start; }
+  [data-hz='form'][data-layout='inline'] { display: flex; flex-wrap: wrap; align-items: flex-end; }
+  [data-hz='form'][data-layout='inline'] > [data-hz='form-field'] { flex: 1 1 12em; }
+  [data-hz='form'][data-layout='inline'] > [data-hz='form-summary'] { flex: 1 0 100%; }
+
+  [data-hz='form-field'] {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--hz-component-form-field-gap);
+    min-inline-size: 0;
+    font-family: var(--hz-component-form-font-family);
+  }
+  /* 1.95 keeps an occasional tanween or shadda clear of the line above in the interface fonts (safeLineHeight, FM-44). */
+  [data-hz='form-field'] > [data-slot='label'] {
+    color: var(--hz-component-form-label-color);
+    font-size: var(--hz-component-form-label-size);
+    font-weight: var(--hz-component-form-label-weight);
+    line-height: 1.95;
+  }
+  [data-hz='form-field'] > [data-slot='label'] > [data-slot='required'] {
+    margin-inline-start: 0.4em;
+    color: var(--hz-component-form-help-color);
+    font-size: var(--hz-component-form-help-size);
+    font-weight: 400;
+  }
+  [data-hz='form-field'] > [data-slot='error'],
+  [data-hz='form-field'] > [data-slot='description'],
+  [data-hz='form-field'] > [data-slot='status'] {
+    margin: 0;
+    color: var(--hz-component-form-help-color);
+    font-size: var(--hz-component-form-help-size);
+    line-height: 1.95;
+  }
+  [data-hz='form-field'] > [data-slot='error'] { color: var(--hz-component-form-error-color); }
+  /* Always in the page so that its text is announced; out of the flow while it has none, so it opens no gap. */
+  [data-hz='form-field'] > [data-slot='status']:empty { position: absolute; }
+
+  [data-hz='form-summary'] {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    padding: var(--hz-component-form-summary-padding);
+    border: var(--hz-component-form-summary-border-width) solid var(--hz-component-form-summary-border-color);
+    border-radius: var(--hz-component-form-summary-radius);
+    background: var(--hz-component-form-summary-background);
+    color: var(--hz-component-form-summary-text-color);
+    font-family: var(--hz-component-form-font-family);
+    font-size: var(--hz-component-form-label-size);
+    line-height: 1.95;
+    overflow-wrap: anywhere;
+  }
+  [data-hz='form-summary'] > [data-slot='title'] {
+    margin: 0;
+    color: var(--hz-component-form-summary-title-color);
+    font-weight: var(--hz-component-form-summary-title-weight);
+  }
+  [data-hz='form-summary'] > [data-slot='list'] { margin: 0; padding: 0; list-style: none; }
+  [data-hz='form-summary'] [data-slot='item'] { margin: 0; }
+  [data-hz='form-summary'] [data-slot='link'] {
+    display: inline-block;
+    /* A target of the context's size around a line of text, whatever the text size. */
+    padding-block: max(0px, (var(--hz-component-form-target-min) - 1.95em) / 2);
+    color: inherit;
+    font-weight: var(--hz-component-form-label-weight);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  [data-hz='form-summary'] [data-slot='message'] { font-size: var(--hz-component-form-help-size); }
+  [data-hz='form-summary']:focus-visible,
+  [data-hz='form-summary'] [data-slot='link']:focus-visible {
+    outline: var(--hz-component-form-focus-width) solid var(--hz-component-form-focus-color);
+    outline-offset: var(--hz-component-form-focus-offset);
+  }
+}

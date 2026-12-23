@@ -1,0 +1,79 @@
+/*
+ * Recipe: progress (S3). Reads only --hz-component-progress-* tokens.
+ * Anatomy: [data-hz=progress] > [data-slot=header] > [data-slot=label] [data-slot=value]
+ *                               [data-slot=track] > [data-slot=range]
+ *                               [data-slot=error] > [data-slot=error-icon]    [data-slot=description]
+ * Variant: data-size (sm|md|lg). State: data-state (indeterminate|progressing|complete), [data-invalid].
+ * The fill is an inline logical size on the range, so it starts at the start of the line in both directions.
+ */
+@layer hayzo {
+  [data-hz='progress'] {
+    --_track: var(--hz-component-progress-track-height);
+    --_range: var(--hz-component-progress-range);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--hz-component-progress-stack-gap);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    font-family: var(--hz-component-progress-font-family);
+    font-size: var(--hz-component-progress-label-size);
+    line-height: 1.95;
+  }
+  [data-hz='progress'][data-size='sm'] { --_track: calc(var(--hz-component-progress-track-height) / 2); }
+  [data-hz='progress'][data-size='md'] { --_track: var(--hz-component-progress-track-height); }
+  [data-hz='progress'][data-size='lg'] { --_track: calc(var(--hz-component-progress-track-height) * 1.75); }
+  [data-hz='progress'][data-invalid] { --_range: var(--hz-component-progress-range-invalid); }
+
+  [data-hz='progress'] > [data-slot='header'] { display: flex; align-items: baseline; justify-content: space-between; gap: var(--hz-component-progress-gap); }
+  [data-hz='progress'] > [data-slot='header'] > [data-slot='label'] { min-inline-size: 0; overflow-wrap: break-word; color: var(--hz-component-progress-label-color); font-weight: var(--hz-component-progress-label-weight); }
+  /* The digits do not move the label while they count. */
+  [data-hz='progress'] > [data-slot='header'] > [data-slot='value'] { flex: none; max-inline-size: 60%; color: var(--hz-component-progress-help-color); font-variant-numeric: tabular-nums; }
+
+  [data-hz='progress'] > [data-slot='track'] {
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--_track);
+    overflow: hidden; /* shapes only, no text */
+    background: var(--hz-component-progress-track);
+    border-radius: var(--hz-component-progress-radius);
+  }
+  [data-hz='progress'] > [data-slot='track'] > [data-slot='range'] {
+    block-size: 100%;
+    background: var(--_range);
+    border-radius: inherit;
+    transition: inline-size var(--hz-component-progress-transition-duration) var(--hz-component-progress-transition-easing);
+  }
+
+  /* Unknown length: a segment that crosses in the reading direction. */
+  [data-hz='progress'][data-state='indeterminate'] > [data-slot='track'] > [data-slot='range'] {
+    --_from: translateX(-100%);
+    --_to: translateX(250%);
+
+    inline-size: 40%;
+    animation: hz-progress-cross 1.5s ease-in-out infinite;
+  }
+  [data-hz='progress'][data-state='indeterminate']:dir(rtl) > [data-slot='track'] > [data-slot='range'] { --_from: translateX(100%); --_to: translateX(-250%); }
+  [data-hz='progress'][data-state='indeterminate'][data-invalid] > [data-slot='track'] > [data-slot='range'] { inline-size: 100%; animation: none; }
+  @keyframes hz-progress-cross { from { transform: var(--_from); } to { transform: var(--_to); } }
+  @keyframes hz-progress-breathe { 50% { opacity: 0.35; } }
+
+  [data-hz='progress'] > [data-slot='error'] { display: flex; align-items: flex-start; gap: var(--hz-component-progress-stack-gap); font-size: var(--hz-component-progress-help-size); color: var(--hz-component-progress-error-color); }
+  [data-hz='progress'] > [data-slot='error'] > [data-slot='error-icon'] { flex: none; inline-size: 1.3em; block-size: 1.3em; margin-block-start: 0.325em; }
+  [data-hz='progress'] > [data-slot='description'] { font-size: var(--hz-component-progress-help-size); color: var(--hz-component-progress-help-color); }
+
+  /* Reduced motion — the platform preference or the experience's own setting. The whole track breathes instead of moving. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-hz='progress'] > [data-slot='track'] > [data-slot='range'] { transition: none; }
+    [data-hz='progress'][data-state='indeterminate']:not([data-invalid]) > [data-slot='track'] > [data-slot='range'] { inline-size: 100%; animation: hz-progress-breathe 2.4s ease-in-out infinite; }
+  }
+  [data-motion='reduced'] [data-hz='progress'] > [data-slot='track'] > [data-slot='range'] { transition: none; }
+  [data-motion='reduced'] [data-hz='progress'][data-state='indeterminate']:not([data-invalid]) > [data-slot='track'] > [data-slot='range'] { inline-size: 100%; animation: hz-progress-breathe 2.4s ease-in-out infinite; }
+
+  /* Forced colours remove both fills: the track gets an edge and the fill a system colour. */
+  @media (forced-colors: active) {
+    [data-hz='progress'] > [data-slot='track'] { border: thin solid CanvasText; }
+    [data-hz='progress'] > [data-slot='track'] > [data-slot='range'] { forced-color-adjust: none; background: Highlight; }
+  }
+}

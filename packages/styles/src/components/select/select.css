@@ -1,0 +1,211 @@
+/*
+ * Recipe: select (S3). Reads only --hz-component-select-* tokens; the options in the popup are listbox.css's.
+ * Anatomy: [data-hz=select] > [data-slot=label] ([data-slot=required])
+ *          · [data-slot=control] > [data-slot=trigger] > [data-slot=value] [data-slot=icon]; [data-slot=clear] > [data-slot=clear-icon];
+ *            [data-slot=input] (visually hidden inline)
+ *          · [data-slot=error] ([data-slot=error-icon]) · [data-slot=description]
+ *          [data-hz=select-popup] (portaled) > [data-slot=panel] > the list, [data-slot=status]
+ * States: root [data-invalid] [data-disabled] [data-readonly], data-state, data-size; trigger [data-placeholder].
+ * The popup's position is inline (left, top, min-width, max-height); a touch experience on a narrow screen overrides it
+ * into a sheet at the bottom. Logical properties only.
+ */
+@layer hayzo {
+  [data-hz='select'] {
+    --_h: var(--hz-component-select-height-md);
+
+    display: grid;
+    gap: var(--hz-component-select-gap);
+    min-inline-size: 0;
+    font-family: var(--hz-component-select-font-family);
+  }
+  [data-hz='select'][data-size='sm'] { --_h: var(--hz-component-select-height-sm); }
+  [data-hz='select'][data-size='md'] { --_h: var(--hz-component-select-height-md); }
+  [data-hz='select'][data-size='lg'] { --_h: var(--hz-component-select-height-lg); }
+
+  [data-hz='select'] > [data-slot='label'] {
+    justify-self: start;
+    font-size: var(--hz-component-select-label-size);
+    font-weight: var(--hz-component-select-label-weight);
+    line-height: 1.6;
+    color: var(--hz-component-select-label-color);
+  }
+  [data-hz='select'] [data-slot='required'] {
+    margin-inline-start: 0.4em;
+    font-size: var(--hz-component-select-help-size);
+    font-weight: 400;
+    color: var(--hz-component-select-help-color);
+  }
+
+  [data-hz='select'] > [data-slot='control'] { position: relative; min-inline-size: 0; }
+  [data-hz='select'] [data-slot='trigger'] {
+    display: flex;
+    align-items: center;
+    gap: var(--hz-component-select-inner-gap);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: max(var(--_h), var(--hz-component-select-target-min));
+    margin: 0;
+    padding-block: 0;
+    padding-inline: var(--hz-component-select-field-padding);
+    background: var(--hz-component-select-background);
+    border-style: solid;
+    border-color: var(--hz-component-select-border-color);
+    border-inline-width: var(--hz-component-select-border-width-inline);
+    border-block-start-width: var(--hz-component-select-border-width-block-start);
+    border-block-end-width: var(--hz-component-select-border-width-block-end);
+    border-radius: var(--hz-component-select-radius);
+    font: inherit;
+    font-size: var(--hz-component-select-font-size);
+    line-height: 1.75;
+    color: var(--hz-component-select-foreground);
+    text-align: start;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  @media (hover: hover) {
+    [data-hz='select']:not([data-disabled]):not([data-readonly]):not([data-invalid]) [data-slot='trigger']:hover { border-color: var(--hz-component-select-border-color-hover); }
+  }
+  /* Open counts as focused: on touch the trigger may not match :focus-visible. */
+  [data-hz='select'] [data-slot='trigger']:focus-visible,
+  [data-hz='select'] [data-slot='trigger'][data-state='open'] {
+    outline: var(--hz-component-select-focus-width) solid var(--hz-component-select-focus-color);
+    outline-offset: 2px;
+  }
+  [data-hz='select'][data-invalid] [data-slot='trigger'] { border-color: var(--hz-component-select-border-color-invalid); }
+  [data-hz='select'][data-disabled] [data-slot='trigger'],
+  [data-hz='select'][data-readonly] [data-slot='trigger'] { background: var(--hz-component-select-background-disabled); cursor: default; }
+  [data-hz='select'][data-disabled] [data-slot='trigger'] { cursor: not-allowed; }
+  [data-hz='select'][data-disabled] [data-slot='trigger'] > *,
+  [data-hz='select'][data-disabled] > [data-slot='label'] { opacity: var(--hz-component-select-disabled-opacity); }
+
+  [data-hz='select'] [data-slot='value'] { flex: 1 1 auto; min-inline-size: 0; }
+  /* The text is a block with its own direction, so a long English value in an Arabic form loses its end, not its
+     beginning. Clipped on the inline axis only: the block axis would cut the bowls of final letters and tashkeel. */
+  [data-hz='select'] [data-slot='value'] > bdi { display: block; overflow-x: clip; overflow-y: visible; text-overflow: ellipsis; white-space: nowrap; text-align: -webkit-match-parent; text-align: match-parent; }
+  [data-mixed-script='content'] [data-hz='select'] [data-slot='value'] > bdi { text-align: start; }
+  [data-hz='select'] [data-slot='trigger'][data-placeholder] [data-slot='value'] { color: var(--hz-component-select-placeholder); }
+  [data-hz='select'] [data-slot='icon'] {
+    flex: none;
+    inline-size: var(--hz-component-select-icon-size);
+    block-size: var(--hz-component-select-icon-size);
+    color: var(--hz-component-select-icon-color);
+    transition: transform var(--hz-component-select-transition-duration) var(--hz-component-select-transition-easing);
+  }
+  [data-hz='select'] [data-slot='trigger'][data-state='open'] [data-slot='icon'] { transform: rotate(180deg); }
+
+  /* Clear: a sibling of the trigger (a button inside a button is not valid), laid over the room the value leaves. */
+  [data-hz='select'] > [data-slot='control'][data-clearable] {
+    --_clear: max(var(--hz-component-select-target-min), var(--hz-component-select-icon-size));
+  }
+  [data-hz='select'] > [data-slot='control'][data-clearable] [data-slot='value'] { margin-inline-end: var(--_clear); }
+  [data-hz='select'] [data-slot='clear'] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: calc(var(--hz-component-select-field-padding) + var(--hz-component-select-border-width-inline) + var(--hz-component-select-icon-size) + var(--hz-component-select-inner-gap));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--_clear);
+    block-size: var(--_clear);
+    margin: 0;
+    margin-block: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--hz-component-select-clear-radius);
+    background: transparent;
+    color: var(--hz-component-select-icon-color);
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) {
+    [data-hz='select'] [data-slot='clear']:hover { background: var(--hz-component-select-clear-background-hover); color: var(--hz-component-select-foreground); }
+  }
+  [data-hz='select'] [data-slot='clear']:focus-visible { outline: var(--hz-component-select-focus-width) solid var(--hz-component-select-focus-color); }
+  [data-hz='select'] [data-slot='clear-icon'] { inline-size: var(--hz-component-select-icon-size); block-size: var(--hz-component-select-icon-size); }
+
+  [data-hz='select'] > [data-slot='description'],
+  [data-hz='select'] > [data-slot='error'] {
+    margin: 0;
+    font-size: var(--hz-component-select-help-size);
+    line-height: 1.6;
+  }
+  [data-hz='select'] > [data-slot='description'] { color: var(--hz-component-select-help-color); }
+  [data-hz='select'] > [data-slot='error'] { display: flex; align-items: flex-start; gap: 0.35em; color: var(--hz-component-select-error-color); }
+  [data-hz='select'] [data-slot='error-icon'] { flex: none; inline-size: 1.15em; block-size: 1.6em; }
+
+  /* ---------- Popup ---------- */
+  [data-hz='select-popup'] {
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    max-inline-size: min(28rem, calc(100vw - 16px));
+    font-family: var(--hz-component-select-font-family);
+    animation: hz-select-fade var(--hz-component-select-transition-duration) var(--hz-component-select-transition-easing);
+  }
+  [data-hz='select-popup']:not([data-positioned]) { opacity: 0; }
+  [data-hz='select-popup'] > [data-slot='panel'] {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-block-size: 0;
+    overflow: hidden;
+    background: var(--hz-component-select-popup-background);
+    border: var(--hz-component-select-popup-border-width) solid var(--hz-component-select-popup-border-color);
+    border-radius: var(--hz-component-select-popup-radius);
+    box-shadow: var(--hz-component-select-popup-shadow);
+  }
+  [data-hz='select-popup'] [data-slot='status']:not(:empty) {
+    padding: var(--hz-component-select-inner-gap);
+    padding-inline: calc(var(--hz-component-select-inner-gap) * 1.5);
+    font-size: var(--hz-component-select-font-size);
+    line-height: 1.6;
+    color: var(--hz-component-select-help-color);
+  }
+  @keyframes hz-select-fade { from { opacity: 0; } }
+
+  /* Touch on a narrow screen: the same popup as a sheet along the bottom edge, within reach of the thumb. The inline
+     position is overridden (only `!important` in a layer beats an inline style), and ::before is the scrim that takes
+     the press which closes it, so that press never lands on the page behind. */
+  @media (max-width: 40rem) {
+    [data-density='touch'] [data-hz='select-popup'] {
+      inset-inline: 0 !important;
+      inset-block: auto 0 !important;
+      inline-size: auto !important;
+      min-inline-size: 0 !important;
+      max-inline-size: none;
+      max-block-size: 70dvh !important;
+    }
+    [data-density='touch'] [data-hz='select-popup']::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--hz-component-select-popup-backdrop);
+      touch-action: none;
+    }
+    [data-density='touch'] [data-hz='select-popup'] > [data-slot='panel'] {
+      padding-block-end: env(safe-area-inset-bottom, 0px);
+      border-width: var(--hz-component-select-popup-border-width) 0 0;
+      border-radius: 0;
+      border-start-start-radius: var(--hz-component-select-popup-sheet-radius);
+      border-start-end-radius: var(--hz-component-select-popup-sheet-radius);
+    }
+  }
+
+  /* Forced colours replace the red border, so a refused value also gets a thicker one. */
+  @media (forced-colors: active) {
+    [data-hz='select'][data-invalid] [data-slot='trigger'] { border-width: var(--hz-component-select-focus-width); }
+    [data-hz='select'][data-disabled] [data-slot='trigger'] > *,
+    [data-hz='select'][data-disabled] > [data-slot='label'] { color: GrayText; opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-hz='select-popup'] { animation: none; }
+    [data-hz='select'] [data-slot='icon'] { transition: none; }
+  }
+  [data-motion='reduced'] [data-hz='select-popup'] { animation: none; }
+  [data-motion='reduced'] [data-hz='select'] [data-slot='icon'] { transition: none; }
+}

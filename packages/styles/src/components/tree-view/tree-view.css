@@ -1,0 +1,88 @@
+/*
+ * Recipe: tree-view (S3). Reads only --hz-component-tree-view-* tokens.
+ * Anatomy: [data-hz=tree-view] > [data-slot=label] · [data-slot=tree] > [data-slot=item] > [data-slot=toggle] ([data-slot=toggle-icon])
+ *          [data-slot=indicator] ([data-slot=check]) [data-slot=icon] [data-slot=item-label] [data-slot=status] [data-slot=error]
+ *          · [data-slot=empty] · [data-slot=description]
+ * data-selection (single|multiple|none). States: item [data-selected] [data-disabled] [data-load=loading|error].
+ * --_level arrives on the item (0 = root) and indents it from the inline start. The chevron is drawn for the direction.
+ */
+@layer hayzo {
+  [data-hz='tree-view'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--hz-component-tree-view-stack-gap);
+    min-inline-size: 0;
+    font-family: var(--hz-component-tree-view-font-family);
+    font-size: var(--hz-component-tree-view-font-size);
+    line-height: 1.92;
+    color: var(--hz-component-tree-view-foreground);
+  }
+  [data-hz='tree-view'] > [data-slot='label'] { font-size: var(--hz-component-tree-view-label-size); font-weight: var(--hz-component-tree-view-label-weight); }
+  [data-hz='tree-view'] > [data-slot='tree'] { min-inline-size: 0; }
+  [data-hz='tree-view'] [data-slot='item'] {
+    --_box: max(var(--hz-component-tree-view-icon-size), var(--hz-component-tree-view-target-min));
+
+    display: flex;
+    align-items: flex-start;
+    gap: var(--hz-component-tree-view-row-padding);
+    box-sizing: border-box;
+    min-block-size: max(var(--hz-component-tree-view-row-height), var(--hz-component-tree-view-target-min));
+    /* One line is centred in the row; a longer label grows downwards with its marks on the first line. */
+    padding-block: max(0px, (max(var(--hz-component-tree-view-row-height), var(--hz-component-tree-view-target-min)) - 1.92em) / 2);
+    padding-inline: calc(var(--_level) * var(--hz-component-tree-view-indent-size) * 1.25) var(--hz-component-tree-view-gap);
+    border-radius: var(--hz-component-tree-view-radius);
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    outline: none;
+  }
+  /* As wide as the smallest target and as tall as the line, stretched over the padding so the whole height of the row answers. */
+  [data-hz='tree-view'] [data-slot='toggle'] { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; inline-size: var(--_box); block-size: 1.92em; color: var(--hz-component-tree-view-muted); }
+  [data-hz='tree-view'] [data-slot='toggle']:not([data-leaf])::after { content: ''; position: absolute; inset-inline: 0; inset-block-start: 50%; block-size: max(100%, var(--hz-component-tree-view-target-min)); transform: translateY(-50%); }
+  [data-hz='tree-view'] [data-slot='toggle-icon'] { inline-size: var(--hz-component-tree-view-icon-size); block-size: var(--hz-component-tree-view-icon-size); }
+  [data-hz='tree-view'] [data-slot='icon'] { display: inline-flex; flex: none; align-items: center; block-size: 1.92em; color: var(--hz-component-tree-view-muted); }
+  [data-hz='tree-view'] [data-slot='item-label'] { min-inline-size: 0; overflow-wrap: anywhere; }
+  [data-hz='tree-view'] :is([data-slot='status'], [data-slot='error']) { font-size: var(--hz-component-tree-view-help-size); color: var(--hz-component-tree-view-muted); }
+  [data-hz='tree-view'] [data-slot='error'] { color: var(--hz-component-tree-view-error-color); }
+
+  [data-hz='tree-view'] [data-slot='indicator'] {
+    display: inline-flex;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--hz-component-tree-view-indicator-size);
+    block-size: var(--hz-component-tree-view-indicator-size);
+    margin-block-start: calc((1.92em - var(--hz-component-tree-view-indicator-size)) / 2);
+    border: var(--hz-component-tree-view-border-width) solid var(--hz-component-tree-view-border-color);
+    border-radius: var(--hz-component-tree-view-indicator-radius);
+    color: var(--hz-component-tree-view-on-accent);
+  }
+  [data-hz='tree-view'] [data-slot='check'] { inline-size: 100%; block-size: 100%; visibility: hidden; }
+  [data-hz='tree-view'] [data-slot='item'][data-selected] [data-slot='indicator'] { background: var(--hz-component-tree-view-accent); border-color: var(--hz-component-tree-view-accent); }
+  [data-hz='tree-view'] [data-slot='item'][data-selected] [data-slot='check'] { visibility: visible; }
+
+  @media (hover: hover) {
+    [data-hz='tree-view'] [data-slot='item']:hover:not([data-disabled], [data-selected]) { background: var(--hz-component-tree-view-background-hover); }
+    /* The box's own border is only 2.9:1 on the hover tint. */
+    [data-hz='tree-view'] [data-slot='item']:hover:not([data-disabled], [data-selected]) [data-slot='indicator'] { border-color: var(--hz-component-tree-view-muted); }
+  }
+  [data-hz='tree-view'] [data-slot='item'][data-selected] { background: var(--hz-component-tree-view-background-selected); }
+  /* One choice: the tint alone is far below 3:1, so weight and colour say it too. */
+  [data-hz='tree-view'][data-selection='single'] [data-slot='item'][data-selected] { font-weight: var(--hz-component-tree-view-weight-selected); color: var(--hz-component-tree-view-accent); }
+  [data-hz='tree-view'] [data-slot='item']:focus-visible {
+    outline: var(--hz-component-tree-view-focus-width) solid var(--hz-component-tree-view-focus-color);
+    outline-offset: calc(var(--hz-component-tree-view-focus-width) * -1);
+  }
+  [data-hz='tree-view'] [data-slot='item'][data-disabled] { cursor: not-allowed; }
+  [data-hz='tree-view'] [data-slot='item'][data-disabled] > :not([data-slot='toggle']) { opacity: var(--hz-component-tree-view-disabled-opacity); }
+
+  [data-hz='tree-view'] > :is([data-slot='empty'], [data-slot='description']) { margin: 0; color: var(--hz-component-tree-view-muted); }
+  [data-hz='tree-view'] > [data-slot='description'] { font-size: var(--hz-component-tree-view-help-size); }
+
+  @media (forced-colors: active) {
+    [data-hz='tree-view'][data-selection] [data-slot='item'][data-selected] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    [data-hz='tree-view'] [data-slot='item'][data-selected] :is([data-slot='toggle'], [data-slot='icon'], [data-slot='status'], [data-slot='error']) { color: HighlightText; }
+    [data-hz='tree-view'] [data-slot='item'][data-selected] [data-slot='indicator'] { background: Highlight; border-color: HighlightText; color: HighlightText; }
+    [data-hz='tree-view'] [data-slot='item'][data-disabled] > :not([data-slot='toggle']) { color: GrayText; opacity: 1; }
+  }
+}
