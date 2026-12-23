@@ -42,28 +42,49 @@ export function applyEdits(text: string, edits: readonly TextEdit[]): { text: st
   return { text: out, applied }
 }
 
-/** A minimal unified diff for edits that never add or remove lines. */
+/**
+ * A unified diff for edits that never add or remove lines, with one line of context. Hunks whose context would
+ * overlap are merged and a missing final line break is marked, so the output applies with `git apply` and `patch`.
+ */
 export function lineDiff(file: string, before: string, after: string): string {
   const a = before.split('\n')
   const b = after.split('\n')
   if (a.length !== b.length) return `--- a/${file}\n+++ b/${file}\n@@ whole file changed @@\n`
+  // The empty piece after a final line break is not a line.
+  const endsWithBreak = a[a.length - 1] === '' && b[b.length - 1] === ''
+  const total = endsWithBreak ? a.length - 1 : a.length
+  const NO_EOL = '\\ No newline at end of file\n'
+  const line = (prefix: string, text: string, index: number): string =>
+    `${prefix}${text}\n` + (!endsWithBreak && index === total - 1 ? NO_EOL : '')
   let out = ''
   let i = 0
-  while (i < a.length) {
+  while (i < total) {
     if (a[i] === b[i]) {
       i++
       continue
     }
-    let j = i
-    while (j < a.length && a[j] !== b[j]) j++
+    // A hunk: runs of changed lines, joined while at most two unchanged lines separate them.
     const from = Math.max(0, i - 1)
-    const to = Math.min(a.length, j + 1)
-    out += `@@ -${from + 1},${to - from} +${from + 1},${to - from} @@\n`
-    if (from < i) out += ` ${a[from]}\n`
-    for (let k = i; k < j; k++) out += `-${a[k]}\n`
-    for (let k = i; k < j; k++) out += `+${b[k]}\n`
-    if (j < to) out += ` ${a[j]}\n`
-    i = j
+    let body = from < i ? line(' ', a[from] as string, from) : ''
+    let k = i
+    let to = i
+    while (k < total) {
+      let j = k
+      while (j < total && a[j] !== b[j]) j++
+      for (let x = k; x < j; x++) body += line('-', a[x] as string, x)
+      for (let x = k; x < j; x++) body += line('+', b[x] as string, x)
+      to = j
+      // Look past the unchanged lines for the next change.
+      let next = j
+      while (next < total && a[next] === b[next]) next++
+      if (next >= total || next - j > 2) break
+      for (let x = j; x < next; x++) body += line(' ', a[x] as string, x)
+      k = next
+    }
+    const end = Math.min(total, to + 1)
+    if (to < end) body += line(' ', a[to] as string, to)
+    out += `@@ -${from + 1},${end - from} +${from + 1},${end - from} @@\n${body}`
+    i = end
   }
   return out === '' ? '' : `--- a/${file}\n+++ b/${file}\n${out}`
 }

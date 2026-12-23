@@ -74,7 +74,9 @@ describe('command line', () => {
     expect(r.out).toContain('… not shown: 1 (use --max-per-rule 0 to list all)')
     expect(r.out).toContain('Heuristic score:')
     expect(r.out).toContain('not a measure of Arabic quality')
-    expect(r.out).toContain('Mechanical CSS rewrites available (--fix): 4')
+    // orders.less declares `direction: rtl`: it already renders right to left, so none of it is offered to --fix.
+    expect(r.out).not.toContain('Mechanical CSS rewrites available')
+    expect(run(['--root', fixture('plain-css-site'), '--quiet']).out).toContain('Mechanical CSS rewrites available (--fix): 8')
     expect(r.out).not.toMatch(/\u001b\[/) // no colour when not a terminal
     const quiet = run(['--root', fixture('antd-admin'), '--quiet'])
     expect(quiet.out).not.toContain('orders.less:4:3')
@@ -211,23 +213,27 @@ describe('command line', () => {
     expect(clean.out).toContain('In the baseline (not failing): 24')
     expect(run(['--root', dir, '--quiet', '--no-baseline']).code).toBe(1)
 
-    fs.appendFileSync(path.join(dir, 'src/pages/orders.less'), '.new { margin-left: 4px }\n')
+    fs.mkdirSync(path.join(dir, 'src/styles'), { recursive: true })
+    fs.writeFileSync(path.join(dir, 'src/styles/new.less'), '.new { margin-left: 4px }\n')
     const failing = run(['--root', dir])
     expect(failing.code).toBe(1)
-    expect(failing.out).toContain('orders.less:33:8  margin-left → margin-inline-start')
+    expect(failing.out).toContain('src/styles/new.less:1:8  margin-left → margin-inline-start')
 
-    const before = fs.readFileSync(path.join(dir, 'src/pages/orders.less'), 'utf8')
+    // orders.less sets `direction: rtl`, so --fix must leave all of it alone; the new left-to-right sheet is rewritten.
+    const lessBefore = fs.readFileSync(path.join(dir, 'src/pages/orders.less'), 'utf8')
     const dry = run(['--root', dir, '--fix', '--dry-run'])
     expect(dry.code).toBe(0)
-    expect(dry.out).toContain('--- a/src/pages/orders.less')
-    expect(dry.out).toContain('+  padding-inline-start: @gutter;')
-    expect(dry.out).toContain('Dry run, nothing was written — rewrites: 5, files: 1.')
-    expect(fs.readFileSync(path.join(dir, 'src/pages/orders.less'), 'utf8')).toBe(before)
+    expect(dry.out).toContain('--- a/src/styles/new.less')
+    expect(dry.out).toContain('+.new { margin-inline-start: 4px }')
+    expect(dry.out).not.toContain('orders.less')
+    expect(dry.out).toContain('Dry run, nothing was written — rewrites: 1, files: 1.')
+    expect(fs.readFileSync(path.join(dir, 'src/styles/new.less'), 'utf8')).toBe('.new { margin-left: 4px }\n')
 
     const tsxBefore = fs.readFileSync(path.join(dir, 'src/pages/Orders.tsx'), 'utf8')
     const fixed = run(['--root', dir, '--fix', '--quiet'])
-    expect(fixed.err).toContain('rewrites: 5, files: 1')
-    expect(fs.readFileSync(path.join(dir, 'src/pages/orders.less'), 'utf8')).toContain('.new { margin-inline-start: 4px }')
+    expect(fixed.err).toContain('rewrites: 1, files: 1')
+    expect(fs.readFileSync(path.join(dir, 'src/styles/new.less'), 'utf8')).toBe('.new { margin-inline-start: 4px }\n')
+    expect(fs.readFileSync(path.join(dir, 'src/pages/orders.less'), 'utf8')).toBe(lessBefore)
     expect(fs.readFileSync(path.join(dir, 'src/pages/Orders.tsx'), 'utf8')).toBe(tsxBefore)
     expect(fixed.code).toBe(0) // the new finding was mechanical; the rest is still in the baseline
   })

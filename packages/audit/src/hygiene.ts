@@ -46,9 +46,13 @@ export function analyzeHygiene(ctx: FileContext, text: string): void {
       }
       if (Number(latin) + Number(arab) + Number(ext) < 2) continue
       // Character-class ranges such as [0-9٠-٩] are not numbers.
+      // A date or a phone number written with hyphens (a four-digit year, then a month in another numbering system)
+      // is one literal and is reported; a run of one- or two-digit pieces, such as the ranges of a character class
+      // written without brackets, is a range table.
       const before = text[m.index - 1]
       const after = text[m.index + run.length]
-      if (before === '-' || after === '-' || run.includes('-')) continue
+      if (before === '-' || after === '-') continue
+      if (run.includes('-') && run.split('-').every((piece) => piece.length <= 2)) continue
       const lineStart = text.lastIndexOf('\n', m.index) + 1
       const open = text.lastIndexOf('[', m.index)
       const close = text.lastIndexOf(']', m.index)

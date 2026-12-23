@@ -62,8 +62,13 @@ export interface Finding {
   readonly suggestion?: string
   /** Extra context for this occurrence. */
   readonly note?: Bilingual
-  /** The source line the finding starts on (bidi controls made visible). */
+  /**
+   * The source line the finding starts on (bidi controls made visible), at most about 240 characters. On a longer
+   * line (minified code) the quote is a window around the finding that begins with `…`.
+   */
   readonly snippet: string
+  /** 1-based column of the first quoted character, present only when `snippet` does not start at column 1. */
+  readonly snippetStart?: number
   /** Present only for mechanical CSS rewrites that `--fix` applies. */
   readonly fix?: TextEdit
   /** Stable across line moves: rule + file + trimmed line text + occurrence index. */

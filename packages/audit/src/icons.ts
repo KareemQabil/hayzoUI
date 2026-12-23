@@ -81,7 +81,8 @@ export function lookupIcon(module: string, imported: string): IconInfo | null {
     name = last
   }
   const canon = canonical(set, name)
-  const fromCorpus = set === 'antd' ? undefined : DIRECTIONAL_ICONS[set]?.[canon]
+  const table = set === 'antd' ? undefined : DIRECTIONAL_ICONS[set]
+  const fromCorpus = table && Object.hasOwn(table, canon) ? table[canon] : undefined
   if (fromCorpus) return { pkg: module, name: canon, concepts: fromCorpus, source: 'corpus' }
   if (AUTHORED_SETS.get(set)?.has(canon)) return { pkg: module, name: canon, concepts: [], source: 'authored' }
   return null

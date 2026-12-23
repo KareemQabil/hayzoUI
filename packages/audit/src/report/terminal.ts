@@ -1,7 +1,7 @@
 // The human report, in English or Arabic. In Arabic every sentence is wrapped in a right-to-left isolate and every
 // path, id and code fragment in a left-to-right isolate, so the report cannot be reordered by what it quotes.
 import { getRule, SEVERITY_RANK } from '../rules.ts'
-import { LRI, PDI, RLI } from '../text.ts'
+import { LRI, neutraliseBidi, PDI, RLI } from '../text.ts'
 import type { AuditResult, Confidence, Finding, Lang, Severity } from '../types.ts'
 import { VERSION } from '../version.ts'
 
@@ -112,7 +112,8 @@ export function formatText(result: AuditResult, options: TextReportOptions = {})
   const out: string[] = []
   const s = result.summary
   out.push(prose(`${ltr(`hayzo-audit ${VERSION}`)} — ${t.title}`))
-  out.push(prose(`${t.root}: ${ltr(result.root)}`))
+  // Paths come from the file system: a name can hold direction characters as well as any source line can.
+  out.push(prose(`${t.root}: ${ltr(neutraliseBidi(result.root))}`))
   out.push(prose(`${t.files}: ${ltr(String(s.filesScanned))} ${ltr(`(css ${s.filesByKind.css}, js/ts ${s.filesByKind.js}, markup ${s.filesByKind.markup})`)}`))
   out.push(
     prose(
@@ -152,7 +153,7 @@ export function formatText(result: AuditResult, options: TextReportOptions = {})
       const shown = maxPerRule > 0 ? list.slice(0, maxPerRule) : list
       for (const f of shown) {
         out.push('')
-        const where = `${f.file}:${f.line}:${f.column}`
+        const where = `${neutraliseBidi(f.file)}:${f.line}:${f.column}`
         const what = f.suggestion ? `${f.match} → ${f.suggestion}` : f.match
         const marks: string[] = []
         if (f.severity !== rule.severity) marks.push(SEVERITY_LABEL[lang][f.severity])
@@ -161,8 +162,12 @@ export function formatText(result: AuditResult, options: TextReportOptions = {})
         if (f.note) out.push(prose(`    ${f.note[lang]}`))
         const gutter = String(f.line).padStart(5)
         out.push(code(`  ${dim(gutter + ' |')} ${f.snippet}`))
-        const col = displayColumn(f.snippet, f.column)
-        const width = f.endLine === f.line ? Math.max(1, displayColumn(f.snippet, f.endColumn) - col) : Math.max(1, f.snippet.length - col)
+        // A windowed quote starts with `…` and at column `snippetStart` of the line.
+        const lead = f.snippetStart !== undefined ? 1 : 0
+        const shift = f.snippetStart !== undefined ? f.snippetStart - 1 : 0
+        const quote = f.snippet.slice(lead)
+        const col = lead + displayColumn(quote, f.column - shift)
+        const width = f.endLine === f.line ? Math.max(1, lead + displayColumn(quote, f.endColumn - shift) - col) : Math.max(1, f.snippet.length - col)
         const pad = f.snippet.slice(0, col).replace(/[^\t]/g, ' ')
         out.push(code(`  ${dim('      |')} ${pad}${paint(sevColor[f.severity], '^'.repeat(Math.min(width, Math.max(1, f.snippet.length - col))))}`))
       }

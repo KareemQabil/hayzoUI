@@ -231,6 +231,24 @@ const SX_SHORTHANDS: Readonly<Record<string, string>> = { ml: 'marginInlineStart
 const DIGITS = '0-9\u0660-\u0669\u06F0-\u06F9'
 const SPACED_NUMBER = new RegExp(`(?<![${DIGITS}.,\u066B\u066C])[${DIGITS}]{1,3}(?: [${DIGITS}]{3})+(?![${DIGITS}])`, 'g')
 
+const OPERAND_WINDOW = 400
+
+/** The last `OPERAND_WINDOW` characters, cut at a token boundary. */
+function clipStart(expr: string): string {
+  if (expr.length <= OPERAND_WINDOW) return expr
+  const tail = expr.slice(-OPERAND_WINDOW)
+  const cut = tail.search(/[^\w$.\u0600-\u06FF]/)
+  return cut === -1 ? tail : tail.slice(cut + 1).trimStart()
+}
+
+/** The first `OPERAND_WINDOW` characters, cut at a token boundary. */
+function clipEnd(expr: string): string {
+  if (expr.length <= OPERAND_WINDOW) return expr
+  const head = expr.slice(0, OPERAND_WINDOW)
+  const m = /[^\w$.\u0600-\u06FF][\w$.\u0600-\u06FF]*$/.exec(head)
+  return m ? head.slice(0, m.index).trimEnd() : head
+}
+
 // ───────────────────────────── the engine ─────────────────────────────
 
 export class JsRules {
@@ -448,8 +466,10 @@ export class JsRules {
   onBinary(b: BinaryFact): void {
     const ctx = this.ctx
     const op = b.op
-    const left = b.left.trim()
-    const right = b.right.trim()
+    // Only the text next to the operator is read. In a chain of thousands of `+` every node's left side is the whole
+    // chain so far; reading all of it at every node makes generated or bundled files take minutes.
+    const left = clipStart(b.left.trim())
+    const right = clipEnd(b.right.trim())
 
     // HZ-DIR-004
     if (ctx.enabled('HZ-DIR-004')) {
@@ -632,12 +652,13 @@ export class JsRules {
     const ctx = this.ctx
     if (!ctx.enabled('HZ-STY-001')) return
     const value = p.value.trim()
-    const logical = PHYSICAL_STYLE_KEYS[p.key]
+    // Own keys only: `toString`, `constructor` and the like are ordinary property names in the audited code.
+    const logical = Object.hasOwn(PHYSICAL_STYLE_KEYS, p.key) ? PHYSICAL_STYLE_KEYS[p.key] : undefined
     if (logical) {
       ctx.report({ ruleId: 'HZ-STY-001', start: p.start, end: p.end, match: p.key, suggestion: logical })
       return
     }
-    if (p.scope === 'sx' && SX_SHORTHANDS[p.key]) {
+    if (p.scope === 'sx' && Object.hasOwn(SX_SHORTHANDS, p.key)) {
       ctx.report({ ruleId: 'HZ-STY-001', start: p.start, end: p.end, match: p.key, suggestion: SX_SHORTHANDS[p.key] })
       return
     }
