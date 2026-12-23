@@ -1,13 +1,13 @@
-import { DUPLICATE_CHECK, LENIENT_SEARCH, DEFAULT_SEARCH, normalizeForSearch, STRICT_SEARCH, type SearchOptions } from '@hayzo/arabic'
+import { DUPLICATE_CHECK, DEFAULT_SEARCH, normalizeForSearch, STRICT_SEARCH, type SearchOptions } from '@hayzo/arabic'
 import { NotRunnable, type RunnerTable } from '../run'
 
 const key = (text: string, options: SearchOptions) => normalizeForSearch(text, options).text
 const MATCH_ONLY = new NotRunnable({ ar: 'دالة البحث تُنتج مفتاح مطابقة فقط، ولا تنظّف النص للعرض', en: 'The search function builds a matching key only; it does not clean text for display' })
 const DROP_ONLY = new NotRunnable({ ar: 'دالة البحث تحذف الألف الخنجرية، ولا خيار لتحويلها ألفًا', en: 'The search function drops the dagger alef; there is no option to turn it into an alef' })
 /** Everything the lenient level cleans up, with the hamza left alone: what these cases expect of a matching key. */
-const CLEAN: SearchOptions = { ...LENIENT_SEARCH, hamza: false }
+const CLEAN: SearchOptions = { ...DEFAULT_SEARCH, hamza: false, alefMaqsura: false, taaMarbuta: false }
 const strict = { calls: 'normalizeForSearch(text, STRICT_SEARCH).text', module: '@hayzo/arabic' }
-const clean = { calls: 'normalizeForSearch(text, { ...LENIENT_SEARCH, hamza: false }).text', module: '@hayzo/arabic' }
+const clean = { calls: 'normalizeForSearch(text, { ...DEFAULT_SEARCH, hamza: false, alefMaqsura: false, taaMarbuta: false }).text', module: '@hayzo/arabic' }
 const tolerant = { calls: 'normalizeForSearch(text, DEFAULT_SEARCH).text', module: '@hayzo/arabic' }
 
 export const runners: RunnerTable = {

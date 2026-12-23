@@ -191,7 +191,9 @@ describe('combobox — review: create row', () => {
     for (const query of ['\u064e', 'ـ', 'ـ\u0651', 'ء', ' ', RLM]) {
       const cb = createCombobox({ items: ['القاهرة', 'أسوان'], allowsCreate: true })
       cb.send(input(query))
-      expect(cb.view.rows.map((row) => row.kind)).toEqual(['option', 'option'])
+      // «ء» and tatweel are looked for as written (FIX-07) and neither option has one; the other queries are empty.
+      const literal = /[\u0640\u0621]/.test(query)
+      expect(cb.view.rows.map((row) => row.kind), JSON.stringify(query)).toEqual(literal ? [] : ['option', 'option'])
       expect(cb.send({ type: 'press', key: COMBOBOX_CREATE_KEY }).effects).toEqual([])
     }
     // One real letter is enough.

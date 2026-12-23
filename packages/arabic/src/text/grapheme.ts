@@ -130,7 +130,10 @@ export function graphemeLength(text: string): number {
 }
 
 export interface TruncateOptions {
-  /** Appended where the text was cut. Default '…' (U+2026). Counts toward `max`. */
+  /**
+   * Appended where the text was cut. Default '…' (U+2026). Counts toward `max`. With '' nothing marks the cut and
+   * `max` is a plain limit in grapheme clusters, as for a field: lam and alef are two of them and may be parted.
+   */
   ellipsis?: string
   /**
    * Which part is cut. 'end' (default) keeps the beginning: the ellipsis lands at the reading end, the left of
@@ -155,14 +158,17 @@ interface Atom {
   space: boolean
 }
 
-/** Units a cut may fall between: grapheme clusters, with lam + alef kept as one because they are drawn as one ligature. */
-function atoms(text: string): Atom[] {
+/**
+ * Units a cut may fall between: grapheme clusters. With `ligatures`, lam + alef are one unit because they are drawn as
+ * one: a lam cut from its alef and followed by an ellipsis reads as another word.
+ */
+function atoms(text: string, ligatures: boolean): Atom[] {
   const out: Atom[] = []
   let offset = 0
   for (const g of graphemes(text)) {
     const cp = g.codePointAt(0) as number
     const last = out[out.length - 1]
-    if (last && last.size === 1 && last.text.codePointAt(0) === LAM && isAlefForm(cp)) {
+    if (ligatures && last && last.size === 1 && last.text.codePointAt(0) === LAM && isAlefForm(cp)) {
       last.text += g
       last.size = 2
     } else out.push({ text: g, start: offset, size: 1, space: /^\s+$/u.test(g) })
@@ -218,7 +224,8 @@ function repairControls(text: string, kept: ReadonlyArray<readonly [number, numb
 
 /**
  * Shortens text to at most `max` grapheme clusters, ellipsis included. The cut never falls inside a cluster
- * (a letter and its tashkeel, a surrogate pair, an emoji sequence), never between lam and alef, and never leaves
+ * (a letter and its tashkeel, a surrogate pair, an emoji sequence), never between lam and alef when an ellipsis marks
+ * it, and never leaves
  * an isolate or embedding open that the full text had closed. Text that already fits is returned unchanged.
  *
  * This is a view for display: keep the full text for the title, the tooltip and the accessible name.
@@ -231,7 +238,7 @@ export function truncate(text: string, max: number, options: TruncateOptions = {
   const ellipsisParts = graphemes(ellipsis)
   const room = max - ellipsisParts.length
   if (room <= 0) return ellipsisParts.slice(0, max).join('')
-  const all = atoms(text)
+  const all = atoms(text, ellipsisParts.length > 0)
 
   for (let budget = room; budget >= 0; budget--) {
     let headCount = 0

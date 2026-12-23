@@ -9,6 +9,7 @@
 import { JT_C, JT_D, JT_L, JT_R, joiningType } from '../shaping/data'
 import { DUPLICATE_CHECK, normalizeForSearch, type SearchOptions } from '../search'
 import { graphemes } from '../text/grapheme'
+import { normalizeAroundAal } from './aal'
 
 // ------------------------------------------------------------------------------------------------------------
 // Script
@@ -49,7 +50,10 @@ export function detectNameScript(name: string): NameScript {
 export const NAME_MATCH: SearchOptions = { ...DUPLICATE_CHECK, foldPersian: true, foldForms: true, ignoreZeroWidth: true }
 
 export interface NameMatchOptions {
-  /** Folds to apply. Default `NAME_MATCH`. Pass `DUPLICATE_CHECK` for the plain arabic.search.v1 key. */
+  /**
+   * Folds to apply. Default `NAME_MATCH`, with «آل» kept apart. Pass `DUPLICATE_CHECK` for the plain
+   * arabic.search.v1 key, which also reads «آل سعود» as «السعود».
+   */
   search?: SearchOptions
   /** Default 'drop': «Al-Halabi» = «Al Halabi», «د.سامي» = «د. سامي». */
   punctuation?: 'drop' | 'keep'
@@ -63,16 +67,20 @@ const PUNCTUATION = /[\p{P}\p{S}]/gu
  * A key for comparing two names: equal keys mean "show a similar-record warning", never "merge". It folds hamza
  * forms, alef maqsura, taa marbuta, tashkeel, tatweel, spaces, letter case, digits, bidi controls, Persian letter
  * variants and punctuation. The key is lossy and is not meant to be displayed or stored as the name.
+ *
+ * A standalone «آل» keeps its spaces in the key: «آل سعود» (the family) and «السعود» are different names.
  */
 export function normalizeNameForMatch(name: string, options: NameMatchOptions = {}): string {
-  const search = options.search ?? NAME_MATCH
   let source = name
   if (options.kind === 'business') {
     const kept = tokenize(name).filter((t) => !isLegalForm(t.text))
     if (kept.length > 0) source = kept.map((t) => t.text).join(' ')
   }
-  const key = normalizeForSearch(source, search).text.trim()
-  return options.punctuation === 'keep' ? key : key.replace(PUNCTUATION, '')
+  const keyOfPiece = (piece: string): string => {
+    const key = normalizeForSearch(piece, options.search ?? NAME_MATCH).text.trim()
+    return options.punctuation === 'keep' ? key : key.replace(PUNCTUATION, '')
+  }
+  return options.search ? keyOfPiece(source) : normalizeAroundAal(source, keyOfPiece)
 }
 
 // ------------------------------------------------------------------------------------------------------------
@@ -248,9 +256,6 @@ const WORD_HONORIFICS = new Set([
   'الحاج',
   'الحاجه',
   'الحاجة',
-  'الشيخ',
-  'الشيخه',
-  'الشيخة',
   'dr',
   'mr',
   'mrs',
@@ -259,11 +264,13 @@ const WORD_HONORIFICS = new Set([
   'prof',
   'professor',
   'eng',
-  'sheikh',
 ])
 
-/** Titles that are also common names («السيد» is a given name in Egypt): a title only when written «السيد/». */
-const SLASH_ONLY_HONORIFICS = new Set(['السيد', 'الامير', 'الاميره', 'الاميرة'])
+/**
+ * Titles that are also names («السيد» is a given name in Egypt, «الشيخ» a family name): a title only when written
+ * «السيد/», «الشيخ/». Pass them in `honorifics` where the application knows better.
+ */
+const SLASH_ONLY_HONORIFICS = new Set(['السيد', 'الامير', 'الاميره', 'الاميرة', 'الشيخ', 'الشيخه', 'الشيخة', 'sheikh'])
 
 const LEGAL_FORMS = new Set([
   'شركه',
