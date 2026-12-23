@@ -4,7 +4,7 @@
 // cell, an emoji or a CJK character is two, an invisible control is none. Widths are measured on the text as it will
 // be sent (after shaping), because shaping is what turns lam and alef into one character.
 import { isolate, resolveLevels, reorderVisual } from '../bidi'
-import { scriptRuns } from '../bidi-runs'
+import { scriptRuns, type ScriptRun } from '../bidi-runs'
 import { stripBidiControls } from '../digits'
 import { shapeArabic } from '../shaping'
 import { graphemes } from '../text'
@@ -19,6 +19,7 @@ export interface LineOptions {
   visualOrder: boolean
 }
 
+const EASTERN_GROUPS = /[\u0660-\u0669]+(?:[\u066b\u066c.,\u00a0\u202f][\u0660-\u0669]+)*/g
 const INVISIBLE = /^[\p{Cf}\p{Cc}\p{M}]+$/u
 const WIDE = /\p{Extended_Pictographic}/u
 const EMOJI_TEXT_DEFAULT = /^[\u00a9\u00ae\u203c\u2049\u2122\u2139\u2194-\u21aa]/
@@ -72,7 +73,9 @@ export interface CellText {
 /** Free text: its own dominant direction, and every run of the other script isolated (the rule of MixedText). */
 export function mixedCell(text: string, base: LineDirection): CellText {
   const { dir, runs } = scriptRuns(text)
-  return { text: runs.map((run) => (run.isolate ? isolate(run.text, run.isolate) : run.text)).join(''), direction: dir ?? base }
+  // Groups of Arabic-Indic digits («٢٠٢٦-١٢-٢٣») change places inside a left-to-right isolate too: each is isolated.
+  const inside = (run: ScriptRun) => (run.isolate === 'ltr' && (run.text.match(EASTERN_GROUPS)?.length ?? 0) > 1 ? run.text.replace(EASTERN_GROUPS, (group) => isolate(group, 'ltr')) : run.text)
+  return { text: runs.map((run) => (run.isolate ? isolate(inside(run), run.isolate) : run.text)).join(''), direction: dir ?? base }
 }
 
 export interface Cell extends CellText {

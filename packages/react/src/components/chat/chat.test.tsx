@@ -157,27 +157,36 @@ describe('MarkdownMessage', () => {
       return result
     }
     expect(line('الرصيد -5 جنيه')).toContain('-5')
-    expect(line('من 10-20 يومًا')).toContain('10-20')
+    // A range starts from the side of the line: ten is on the right (docs/adr/0013).
+    expect(line('من 10-20 يومًا')).toContain('20-10')
     expect(line('خصم 25% اليوم')).toContain('25%')
     expect(line('التاريخ 2026-12-23.')).toContain('2026-12-23')
     expect(line('هاتف 010 1234 5678')).toContain('010 1234 5678')
     // The same line without the isolates, as a control: this is the defect.
     expect(visualOrder('التاريخ 2026-12-23', 'rtl')).toContain('23-12-2026')
     shown('من 10-20 وCOVID-19')
-    expect(slots('number').map((el) => el.textContent)).toEqual(['10-20'])
+    expect(slots('number').map((el) => el.textContent)).toEqual(['10', '20'])
   })
 
-  test('CH-57 sums, ranges and ISO dates read left to right in every digit system, also through emphasis and in an English line', () => {
+  test('CH-57 sums and ISO dates read left to right in every digit system, and a range starts from the side of the line, also through emphasis', () => {
     const line = (text: string, base: 'rtl' | 'ltr' = 'rtl') => {
       const result = seen(slot('paragraph', shown(text))!, base)
       cleanup()
       return result
     }
-    for (const value of ['2+3=5', '2 + 3 = 5', '7 - 2 = 5', '٢+٣=٥', '٢ + ٣ = ٥', '٤×٥=٢٠', '١٠-٢٠', '١٠–٢٠', '۱۰-۲۰', '٢٠٢٦-١٢-٢٣', '۲۰۲۶-۱۲-۲۳', '٪٣-٪٥'.replace(/٪(.)/g, '$1٪'), '٠١٠ ١٢٣٤ ٥٦٧٨']) {
+    for (const value of ['2+3=5', '2 + 3 = 5', '7 - 2 = 5', '٢+٣=٥', '٢ + ٣ = ٥', '٤×٥=٢٠', '٢٠٢٦-١٢-٢٣', '۲۰۲۶-۱۲-۲۳', '٠١٠ ١٢٣٤ ٥٦٧٨']) {
       expect(line(`القيمة ${value} هنا`), value).toContain(value)
       expect(line(`The value ${value} here`, 'ltr'), value).toContain(value)
     }
-    expect(line('من **١٠**-٢٠ يومًا')).toContain('١٠-٢٠')
+    for (const [from, to] of [['10', '20'], ['١٠', '٢٠'], ['۱۰', '۲۰'], ['٣٪', '٥٪']] as const) {
+      for (const dash of ['-', '–']) {
+        const [value, reversed] = [`${from}${dash}${to}`, `${to}${dash}${from}`]
+        expect(line(`القيمة ${value} هنا`), value).toContain(reversed)
+        expect(line(`${value} طلبًا`), value).toContain(reversed)
+        expect(line(`The value ${value} here`, 'ltr'), value).toContain(value)
+      }
+    }
+    expect(line('من **١٠**-٢٠ يومًا')).toContain('٢٠-١٠')
     // Already in order, or a choice that is not ours to make: no isolate.
     for (const text of ['بتاريخ ٢٣/١٢/٢٠٢٦', 'الساعة ١٢:٣٠', 'خصم ٢٥٪', 'الرصيد -٥', 'الفصل ٣ - الدرس ٥', 'الصفحات 3 - 5 طلاب']) {
       expect(shown(text).querySelectorAll('bdi'), text).toHaveLength(0)

@@ -2,7 +2,7 @@
 After an intended change: node scripts/release/build.mjs && node scripts/checks/api.mjs --update
 
 ====================================================================================================
-@hayzo/arabic   [alpha]   68 exports
+@hayzo/arabic   [alpha]   69 exports
 ====================================================================================================
 
 [interface] AmountError
@@ -258,6 +258,9 @@ function formatCount(n: number, numerals: DisplayNumerals): string;
 
 [function] formatPhoneEG
 function formatPhoneEG(e164: string): string;
+
+[function] isNumberRange
+function isNumberRange(text: string): boolean;
 
 [function] localizeNumbers
 function localizeNumbers(text: string, numerals: DisplayNumerals): string;

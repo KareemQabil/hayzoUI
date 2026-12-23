@@ -10,7 +10,7 @@
 
 | الحزمة | نقاط الدخول | الأسماء العامة | اختبارات الوحدة في آخر تسجيل | نقطة الدخول الرئيسية كاملة (gzip) |
 |---|---|---:|---|---:|
-| <span dir="ltr">`@hayzo/arabic`</span> | <span dir="ltr">14 alpha · 4 experimental</span> | 610 | 546 ناجح، 2 متجاوَز | <span dir="ltr">9.0 KB</span> |
+| <span dir="ltr">`@hayzo/arabic`</span> | <span dir="ltr">14 alpha · 4 experimental</span> | 611 | 546 ناجح، 2 متجاوَز | <span dir="ltr">9.0 KB</span> |
 | <span dir="ltr">`@hayzo/headless`</span> | <span dir="ltr">20 alpha · 2 experimental</span> | 493 | 640 ناجح | <span dir="ltr">11.3 KB</span> |
 | <span dir="ltr">`@hayzo/tokens`</span> | <span dir="ltr">2 alpha · 2 experimental</span> | 167 | 263 ناجح | <span dir="ltr">8.5 KB</span> |
 | <span dir="ltr">`@hayzo/styles`</span> | <span dir="ltr">1 alpha · 1 experimental</span> | 203 | 57 ناجح | <span dir="ltr">39.9 KB</span> |

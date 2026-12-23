@@ -422,3 +422,8 @@ test('ESC-38 a total too large for words still prints in figures', () => {
   const lines = renderReceiptText({ store: { name: 's' }, lines: [{ name: 'x', unitPrice: money(10n ** 19n, 'EGP') }] }, { words: true, language: 'en' })
   expect(lines.find((l) => l.startsWith('Total'))!.replace(/[\u00a0 ]+/g, ' ')).toBe('Total EGP 100,000,000,000,000,000.00')
 })
+
+test('ESC-39 a range starts from the right and an ISO date reads in order, in the text a printer that does not reorder receives', () => {
+  const lines = renderReceiptText({ store: { name: 'متجر' }, lines: [{ name: 'خبز', unitPrice: egp(500) }], footer: ['من ١٠-٢٠ يومًا', 'حتى ٢٠٢٦-١٢-٢٣ مساء', 'حتى 2026-12-23 مساء'] }, { visualOrder: true, shaping: false })
+  for (const seen of ['٢٠-١٠', '٢٠٢٦-١٢-٢٣', '2026-12-23']) expect(lines.some((line) => line.includes(seen)), `${seen}\n${lines.join('\n')}`).toBe(true)
+})
