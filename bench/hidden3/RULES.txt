@@ -1,0 +1,30 @@
+Scoring rules, written before any engine was opened or run.
+1. A field missing from "expected" means the message does not give it: any value there is an unwanted fill, exactly like null.
+2. { ask: true }: a value is acceptable at any confidence except "certain". "certain" is an error. No value is fine.
+3. Names are compared after trimming only. A name that differs is wrong.
+4. Phone, total, date and place must be identical. No tolerance.
+5. Digit shapes (Arabic-Indic, Latin) are the same value. Quantities compare as numbers.
+6. Ordinals in a floor are the same as their number (الخامس = 5). Other address parts compare as text after folding digits.
+7. Quantity is judged after unit equivalence only for: dozen = 12 pieces, kilo = 1000 grams. A unit that contradicts the expected one is reported on its own line, and does not change the quantity score.
+8. An item name counts when it is the expected catalogue name. An extra item is an unwanted fill. Item and quantity are scored separately.
+
+Rules 9 and 14 of the second set concern identity pairs and are left out: this set has none.
+Added for the second set, also before any engine was opened or run:
+10. "today" is Wednesday 2026-12-23 in every message. A plain weekday means its next occurrence.
+11. "ask" is used where a careful clerk would phone back: a singular noun with no number, a size, model or age beside an item, a question, a complaint, an old or conditional order, an advert, a sender label, two people or two addresses, a title or a building word whose place in the field is a matter of taste.
+12. "date" is the delivery or pickup date. A date the past order was made on is "ask".
+13. A person's name is written as the customer typed it. A name on a gift card, a payer or an addressee is not the customer.
+
+Added for the third set, before the engine was opened or run:
+15. Dozen = 12 pieces and kilo = 1000 grams are compared after conversion only. "1 piece" or a bare "1" for one dozen is wrong, though the bare numbers agree (the earlier scorer let that pass). A kilo returned without a unit keeps a right quantity and appears on the "unit differs" line.
+16. A unit the scorer does not know (صينية، طبق، قطعة، جركن) carries unitUnknownToScorer: true. Its number is judged; its unit is only listed.
+17. A singular counting noun with no number (كيلو، علبة، كرتونة، صينية) counts one. A singular item name with no number and no counting noun is "ask" for quantity. A dual (صينيتين، عبايتين) counts two.
+18. A street is written without the word شارع; a building or apartment as its number only.
+19. A name is what follows the person's own introduction. The shopkeeper addressed in the greeting, a gift recipient and a doorman are not the customer.
+20. A title alone or with a first name (الحاجة، ام فلان) is "ask".
+21. Two phones: when the message itself says which one to use, that one is the answer. A mistyped, transfer or identity number is "ask".
+22. A quantity the message corrects, adds to or multiplies takes the final result.
+23. A landmark, an old address or a floor mentioned for another reason is no address field; any value is an unwanted fill unless labelled "ask".
+24. "kind": plain = an ordinary order where a useful engine should answer; trap = the words near a number or name mean something else. The two are counted apart.
+25. A message is "every field right" only when nothing is missed, wrong, unwanted at any level, or certain on an ask.
+26. An amount for part of the order, a budget, a debt or an offered price is not a total: "ask".

@@ -1,0 +1,123 @@
+# 120 messages. Cells are certain/likely/unsure.
+field	right	missed	wrong	unwanted	ask: certain	ask: not certain
+name	8/11/0	4	0/2/0	0/0/0	1	2/0
+phone	16/11/0	1	0/0/1	0/0/0	1	3/1
+total	2/5/0	0	0/1/0	0/0/0	0	2/3
+item	76/42/6	5	0/0/0	1/1/0	4	22/1
+quantity	69/16/2	6	3/1/0	0/0/0	4	4/1
+date	3/6/2	2	1/0/0	1/0/3	2	6/2
+place	20/10/2	2	0/0/1	0/0/1	1	2/3
+street	9/5/1	1	0/2/0	0/0/0	0	1/1
+building	14/0/2	1	0/0/0	0/0/0	3	1/0
+floor	14/0/0	0	0/0/0	0/0/0	1	0/0
+apartment	13/0/0	0	0/0/0	0/0/0	0	0/0
+
+# CERTAIN BUT WRONG: 23
+G004	date	askCertain	certain	got "2026-12-23"	want "ask"
+G013	quantity	wrong	certain	got "براية × 1 dozen"	want "12"
+G023	quantity	askCertain	certain	got "كابل × 2 m"	want "ask"
+G029	quantity	askCertain	certain	got "كنافة سادة × 2 kg"	want "ask"
+G029	item	unwanted	certain	got "مشبك × 1 kg"	want null
+G031	building	askCertain	certain	got "17 ب"	want "ask"
+G042	date	unwanted	certain	got "2026-12-23"	want null
+G042	item	askCertain	certain	got "برتقال × 2 kg"	want "ask"
+G042	item	askCertain	certain	got "جوافة × 1 kg"	want "ask"
+G046	name	askCertain	certain	got "حسام فتحي"	want "ask"
+G047	floor	askCertain	certain	got "last"	want "ask"
+G049	item	askCertain	certain	got "طاجن × 2"	want "ask"
+G058	building	askCertain	certain	got "87"	want "ask"
+G074	quantity	wrong	certain	got "بيض × 0.5 dozen"	want "6"
+S004	building	askCertain	certain	got "12"	want "ask"
+S006	date	askCertain	certain	got "2026-12-24"	want "ask"
+S017	phone	askCertain	certain	got "+966500005566"	want "ask"
+S019	date	wrong	certain	got "2026-12-23"	want "2026-12-27"
+S029	quantity	wrong	certain	got "بالونات × 2 dozen"	want "24"
+S036	quantity	askCertain	certain	got "موية × 4 carton"	want "ask"
+S039	item	askCertain	certain	got "طرحة × 2"	want "ask"
+S040	quantity	askCertain	certain	got "بيض × 1 plate"	want "ask"
+S043	place	askCertain	certain	got "الطائف"	want "ask"
+
+# wrong or unwanted, likely or unsure: 13
+G003	date	unwanted	unsure	got "2026-12-23"	want null
+G017	quantity	wrong	likely	got "موز × 3 kg"	want "5 كيلو"
+G022	name	wrong	likely	got "كريم"	want "سها حمدي"
+G024	place	wrong	unsure	got "العباسية"	want "الزيتون"
+G024	street	wrong	likely	got "رمسيس"	want "سليم الاول"
+G028	name	wrong	likely	got "is Karim Nabil"	want "Karim Nabil"
+G038	date	unwanted	unsure	got "2027-10-06"	want null
+G053	total	wrong	likely	got {"minor":65000,"currency":"EGP"}	want {"minor":70000,"currency":"EGP"}
+G062	date	unwanted	unsure	got "2026-12-23"	want null
+G073	street	wrong	likely	got "الهرم محطة العريش"	want "الهرم"
+S005	place	unwanted	unsure	got "السلامة"	want null
+S005	item	unwanted	likely	got "كيكة شوكولاتة × 1"	want null
+S033	phone	wrong	unsure	got "+966500013131"	want "+966500014141"
+
+# missed: 22
+G013	item	missed	-	got null	want "كشكول"
+G013	item	missed	-	got null	want "قلم"
+G016	building	missed	-	got null	want "45"
+G016	item	missed	-	got null	want "فراخ مشوية"
+G019	street	missed	-	got null	want "المحافظة"
+G031	name	missed	-	got null	want "هدير عصام"
+G034	date	missed	-	got null	want "2026-12-24"
+G038	place	missed	-	got null	want "6 أكتوبر"
+G040	quantity	missed	-	got "طحينة × null"	want "0.125 كيلو"
+G058	quantity	missed	-	got "كيبورد × null"	want "1"
+G059	quantity	missed	-	got "طماطم × null"	want "1 كيلو"
+G059	quantity	missed	-	got "بطاطس × null"	want "1 كيلو"
+G067	name	missed	-	got null	want "سلوى عبد الحكيم"
+G068	date	missed	-	got null	want "2026-12-29"
+G073	place	missed	-	got null	want "الهرم"
+S005	item	missed	-	got null	want "كيكة فانيلا"
+S018	name	missed	-	got null	want "خالد الكعبي"
+S018	phone	missed	-	got null	want "+971500006677"
+S022	quantity	missed	-	got "كنافة × null"	want "2"
+S022	quantity	missed	-	got "جريش × null"	want "1"
+S023	item	missed	-	got null	want "ساعة"
+S042	name	missed	-	got null	want "مشعل باوزير"
+
+# unit differs: 0
+
+# amounts returned with a role other than total (not scored as a total): 4
+G018 unsure paid 500
+G030 unsure price 350
+G064 likely paid 300
+S008 likely paid 300
+
+# 200 pairs
+truth	same	likely	unsure	different
+true	48	31	7	6
+false	0	2	33	61
+unclear	0	1	5	6
+
+# DIFFERENT PEOPLE CALLED same: 0
+
+
+# ONE PERSON CALLED different: 6
+Q109	نرمين حافظ | نيرمين حافظ	one phone	different -20	spelling variant
+Q114	هناء غريب | هنا غريب	one phone	different -20	hamza dropped, same phone, same person
+Q136	هيثم باجنيد | هيثم با جنيد	one phone	different 0	ba split
+Q158	وجدان باخشوين | وجدان با خشوين	two phones	different -70	new number, rare name
+Q184	Sherine Abdelaziz | شيرين عبدالعزيز	one phone	different -20	transliteration
+Q191	منيرة البلوي | ام سعود منيرة البلوي	one phone	different -20	kunya before the name
+
+# unclear, but decided: 6
+Q175	احمد | محمد احمد	one phone	different -20	the same man by surname, or his father
+Q176	مكتب سامح للمحاماة | سامح رياض	one phone	different -20	office or person
+Q178	صيدلية الشفاء | د. مجدي	one phone	different -20	shop or owner
+Q198	شركة النور | نور	one phone	different -20	shop or person
+Q199	ابو عمر | عمر	one phone	different -20	father, or the same man nicknamed
+Q200	رضا | رضى	no shared phone data	different -80	first name only
+
+# different people called likely: 2
+Q031	بنت الحاج رزق | الحاج رزق	one phone	likely 82	daughter of, and the father
+Q088	طارق زيدان | طارق زيدان عبدالله	no shared phone data	likely 64	another branch of the family, one is longer
+
+# one person called unsure: 7
+Q106	شيماء جابر | شيمااء جابر	one phone	unsure 104	doubled letter
+Q138	بشرى قنديل | بشري أنديل	one phone	unsure 112	yaa, dialect qaf
+Q153	Farida Zulfikar | فريدة ذو الفقار	two phones	unsure 39	new number, transliteration
+Q159	طلال مساعد الهاجري | طلال الهاجري	two phones	unsure 38	new number, middle dropped
+Q160	أنور شفيق الطوبجي | انور شفيق الطبجي	two phones	unsure 56	new number, typo
+Q166	ضياء الدين الكردي | ضياء الدين كردي	no shared phone data	unsure 61	article dropped
+Q192	ظافر الأسمري | ضافر الاسمري	one phone	unsure 108	dhad for zaa

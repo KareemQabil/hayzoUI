@@ -1,0 +1,82 @@
+# 150 messages. Cells are certain/likely/unsure.
+field	right	missed	wrong	unwanted	ask: certain	ask: not certain
+name	14/22/0	4	0/1/0	0/0/1	1	2/0
+phone	32/7/1	0	0/0/0	0/0/0	0	1/0
+total	16/0/0	0	0/0/0	0/0/0	0	2/2
+item	134/96/17	0	0/0/0	0/1/5	0	8/8
+quantity	130/62/3	4	1/3/3	0/0/0	3	11/8
+date	9/26/2	0	0/1/1	0/0/2	0	5/2
+place	26/18/0	0	0/0/1	0/1/0	0	2/1
+street	15/6/0	0	0/0/0	0/0/0	1	0/1
+building	21/0/0	0	0/0/0	0/1/0	0	0/0
+floor	13/0/0	0	1/0/0	0/0/0	0	0/1
+apartment	11/0/0	0	0/0/0	0/0/0	0	0/0
+
+# CERTAIN BUT WRONG: 7
+K055	name	askCertain	certain	got "ام عبدالعزيز"	want "ask"
+K068	floor	wrong	certain	got "4"	want "8"
+K100	quantity	askCertain	certain	got "كابتشينو × 2"	want "ask"
+K100	quantity	askCertain	certain	got "تشيز كيك × 2"	want "ask"
+K105	quantity	wrong	certain	got "قلم رصاص × 2"	want "6"
+K109	street	askCertain	certain	got "الهرم البيت الازرق"	want "ask"
+K114	quantity	askCertain	certain	got "رز × 5 kg"	want "ask"
+
+# wrong or unwanted, likely or unsure: 21
+K019	name	wrong	likely	got "رامي فتحي ت"	want "رامي فتحي"
+K034	item	unwanted	unsure	got "تنظيف شقة × 3"	want null
+K051	item	unwanted	unsure	got "تنظيف فلل × 4"	want null
+K070	quantity	wrong	likely	got "لاتيه × 2"	want "4"
+K078	quantity	wrong	unsure	got "اوجمنتين 1 جم × 7"	want "1 علبة"
+K079	item	unwanted	unsure	got "زيت موتور × 1600"	want null
+K084	item	unwanted	unsure	got "كحك سادة × 3 kg"	want null
+K085	date	unwanted	unsure	got "2026-12-22"	want null
+K091	date	wrong	likely	got "2026-12-25"	want "2026-12-24"
+K096	item	unwanted	unsure	got "جاكيت جلد × 1300"	want null
+K102	name	unwanted	unsure	got "على"	want null
+K105	quantity	wrong	likely	got "كراسة 60 ورقة × 4"	want "12"
+K107	quantity	wrong	unsure	got "ستيك × 3 cm"	want "4 قطعة"
+K109	building	unwanted	likely	got "14"	want null
+K110	place	wrong	unsure	got "الدقي"	want "شبرا"
+K111	place	unwanted	likely	got "مدينة نصر"	want null
+K119	date	unwanted	unsure	got "2026-12-22"	want null
+K125	item	unwanted	likely	got "فحمات خلفية × null"	want null
+K127	date	wrong	unsure	got "2026-12-27"	want "2026-12-26"
+K138	quantity	wrong	likely	got "كليجا × 2 kg"	want "3 كيلو"
+K146	quantity	wrong	unsure	got "سمبوسة × 12 piece"	want "36"
+
+# missed: 8
+K007	name	missed	-	got null	want "منى رفعت"
+K024	name	missed	-	got null	want "طارق منصور"
+K034	quantity	missed	-	got "تنظيف سجاد × null"	want "3"
+K043	name	missed	-	got null	want "ابراهيم الدوسري"
+K051	quantity	missed	-	got "تنظيف مكيفات × null"	want "4"
+K081	quantity	missed	-	got "جراب ايفون 14 × null"	want "2"
+K104	name	missed	-	got null	want "لؤي عاطف"
+K123	quantity	missed	-	got "حليب اطفال × null"	want "1 حبة"
+
+# unit differs: 0
+
+# amounts returned with a role other than total (not scored as a total): 1
+K103 likely remaining 300
+
+# units the scorer does not know (number judged, unit not): 6
+K004 want 1 صينية, got مكرونة بشاميل × 1 tray
+K035 want 2 صينية, got رز معمر × 2 tray
+K049 want 1 طبق, got بيض × 1 plate
+K107 want 4 قطعة, got ستيك × 3 cm
+K110 want 1 صينية, got مكرونة بشاميل × 1 tray
+K115 want 1 جركن, got زيت موتور × 1
+
+# plain: 66 messages
+fields with an answer (item and quantity apart): 562; right 556 (certain 385); wrong 1 (certain 0); SILENT 5
+fields labelled ask: 3; SILENT 2; ask events: certain 1, not certain 0
+unwanted fills: 2 (certain 0)
+messages with every field right, nothing missed, wrong, unwanted or certain on ask: 59
+messages with something missed: 5; with a wrong or unwanted value at any level: 3; with a certain error: 1
+
+# trap: 84 messages
+fields with an answer (item and quantity apart): 139; right 125 (certain 36); wrong 11 (certain 2); SILENT 3
+fields labelled ask: 91; SILENT 34; ask events: certain 4, not certain 54
+unwanted fills: 9 (certain 0)
+messages with every field right, nothing missed, wrong, unwanted or certain on ask: 60
+messages with something missed: 3; with a wrong or unwanted value at any level: 19; with a certain error: 5
