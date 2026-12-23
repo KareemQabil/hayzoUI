@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خط حيّز للعناوين — Hayzo Display</title>
+<style>
+@font-face{font-family:'Hayzo Display';font-weight:700;src:url('dist/HayzoDisplay-Bold.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Hayzo Display';font-weight:900;src:url('dist/HayzoDisplay-Black.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Plex Body';src:url(data:font/woff2;base64,{{PLEX}}) format('woff2')}
+:root{color-scheme:light dark;--paper:#F3ECDD;--gold:#FBC74F;--verm:#CE5F4A;--ink:#0C1322;--lapis:#0438B0;--turq:#31A0B5}
+:root,.neg{--bg:var(--paper);--fg:var(--ink);--l1:var(--gold);--l2:var(--verm);--on1:var(--ink);--line:color-mix(in srgb,var(--fg) 22%,transparent);--soft:color-mix(in srgb,var(--fg) 76%,var(--bg))}
+.neg{--bg:var(--ink);--fg:var(--paper);--l1:var(--lapis);--l2:var(--turq);--on1:var(--paper)}
+@media(prefers-color-scheme:dark){:root{--bg:var(--ink);--fg:var(--paper);--l1:var(--lapis);--l2:var(--turq);--on1:var(--paper)}.neg{--bg:var(--paper);--fg:var(--ink);--l1:var(--gold);--l2:var(--verm);--on1:var(--ink)}}
+*{box-sizing:border-box;margin:0}
+body,.neg{background:var(--bg);color:var(--fg)}
+body{font:400 17px/1.9 'Plex Body','IBM Plex Sans Arabic',system-ui,sans-serif;overflow-x:clip}
+.d,h1,h2,h3{font-family:'Hayzo Display','IBM Plex Sans Arabic',sans-serif;font-weight:700}
+.k{font-weight:900}
+.wrap{max-width:1160px;margin-inline:auto;padding-inline:clamp(20px,4vw,48px)}
+section{padding-block:clamp(48px,7vw,96px);border-top:1px solid var(--line)}
+h2{font-size:clamp(28px,4.4vw,48px);line-height:1.6;margin-block-end:12px;text-wrap:balance}
+h3{font-size:24px;line-height:1.7;margin-block:36px 8px}
+p{max-width:62ch;text-wrap:pretty}.lead{color:var(--soft);margin-block-end:28px}
+.hero{padding-block:clamp(24px,4vw,56px) clamp(40px,6vw,80px)}
+.hero .wrap{display:grid;grid-template-columns:1.618fr 1fr;gap:clamp(24px,5vw,72px);align-items:end}
+.hero h1{font-weight:900;font-size:clamp(116px,25vw,330px);line-height:1.3}
+.hero .say{font-size:clamp(28px,4.6vw,56px);line-height:1.85;padding-block-end:.25em}
+.mark{display:grid;aspect-ratio:1/1.618;width:min(100%,290px);justify-self:end;grid-template-columns:1.618fr 1fr;grid-template-rows:2.618fr .618fr 1fr}
+.mark i:nth-child(1){background:var(--l1);grid-area:1/1/2/3}.mark i:nth-child(2){background:var(--l2);grid-area:2/2/4/3;grid-column:1}.mark i:nth-child(3){background:var(--fg);grid-area:3/2/4/3}
+.mark{direction:ltr}.meta{color:var(--soft)}
+.cons3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.cons{margin:0}.cons svg{direction:ltr;width:100%;height:auto;display:block;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.cons .ink{fill:var(--fg)}.cons .g{stroke:var(--fg);stroke-width:7;stroke-dasharray:28 24;opacity:.38}.cons .a{fill:color-mix(in srgb,var(--l2) 50%,transparent);stroke:var(--l2);stroke-width:20}.cons text{font:400 100px 'Plex Body';fill:var(--fg)}
+.cons figcaption{padding-block-start:10px;color:var(--soft)}.cons figcaption b{font:700 24px/1.7 'Hayzo Display';color:var(--fg);margin-inline-end:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px)}.two>*{min-width:0}
+.cut{font-size:clamp(52px,9vw,118px);line-height:1.75}
+.heads{list-style:none;padding:0}.heads li{border-top:1px solid var(--line);padding-block:6px;font-size:clamp(24px,4.2vw,44px);line-height:1.75}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.tile{background:var(--l1);color:var(--on1);padding:18px 24px}
+.tile b{display:block;font:900 clamp(38px,5vw,60px)/1.5 'Hayzo Display';font-feature-settings:'pnum'}
+.rc{border:2px solid var(--fg);padding:22px 26px}.rc h3{margin:0 0 6px}.rc dl{display:grid;grid-template-columns:1fr auto;gap:2px 24px}.rc dd{margin:0;font:700 22px/1.8 'Hayzo Display';text-align:right}
+.rc .tot{border-top:2px solid;margin-block-start:8px;padding-block-start:8px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}.rc .tot b{font:900 32px/1.6 'Hayzo Display';white-space:nowrap}
+.tash{font-size:clamp(40px,6.4vw,76px);line-height:2.1}
+.set{display:flex;flex-wrap:wrap;gap:0 26px;font-size:clamp(40px,4.6vw,52px);line-height:2.4}
+.mix{font-size:clamp(26px,4.6vw,52px);line-height:1.8}.code{font-size:clamp(24px,4vw,44px);line-height:1.7;font-feature-settings:'zero'}
+.sizes{list-style:none;padding:0}.sizes li{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:baseline;border-top:1px solid var(--line);line-height:1.8}.sizes i{font:400 14px 'Plex Body';color:var(--soft)}
+.dd{display:grid;grid-template-columns:repeat(2,1fr);gap:32px 24px}.dd article{border-top:6px solid var(--fg);padding-block-start:12px;min-width:0}.dd .no{border-color:var(--l2)}.dd .show{min-height:132px;display:flex;align-items:center}.tag{font:700 20px/1.6 'Hayzo Display'}
+.glyphs{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:1px}
+.glyphs li{outline:1px solid var(--line);text-align:center;padding-block:4px}.glyphs b{display:block;font:700 32px/2.3 'Hayzo Display'}.glyphs i{font:400 12px/1.4 'Plex Body';color:var(--soft);display:block}
+table{border-collapse:collapse;width:100%}th{font:400 13px 'Plex Body';color:var(--soft)}td{font:700 30px/2.1 'Hayzo Display';text-align:center;border-bottom:1px solid var(--line)}tbody th{border-bottom:1px solid var(--line)}
+footer{padding-block:40px;border-top:1px solid var(--line);color:var(--soft)}
+@media(max-width:760px){.hero .wrap,.two,.cons3,.prices,.dd{grid-template-columns:1fr}.mark{order:-1;width:120px;justify-self:start}.cons{max-width:420px}.rc{padding:18px}.rc .tot b{font-size:26px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div><h1>حيّز</h1><p class="d k say">لكلّ منتجٍ حيّزُه</p><p class="meta">خط عناوين عربي ولاتيني، مبنيٌّ على شبكة كلمة الشعار. قَصّتان: عريض وأعرض. رخصة SIL OFL 1.1.</p></div>
+  <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
+</div></header>
+
+<section><div class="wrap"><h2>كتلة وفراغ وقطر واحد</h2>
+<p class="lead">الحروف قضبان بسُمك واحد uφ، وبين القضيبين فراغ u. الميل هو قطر المستطيل الذهبي: يصعد φ كلّما تحرّك 1. المستطيل الملوّن هنا مرسوم بالقياس فوق مخارج الخط نفسها.</p>
+<div class="cons3">{{CONS}}</div></div></section>
+
+<section class="neg"><div class="wrap"><h2>قَصّتان من مصدر واحد</h2><div class="two">
+<div><div class="d k cut">المبلغ</div><p><b class="d k">900</b> سُمك الشعار نفسه. للسطر الرئيسي والأرقام الكبيرة، من 48 بكسل فأكبر.</p></div>
+<div><div class="d cut">المبلغ</div><p><b class="d">700</b> قضيب أنحف وفراغات أوسع. للعناوين والملصقات القصيرة، من 20 بكسل.</p></div>
+</div></div></section>
+
+<section><div class="wrap"><h2>عناوين حقيقية</h2><ul class="heads d">
+<li>ما الذي يبقى بعد «دعم RTL»؟</li><li>المسافة العادية تقلب مجموعات الرقم</li><li>المحركات · المكوّنات</li><li>التجربة طبقات</li><li>داخل مشروع قائم</li><li>المعرفة والدليل</li></ul></div></section>
+
+<section><div class="wrap"><h2>أرقام وأسعار</h2><p class="lead">الأرقام متساوية العرض افتراضيًا، فتصطفّ الأعمدة. وللرقم الكبير المنفرد خاصية pnum. الأرقام هنا أمثلة.</p>
+<div class="two"><div class="rc"><h3>إيصال</h3><dl><dt>قهوة مختصة</dt><dd>٨٥٫٠٠</dd><dt>كعكة تمر</dt><dd>١٤٢٫٥٠</dd><dt>ماء</dt><dd>١٥٫٠٠</dd><dt>ضريبة</dt><dd>٣٣٫٩٥</dd></dl><div class="tot"><span>الإجمالي</span><b>٢٧٦٫٤٥ ج.م</b></div></div>
+<div class="rc"><h3>فاتورة</h3><dl><dt>اشتراك سنوي</dt><dd>1,250.50</dd><dt>خصم</dt><dd dir="ltr">−125.05</dd><dt>شحن</dt><dd>60.00</dd><dt>رسوم</dt><dd>9.75</dd></dl><div class="tot"><span>الإجمالي</span><b>1,195.20 ج.م</b></div></div></div>
+<h3>لوحة أرقام</h3><div class="prices"><div class="tile"><b>١٦٤</b>طلبًا اليوم</div><div class="tile"><b>٩٨٪</b>وصلت في موعدها</div><div class="tile"><b>1,250</b>زيارة</div></div></div></section>
+
+<section class="neg"><div class="wrap"><h2>التشكيل: للعنوان القصير</h2><p class="lead">الفتحة والكسرة هما ميل φ نفسه مضجعًا على جنبه، والنقطة أثقل من الحركة وأقرب إلى حرفها. يكفي هذا لكلمة مشكولة في عنوان من 40 بكسل فأكبر. أما النص المشكول كاملًا فمكانه خط نسخ.</p>
+<div class="d tash">كُتِبَ عِلْمًا · الْحَمْدُ · مُؤَسَّسَةٌ</div><div class="d set"><span>بَ</span><span>بُ</span><span>بِ</span><span>بْ</span><span>بّ</span><span>بَّ</span><span>بُّ</span><span>بِّ</span><span>بً</span><span>بٌ</span><span>بٍ</span><span>بًّ</span><span>بٌّ</span><span>بٍّ</span><span>هٰذا</span></div></div></section>
+
+<section><div class="wrap"><h2>عربي ولاتيني في سطر</h2><div class="d mix">واجهة hayzoUI في 24 ساعة</div><div class="d mix">فاتورة Café Über رقم ٣٠٧</div><div class="d mix" dir="ltr">Build once. Compose many.</div>
+<h3>أكواد لا تلتبس</h3><div class="d code" dir="ltr">INV-2050 · KD-7204<br>S5 · B8 · O0 · Il1 · Z2</div></div></section>
+
+<section><div class="wrap"><h2>مع خط النص</h2><div class="two"><article><h3 style="margin-top:0;font-size:32px">الرقم الذي ينقلب</h3><p>هذا الخط للعنوان وحده. النص الذي يُقرأ متصلًا يبقى بخط IBM Plex Sans Arabic، كما في هذه الفقرة: حروفه أنحف وأضيق، وسطوره الطويلة أريح.</p></article>
+<article dir="ltr" lang="en"><h3 style="margin-top:0;font-size:32px">Two voices</h3><p>Hayzo Display speaks once, at the top. IBM Plex Sans Arabic carries everything that follows.</p></article></div></div></section>
+
+<section><div class="wrap"><h2>إلى أيّ حجم؟</h2><p class="lead">بلا تشكيل: من 20 بكسل. بتشكيل جزئي: من 40 بكسل.</p>
+<ul class="sizes"><li><i dir="ltr">48 px</i><b class="d" style="font-size:48px">نقطة البيع</b></li><li><i dir="ltr">32 px</i><b class="d" style="font-size:32px">نقطة البيع ١٢٥٠</b></li><li><i dir="ltr">24 px</i><b class="d" style="font-size:24px">نقطة البيع ١٢٥٠ المبلغ</b></li><li><i dir="ltr">20 px</i><b class="d" style="font-size:20px">نقطة البيع ١٢٥٠ المبلغ المستحق</b></li><li><i dir="ltr">14 px</i><b class="d" style="font-size:14px">نقطة البيع ١٢٥٠ المبلغ المستحق (تحت الحد)</b></li></ul></div></section>
+
+<section><div class="wrap"><h2>افعل ولا تفعل</h2><div class="dd">
+<article><p class="tag">افعل</p><div class="show"><span class="d" style="font-size:38px;line-height:1.8">عنوان قصير واضح</span></div><p>عنوان من سطر أو سطرين، يبدأ من أول السطر.</p></article>
+<article class="no"><p class="tag">لا تفعل</p><div class="show"><span class="d" style="font-size:16px;line-height:1.7">لا تكتب به فقرة كاملة، لأن العين تتعب من الكتل المتجاورة حين يطول السطر وتتوالى الأسطر واحدًا بعد آخر بلا راحة.</span></div><p>لا تستعمله للفقرات.</p></article>
+<article><p class="tag">افعل</p><div class="show"><span class="d" style="font-size:44px;line-height:2.4">مُحَمَّدٌ</span></div><p>ارتفاع السطر 1.4 بلا تشكيل، و1.85 لحركات قليلة، و2.5 حين تتراكب الحركات.</p></article>
+<article class="no"><p class="tag">لا تفعل</p><div class="show"><span class="d" style="font-size:44px;line-height:1.8">ا‌ل‌م‌ب‌ل‌غ</span></div><p>لا تفصل الحروف ولا تباعد بينها بخاصية letter-spacing.</p></article></div></div></section>
+
+<section><div class="wrap"><h2>كل الأشكال</h2><p class="lead">{{COUNT}} أشكال لكل قَصّة، تغطي {{CPS}} رمزًا.</p><div class="two">{{FORMS}}</div>{{TABLE}}</div></section>
+
+<footer><div class="wrap"><p>لم يراجع هذا الخط مصمّم خطوط عربي بعد، ولم يُختبر مع قرّاء من البشر. القراءة العمياء التي جرت عليه أدّتها نماذج لغوية: بلا تشكيل أخطأت في 0.7٪ من الحروف، ومع تشكيل كل حرف كان أضعف بوضوح من خط النسخ. الأرقام كاملة في README. نص الصفحة بخط IBM Plex Sans Arabic، ورخصته SIL OFL 1.1.</p></div></footer>
+</body></html>
