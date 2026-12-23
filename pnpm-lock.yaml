@@ -11,6 +11,12 @@ importers:
       '@hayzo/arabic':
         specifier: workspace:*
         version: link:packages/arabic
+      '@hayzo/audit':
+        specifier: workspace:*
+        version: link:packages/audit
+      '@hayzo/experience':
+        specifier: workspace:*
+        version: link:packages/experience
       '@hayzo/headless':
         specifier: workspace:*
         version: link:packages/headless
@@ -101,6 +107,14 @@ importers:
         version: 5.1.0(@types/node@22.19.17)(jsdom@31.0.0)(vite@8.0.5(@types/node@22.19.17)(jiti@2.6.1))
 
   packages/arabic: {}
+
+  packages/audit:
+    dependencies:
+      typescript:
+        specifier: '>=5.0.0'
+        version: 5.9.3
+
+  packages/experience: {}
 
   packages/headless:
     dependencies:

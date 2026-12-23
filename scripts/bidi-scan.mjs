@@ -18,6 +18,8 @@ const components = ids('src/knowledge/components.ts', /^\s*id: '([a-z-]+)'/gm)
 const patterns = [...new Set(ids('src/knowledge/patterns.ts', /\bid: '(P-[A-Z-]+)'/g))]
 const tabs = ['overview', 'lab', 'guidelines', 'behavior', 'code', 'provenance']
 const routes = [
+  // The public site: `mount=all` mounts every lazy section and demo at once.
+  '#/site?mount=all', '#/site/blind-spots/all', '#/site/evidence/status',
   '#/progress', '#/proof', '#/parity', '#/table-lab', '#/app', '#/ecosystem', '#/evidence', '#/patterns', '#/resources', '#/rules', '#/studio',
   ...tabs.map((t) => `#/components/currency-input/${t}`),
   ...components.filter((c) => c !== 'currency-input').map((c) => `#/components/${c}`),

@@ -61,7 +61,7 @@ const general: ComponentInput[] = [
       ['variants', 'Types / variants (primary, default, dashed, text, link)', 'الأنواع (أساسي، افتراضي، منقّط، نصي، رابط)', 'partial', { note: 'solid/soft/outline/ghost; no dashed or link variant' }],
       ['danger', 'Danger tone', 'نبرة الخطر', 'parity'],
       ['sizes', 'Sizes small / middle / large', 'الأحجام صغير/متوسط/كبير', 'parity'],
-      ['loading', 'Loading state', 'حالة التحميل', 'parity', { evidence: ['AT-BT-01', 'AT-BT-03', 'AT-BT-05'], note: 'atomic Button derives pending from the returned promise' }],
+      ['loading', 'Loading state', 'حالة التحميل', 'parity', { evidence: ['AT-BT-01', 'AT-BT-03', 'AT-BT-05'], note: 'atomic Button derives loading from the returned promise' }],
       ['disabled', 'Disabled', 'التعطيل', 'parity', { evidence: ['AT-BT-02'] }],
       ['icon', 'Icon with text, icon placement', 'أيقونة مع النص وموضعها', 'parity', { note: 'iconStart/iconEnd are logical sides, they follow direction' }],
       ['block', 'Block (full width)', 'بعرض كامل', 'parity'],
@@ -69,7 +69,7 @@ const general: ComponentInput[] = [
       ['href', 'Link button (href, target)', 'زر رابط (href)', 'missing'],
       ['group', 'Button group / Space.Compact', 'مجموعة أزرار', 'missing'],
       ['double-submit', 'Double activation guard while pending', 'منع التنفيذ المزدوج أثناء الانتظار', 'parity', { track: 'atomic', evidence: ['AT-BT-01', 'AT-BT-03', 'BR-AT-02', 'BR-APP-01'], note: 'AntD needs the app to set loading by hand' }],
-      ['busy-label', 'Pending state announced in the scope language', 'إعلان حالة الانتظار بلغة النطاق', 'better', { track: 'atomic', evidence: ['AT-BT-04'], arabicEdge: 'pending label comes from the experience language (Arabic by default), not a prop; AntD loading has no announced label' }],
+      ['busy-label', 'Pending state announced in the scope language', 'إعلان حالة الانتظار بلغة النطاق', 'better', { track: 'atomic', evidence: ['AT-BT-04'], arabicEdge: 'loading label comes from the experience language (Arabic by default), not a prop; AntD loading has no announced label' }],
     ],
   },
   { id: 'float-button', antd: 'FloatButton', category: 'general', priority: 'p2', features: [

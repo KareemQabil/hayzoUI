@@ -1,0 +1,82 @@
+{
+  "generatedBy": "scripts/site-audit.mjs",
+  "generatedAt": "2026-12-23T18:03:34.676Z",
+  "commit": "9bc61d8",
+  "dirty": true,
+  "command": "node packages/audit/bin/hayzo-audit.mjs src/system --format json --fail-on never",
+  "target": "src/system",
+  "summary": {
+    "filesScanned": 22,
+    "filesWithFindings": 1,
+    "total": 3,
+    "bySeverity": {
+      "error": 0,
+      "warning": 3,
+      "info": 0
+    },
+    "byConfidence": {
+      "certain": 0,
+      "likely": 1,
+      "review": 2
+    }
+  },
+  "findings": [
+    {
+      "ruleId": "HZ-CSS-012",
+      "severity": "warning",
+      "confidence": "review",
+      "file": "src/system/styles.css",
+      "line": 44,
+      "match": "line-height: 1",
+      "title": {
+        "ar": "ارتفاع سطر ضيق قد يقص التشكيل",
+        "en": "Tight line-height that may clip tashkeel"
+      },
+      "note": {
+        "ar": "النسبة 1 أقل من الحد 1.4.",
+        "en": "Ratio 1 is below the threshold 1.4."
+      },
+      "fix": {
+        "ar": "استخدم 1.5 فأكثر للنص العربي واحصر القيمة الضيقة في :lang(en)، وجرّب بنص مشكول مثل «اللَّهُمَّ إِنِّي».",
+        "en": "Use 1.5 or more for Arabic text, scope the tight value to :lang(en), and test with vocalised text such as «اللَّهُمَّ إِنِّي»."
+      }
+    },
+    {
+      "ruleId": "HZ-CSS-012",
+      "severity": "warning",
+      "confidence": "review",
+      "file": "src/system/styles.css",
+      "line": 210,
+      "match": "line-height: 1",
+      "title": {
+        "ar": "ارتفاع سطر ضيق قد يقص التشكيل",
+        "en": "Tight line-height that may clip tashkeel"
+      },
+      "note": {
+        "ar": "النسبة 1 أقل من الحد 1.4.",
+        "en": "Ratio 1 is below the threshold 1.4."
+      },
+      "fix": {
+        "ar": "استخدم 1.5 فأكثر للنص العربي واحصر القيمة الضيقة في :lang(en)، وجرّب بنص مشكول مثل «اللَّهُمَّ إِنِّي».",
+        "en": "Use 1.5 or more for Arabic text, scope the tight value to :lang(en), and test with vocalised text such as «اللَّهُمَّ إِنِّي»."
+      }
+    },
+    {
+      "ruleId": "HZ-CSS-008",
+      "severity": "warning",
+      "confidence": "likely",
+      "file": "src/system/styles.css",
+      "line": 258,
+      "match": "padding: 12px 12px 12px 8px",
+      "title": {
+        "ar": "اختصار بأربع قيم غير متماثل بين اليمين واليسار",
+        "en": "Four-value shorthand that differs between right and left"
+      },
+      "note": null,
+      "fix": {
+        "ar": "افصلها إلى ‎*-block و ‎*-inline (مثل margin-block و margin-inline)، وللزوايا استخدم الخصائص المنطقية الأربع.",
+        "en": "Split it into *-block and *-inline (e.g. margin-block and margin-inline); for corners use the four logical radius properties."
+      }
+    }
+  ]
+}
