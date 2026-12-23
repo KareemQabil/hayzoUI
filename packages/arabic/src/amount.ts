@@ -186,6 +186,10 @@ function commaSuggestions(body: string, negative: boolean, options: AmountOption
   const commas = (body.match(/[,\u060c]/g) ?? []).length
   const hasDecimal = /[.\u066b]/.test(body)
   const tryParse = (candidate: string, kind: AmountSuggestion['kind']) => {
+    // A reading must have resolved every comma. When a comma is left (it sat after the decimal mark, as in
+    // "1.234,56"), the candidate is the input itself and parsing it again would recurse without end: no reading
+    // is offered for it (corpus fixture AM-044).
+    if (AMBIGUOUS_COMMA.test(candidate)) return
     const r = parseAmount(sign + candidate, options)
     if (r.status === 'valid' && r.minor != null && !out.some((s) => s.minor === r.minor)) out.push({ kind, minor: r.minor, canonical: r.canonical! })
   }
