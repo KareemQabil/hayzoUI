@@ -1,0 +1,67 @@
+{
+  "_about": "Hand-maintained. One entry per licence string that appears in the imported corpus (file-level or nested). `class` groups the string; `ship` is what a maintainer has to do before a value derived from such a source is shipped inside an MIT package: ok | notice | review | never. `review` is a flag for the integration lead, not a legal opinion. A licence string that is not listed here makes KN-14 fail, so that a new source forces a decision. Read by knowledge/tools/notice.mjs.",
+  "classes": {
+    "permissive": "رخصة متساهلة",
+    "attribution": "تشترط نسبة المصدر",
+    "share-alike": "مشاركة بالمثل",
+    "copyleft": "حقوق متروكة (copyleft)",
+    "no-derivatives": "لا تجيز أعمالًا مشتقة من الوثيقة نفسها",
+    "proprietary": "مملوكة، أُخذت منها معلومات فقط",
+    "terms-not-recorded": "شروط غير مسجّلة في قاعدة المعرفة",
+    "not-a-licence": "ليست رخصة",
+    "excluded": "مستبعدة من الاستيراد"
+  },
+  "licences": {
+    "MIT": { "class": "permissive", "ship": "notice", "note": "أسماء خصائص ومقاييس وقيم مستخرجة، لا كود. تُذكر الحزمة وإصدارها في رأس أي جدول مولَّد منها." },
+    "ISC": { "class": "permissive", "ship": "notice", "note": "أسماء أيقونات Lucide فقط، بلا رسوم." },
+    "MIT OR MPL-2.0": { "class": "permissive", "ship": "notice", "note": "ibantools، مصدر مقارنة لبنية IBAN. يُؤخذ بشروط MIT." },
+    "MIT, facts only": { "class": "permissive", "ship": "notice", "note": "خوارزميات تحقق أُعيدت صياغتها كمعلومات. مرجعية فقط." },
+    "BSD-3-Clause, facts only": { "class": "permissive", "ship": "notice", "note": "django-localflavor. مرجعية فقط." },
+    "Apache-2.0": { "class": "permissive", "ship": "notice", "note": "libphonenumber وICU4C وغيرهما. أي جدول مولَّد منها يحمل إشعار Apache-2.0 واسم المصدر وإصداره." },
+    "Unicode-3.0": { "class": "permissive", "ship": "notice", "note": "CLDR وUCD وICU. أي جدول مولَّد منها يحمل إشعار Unicode-3.0 وإصدار البيانات." },
+    "OFL-1.1": { "class": "permissive", "ship": "notice", "note": "قياسات خطوط فقط؛ لا ملفات خطوط في المستودع. توزيع خط نفسه يستلزم نص OFL واسم الخط المحجوز." },
+    "Public domain": { "class": "permissive", "ship": "ok", "note": "قاعدة بيانات المناطق الزمنية IANA." },
+    "W3C-20150513": { "class": "permissive", "ship": "notice", "note": "APG وWAI-ARIA 1.2 برخصة برمجيات ووثائق W3C المتساهلة." },
+    "CC-BY-4.0": { "class": "attribution", "ship": "notice", "note": "معيار HTML وMicrosoft Learn وMaterial 2. تُنسب الصفحة ورابطها حيث تظهر قيمة مأخوذة منها." },
+    "CC-BY-SA-4.0": {
+      "class": "share-alike",
+      "ship": "review",
+      "note": "قائمتا ويكيبيديا للعملات المتداولة (الإنجليزية والعربية): اسم الوحدة الفرعية ونسبتها في 23 عملة، مذكورتان داخل السجلات فقط. كل قيمة منفردة معلومة، لكن مجموعة الأسماء العربية (قرش، هللة، فلس…) هي ما يُشحن في جدول العملات المولَّد. قبل الشحن: تحقَّق من كل اسم من مصدر بنك مركزي أو من CLDR، أو انسب الجدول وانظر في أثر المشاركة بالمثل."
+    },
+    "CC-BY-SA-4.0, facts only": {
+      "class": "share-alike",
+      "ship": "review",
+      "note": "مقالات ويكيبيديا عن IBAN وأرقام الهوية الوطنية. مصدر مقارنة لبنية IBAN (21 سجلًا)، ومصدر أساسي لأرقام الهوية (مرجعية فقط)."
+    },
+    "LGPL-3.0, facts only": {
+      "class": "copyleft",
+      "ship": "review",
+      "note": "سجل php-iban: مصدر مقارنة ثالث لبنية IBAN في 19 سجلًا، ومصدر مثال اليمن. ملف بيانات برخصة copyleft؛ ما أُخذ منه معلومات، لكن جدول IBAN المولَّد يُشحن في حزمة MIT."
+    },
+    "LGPL-2.1-or-later, facts only": { "class": "copyleft", "ship": "never", "note": "python-stdnum: خوارزميات تحقق أرقام ضريبية أُعيدت صياغتها. في المادة المرجعية وحدها، ولا تُشحن." },
+    "SWIFT publication, facts only; repository is MIT": {
+      "class": "terms-not-recorded",
+      "ship": "review",
+      "note": "سجل IBAN من SWIFT، مقروءًا من نسخة طرف ثالث (الإصدار 96، فبراير 2024). شروط SWIFT نفسها غير مسجّلة، وأمثلة IBAN مأخوذة منه. جدول IBAN المولَّد يُشحن في حزمة."
+    },
+    "Published free of charge by the ISO 4217 Maintenance Agency; codes and minor units recorded as facts": {
+      "class": "not-a-licence",
+      "ship": "review",
+      "note": "رموز العملات وعدد الخانات الكسرية. معلومات، والقيم نفسها موجودة في CLDR برخصة Unicode-3.0؛ الأسلم أن يُنسب الجدول المولَّد إلى CLDR."
+    },
+    "Official publication; facts only": { "class": "terms-not-recorded", "ship": "review", "note": "مصرف الإمارات المركزي والبنك المركزي السعودي والبنك المركزي العُماني: جملة واحدة عن رمز العملة في ثلاث عملات، داخل السجلات فقط." },
+    "Press report; facts only": { "class": "terms-not-recorded", "ship": "review", "note": "تاريخ إطلاق رمز الريال العُماني يستند إلى خبر صحفي لأن صفحة البنك المركزي لم تُفتح يوم الاسترجاع." },
+    "Government publication, facts only": { "class": "terms-not-recorded", "ship": "never", "note": "منشورات حكومية (ZATCA وETA ووزارة المالية الإماراتية وغيرها) بلا رخصة مذكورة. في المادة المرجعية وحدها، ولا تُشحن." },
+    "OECD terms, facts only": { "class": "terms-not-recorded", "ship": "never", "note": "أوراق أرقام التعريف الضريبي في بوابة OECD. في المادة المرجعية وحدها، ولا تُشحن." },
+    "Proprietary, facts only": { "class": "proprietary", "ship": "never", "note": "صفحات PwC وKPMG وKintsugi وComarch. اثنتان قُرئتا عبر ملخص بحث لا الصفحة نفسها. في المادة المرجعية وحدها، ولا تُشحن." },
+    "Proprietary (facts only)": { "class": "proprietary", "ship": "review", "note": "إرشادات Apple للواجهات في مرجع مقاسات المنصات؛ الملف نفسه يقول إن أرقامه استُحضرت من الذاكرة ولم تُعَد قراءتها." },
+    "Proprietary (© Apple Inc.; cited and re-expressed, no text kept)": { "class": "proprietary", "ship": "review", "note": "إرشادات Apple للاتجاه من اليمين إلى اليسار، مستشهد بها في 15 قاعدة. سلامتها تتوقف على أن النص أُعيدت صياغته فعلًا." },
+    "Guidance re-expressed; no text copied": { "class": "proprietary", "ship": "review", "note": "إرشادات Material 1 وApple في قواعد عكس الأيقونات. صفحة Material لم تُقرأ يوم الاسترجاع (استُشهد بها من معرفة سابقة)." },
+    "Facts from the cited documents": { "class": "not-a-licence", "ship": "review", "note": "وصف مرجع مقاسات المنصات لنفسه. ليست رخصة؛ انظر مصادر الملف." },
+    "W3C Document License": { "class": "no-derivatives", "ship": "review", "note": "WCAG 2.2 وalreq ومواصفات CSS ومقالات التدويل. الرخصة لا تجيز أعمالًا مشتقة من الوثائق؛ آمنة ما دام المأخوذ معلومات أُعيدت صياغتها، ولا يُنسخ منها نص." },
+    "GitHub Terms of Service (user content; only facts and our own summaries are kept)": { "class": "terms-not-recorded", "ship": "review", "note": "مسائل GitHub لـ23 مستودعًا: محتوى مستخدمين. المحفوظ رقم المسألة ورابطها وعنوانها وملخص بصياغتنا. العناوين منقولة بنصها." },
+    "Custom MIT-style licence, facts only": { "class": "terms-not-recorded", "ship": "never", "note": "MohamedAAbdallah/Egyptian-ID-Validator-Npm: نص رخصة غير قياسي. في المادة المرجعية وحدها، ولا تُشحن." },
+    "LicenseRef-Polaris (MIT terms with a Shopify field-of-use restriction; see LICENSE.md)": { "class": "excluded", "ship": "never", "note": "قيد مجال استخدام. الملف مستبعد من الاستيراد." },
+    "Bitstream-Vera AND LicenseRef-public-domain": { "class": "excluded", "ship": "never", "note": "رخصة غير قياسية ومتضاربة. الملف مستبعد من الاستيراد." }
+  }
+}
