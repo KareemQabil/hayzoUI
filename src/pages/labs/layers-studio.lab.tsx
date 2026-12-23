@@ -133,7 +133,7 @@ function Why({ explanation, subject }: { explanation: Explanation | undefined; s
   const t = (ar: string, en: string) => (lang === 'ar' ? ar : en)
   const fact = (name: Bi, value: ReactNode) => <div><dt><Both inline text={name} /></dt><dd>{value}</dd></div>
   return (
-    <section className="hzl-why" aria-label={t('لماذا هنا؟', 'Why is it here?')} aria-live="polite">
+    <section className="hzl-why" tabIndex={0} aria-label={t('لماذا هنا؟', 'Why is it here?')} aria-live="polite">
       <h4><Both text={{ ar: 'لماذا هنا؟', en: 'Why is it here?' }} /></h4>
       <strong data-why={subject.id}><Both text={nameOf(subject)} /></strong>
       {explanation ? (

@@ -50,15 +50,16 @@ for (const [name, pasted, value] of [
     expect(await caret(input)).toEqual([length, length])
   })
 
-test('E2E-06 a pasted 1,250.50 is kept and reported as ambiguous, never guessed', async ({ page }) => {
-  const input = page.locator('#amount')
-  await copy(page, '1,250.50')
-  await input.focus()
-  await page.keyboard.press('ControlOrMeta+V')
-  await expect(input).toHaveValue('1,250.50')
-  await expect(page.getByTestId('amount-value')).toHaveText('null')
-  await expect(page.getByTestId('amount-error')).toHaveText('ambiguous-comma')
-})
+for (const [pasted, value, error] of [['1,250.50', '1250.50', 'none'], ['1,250', 'null', 'ambiguous-comma'], ['1,25', 'null', 'ambiguous-comma']] as const)
+  test(`E2E-06 a pasted ${pasted} keeps its text, and a comma that could mean two things is reported instead of guessed`, async ({ page }) => {
+    const input = page.locator('#amount')
+    await copy(page, pasted)
+    await input.focus()
+    await page.keyboard.press('ControlOrMeta+V')
+    await expect(input).toHaveValue(pasted)
+    await expect(page.getByTestId('amount-value')).toHaveText(value)
+    await expect(page.getByTestId('amount-error')).toHaveText(error)
+  })
 
 test('E2E-05 pasting over a selection replaces only the selection', async ({ page }) => {
   const input = page.locator('#amount')

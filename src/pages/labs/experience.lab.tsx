@@ -92,6 +92,9 @@ const KINDS: readonly { kind: StateKind; ar: string; en: string }[] = [
   { kind: 'offline', ar: 'بلا اتصال', en: 'Offline' },
 ]
 
+/** Below this scale a 40 px control is under the 24 px a finger needs, so the screen is a picture and not something to operate. */
+const USABLE = 0.6
+
 /** Shows a screen of a fixed width at the width there is: every composition fits its column. */
 function Miniature({ width, children }: { width: number; children: ReactNode }) {
   const frame = useRef<HTMLDivElement>(null)
@@ -104,7 +107,7 @@ function Miniature({ width, children }: { width: number; children: ReactNode }) 
   }, [width])
   return (
     <div ref={frame} style={{ overflow: 'clip' }}>
-      <div style={{ inlineSize: width, zoom }}>{children}</div>
+      <div style={{ inlineSize: width, zoom }} inert={zoom < USABLE}>{children}</div>
     </div>
   )
 }
