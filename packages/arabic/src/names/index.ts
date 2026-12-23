@@ -256,6 +256,28 @@ const WORD_HONORIFICS = new Set([
   'الحاج',
   'الحاجه',
   'الحاجة',
+  // Spoken titles. None of these is a given name; the ones that are («حاج», «عم», «ميس», «رائد», «عميد») are left out.
+  'كابتن',
+  'الكابتن',
+  'مدام',
+  'المدام',
+  'مستر',
+  'المستر',
+  'مسز',
+  'انسه',
+  'انسة',
+  'بشمهندس',
+  'البشمهندس',
+  'باشمهندس',
+  'الباشمهندس',
+  'بشمهندسه',
+  'بشمهندسة',
+  'البشمهندسه',
+  'البشمهندسة',
+  'باشمهندسه',
+  'باشمهندسة',
+  'الباشمهندسه',
+  'الباشمهندسة',
   'dr',
   'mr',
   'mrs',
@@ -264,7 +286,20 @@ const WORD_HONORIFICS = new Set([
   'prof',
   'professor',
   'eng',
+  'captain',
+  'capt',
+  'madam',
+  'madame',
+  'mister',
+  'doctor',
+  'engineer',
 ])
+
+/**
+ * One letter that is a title without its dot. Only «د»: hardly anybody shortens a given name to it, while «م» is
+ * Mohamed or Mahmoud as often as an engineer, and «أ» is Ahmed as often as «أستاذ».
+ */
+const BARE_LETTER_HONORIFICS = new Set(['د'])
 
 /**
  * Titles that are also names («السيد» is a given name in Egypt, «الشيخ» a family name): a title only when written
@@ -324,7 +359,8 @@ function part(name: string, start: number, end: number): NamePart {
 /**
  * Divides a name for DISPLAY purposes, keeping compound names whole. A heuristic: it reads only the string.
  *
- * - Leading titles go to `honorifics`: «د. سامي الحلبي», «م/ خالد منصور», «أ.د. هالة مؤمن», «Dr. Sara».
+ * - Leading titles go to `honorifics`: «د. سامي الحلبي», «د سامي», «م/ خالد منصور», «أ.د. هالة مؤمن», «كابتن هاني»,
+ *   «مدام سعاد», «Dr. Sara».
  * - Text in parentheses goes to `aliases`: «محمد (Mido) السيد».
  * - Particles stay with the word they belong to: «عبد الله», «عبد رب النبي», «أبو بكر», «أم كلثوم»,
  *   «بن ماجد», «بنت علي», «ولد أحمد», «آل حمدان», «ذو الفقار», «نور الدين», «جاد الله», «سيف الإسلام»,
@@ -384,6 +420,10 @@ export function splitName(name: string, options: SplitNameOptions = {}): NameSpl
       // «م. خالد» is a title; «م. ع. السيد» is three initials.
       isTitle = letterCount(t.key) > 1 || letterCount(next.text) >= 2
     } else if (WORD_HONORIFICS.has(t.key)) isTitle = true
+    // «باش مهندس شريف»: one title in two words.
+    else if (t.key === 'باش' && tokens.length > 2 && /^مهندس[هة]?$/.test(next.key)) isTitle = true
+    // «د محمد علي»; «د ع السيد» is a row of initials.
+    else if (!marked && BARE_LETTER_HONORIFICS.has(t.key)) isTitle = letterCount(next.text) >= 2
     else if (slashed && SLASH_ONLY_HONORIFICS.has(t.key)) isTitle = true
     if (!isTitle) break
     honorifics.push(part(name, t.start, t.end))
