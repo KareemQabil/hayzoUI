@@ -10,7 +10,7 @@
  *             invalid-text-is-preserved · external value changes do not overwrite an active draft.
  */
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from 'react'
-import { CURRENCIES, editingAmount, formatAmount, NNBSP, numericSpaces, parseAmount, type AmountParseResult, type CurrencyCode } from '../../arabic'
+import { CURRENCIES, editingAmount, formatAmount, NNBSP, numericSpaces, parseAmount, type AmountParseResult, type CurrencyCode } from '@hayzo/arabic'
 import { amountErrorMessage, requiredAmountMessage } from '../../content/messages'
 import { useLocale } from '../locale'
 import type { Size } from './button'

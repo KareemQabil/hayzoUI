@@ -6,8 +6,8 @@
  * Query: #/proof?visual=quiet|editorial|soft (one section, for review and baselines).
  */
 import { useEffect, useState } from 'react'
-import { Button, Checkbox, Dialog, Drawer, ExperienceScope, Popover, RadioGroup, Switch, Tabs, TextField, Tooltip } from '../atomic/components'
-import { CONTEXTS, LANGUAGES, VISUAL_SYSTEMS, resolveExperienceStyle, type ContextId, type LanguageId, type VisualSystemId } from '../atomic/styles/experience'
+import { Button, Checkbox, Dialog, Drawer, ExperienceScope, Popover, RadioGroup, Switch, Tabs, TextField, Tooltip } from '@hayzo/react'
+import { CONTEXTS, LANGUAGES, VISUAL_SYSTEMS, resolveExperienceStyle, type ContextId, type LanguageId, type VisualSystemId } from '@hayzo/styles'
 import { Digits, Literal } from '../system'
 
 const COPY = {

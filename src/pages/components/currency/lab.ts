@@ -1,4 +1,4 @@
-import type { CurrencyCode, DisplayNumerals } from '../../../arabic'
+import type { CurrencyCode, DisplayNumerals } from '@hayzo/arabic'
 import type { Dir, Size } from '../../../system'
 import type { Density, Mode } from '../../../tokens/theme'
 

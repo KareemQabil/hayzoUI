@@ -5,7 +5,7 @@
  * Query: #/matrix/<id>?density=default&content=short&numerals=latn
  */
 import { useEffect, useMemo } from 'react'
-import { type DisplayNumerals } from '../arabic'
+import { type DisplayNumerals } from '@hayzo/arabic'
 import { PreviewFrame, Section } from '../app/ui'
 import { navigate } from '../app/router'
 import { FORCED, RENDERERS, type MatrixCase } from '../matrix/renderers'

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { ANTD_COMPONENTS, ANTD_ECOSYSTEM, paritySummary } from '../atomic/parity/antd'
-import type { ParityCategory, ParityComponent, ParityFeature, ParityStatus, ParityTrack } from '../atomic/parity/types'
+import { ANTD_COMPONENTS, ANTD_ECOSYSTEM, paritySummary } from '../parity/antd'
+import type { ParityCategory, ParityComponent, ParityFeature, ParityStatus, ParityTrack } from '../parity/types'
 import { Badge, DataTable, Digits, SegmentedControl, type BadgeTone } from '../system'
 
 export const STATUS_LABEL: Record<ParityStatus, { label: string; tone: BadgeTone; desc: string }> = {

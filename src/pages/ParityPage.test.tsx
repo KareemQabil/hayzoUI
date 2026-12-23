@@ -3,7 +3,7 @@ import { afterEach, expect, test } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { LocaleProvider } from '../system'
 import { ParityPage } from './ParityPage'
-import { ANTD_COMPONENTS, paritySummary } from '../atomic/parity/antd'
+import { ANTD_COMPONENTS, paritySummary } from '../parity/antd'
 
 afterEach(cleanup)
 

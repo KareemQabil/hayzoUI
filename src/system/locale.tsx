@@ -3,7 +3,7 @@
  * Components never accept a `dir` prop; nest a provider to scope a preview.
  */
 import { createContext, useContext, useLayoutEffect, type CSSProperties, type ReactNode } from 'react'
-import { localizeNumbers, NNBSP, toDisplayDigits, type DisplayNumerals } from '../arabic'
+import { localizeNumbers, NNBSP, toDisplayDigits, type DisplayNumerals } from '@hayzo/arabic'
 import { useSettings } from './settings'
 
 export type Dir = 'rtl' | 'ltr'

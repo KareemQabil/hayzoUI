@@ -6,7 +6,7 @@ import { visibleInput } from './shared'
 import { AutomatedBadge } from '../../EvidencePage'
 
 const LAYERS = [
-  { layer: 'L2 الطبقة العربية', what: 'parseAmount · formatAmount · normalizeDigits', rel: 'original' as const, src: 'src/arabic/amount.ts' },
+  { layer: 'L2 الطبقة العربية', what: 'parseAmount · formatAmount · normalizeDigits', rel: 'original' as const, src: 'packages/arabic/src/amount.ts' },
   { layer: 'L3 السلوك', what: 'الحالة والتركيز ولوحة المفاتيح وARIA', rel: 'original' as const, src: 'src/system/components/currency-input.tsx' },
   { layer: 'L4 الأنماط', what: 'CSS عادي بخصائص منطقية وdata-attributes', rel: 'original' as const, src: 'src/system/styles.css' },
   { layer: 'المحتوى', what: 'رسائل الأخطاء العربية', rel: 'original' as const, src: 'src/content/messages.ts' },

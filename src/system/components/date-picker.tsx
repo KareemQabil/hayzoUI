@@ -21,7 +21,7 @@ import {
   Popover,
 } from 'react-aria-components'
 import { GregorianCalendar, parseDate, toCalendar, type CalendarDate, type DateValue } from '@internationalized/date'
-import { normalizeDigits } from '../../arabic'
+import { normalizeDigits } from '@hayzo/arabic'
 import { AriaLocale, type CalendarSystem } from '../adapter/react-aria'
 import { Icon } from '../icons'
 import { useLocale } from '../locale'

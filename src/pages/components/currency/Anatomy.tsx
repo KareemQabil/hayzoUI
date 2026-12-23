@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { toDisplayDigits } from '../../../arabic'
+import { toDisplayDigits } from '@hayzo/arabic'
 import { CurrencyInput, useLocale, type CurrencyInputHandle } from '../../../system'
 
 const PARTS = [

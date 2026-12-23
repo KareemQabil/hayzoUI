@@ -1,6 +1,6 @@
 /** PhoneInput — Egyptian mobile numbers (v1). Stores E.164; displays an LTR island in any UI direction. */
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react'
-import { nationalPhoneEG, numericSpaces, parsePhoneEG, toDisplayDigits, type PhoneParseResult } from '../../arabic'
+import { nationalPhoneEG, numericSpaces, parsePhoneEG, toDisplayDigits, type PhoneParseResult } from '@hayzo/arabic'
 import { phoneErrorMessage } from '../../content/messages'
 import { useLocale } from '../locale'
 import type { Size } from './button'

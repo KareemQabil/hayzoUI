@@ -3,7 +3,7 @@
  * Test names start with an id so the evidence view can link the recorded result.
  */
 import { describe, expect, test } from 'vitest'
-import type { AmountError, CurrencyCode, DisplayNumerals, PhoneErrorCode } from '../arabic'
+import type { AmountError, CurrencyCode, DisplayNumerals, PhoneErrorCode } from '@hayzo/arabic'
 import { amountErrorMessage, phoneErrorMessage } from './messages'
 
 const NUMERALS: DisplayNumerals[] = ['latn', 'arab']
