@@ -90,7 +90,7 @@ All four confirmed the still-existing behavior:
 The adapter's copied/frozen input graphs protect its own callers from source aliasing;
 they do not fix or certify the standalone engine. Characterization probes assert
 observed problems, not desirable behavior. The updated follow-up is at
-[`../handoffs/TOKEN_ENGINE_FOLLOWUP_PROMPT.md`](../handoffs/TOKEN_ENGINE_FOLLOWUP_PROMPT.md).
+[`../history/handoffs/TOKEN_ENGINE_FOLLOWUP_PROMPT.md`](../history/handoffs/TOKEN_ENGINE_FOLLOWUP_PROMPT.md).
 
 ## Limits
 

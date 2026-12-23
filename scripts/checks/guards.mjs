@@ -10,6 +10,7 @@
 //   maturity    an `alpha` entry point has a README and at least one test
 //   generated   generated files are what their generators write
 //   notices     NOTICE.md matches the data each package ships
+//   links       every relative link in a Markdown file leads to a file that exists
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -44,6 +45,19 @@ for (const p of PACKAGES)
     const imports = ts.preProcessFile(text).importedFiles.map(({ fileName }) => ({ specifier: fileName, typeOnly: !runtime.has(fileName), target: resolve(file, fileName) }))
     modules.set(file, { p, imports, js })
   }
+
+// ── links ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+// Code blocks and spans are not links; docs/history is kept as it was written.
+const markdown = spawnSync('git', ['ls-files', '-co', '--exclude-standard', '*.md'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim().split('\n')
+for (const file of markdown.filter((f) => !f.startsWith('docs/history/') && fs.existsSync(path.join(ROOT, f)))) {
+  const text = fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/^```[\s\S]*?^```/gm, '').replace(/`[^`\n]*`(?!\])/g, '')
+  for (const [, inline, attribute] of text.matchAll(/\]\(([^)\s]+)\)|(?:src|srcset|href)="([^"]+)"/g)) {
+    const target = decodeURI((inline ?? attribute).split('#')[0])
+    if (!target || /^[a-z]+:/i.test(target)) continue
+    const at = target.startsWith('/') ? path.join(ROOT, target) : path.resolve(ROOT, path.dirname(file), target)
+    if (!fs.existsSync(at)) fail('links', `${file}: ${target}`)
+  }
+}
 
 // ── direction, runtime, corpus ──────────────────────────────────────────────────────────────────────────────────────
 for (const [file, { p, imports }] of modules)
