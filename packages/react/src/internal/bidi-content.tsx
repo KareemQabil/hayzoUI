@@ -4,7 +4,7 @@
  * its answer into elements.
  */
 import { Fragment, isValidElement, type ReactNode } from 'react'
-import { scriptRuns } from '@hayzo/arabic'
+import { isNumberRange, scriptRuns } from '@hayzo/arabic'
 
 export type TextRange = readonly [start: number, end: number]
 
@@ -85,7 +85,8 @@ export function bidiContent(text: string, marks: readonly TextRange[] = [], gap:
     return run.isolate ? <bdi key={i} dir={run.isolate}>{piece}</bdi> : <Fragment key={i}>{piece}</Fragment>
   })
   // «-5», «+3%», «12:30»: no letters, so the line keeps the interface's side, but the value itself reads left to right.
-  if (dir === null && DIGIT.test(text)) return { dir, content: <bdi dir="ltr">{content}</bdi> }
+  // A range follows the interface: «10-20» in a cell looks as it does in the sentence above it.
+  if (dir === null && DIGIT.test(text) && !isNumberRange(text)) return { dir, content: <bdi dir="ltr">{content}</bdi> }
   return { dir, content }
 }
 

@@ -328,22 +328,7 @@ interface Island {
   dir: TextDirection
 }
 
-const DIGITS = '[\\d\\u0660-\\u0669\\u06f0-\\u06f9]+'
-const NUMBER = `[$€£]?${DIGITS}(?:[.,:/\\u066b\\u066c]${DIGITS})*[%٪$€£]?`
-/** «10-20», «2+3=5», «2 + 3 = 5». A hyphen between spaces joins only in a sum: «الفصل 3 - 5 طلاب» is punctuation. */
-const JOINT = '(?:[-–+−±×÷*=<>≤≥≈]| [+−×÷*=≤≥≈] | - (?=[^\\p{L}\\n]{0,60}=))'
-/**
- * Numbers with a sign, in a range, a sum or an ISO date. In an Arabic line UAX #9 draws «من 10-20» as «20-10», «-5» as
- * «5-», «2+3=5» as «5=3+2» and «2026-12-23» as «23-12-2026» (BLIND_SPOTS D5–D7).
- */
-const EXPRESSION = new RegExp(`(?<![\\p{L}\\p{N}./:,\\-–])([-+−±]?${NUMBER})((?:${JOINT}[-+−±]?${NUMBER})*)(?![\\p{L}\\p{N}])`, 'gu')
 const EASTERN = /[\u0660-\u0669]/
-
-/**
- * Whether the browser would move something in it. «٢٣/١٢/٢٠٢٦» and «٢٥٪» stay as they are, and so does «-٥»: on which side
- * an Arabic-Indic number has its minus is an open question, not a defect.
- */
-const moves = (value: string, rest: string) => rest !== '' || (!EASTERN.test(value) && /[^\p{Nd}.,:/\u066b\u066c]/u.test(value))
 
 function islandsOf(text: string, base: TextDirection): Island[] {
   const out: Island[] = []
@@ -355,14 +340,7 @@ function islandsOf(text: string, base: TextDirection): Island[] {
     if (run.isolate) out.push({ start: at, end: at + run.text.length, dir: run.isolate })
     at += run.text.length
   }
-  if (base === 'rtl') {
-    const words = [...out]
-    for (const m of text.matchAll(EXPRESSION)) {
-      const end = m.index + m[0].length
-      if (moves(m[1]!, m[2]!) && !words.some((w) => w.start < end && m.index < w.end)) out.push({ start: m.index, end, dir: 'ltr' })
-    }
-  }
-  return out.sort((a, b) => a.start - b.start)
+  return out
 }
 
 /**
@@ -421,7 +399,7 @@ function isolateGroups(nodes: readonly InlineNode[], dir: TextDirection): Inline
   return each(nodes)
 }
 
-/** Nodes with the foreign words, phone numbers, ranges and sums of the line isolated for a line of direction `base`. */
+/** Nodes with the foreign words and the numbers that would move isolated for a line of direction `base`. */
 export function isolateInline(nodes: readonly InlineNode[], base: TextDirection): InlineNode[] {
   const text = flat(nodes)
   // Nothing of the other script, and no number that could move: most lines.

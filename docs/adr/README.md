@@ -18,6 +18,7 @@
 | [0010](0010-arabic-is-the-language-of-the-repository.md) | العربية لغة المستودع |
 | [0011](0011-a-comma-that-cannot-be-decimal-is-grouping.md) | الفاصلة التي لا يمكن أن تكون عشرية هي فاصلة آلاف |
 | [0012](0012-search-finds-what-people-type.md) | البحث الافتراضي يجد ما يكتبه الناس |
+| [0013](0013-a-range-starts-from-the-right.md) | المدى في السطر العربي يبدأ من اليمين |
 
 لاقتراح سجل، انسخ بنية سجل موجود (السياق، القرار، التبعات)، وافتح طلب دمج (pull request)، واربط المسألة التي نوقش فيها.
 
