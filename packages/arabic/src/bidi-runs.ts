@@ -94,6 +94,8 @@ const GLUED_AFTER = /[\p{L}\p{M}\p{N}+%٪/\\:_@=]/u
 const PHONE_MAX = 15
 /** Arabic letters written joined to the value after them («و+20 …», «لـEG38 …»): a word of the line, not of the value. */
 const ARABIC_PREFIX = /^[\u0620-\u065f]{1,8}(?=[A-Za-z])/
+/** The same letters before a word, which may stand in quotes or brackets. */
+const ATTACHED = /^[\u0620-\u065f]{1,8}(?=[«"'“‘([]?[A-Za-z])/
 const ARABIC_LETTER = /[\u0620-\u065f]/
 
 function isPhone(text: string, match: string, at: number): boolean {
@@ -224,8 +226,12 @@ function words(text: string, island: ScriptDir): Word[] {
     for (const m of text.slice(from, to).matchAll(/\S+/gu)) {
       const start = from + m.index
       const end = start + m[0].length
-      const [coreStart, coreEnd] = core(text, start, end, island)
-      out.push({ start, end, coreStart, coreEnd, dir: wordDir(m[0]) })
+      const dir = wordDir(m[0])
+      let [coreStart, coreEnd] = core(text, start, end, island)
+      // «وTab», «بـ«Tab»»: the attached letters are read before the name, so they stay in the Arabic line.
+      const attached = island === 'ltr' && dir === 'ltr' ? ATTACHED.exec(text.slice(coreStart, coreStart + 10))?.[0].length : undefined
+      if (attached) [coreStart, coreEnd] = core(text, coreStart + attached, end, island)
+      out.push({ start, end, coreStart, coreEnd, dir })
     }
   }
   /** One value of several words. Its start and end say whether it touches its neighbours, as for a word. */
@@ -284,7 +290,8 @@ function joinIbans(text: string, ws: Word[], value: (start: number, end: number)
 /**
  * Splits free text into runs. The line direction is the dominant script; every maximal run of words of the
  * other script (with their attached punctuation and digits, the spaces between them, and neutral words or a
- * bracketed group sandwiched between them) becomes an isolate in that script's direction. Quotes and enclosing
+ * bracketed group sandwiched between them) becomes an isolate in that script's direction. Arabic letters attached to
+ * a Latin word («وTab») stay in an Arabic line, before the isolate. Quotes and enclosing
  * brackets at a word's edges stay outside the isolate and end it, and so does the sentence's punctuation.
  *
  * A phone number and an IBAN are one left-to-right value each, digits in groups included: in an Arabic line, or in
