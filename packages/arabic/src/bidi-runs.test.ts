@@ -254,6 +254,15 @@ describe('scriptRuns — blind-spot regressions', () => {
     expect(shape('المنتج رقم X010 1234 5678').runs).toBe('المنتج رقم [ltr:X010] 1234 5678')
   })
 
+  test('FIX-44 Arabic letters attached to a Latin word stay in the Arabic line, and only the word is isolated', () => {
+    const isolated = (text: string) => scriptRuns(text).runs.filter((r) => r.isolate).map((r) => r.text)
+    expect(scriptRuns('السهم يعيد، وTab يكمل.').runs).toEqual([{ text: 'السهم يعيد، و', isolate: null }, { text: 'Tab', isolate: 'ltr' }, { text: ' يكمل.', isolate: null }])
+    expect(isolated('نكتبه بـReact هذه المرة')).toEqual(['React'])
+    expect(isolated('يعمل مع React وTypeScript في كل مشروع')).toEqual(['React', 'TypeScript'])
+    expect(isolated('اتصل بـ«Khaled» الآن')).toEqual(['Khaled'])
+    expect(isolated('المفاتيح (Enter وTab) تعمل هنا')).toEqual(['Enter', 'Tab'])
+    expect(isolated('يعمل مع Visual Studio Code اليوم')).toEqual(['Visual Studio Code'])
+  })
   test('FIX-19 B2: a single-digit area code between hyphens is part of the phone number', () => {
     expect(shape('فاكس +20-2-2345-6789').runs).toBe('فاكس [ltr:+20-2-2345-6789]')
     expect(shape('فاكس ٠٠٢٠-٢-٢٣٤٥-٦٧٨٩').runs).toBe('فاكس [ltr:٠٠٢٠-٢-٢٣٤٥-٦٧٨٩]')
