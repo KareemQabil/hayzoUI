@@ -29,6 +29,7 @@
 - الفاصلة التي لا يمكن أن تكون عشرية تُقرأ فاصلة آلاف ([القرار 0011](docs/adr/0011-a-comma-that-cannot-be-decimal-is-grouping.md)).
 - البحث الافتراضي يجد ما يكتبه الناس ([القرار 0012](docs/adr/0012-search-finds-what-people-type.md)).
 - المصدر مقسَّم إلى حزم يمكن استعمال كل منها وحدها.
+- الخطط القديمة خرجت من الشجرة وبقيت في تاريخ Git ([القرار 0014](docs/adr/0014-old-plans-live-in-the-git-history.md)).
 
 ### أُصلح
 

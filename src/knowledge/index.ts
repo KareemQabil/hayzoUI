@@ -37,7 +37,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
   { id: 'studio', type: 'page', title: 'استوديو السمات والطباعة', subtitle: 'الألوان والخط والكثافة والزوايا', href: '#/studio', keywords: 'theme tokens color font density' },
   { id: 'app', type: 'page', title: 'التطبيق المرجعي — دفتر التحصيل', subtitle: 'بحث عن عميل وتحصيل مبلغ (محاكاة)', href: '#/app', keywords: 'customer payment collect' },
   { id: 'evidence', type: 'page', title: 'الأدلة والفحوص', subtitle: 'الحالات المختبرة ونتائجها', href: '#/evidence', keywords: 'tests fixtures evidence' },
-  { id: 'ecosystem', type: 'page', title: 'المنظومة وخارطة الطريق', subtitle: 'المجالات السبعة وما المطبّق منها', href: '#/ecosystem', keywords: 'roadmap ecosystem figma' },
+  { id: 'ecosystem', type: 'page', title: 'المنظومة وخارطة الطريق', subtitle: 'المجالات السبعة وما المطبّق منها', href: '#/ecosystem', keywords: 'roadmap ecosystem' },
 ]
 
 /** Machine-readable knowledge for tools and agents. Only fields that exist in the dataset. */

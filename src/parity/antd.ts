@@ -749,7 +749,7 @@ export const ANTD_ECOSYSTEM: AntdEcosystem = [
   { id: 'icons', name: '@ant-design/icons', nameAr: 'مكتبة الأيقونات', kind: 'icons', url: 'https://ant.design/components/icon', priority: 'p1', status: 'partial', track: 'legacy', ours: 'icons', note: 'about 48 icons' },
   { id: 'theme-editor', name: 'Theme editor', nameAr: 'محرر السمات', kind: 'tooling', url: 'https://ant.design/theme-editor', priority: 'p2', status: 'missing', track: 'none', note: 'experience lab on ProgressPage previews contexts but does not edit tokens' },
   { id: 'docs-site', name: 'Documentation site', nameAr: 'موقع التوثيق', kind: 'docs', url: 'https://ant.design/', priority: 'p1', status: 'partial', track: 'legacy', ours: 'explorer', note: 'Arabic-first explorer with specs, evidence and state matrix; far fewer component pages' },
-  { id: 'figma-kit', name: 'Figma kit', nameAr: 'مكتبة فيجما', kind: 'design-kit', url: 'https://ant.design/docs/resources', priority: 'p2', status: 'missing', track: 'none', note: 'Figma Make is planned as the visual layer; no published kit' },
+  { id: 'figma-kit', name: 'Figma kit', nameAr: 'مكتبة فيجما', kind: 'design-kit', url: 'https://ant.design/docs/resources', priority: 'p2', status: 'missing', track: 'none', note: 'No published design kit' },
 ]
 
 /* ───────────────────────────── Summary ───────────────────────────── */

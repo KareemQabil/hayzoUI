@@ -1,4 +1,4 @@
-import { Badge, DataTable } from '../system'
+import { Badge } from '../system'
 import { N, Section } from '../app/ui'
 
 const DOMAINS = [
@@ -9,18 +9,6 @@ const DOMAINS = [
   { n: 'الموارد والتكاملات', now: 'فهرس بعلاقات صريحة (أصلي، مقتبس، مدمج، مرجع) ورخص متحقق منها محليًا حين أمكن.', next: 'مراجعة رخص الخطوط، محولات لأطر أخرى.', href: '#/resources' },
   { n: 'الجودة والأدلة', now: 'حالات تُنفَّذ حية، تشغيل Vitest مسجّل، فحوص Playwright على Chromium.', next: 'axe، Firefox وWebKit، مصفوفة السياقات، فحوص يدوية بقارئ شاشة.', href: '#/evidence' },
   { n: 'معرفة الوكلاء', now: 'تصدير JSON لسجلات المكونات والقواعد والتوصيات، ومساعد اختيار قائم على قواعد.', next: 'خادم MCP — مخطط، غير مطبّق ولا مختبر.', href: '#/components/currency-input' },
-]
-
-const FIGMA_MAP = [
-  ['--ax-bg-surface', 'color/bg/surface', 'Semantic · Light/Dark modes'],
-  ['--ax-text-primary', 'color/text/primary', 'Semantic · Light/Dark modes'],
-  ['--ax-action-primary', 'color/action/primary', 'Semantic · derived from primary base'],
-  ['--ax-border-strong', 'color/border/strong', 'Semantic'],
-  ['--ax-danger-fg', 'color/danger/fg', 'Semantic'],
-  ['--ax-control-h', 'size/control/height', 'Component · Compact/Default/Touch modes'],
-  ['--ax-radius-control', 'radius/control', 'Component'],
-  ['--ax-font-sans', 'font/family/sans', 'Reference (string variable)'],
-  ['--ax-type-body-size', 'type/body/size', 'Reference'],
 ]
 
 const INVENTORY: Record<string, string[]> = {
@@ -36,7 +24,7 @@ const INVENTORY: Record<string, string[]> = {
     'الحوار: الدخول والحبس وEscape والإعادة مطبّقة ومختبرة آليًا على Chromium؛ لا حركة خروج.',
     'تكيف الشاشات الضيقة: مُركّب ومفحوص على ٣٩٠px في Chromium فقط.',
   ],
-  'مخطط': ['تجربة الـprimitive والقرار.', 'Combobox، منتقي التاريخ، الجدول المتقدم.', 'خادم MCP.', 'Make kit ومكتبة Figma أصلية.', 'أنماط الفاتورة والمرتجعات.'],
+  'مخطط': ['تجربة الـprimitive والقرار.', 'Combobox، منتقي التاريخ، الجدول المتقدم.', 'خادم MCP.', 'أنماط الفاتورة والمرتجعات.'],
   'لم يُفحص': ['قارئات الشاشة وأجهزة اللمس الحقيقية.', 'Firefox وSafari.', 'React 18 وSSR.', 'axe.'],
 }
 
@@ -66,32 +54,6 @@ export function EcosystemPage() {
             </li>
           ))}
         </ol>
-      </Section>
-
-      <Section eyebrow="Figma" title="حدود Figma الأصلية" intro="لم تُنشأ بعد أي Variables أو Components أصلية في Figma. الجدول المقابل خريطة مقترحة للتصدير لاحقًا.">
-        <div className="grid gap-8 md:grid-cols-2">
-          <ul className="flex flex-col divide-y divide-line border-y border-line">
-            {[
-              ['Variables أصلية', 'غير موجودة. الجدول المقابل خريطة مقترحة لبنائها لاحقًا.'],
-            ].map(([k, v]) => (
-              <li key={k} className="py-3">
-                <p className="t-label text-fg">{k}</p>
-                <p className="t-body text-fg-2">{v}</p>
-              </li>
-            ))}
-          </ul>
-          <DataTable
-            label="خريطة مقترحة من رموز CSS إلى متغيرات Figma"
-            rows={FIGMA_MAP.map(([css, fig, note]) => ({ css, fig, note }))}
-            rowKey={(r) => r.css}
-            minWidth={520}
-            columns={[
-              { key: 'c', header: 'CSS', cell: (r) => <bdi dir="ltr" className="ax-mono text-[12.5px]">{r.css}</bdi> },
-              { key: 'f', header: 'متغير Figma مقترح', cell: (r) => <bdi dir="ltr" className="ax-mono text-[12.5px]">{r.fig}</bdi> },
-              { key: 'n', header: 'الطبقة', cell: (r) => <bdi dir="ltr" className="text-[12.5px] text-fg-2">{r.note}</bdi> },
-            ]}
-          />
-        </div>
       </Section>
 
       <Section eyebrow="الجرد" title="ما أُنجز في هذا الإصدار">

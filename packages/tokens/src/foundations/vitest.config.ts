@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
-/** Test the pure foundations without loading application/Figma/Vite plugins. */
+/** Test the pure foundations without loading application or Vite plugins. */
 export default defineConfig({
   root: fileURLToPath(new URL('../../', import.meta.url)),
   test: {
