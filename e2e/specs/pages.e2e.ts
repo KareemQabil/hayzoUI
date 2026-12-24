@@ -4,6 +4,7 @@ import { expect, NEXT, SITE, test, VITE } from './support'
 const PAGES = {
   'site home': `${SITE}/#/site?mount=all`,
   'site status': `${SITE}/#/site/evidence/status`,
+  'site terminal': `${SITE}/#/site/terminal`,
   'vite quickstart': `${VITE}/`,
   'vite checks': `${VITE}/checks`,
   'next server page': `${NEXT}/`,

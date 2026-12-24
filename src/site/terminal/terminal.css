@@ -1,0 +1,53 @@
+/* Cascadia Mono (SIL OFL 1.1, ./font/LICENSE): Arabic and Latin drawn on one cell width. Loaded by this page only. */
+@font-face { font-family: 'Cascadia Mono'; font-weight: 400; font-display: swap; src: url('./font/cascadia-mono-arabic-400-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'Cascadia Mono'; font-weight: 700; font-display: swap; src: url('./font/cascadia-mono-arabic-700-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'Cascadia Mono'; font-weight: 400; font-display: swap; src: url('./font/cascadia-mono-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-200B, U+2012-206F, U+20AC; }
+@font-face { font-family: 'Cascadia Mono'; font-weight: 700; font-display: swap; src: url('./font/cascadia-mono-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-200B, U+2012-206F, U+20AC; }
+
+.hzt-intro { max-inline-size: 60ch; font-size: 1.12em; }
+
+/* Ink in both appearances; the colours are the brand's own on ink (site.css, dark). */
+.hzt {
+  --site-ink: #f3ecdd; --site-paper: #0c1322; --site-accent: #fbc74f; --site-muted: #a9a695; --site-bad: #e8806b;
+  --site-font-mono: 'Cascadia Mono', 'IBM Plex Mono', Consolas, monospace;
+  background: var(--site-paper); color: var(--site-ink); border: 1px solid var(--site-line-strong);
+  font: 400 17px/2 var(--site-font-mono);
+}
+.hzt p { margin: 0; }
+.hzt code { font-size: 1em; }
+.hzt-log { block-size: clamp(260px, 44vh, 520px); overflow-y: auto; overscroll-behavior: contain; padding: 20px clamp(14px, 2.4vw, 32px); }
+.hzt-entry + .hzt-entry { margin-block-start: 22px; }
+.hzt-typed { font-weight: 700; color: #fbc74f; overflow-wrap: anywhere; }
+.hzt-ran { color: var(--site-muted); }
+.hzt-entry > p:not(.hzt-typed), .hzt-help { padding-inline-start: 2ch; overflow-wrap: anywhere; }
+.hzt-pair { display: grid; grid-template-columns: minmax(0, 18ch) minmax(0, 1fr); gap: 0 2ch; }
+.hzt-label { color: var(--site-muted); }
+.hzt .hzs-canonical { color: #31a0b5; justify-self: start; }
+.hzt [data-tone='bad'] { color: var(--site-bad); }
+.hzt [data-tone='ask'] { color: #e0b75a; }
+.hzt [data-tone='good'] { color: #7fc29b; }
+.hzt [data-tone='muted'] { color: var(--site-muted); }
+.hzt mark { background: none; color: #fbc74f; }
+.hzt-choice { min-block-size: 36px; font: inherit; color: var(--site-ink); cursor: pointer; text-align: start; }
+.hzt-choice .hzs-num { display: inline-block; min-inline-size: 3ch; text-align: center; margin-inline-end: 1ch; background: #fbc74f; color: #0c1322; font-weight: 700; }
+.hzt-choice:disabled { color: var(--site-muted); cursor: default; }
+.hzt-choice:disabled .hzs-num { background: #a9a695; }
+.hzt-cells > [dir] { display: block; text-align: left; color: var(--site-bad); }
+.hzt-cells > [dir] > span { display: inline-block; inline-size: 1ch; white-space: pre; }
+.hzt-help { display: grid; margin: 0; }
+.hzt-help > div { display: grid; grid-template-columns: 11ch minmax(0, 1fr); gap: 0 2ch; }
+.hzt-help dt { font-weight: 700; }
+.hzt-help dd { margin: 0; color: var(--site-muted); }
+
+.hzt-form { display: flex; align-items: center; gap: 1ch; padding-inline: clamp(14px, 2.4vw, 32px); border-block-start: 1px solid var(--site-line-strong); }
+.hzt-form label { color: #fbc74f; font-weight: 700; }
+.hzt-form input { flex: 1; min-inline-size: 0; min-block-size: 60px; border: 0; background: none; color: inherit; font: inherit; caret-color: #fbc74f; }
+.hzt-form input::placeholder { color: var(--site-muted); opacity: 1; }
+.hzs .hzt-form input:focus-visible { outline: none; }
+.hzt-form:focus-within { box-shadow: inset 0 0 0 2px #fbc74f; }
+.hzt-try { display: grid; gap: 14px; }
+
+@media (max-width: 620px) {
+  .hzt { font-size: 15px; }
+  .hzt-pair { grid-template-columns: minmax(0, 13ch) minmax(0, 1fr); gap: 0 1ch; }
+}

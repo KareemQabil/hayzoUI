@@ -14,6 +14,7 @@ import { T } from './ui/text'
 const BlindSpotsPage = lazy(() => import('./sections/BlindSpots').then((m) => ({ default: m.BlindSpotsPage })))
 const EnginePage = lazy(() => import('./sections/Engines').then((m) => ({ default: m.EnginePage })))
 const StatusPage = lazy(() => import('./sections/Evidence').then((m) => ({ default: m.StatusPage })))
+const TerminalPage = lazy(() => import('./terminal/Terminal'))
 
 function LazySection({ section, mount }: { section: SiteSection; mount: boolean }) {
   const [ref, near] = useNear<HTMLElement>(mount)
@@ -75,10 +76,10 @@ function Page({ route }: { route: readonly string[] }) {
   if (target.page === 'home') return <Home section={target.section} />
   return (
     <div className="hzs-deep">
-      <a className="hzs-back" href={target.page === 'blind-spots' ? '#/site/blind-spots' : target.page === 'engine' ? '#/site/engines' : '#/site/evidence'}><T text={{ ar: 'العودة إلى الصفحة الرئيسية', en: 'Back to the main page' }} /></a>
+      <a className="hzs-back" href={target.page === 'blind-spots' ? '#/site/blind-spots' : target.page === 'engine' || target.page === 'terminal' ? '#/site/engines' : '#/site/evidence'}><T text={{ ar: 'العودة إلى الصفحة الرئيسية', en: 'Back to the main page' }} /></a>
       <DemoBoundary name={key}>
         <Suspense fallback={<Loading />}>
-          {target.page === 'blind-spots' ? <BlindSpotsPage entry={target.entry} /> : target.page === 'engine' ? <EnginePage id={target.id} /> : <StatusPage />}
+          {target.page === 'blind-spots' ? <BlindSpotsPage entry={target.entry} /> : target.page === 'engine' ? <EnginePage id={target.id} /> : target.page === 'terminal' ? <TerminalPage /> : <StatusPage />}
         </Suspense>
       </DemoBoundary>
     </div>

@@ -48,6 +48,7 @@ export default function Engines() {
   const later = ENGINE_ENTRIES.filter((e) => e.state !== 'ready')
   return (
     <>
+      <p><a className="hzs-btn" data-kind="solid" href="#/site/terminal"><T text={{ ar: 'جرّبها بالكلام في الترمينال العربي', en: 'Try them in words, in the Arabic terminal' }} /></a></p>
       <p className="hzs-count"><strong className="hzs-num">{n(ready.length)}</strong> <T text={{ ar: `تجربة حيّة الآن. وفي المستودع ${DOCUMENTED_MODULES.length} وحدة موثّقة بملف README.`, en: `live playgrounds now. The repository has ${DOCUMENTED_MODULES.length} modules documented with a README.` }} /></p>
       {mountsAll(window.location.hash) ? (
         <div className="hzs-stack">{ready.map((e) => <Playground key={e.id} engine={e} />)}</div>

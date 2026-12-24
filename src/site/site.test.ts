@@ -120,6 +120,7 @@ describe('preferences, routes and status', () => {
     expect([[], ['site'], ['progress'], ['components', 'x']].map(isSiteRoute)).toEqual([true, true, false, false])
     expect(sitePage(['site', 'engines'])).toEqual({ page: 'home', section: 'engines' })
     expect(sitePage(['site', 'blind-spots', 'D11'])).toEqual({ page: 'blind-spots', entry: 'D11' })
+    expect(sitePage(['site', 'terminal'])).toEqual({ page: 'terminal' })
     expect([mountsAll('#/site?mount=all'), mountsAll('#/')]).toEqual([true, false])
   })
   test('ST-23 the hero reads typed and pasted amounts to one canonical value and keeps an invalid one invalid', () => {

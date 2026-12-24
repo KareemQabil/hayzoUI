@@ -17,8 +17,18 @@
 ## المسارات
 
 - <span dir="ltr">`#/`</span> الصفحة كاملة، و<span dir="ltr">`#/site/<section>`</span> تنتقل إلى قسم منها.
-- <span dir="ltr">`#/site/blind-spots/all`</span> و<span dir="ltr">`#/site/blind-spots/D11`</span> و<span dir="ltr">`#/site/engines/<id>`</span> و<span dir="ltr">`#/site/evidence/status`</span> صفحات مستقلة.
+- <span dir="ltr">`#/site/blind-spots/all`</span> و<span dir="ltr">`#/site/blind-spots/D11`</span> و<span dir="ltr">`#/site/engines/<id>`</span> و<span dir="ltr">`#/site/evidence/status`</span> و<span dir="ltr">`#/site/terminal`</span> صفحات مستقلة.
 - <span dir="ltr">`#/site?mount=all`</span> تحمّل كل الأقسام والتجارب دفعة واحدة، للفحص الآلي.
+
+## الترمينال العربي
+
+في `terminal/`. اللغة في `commands.ts` وهي دالة خالصة: `run(line, context)` تقرأ سطرًا وتعيد ما يُعرض، والواجهة في `Terminal.tsx`.
+
+- «ثم» تصل أمرًا بأمر، ولا تقسم السطر إلا إذا تلاها اسم أمر، فرسالة ملصوقة فيها الكلمة تبقى كاملة.
+- الأمر ينادي المحرك ولا يصلح نتيجته. وحين يعيد المحرك احتمالين يصيران سؤالًا مرقّمًا، ولا يُختار أحدهما.
+- الشاشة تحفظ ما كُتب لا ما ظهر، فتغيير اللغة أو الأرقام يعيد رسم كل النتائج والقيمة المخزّنة ثابتة.
+- أمر جديد: سطر في `COMMANDS`، وله مثال بكل لغة تشغّله الاختبارات.
+- الخط Cascadia Mono برخصة OFL، ونسخته ورخصته في `terminal/font/`، ولا تحمّله إلا هذه الصفحة.
 
 ## الفكرة البصرية
 
