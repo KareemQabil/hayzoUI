@@ -7,7 +7,7 @@
 - العنوان: https://hayzoui.vercel.app
 - البناء: `pnpm install --frozen-lockfile` ثم `pnpm run build`، والمخرجات في `dist` (انظر `vercel.json`)، على Node 22.
 - ينتج عن كل دفع إلى فرع نشر معاينة خاص به. ويتبع عنوان الإنتاج فرع الإنتاج المحدد في مشروع Vercel ضمن *Settings → Git*.
-- يُقدَّم الموقع مع الترويسة `X-Robots-Tag: noindex, nofollow` (في `vercel.json`) ووسم meta مماثل (في `index.html`) ما دام المشروع في مرحلة التأسيس. أزِل الاثنين حين يحين وقت ظهور الموقع في محركات البحث.
+- الموقع ظاهر لمحركات البحث منذ <span dir="ltr">2026-12-24</span>، وصفحاته كلها خلف عنوان واحد لأن التنقل فيه بعد علامة `#`. ووسوم المشاركة في `index.html`، وصورتها `public/social-preview.png` نسخة من `design/brand/social-preview.png`.
 
 ## ما لوحظ في <span dir="ltr">2026-12-23</span>
 
