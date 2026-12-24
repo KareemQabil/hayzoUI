@@ -3,6 +3,8 @@
  *
  * Contract
  *   - Activation: native <button> semantics (click, Enter, Space) — the platform owns keyboard activation.
+ *   - A held Enter presses once: its repeats are ignored, so the key that opened a dialog does not press the button
+ *     that takes the focus there.
  *   - Disabled: the native `disabled` attribute (not focusable, not announced as actionable).
  *   - Loading: stays focusable and in the accessibility tree, announced busy (aria-busy) and unavailable
  *     (aria-disabled), and swallows activation — a second press while loading never reaches onPress or onClick.
@@ -97,7 +99,7 @@ export function usePress({ onPress, onClick: onNativeClick, disabled = false, lo
       onPointerCancel: release,
       // Enter on a loading button would submit an enclosing form natively; stop it here.
       onKeyDown: (event) => {
-        if (loading && (event.key === 'Enter' || event.key === ' ')) event.preventDefault()
+        if ((loading && (event.key === 'Enter' || event.key === ' ')) || (event.repeat && event.key === 'Enter')) event.preventDefault()
       },
     },
   }
