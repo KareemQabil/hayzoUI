@@ -3,7 +3,8 @@
  *
  * Contract
  *   - Initial focus: the given element → `[data-autofocus]` → the first tabbable → the container itself
- *     (the container gets tabindex=-1 if it has none).
+ *     (the container gets tabindex=-1 if it has none). A mark on something that cannot take focus, such as the root
+ *     of a field (where `data-*` goes), means the first tabbable inside it.
  *   - Containment (`contain: true`): Tab / Shift+Tab wrap inside the container, and focus that escapes it
  *     (programmatic or by pointer) is brought back. Only the TOP scope of the stack contains, so nested scopes
  *     (a dialog over a dialog, a popover over a dialog) never fight; a lower scope resumes when the upper one leaves.
@@ -39,6 +40,12 @@ function isHidden(el: HTMLElement): boolean {
 /** Tabbable descendants in DOM order (tabindex ≥ 0, enabled, not hidden or inert). Positive tabindex is not reordered. */
 export function getTabbables(container: ParentNode): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>(TABBABLE)).filter((el) => el.tabIndex >= 0 && !isHidden(el))
+}
+
+/** What `[data-autofocus]` points at: the marked element, or the first tabbable inside it when it takes no focus itself. */
+export function getAutofocus(container: ParentNode): HTMLElement | null {
+  const marked = container.querySelector<HTMLElement>('[data-autofocus]')
+  return marked && !marked.matches(TABBABLE) ? (getTabbables(marked)[0] ?? null) : marked
 }
 
 /** The next tabbable element after `el` in the document, skipping anything inside `exclude`. */
@@ -86,7 +93,7 @@ const resolve = (v: HTMLElement | null | undefined | (() => HTMLElement | null))
 
 function focusFirst(scope: Scope) {
   const { container, options } = scope
-  const target = resolve(options.initialFocus) ?? container.querySelector<HTMLElement>('[data-autofocus]') ?? getTabbables(container)[0] ?? null
+  const target = resolve(options.initialFocus) ?? getAutofocus(container) ?? getTabbables(container)[0] ?? null
   if (target) target.focus()
   else {
     if (!container.hasAttribute('tabindex')) container.tabIndex = -1

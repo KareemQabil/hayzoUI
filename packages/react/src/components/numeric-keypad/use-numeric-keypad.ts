@@ -290,7 +290,10 @@ export function useNumericKeypad(options: UseNumericKeypadOptions = {}): Numeric
       const cash = isMoney(amount) ? amount : null
       // Dollars entered as pounds would be a wrong amount: the money module refuses two currencies, and says how to fix it.
       if (cash && currency !== undefined) compare(cash, money(0, currency))
-      const text = formatNumber(stripTrailingZeros(cash ? toDecimalString(cash) : (amount as DecimalInput)), { numerals: env.numerals })
+      // 360 pounds is «360», and 358.50 keeps its zero: half a price is not how money is written.
+      const written = cash ? toDecimalString(cash) : (amount as DecimalInput)
+      const whole = stripTrailingZeros(written)
+      const text = cash && toCanonical(whole).includes('.') ? formatNumber(written, { numerals: env.numerals, minFractionDigits: toDecimalString(cash).split('.')[1]!.length }) : formatNumber(whole, { numerals: env.numerals })
       const sign = quickAmountMode === 'add' ? '+' : ''
       return { id, kind: 'quick', text: `${sign}${text}`, name: cash ? `${sign}${formatMoney(cash, { locale: env.language === 'ar' ? 'ar-EG' : 'en-US', numerals: env.messageNumerals })}` : `${sign}${text}` }
     })
