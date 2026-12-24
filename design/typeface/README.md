@@ -7,7 +7,7 @@
 <h1 style="font: 900 64px/1.85 'Hayzo Display'">لكلّ منتجٍ حيّزُه</h1>
 ```
 
-افتح `specimen.html` لترى الخط كاملًا.
+افتح `specimen.html` لترى الخط كاملًا. وللتحميل ملف واحد فيه القَصّتان والرخصة: [`hayzo-display.zip`](../../public/downloads/hayzo-display.zip). ينتجه <span dir="ltr">`python3 package.py`</span>، ويُعاد تشغيله بعد أي تعديل هنا.
 
 ## القَصّتان
 

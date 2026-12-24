@@ -158,7 +158,7 @@ node scripts/release/pack.mjs --out ../hayzo-packages
 
 ### الرخصة
 
-الكود برخصة [MIT](LICENSE)، وخط Hayzo Display برخصته في [مجلده](design/typeface/README.md). وللاسم والشعار [سياسة مستقلة](TRADEMARKS.md).
+الكود برخصة [MIT](LICENSE)، وخط Hayzo Display برخصته في [مجلده](design/typeface/README.md)، و[تحميله من هنا](public/downloads/hayzo-display.zip). وللاسم والشعار [سياسة مستقلة](TRADEMARKS.md).
 
 ### كل ما في المستودع
 
@@ -403,7 +403,7 @@ This file is bilingual, the other documents are in Arabic, and the code is in En
 
 ### Licence
 
-Code is [MIT](LICENSE); the Hayzo Display typeface has its licence in [its folder](design/typeface/README.md). The name and logo have a [separate policy](TRADEMARKS.md).
+Code is [MIT](LICENSE); the Hayzo Display typeface has its licence in [its folder](design/typeface/README.md) and can be [downloaded here](public/downloads/hayzo-display.zip). The name and logo have a [separate policy](TRADEMARKS.md).
 
 ### Everything in the repository
 
