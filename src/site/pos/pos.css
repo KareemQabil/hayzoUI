@@ -1,0 +1,33 @@
+/* The point-of-sale page. Layout only: colours and sizes inside the scope are the components' own tokens. */
+.hzs-pos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 28px clamp(12px, 3vw, 40px) 40px; }
+.hzs-pos-head { display: grid; gap: 6px; max-inline-size: 70ch; }
+.hzs .hzs-pos-head h1 { font-size: clamp(30px, 4vw, 52px); line-height: 1.5; font-weight: 900; }
+.hzs-pos-scope { padding: clamp(10px, 1.6vw, 20px); font-size: 16px; line-height: 1.8; }
+.hzs-pos-till { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.hzs-pos-bar, .hzs-pos-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hzs-pos-bar { justify-content: space-between; }
+.hzs-pos-qty { display: inline-flex; align-items: center; gap: 4px; max-inline-size: 100%; }
+
+.hzs-pos-pay, .hzs-pos-cash, .hzs-pos-card, .hzs-pos-wait { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.hzs-pos-wait { justify-items: center; padding-block: 24px; text-align: center; }
+.hzs-pos-due, .hzs-pos-book { display: grid; margin: 0; }
+.hzs-pos-due > div, .hzs-pos-book > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.hzs-pos-due dd, .hzs-pos-book dd { margin: 0; font-variant-numeric: tabular-nums; }
+.hzs-pos-due [data-strong] dd, .hzs-pos-give strong { font-size: 1.9em; font-weight: 700; line-height: 1.5; }
+.hzs-pos-change, .hzs-pos-give, .hzs-pos-card p, .hzs-pos-wait p { margin: 0; }
+.hzs-pos-rows { display: grid; margin: 0; padding: 0; list-style: none; }
+.hzs-pos-rows > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding-block: 6px; border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.hzs-pos-pick { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; inline-size: 100%; min-block-size: 44px; align-items: center; padding: 4px 6px; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.hzs-pos-pick[aria-pressed='true'] { font-weight: 700; }
+.hzs-pos-pick:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
+.hzs-pos-pick:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+/* The paper keeps its own width: on a narrow phone it is scrolled, not squeezed. */
+.hzs-pos-paper { overflow-x: auto; margin-block-start: 12px; }
+.hzs-pos-paper > * { margin-inline: auto; }
+
+.hzs-pos-trouble { display: grid; gap: 14px; margin-block-start: 12px; padding-block-start: 16px; border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.hzs .hzs-pos-trouble h2 { margin: 0; font: inherit; font-size: 1.15em; font-weight: 700; }
+.hzs-pos-switches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px 32px; align-items: start; }
+.hzs-pos-book { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 4px 32px; }
+.hzs-pos-trouble > button { justify-self: start; }
+.hzs-pos-missing { padding: 32px; }

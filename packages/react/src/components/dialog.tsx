@@ -13,7 +13,7 @@
  * and other DOM attributes go to the root [data-hz='dialog' | 'drawer'], which exists only while open.
  */
 import { useId, useLayoutEffect, useRef, type ReactNode, type Ref, type RefObject } from 'react'
-import { getTabbables, useFocusScope, useLayer } from '../behavior/overlay'
+import { getAutofocus, getTabbables, useFocusScope, useLayer } from '../behavior/overlay'
 import { useMergedRefs, type RootDomProps } from '../internal/props'
 import { useExperience } from '../platform/experience'
 import { ScopedPortal, useScopeSnapshot } from '../platform/portal'
@@ -131,5 +131,5 @@ function firstFocus(panel: HTMLElement | null): HTMLElement | null {
     const el = panel.querySelector<HTMLElement>(`[data-slot='${slot}']`)
     return el ? (getTabbables(el)[0] ?? null) : null
   }
-  return panel.querySelector<HTMLElement>('[data-autofocus]') ?? pick('body') ?? pick('footer') ?? panel
+  return getAutofocus(panel) ?? pick('body') ?? pick('footer') ?? panel
 }

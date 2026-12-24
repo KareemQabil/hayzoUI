@@ -189,6 +189,11 @@ describe('NumericKeypad holding the number', () => {
     expect(shown()).toBe('١٠')
   })
 
+  test('KP-08b a quick amount with cents shows them in full, and a whole one shows none', () => {
+    inScope(<NumericKeypad label="المدفوع" currency="EGP" quickAmounts={[money(35850, 'EGP'), money(36000, 'EGP')]} />)
+    expect([...document.querySelectorAll('[data-slot=quick] button')].map((b) => b.textContent)).toEqual(['٣٥٨٫٥٠', '٣٦٠'])
+  })
+
   test('KP-08 quick amounts set the number, or add to it when counting banknotes, in exact arithmetic', () => {
     inScope(<NumericKeypad label="المدفوع" currency="EGP" quickAmounts={[money(5000, 'EGP'), '0.25']} />)
     expect(screen.getByRole('group', { name: 'مبالغ سريعة' })).toBeTruthy()

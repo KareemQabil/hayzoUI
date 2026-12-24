@@ -103,7 +103,7 @@ html[data-site-appearance='light'] { background: #f3ecdd; }
 .hzs[lang='en'] :is(h2, h3):not([data-hz-experience] *) { line-height: 1.25; }
 .hzs a:not(.hzs-btn):not(.hzs-bar a):not([data-hz] a) { color: var(--site-ink); text-decoration: underline; text-decoration-color: var(--site-accent); text-decoration-thickness: 1.5px; text-underline-offset: 0.42em; }
 .hzs a:not(.hzs-btn):hover { color: var(--site-accent-text); }
-.hzs :is(a, button, input, select, summary, [tabindex]):focus-visible { outline: 2px solid var(--site-accent); outline-offset: 3px; }
+.hzs :is(a, button, input, select, summary, [tabindex]):focus-visible:not([data-hz-experience] *) { outline: 2px solid var(--site-accent); outline-offset: 3px; }
 .hzs-section:focus, #hzs-main:focus { outline: none; }
 .hzs-mark { display: inline-block; margin-inline: 2px; padding-inline: 4px; border: 1px solid var(--site-line-strong); border-radius: 3px; font: 500 10px/1.6 var(--site-font-mono); color: var(--site-muted); vertical-align: middle; direction: ltr; unicode-bidi: isolate; }
 .hzs-verbatim { unicode-bidi: isolate; overflow-wrap: anywhere; }
@@ -608,3 +608,8 @@ html[data-site-motion='full'] { scroll-behavior: smooth; }
 .hzs-audit { margin: 0; padding: 0; list-style: none; }
 .hzs-audit li { padding-block: 12px; border-block-start: 1px solid var(--site-line); }
 .hzs-audit pre { margin: 6px 0 0; overflow-x: auto; font: 13px/1.7 var(--site-font-mono); color: var(--site-muted); }
+
+/* The typeface: what is typed is shown in it, at the size it is meant for. */
+.hzs-type { display: flex; flex-wrap: wrap; align-items: end; gap: 16px 28px; }
+.hzs-type > .hzs-field { flex: 1 1 280px; }
+.hzs-type__show { min-block-size: 1.85em; margin: 0; padding-block-end: 0.2em; font-family: 'Hayzo Display', var(--site-font); font-size: clamp(40px, 9vw, 128px); line-height: 1.85; overflow-wrap: anywhere; }

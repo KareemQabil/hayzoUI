@@ -59,6 +59,13 @@ describe('focus scope', () => {
     h3.release(false)
   })
 
+  test('OV-27 [data-autofocus] on the root of a field, which takes no focus itself, means the input inside it', () => {
+    const host = mount('<div id="s1"><button>x</button><div data-autofocus><span>EGP</span><input id="amount"></div></div>')
+    const handle = activateFocusScope(host.querySelector('#s1')!, {})
+    expect(document.activeElement?.id).toBe('amount')
+    handle.release(false)
+  })
+
   test('OV-12 nested scopes: only the top one traps; releasing it resumes the lower one and restores focus', () => {
     const host = mount('<button id="opener">o</button><div id="outer"><button id="o1">1</button><button id="o2">2</button></div><div id="inner"><button id="i1">i</button></div>')
     document.getElementById('opener')!.focus()
