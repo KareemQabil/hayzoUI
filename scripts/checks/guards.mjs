@@ -47,9 +47,9 @@ for (const p of PACKAGES)
   }
 
 // ── links ───────────────────────────────────────────────────────────────────────────────────────────────────────────
-// Code blocks and spans are not links; docs/history is kept as it was written.
+// Code blocks and spans are not links.
 const markdown = spawnSync('git', ['ls-files', '-co', '--exclude-standard', '*.md'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim().split('\n')
-for (const file of markdown.filter((f) => !f.startsWith('docs/history/') && fs.existsSync(path.join(ROOT, f)))) {
+for (const file of markdown.filter((f) => fs.existsSync(path.join(ROOT, f)))) {
   const text = fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/^```[\s\S]*?^```/gm, '').replace(/`[^`\n]*`(?!\])/g, '')
   for (const [, inline, attribute] of text.matchAll(/\]\(([^)\s]+)\)|(?:src|srcset|href)="([^"]+)"/g)) {
     const target = decodeURI((inline ?? attribute).split('#')[0])

@@ -12,6 +12,13 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # The types follow the Node version we support (22), not the newest one.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # A new TypeScript major is a migration of its own, not an automatic update.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /

@@ -1,5 +1,7 @@
 # HayzoUI Atomic & Layered Architecture
 
+> **Historical.** Written before the packages existed. `AGENTS.md`, `ARCHITECTURE.md` and `docs/adr/` are current. `docs/MASTER_PLAN.md`, which it mentions, lives only in the Git history (ADR 0014).
+
 **Status:** Proposed architecture baseline  
 **Document:** Architecture baseline; implementation is developed in isolated feature branches  
 **Scope:** Greenfield target architecture for the next HayzoUI generation  
@@ -103,7 +105,7 @@ The harness and evidence system cut across every layer. Evidence must be generat
 
 **Repository decisions that this architecture must preserve:**
 
-- The current delivery plan is code-first; Figma Make is not a required implementation layer.
+- The current delivery plan is code-first.
 - L4 ships plain CSS with CSS custom properties, logical properties, and `data-*` attributes. No runtime CSS-in-JS.
 - Arabic and locale-sensitive data logic remains pure and independent of React and the DOM.
 - The existing `compact | default | touch` density vocabulary is canonical unless a versioned RFC changes it.

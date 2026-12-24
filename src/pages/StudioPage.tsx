@@ -264,7 +264,7 @@ export function StudioPage() {
               ))}
             </ul>
           </Section>
-          <Section eyebrow="التصدير" title="الإعداد المدعوم بصيغة JSON" intro="يتضمن الإعداد والأدوار الدلالية المحسوبة ونتائج التباين. ليس ملف Figma Variables؛ انظر «خارطة المنظومة» لخطة الربط الأصلي.">
+          <Section eyebrow="التصدير" title="الإعداد المدعوم بصيغة JSON" intro="يتضمن الإعداد والأدوار الدلالية المحسوبة ونتائج التباين.">
             <CodeBlock code={JSON.stringify(json, null, 2)} label="JSON السمة" caption="ax-theme.json" maxHeight={420} />
           </Section>
         </div>
