@@ -12,7 +12,7 @@
 [![Status: alpha](https://img.shields.io/badge/status-alpha-C75643)](docs/STATUS.md)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-FBC54C)](CONTRIBUTING.md)
 
-[الموقع · Website](https://hayzoui.vercel.app) · [العربية](#العربية) · [English](#english) · [النقاشات · Discussions](https://github.com/KareemQabil/hayzoUI/discussions)
+[الموقع · Website](https://hayzoui.vercel.app) · [جرّب نقطة البيع · Try the point of sale](https://hayzoui.vercel.app/#/site/pos) · [العربية](#العربية) · [English](#english) · [النقاشات · Discussions](https://github.com/KareemQabil/hayzoUI/discussions)
 
 </div>
 
