@@ -5,7 +5,7 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import type { Bi } from '../prefs'
 
-export const SECTION_IDS = ['blind-spots', 'engines', 'components', 'layers', 'adopt', 'evidence', 'contribute'] as const
+export const SECTION_IDS = ['blind-spots', 'engines', 'components', 'sale', 'layers', 'adopt', 'evidence', 'typeface', 'contribute'] as const
 export type SectionId = (typeof SECTION_IDS)[number]
 
 export interface SiteSection {
@@ -59,6 +59,18 @@ export const SECTIONS: readonly SiteSection[] = [
     component: lazy(() => import('./Components')),
   },
   {
+    id: 'sale',
+    ground: '1',
+    title: { ar: 'عملية بيع كاملة، بما يتعطل فيها', en: 'A whole sale, and what goes wrong in it' },
+    nav: { ar: 'نقطة البيع', en: 'Point of sale' },
+    intro: {
+      ar: 'من البحث عن الصنف إلى الإيصال، بمكوّنات المكتبة وحدها. البنك والخادم محاكاة، ومعهما مفاتيح تعطّلهما عمدًا لترى ما يحدث.',
+      en: 'From finding the item to the receipt, with the library’s components alone. The bank and the server are simulated, with switches that break them on purpose so you can see what happens.',
+    },
+    reserve: 600,
+    component: lazy(() => import('./PointOfSale')),
+  },
+  {
     id: 'layers',
     ground: 'dusk',
     title: { ar: 'التجربة طبقات', en: 'An experience is layers' },
@@ -92,6 +104,17 @@ export const SECTIONS: readonly SiteSection[] = [
     },
     reserve: 1100,
     component: lazy(() => import('./Evidence')),
+  },
+  {
+    id: 'typeface',
+    ground: 'deep',
+    title: { ar: 'خط حيّز للعناوين', en: 'Hayzo Display, our typeface' },
+    intro: {
+      ar: 'الخط الذي كُتبت به عناوين هذه الصفحة، عربي ولاتيني بوزنين. مجاني للاستعمال الشخصي والتجاري برخصة SIL Open Font License، وهو للعناوين لا للفقرات.',
+      en: 'The typeface of the headings on this page, Arabic and Latin in two weights. Free for personal and commercial use under the SIL Open Font License. It is for headings, not for paragraphs.',
+    },
+    reserve: 620,
+    component: lazy(() => import('./Typeface')),
   },
   {
     id: 'contribute',

@@ -13,6 +13,8 @@ import { T } from './ui/text'
 
 const BlindSpotsPage = lazy(() => import('./sections/BlindSpots').then((m) => ({ default: m.BlindSpotsPage })))
 const EnginePage = lazy(() => import('./sections/Engines').then((m) => ({ default: m.EnginePage })))
+const PosPage = lazy(() => import('./pos/PosPage').then((m) => ({ default: m.PosPage })))
+const ReceiptPage = lazy(() => import('./pos/SaleReceipt').then((m) => ({ default: m.ReceiptPage })))
 const StatusPage = lazy(() => import('./sections/Evidence').then((m) => ({ default: m.StatusPage })))
 
 function LazySection({ section, mount }: { section: SiteSection; mount: boolean }) {
@@ -73,6 +75,7 @@ function Page({ route }: { route: readonly string[] }) {
     if (target.page !== 'home') window.scrollTo(0, 0)
   }, [key, target.page])
   if (target.page === 'home') return <Home section={target.section} />
+  if (target.page === 'pos') return <DemoBoundary name={key}><Suspense fallback={<Loading />}><PosPage /></Suspense></DemoBoundary>
   return (
     <div className="hzs-deep">
       <a className="hzs-back" href={target.page === 'blind-spots' ? '#/site/blind-spots' : target.page === 'engine' ? '#/site/engines' : '#/site/evidence'}><T text={{ ar: 'العودة إلى الصفحة الرئيسية', en: 'Back to the main page' }} /></a>
@@ -113,6 +116,9 @@ export function SiteApp({ route }: { route: readonly string[] }) {
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
+  const target = sitePage(route)
+  // What the printer gets: the receipt and nothing around it.
+  if (target.page === 'receipt') return <SiteProvider><Suspense fallback={<Loading />}><ReceiptPage number={target.number} /></Suspense></SiteProvider>
   return (
     <SiteProvider>
       <Skip />

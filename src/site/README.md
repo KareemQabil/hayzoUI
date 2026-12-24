@@ -18,6 +18,7 @@
 
 - <span dir="ltr">`#/`</span> الصفحة كاملة، و<span dir="ltr">`#/site/<section>`</span> تنتقل إلى قسم منها.
 - <span dir="ltr">`#/site/blind-spots/all`</span> و<span dir="ltr">`#/site/blind-spots/D11`</span> و<span dir="ltr">`#/site/engines/<id>`</span> و<span dir="ltr">`#/site/evidence/status`</span> صفحات مستقلة.
+- <span dir="ltr">`#/site/pos`</span> [نقطة البيع](pos/README.md)، و<span dir="ltr">`#/site/pos/receipt/<number>`</span> إيصال وحده للطباعة.
 - <span dir="ltr">`#/site?mount=all`</span> تحمّل كل الأقسام والتجارب دفعة واحدة، للفحص الآلي.
 
 ## الفكرة البصرية
@@ -42,7 +43,7 @@
 - المشغّل يستدعي المكتبة ولا يصلح نتيجتها. الحالة التي لا يخدمها المحرك تعيد `NotRunnable` مع السبب.
 - حالات `needs_review` لا تُحسب نجاحًا ولا فشلًا.
 - كل نص بلغتين من النوع `Bi`، والقيمة المخزّنة تُعرض بـ`Canonical` ولا تتبع خيارات العرض.
-- الألوان والخطوط متغيرات في أول `site.css`، ومعها `accent` في `sections/Components.tsx`. والألوان من `design/brand/tokens.json`، والشعار يُستورد من `design/brand/` في `ui/Logo.tsx`.
+- الألوان والخطوط متغيرات في أول `site.css`، ومعها `accent` في `brand.ts`. والألوان من `design/brand/tokens.json`، والشعار يُستورد من `design/brand/` في `ui/Logo.tsx`.
 
 ## الحدود
 
