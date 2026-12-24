@@ -17,7 +17,7 @@ export {
   type Side,
   type Size,
 } from './position'
-export { activateFocusScope, focusScopeDepth, getTabbables, nextTabbableAfter, useFocusScope, type FocusScopeHandle, type FocusScopeOptions } from './focus-scope'
+export { activateFocusScope, focusScopeDepth, getAutofocus, getTabbables, nextTabbableAfter, useFocusScope, type FocusScopeHandle, type FocusScopeOptions } from './focus-scope'
 export {
   blockingLayerCount,
   layerCount,
