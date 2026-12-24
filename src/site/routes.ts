@@ -1,6 +1,6 @@
 /**
  * Where a site hash leads. The home page is one long page, so `#/site/<section>` scrolls to a section; a third
- * segment opens a deep page:  #/site/blind-spots/all · #/site/blind-spots/D11 · #/site/engines/<demo> · #/site/evidence/status
+ * segment opens a deep page, and `#/site/pos` is a page of its own:  #/site/blind-spots/all · #/site/blind-spots/D11 · #/site/engines/<demo> · #/site/evidence/status
  */
 import { SECTION_IDS, type SectionId } from './sections/registry'
 
@@ -9,13 +9,16 @@ export type SitePage =
   | { page: 'blind-spots'; entry: string | null }
   | { page: 'engine'; id: string }
   | { page: 'status' }
+  | { page: 'pos' }
+  | { page: 'receipt'; number: string }
 
 export function isSiteRoute(route: readonly string[]): boolean {
   return route.length === 0 || route[0] === 'site'
 }
 
 export function sitePage(route: readonly string[]): SitePage {
-  const [, section, detail] = route
+  const [, section, detail, number] = route
+  if (section === 'pos') return detail === 'receipt' && number ? { page: 'receipt', number } : { page: 'pos' }
   if (detail !== undefined) {
     if (section === 'blind-spots') return { page: 'blind-spots', entry: detail === 'all' ? null : detail }
     if (section === 'engines') return { page: 'engine', id: detail }

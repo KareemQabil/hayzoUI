@@ -1,6 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Button, ExperienceScope, Switch, TextField } from '@hayzo/react'
-import { CONTEXTS, defineBrand, VISUAL_SYSTEMS, type ContextId, type VisualSystemId } from '@hayzo/styles'
+import { CONTEXTS, VISUAL_SYSTEMS, type ContextId, type VisualSystemId } from '@hayzo/styles'
+import { SITE_CATALOGUE } from '../brand'
 import { groupLabs } from '../labs/groups'
 import { loadLabs, type LoadedLab } from '../labs/registry'
 import { useSite, type Bi } from '../prefs'
@@ -14,7 +15,6 @@ const VISUALS = Object.keys(VISUAL_SYSTEMS) as VisualSystemId[]
 const CONTEXT_IDS = Object.keys(CONTEXTS) as ContextId[]
 
 /** The site's own accent, brought the way an application brings its brand. Follow `--site-accent` when that changes. */
-const CATALOGUE = { brands: [defineBrand({ id: 'site', name: 'hayzoUI site', accent: { light: '#ce5f4a', dark: '#31a0b5' } })] }
 
 /** The control bar, as an experience selection. Everything the scope supports follows it. */
 function useSelection() {
@@ -56,7 +56,7 @@ function SameComponent() {
                 <th scope="row"><T text={VISUAL_NAMES[visual] ?? { ar: visual, en: visual }} /></th>
                 {CONTEXT_IDS.map((context, column) => (
                   // How far each cell is from the middle one: on arrival all nine lie there as one and then spread out.
-                  <td key={context} style={{ '--dx': (CONTEXT_IDS.length - 1) / 2 - column, '--dy': (VISUALS.length - 1) / 2 - row } as React.CSSProperties}><DemoBoundary name="@hayzo/react"><ExperienceScope catalogue={CATALOGUE} selection={{ ...selection, visual, context }} paint className="hzs-scope"><Specimen subject={subject} /></ExperienceScope></DemoBoundary></td>
+                  <td key={context} style={{ '--dx': (CONTEXT_IDS.length - 1) / 2 - column, '--dy': (VISUALS.length - 1) / 2 - row } as React.CSSProperties}><DemoBoundary name="@hayzo/react"><ExperienceScope catalogue={SITE_CATALOGUE} selection={{ ...selection, visual, context }} paint className="hzs-scope"><Specimen subject={subject} /></ExperienceScope></DemoBoundary></td>
                 ))}
               </tr>
             ))}
@@ -72,7 +72,7 @@ function LabStage({ lab, visual, context }: { lab: LoadedLab; visual: VisualSyst
   const Body = lab.component
   return (
     <DemoBoundary name={lab.path}>
-      <ExperienceScope catalogue={CATALOGUE} selection={{ ...selection, visual, context }} paint className="hzs-scope hzs-stage" data-lab={lab.id}><Body /></ExperienceScope>
+      <ExperienceScope catalogue={SITE_CATALOGUE} selection={{ ...selection, visual, context }} paint className="hzs-scope hzs-stage" data-lab={lab.id}><Body /></ExperienceScope>
     </DemoBoundary>
   )
 }
