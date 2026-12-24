@@ -69,7 +69,7 @@ export function dominantDir(text: string): ScriptDir | null {
 interface Word {
   start: number
   end: number
-  /** Core = the word without the quotes, enclosing brackets and sentence punctuation at its edges. */
+  /** Core = the word without attached Arabic letters, and the quotes, enclosing brackets and sentence punctuation at its edges. */
   coreStart: number
   coreEnd: number
   dir: ScriptDir | null
@@ -92,10 +92,8 @@ const ZERO = /^[+(]*[0\u0660\u06f0]/
 const GLUED_BEFORE = /[\p{L}\p{M}\p{N}+#%٪$€£/\\.,:_@=٫٬-]/u
 const GLUED_AFTER = /[\p{L}\p{M}\p{N}+%٪/\\:_@=]/u
 const PHONE_MAX = 15
-/** Arabic letters written joined to the value after them («و+20 …», «لـEG38 …»): a word of the line, not of the value. */
-const ARABIC_PREFIX = /^[\u0620-\u065f]{1,8}(?=[A-Za-z])/
-/** The same letters before a word, which may stand in quotes or brackets. */
-const ATTACHED = /^[\u0620-\u065f]{1,8}(?=[«"'“‘([]?[A-Za-z])/
+/** Arabic letters written joined to what follows («و+20 …», «لـEG38 …», «بـ«Tab»»): a word of the line, not of the value. */
+const ARABIC_PREFIX = /^[\u0620-\u065f]{1,8}(?=[«"'“‘([]?[A-Za-z])/
 const ARABIC_LETTER = /[\u0620-\u065f]/
 
 function isPhone(text: string, match: string, at: number): boolean {
@@ -200,8 +198,10 @@ function core(text: string, start: number, end: number, island: ScriptDir): [num
   for (let turn = 0; s < e && turn < EDGE_LIMIT; turn++) {
     const first = text.charAt(s)
     if (CLOSER_OF[first] === undefined) {
-      if (!QUOTE.test(first) && !CLOSERS.includes(first)) break
-      s++
+      // «وTab»: the attached letters are read before the name, so they stay in the Arabic line.
+      const step = QUOTE.test(first) || CLOSERS.includes(first) ? 1 : island === 'ltr' && ARABIC_PREFIX.exec(text.slice(s, s + 10))?.[0].length
+      if (!step) break
+      s += step
       continue
     }
     // «(Mido).»: the pair encloses the word. «(1).pdf»: it is inside the word and stays.
@@ -226,12 +226,8 @@ function words(text: string, island: ScriptDir): Word[] {
     for (const m of text.slice(from, to).matchAll(/\S+/gu)) {
       const start = from + m.index
       const end = start + m[0].length
-      const dir = wordDir(m[0])
-      let [coreStart, coreEnd] = core(text, start, end, island)
-      // «وTab», «بـ«Tab»»: the attached letters are read before the name, so they stay in the Arabic line.
-      const attached = island === 'ltr' && dir === 'ltr' ? ATTACHED.exec(text.slice(coreStart, coreStart + 10))?.[0].length : undefined
-      if (attached) [coreStart, coreEnd] = core(text, coreStart + attached, end, island)
-      out.push({ start, end, coreStart, coreEnd, dir })
+      const [coreStart, coreEnd] = core(text, start, end, island)
+      out.push({ start, end, coreStart, coreEnd, dir: wordDir(m[0]) })
     }
   }
   /** One value of several words. Its start and end say whether it touches its neighbours, as for a word. */
@@ -262,10 +258,8 @@ function joinIbans(text: string, ws: Word[], value: (start: number, end: number)
   for (let i = 0; i < ws.length; i++) {
     const head = ws[i] as Word
     out.push(head)
-    const headText = coreOf(head)
-    const prefix = ARABIC_PREFIX.exec(headText)?.[0].length ?? 0
-    if (head.coreEnd !== head.end || !IBAN_HEAD.test(headText.slice(prefix))) continue
-    const headStart = head.coreStart + prefix
+    const headStart = head.coreStart
+    if (head.coreEnd !== head.end || !IBAN_HEAD.test(coreOf(head))) continue
     let length = head.coreEnd - headStart
     let end = 0
     let last = i
