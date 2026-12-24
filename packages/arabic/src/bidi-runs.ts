@@ -69,7 +69,7 @@ export function dominantDir(text: string): ScriptDir | null {
 interface Word {
   start: number
   end: number
-  /** Core = the word without the quotes, enclosing brackets and sentence punctuation at its edges. */
+  /** Core = the word without attached Arabic letters, and the quotes, enclosing brackets and sentence punctuation at its edges. */
   coreStart: number
   coreEnd: number
   dir: ScriptDir | null
@@ -92,8 +92,8 @@ const ZERO = /^[+(]*[0\u0660\u06f0]/
 const GLUED_BEFORE = /[\p{L}\p{M}\p{N}+#%٪$€£/\\.,:_@=٫٬-]/u
 const GLUED_AFTER = /[\p{L}\p{M}\p{N}+%٪/\\:_@=]/u
 const PHONE_MAX = 15
-/** Arabic letters written joined to the value after them («و+20 …», «لـEG38 …»): a word of the line, not of the value. */
-const ARABIC_PREFIX = /^[\u0620-\u065f]{1,8}(?=[A-Za-z])/
+/** Arabic letters written joined to what follows («و+20 …», «لـEG38 …», «بـ«Tab»»): a word of the line, not of the value. */
+const ARABIC_PREFIX = /^[\u0620-\u065f]{1,8}(?=[«"'“‘([]?[A-Za-z])/
 const ARABIC_LETTER = /[\u0620-\u065f]/
 
 function isPhone(text: string, match: string, at: number): boolean {
@@ -198,8 +198,10 @@ function core(text: string, start: number, end: number, island: ScriptDir): [num
   for (let turn = 0; s < e && turn < EDGE_LIMIT; turn++) {
     const first = text.charAt(s)
     if (CLOSER_OF[first] === undefined) {
-      if (!QUOTE.test(first) && !CLOSERS.includes(first)) break
-      s++
+      // «وTab»: the attached letters are read before the name, so they stay in the Arabic line.
+      const step = QUOTE.test(first) || CLOSERS.includes(first) ? 1 : island === 'ltr' && ARABIC_PREFIX.exec(text.slice(s, s + 10))?.[0].length
+      if (!step) break
+      s += step
       continue
     }
     // «(Mido).»: the pair encloses the word. «(1).pdf»: it is inside the word and stays.
@@ -256,10 +258,8 @@ function joinIbans(text: string, ws: Word[], value: (start: number, end: number)
   for (let i = 0; i < ws.length; i++) {
     const head = ws[i] as Word
     out.push(head)
-    const headText = coreOf(head)
-    const prefix = ARABIC_PREFIX.exec(headText)?.[0].length ?? 0
-    if (head.coreEnd !== head.end || !IBAN_HEAD.test(headText.slice(prefix))) continue
-    const headStart = head.coreStart + prefix
+    const headStart = head.coreStart
+    if (head.coreEnd !== head.end || !IBAN_HEAD.test(coreOf(head))) continue
     let length = head.coreEnd - headStart
     let end = 0
     let last = i
@@ -284,7 +284,8 @@ function joinIbans(text: string, ws: Word[], value: (start: number, end: number)
 /**
  * Splits free text into runs. The line direction is the dominant script; every maximal run of words of the
  * other script (with their attached punctuation and digits, the spaces between them, and neutral words or a
- * bracketed group sandwiched between them) becomes an isolate in that script's direction. Quotes and enclosing
+ * bracketed group sandwiched between them) becomes an isolate in that script's direction. Arabic letters attached to
+ * a Latin word («وTab») stay in an Arabic line, before the isolate. Quotes and enclosing
  * brackets at a word's edges stay outside the isolate and end it, and so does the sentence's punctuation.
  *
  * A phone number and an IBAN are one left-to-right value each, digits in groups included: in an Arabic line, or in
